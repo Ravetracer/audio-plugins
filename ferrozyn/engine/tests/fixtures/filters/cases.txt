@@ -1,0 +1,66 @@
+# Filter test cases, read by tools/reference/dump_filters.cpp and by
+# tests/filters.rs. One case per line: a name, then key=value settings.
+#
+#   cat type stages q gain           FilterParams fields Filter::generate reads
+#   nform slow clear seqsize stretch rev center octaves vpat   formant settings
+#   lpf hpf                          comb feedback filters
+#   srate bufsize blocks             engine settings (defaults 44100 128 8)
+#   f0 fmul q0 qmul                  per block: setfreq_and_q(f, q), then
+#                                    f *= fmul, q *= qmul (all float)
+#   mode=f                           call setfreq(f) instead
+#   at=B:op:value                    before block B: settype, setstages,
+#                                    setgain, setq, sethpf, setlpf
+#   jump=B:freq                      f = freq at block B
+#
+# Input: xorshift32 noise (seed 0x9E3779B9 ^ case index) times 0.5.
+# FilterParams are built with prng_state = 0x1234 + case index.
+an_lp1        cat=0 type=0 q=1    f0=300  fmul=1.5  q0=1    qmul=1
+an_hp1        cat=0 type=1 q=1    f0=8000 fmul=0.7  q0=1    qmul=1
+an_lp2        cat=0 type=2 q=4    f0=200  fmul=1.4  q0=4    qmul=1.2
+an_hp2        cat=0 type=3 q=2    f0=5000 fmul=0.6  q0=2    qmul=0.9
+an_bp2        cat=0 type=4 q=10   f0=500  fmul=1.3  q0=10   qmul=1
+an_notch      cat=0 type=5 q=3    f0=1000 fmul=1.1  q0=3    qmul=1.5
+an_peak       cat=0 type=6 q=2 gain=12  f0=800  fmul=1.2 q0=2 qmul=1
+an_lshelf     cat=0 type=7 q=1 gain=-9  f0=300  fmul=1.25 q0=1 qmul=1
+an_hshelf     cat=0 type=8 q=1 gain=6   f0=3000 fmul=0.8 q0=1 qmul=1
+an_lp2_st2    cat=0 type=2 stages=2 q=6 f0=400 fmul=1.3 q0=6 qmul=1
+an_bp2_st4    cat=0 type=4 stages=4 q=20 f0=700 fmul=1.1 q0=20 qmul=1
+an_peak_st1   cat=0 type=6 stages=1 q=5 gain=-15 f0=2000 fmul=0.9 q0=5 qmul=1
+an_lp1_st3    cat=0 type=0 stages=3 q=1 f0=2000 fmul=0.8 q0=1 qmul=1
+an_gain       cat=0 type=2 q=1 gain=-6 f0=1000 fmul=1 q0=1 qmul=1
+an_highfreq   cat=0 type=2 q=2 f0=15000 fmul=1.2 q0=2 qmul=1 srate=44100
+an_jump       cat=0 type=2 q=3 f0=500 fmul=1 q0=3 qmul=1 jump=3:6000 jump=6:300 blocks=10
+an_changes    cat=0 type=2 q=2 f0=800 fmul=1.05 q0=2 qmul=1 at=2:settype:4 at=4:setstages:2 at=5:setgain:6 at=6:settype:6 at=7:setq:8 blocks=10
+an_setfreq    cat=0 type=3 q=1 f0=200 fmul=1.7 q0=1 qmul=1 mode=f
+an_48k_64     cat=0 type=2 q=5 f0=300 fmul=1.6 q0=5 qmul=1.1 srate=48000 bufsize=64 blocks=12
+sv_low        cat=2 type=0 q=2  f0=300  fmul=1.4 q0=2 qmul=1
+sv_high       cat=2 type=1 q=4  f0=6000 fmul=0.7 q0=4 qmul=1
+sv_band       cat=2 type=2 q=10 f0=500  fmul=1.3 q0=10 qmul=1.1
+sv_notch      cat=2 type=3 q=1  f0=1500 fmul=1.1 q0=1 qmul=1
+sv_low_st3    cat=2 type=0 stages=3 q=8 f0=400 fmul=1.2 q0=8 qmul=1 gain=9
+sv_gainneg    cat=2 type=1 q=1 gain=-12 f0=2000 fmul=1 q0=1 qmul=1
+sv_jump       cat=2 type=0 q=5 f0=500 fmul=1 q0=5 qmul=1 jump=2:4000 jump=5:200 blocks=10
+sv_changes    cat=2 type=0 q=3 f0=700 fmul=1.05 q0=3 qmul=1 at=2:settype:2 at=4:setstages:2 at=6:settype:3 at=7:setq:20 blocks=10
+sv_48k_64     cat=2 type=2 q=6 f0=300 fmul=1.5 q0=6 qmul=1 srate=48000 bufsize=64 blocks=12
+moog_lp       cat=3 type=2 q=20  f0=300  fmul=1.5 q0=20 qmul=1
+moog_bp       cat=3 type=1 q=100 f0=800  fmul=1.2 q0=100 qmul=1.2
+moog_hp       cat=3 type=0 q=5   f0=2000 fmul=0.8 q0=5 qmul=1
+moog_reso     cat=3 type=2 q=900 f0=500  fmul=1.1 q0=900 qmul=1 gain=6
+moog_changes  cat=3 type=2 q=50 f0=600 fmul=1.1 q0=50 qmul=1 at=3:settype:1 at=5:setgain:-6 at=6:settype:0 blocks=10
+comb_bwd      cat=4 type=0 q=300 f0=220 fmul=1.1 q0=300 qmul=1
+comb_fwd      cat=4 type=1 q=500 f0=440 fmul=0.9 q0=500 qmul=1
+comb_both     cat=4 type=2 q=800 f0=110 fmul=1.3 q0=800 qmul=1
+comb_bwdn     cat=4 type=3 q=600 f0=330 fmul=1   q0=600 qmul=1
+comb_fwdn     cat=4 type=4 q=200 f0=60  fmul=1.5 q0=200 qmul=1
+comb_bothn    cat=4 type=5 q=999 f0=880 fmul=0.8 q0=999 qmul=1 gain=-3
+comb_lpf      cat=4 type=0 q=700 f0=200 fmul=1.2 q0=700 qmul=1 lpf=80
+comb_hpf      cat=4 type=2 q=700 f0=150 fmul=1.1 q0=700 qmul=1 hpf=40
+comb_lpf_hpf  cat=4 type=0 q=900 f0=100 fmul=1.4 q0=900 qmul=1 lpf=60 hpf=30
+comb_changes  cat=4 type=0 q=500 f0=300 fmul=1.1 q0=500 qmul=1 at=3:settype:2 at=4:setlpf:70 at=5:sethpf:50 at=6:setgain:-6 at=7:setlpf:127 blocks=10
+comb_wrap     cat=4 type=1 q=400 f0=30 fmul=1 q0=400 qmul=1 bufsize=256 blocks=12
+fm_default    cat=1 q=1 f0=100 fmul=1.6 q0=1 qmul=1 blocks=10
+fm_morph      cat=1 q=2 nform=5 slow=100 clear=90 seqsize=5 stretch=70 vpat=1 f0=50 fmul=1.5 q0=2 qmul=1 blocks=12
+fm_reverse    cat=1 q=1.5 nform=4 slow=20 clear=10 seqsize=4 stretch=30 rev=1 vpat=1 stages=1 gain=-6 f0=500 fmul=0.85 q0=1.5 qmul=1.05 blocks=12
+fm_seq8       cat=1 q=3 nform=12 slow=0 clear=127 seqsize=8 stretch=100 vpat=1 center=90 octaves=30 f0=1000 fmul=1.3 q0=3 qmul=0.9 blocks=10
+fm_jump       cat=1 q=1 nform=3 slow=64 clear=64 seqsize=3 stretch=40 vpat=1 f0=300 fmul=1 q0=1 qmul=1 jump=3:3000 jump=6:200 at=8:setq:4 blocks=12
+fm_still      cat=1 q=1 nform=2 seqsize=2 vpat=1 f0=1000 fmul=1 q0=1 qmul=1 blocks=6

@@ -1,0 +1,430 @@
+
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE ZynAddSubFX-data>
+<ZynAddSubFX-data version-major="3" version-minor="0"
+version-revision="7" ZynAddSubFX-author="Nasca Octavian Paul">
+<INFORMATION />
+<BASE_PARAMETERS>
+<par name="max_midi_parts" value="16" />
+<par name="max_kit_items_per_instrument" value="16" />
+<par name="max_system_effects" value="4" />
+<par name="max_insertion_effects" value="8" />
+<par name="max_instrument_effects" value="3" />
+<par name="max_addsynth_voices" value="8" />
+</BASE_PARAMETERS>
+<FILTER>
+<par name="category" value="1" />
+<par name="type" value="3" />
+<par_real name="basefreq" value="2345.68" exact_value="0x45129AD9" />
+<par_real name="baseq" value="3.21" exact_value="0x404D70A4" />
+<par name="stages" value="2" />
+<par_real name="freq_tracking" value="-37.5" exact_value="0xC2160000" />
+<par_real name="gain" value="4.25" exact_value="0x40880000" />
+<FORMANT_FILTER>
+<par name="num_formants" value="7" />
+<par name="formant_slowness" value="33" />
+<par name="vowel_clearness" value="99" />
+<par name="center_freq" value="70" />
+<par name="octaves_freq" value="50" />
+<VOWEL id="0">
+<FORMANT id="0">
+<par name="freq" value="0" />
+<par name="amp" value="50" />
+<par name="q" value="0" />
+</FORMANT>
+<FORMANT id="1">
+<par name="freq" value="13" />
+<par name="amp" value="57" />
+<par name="q" value="11" />
+</FORMANT>
+<FORMANT id="2">
+<par name="freq" value="26" />
+<par name="amp" value="64" />
+<par name="q" value="22" />
+</FORMANT>
+<FORMANT id="3">
+<par name="freq" value="39" />
+<par name="amp" value="71" />
+<par name="q" value="33" />
+</FORMANT>
+<FORMANT id="4">
+<par name="freq" value="52" />
+<par name="amp" value="78" />
+<par name="q" value="44" />
+</FORMANT>
+<FORMANT id="5">
+<par name="freq" value="65" />
+<par name="amp" value="85" />
+<par name="q" value="55" />
+</FORMANT>
+<FORMANT id="6">
+<par name="freq" value="78" />
+<par name="amp" value="92" />
+<par name="q" value="66" />
+</FORMANT>
+<FORMANT id="7">
+<par name="freq" value="91" />
+<par name="amp" value="99" />
+<par name="q" value="77" />
+</FORMANT>
+<FORMANT id="8">
+<par name="freq" value="104" />
+<par name="amp" value="106" />
+<par name="q" value="88" />
+</FORMANT>
+<FORMANT id="9">
+<par name="freq" value="117" />
+<par name="amp" value="113" />
+<par name="q" value="99" />
+</FORMANT>
+<FORMANT id="10">
+<par name="freq" value="2" />
+<par name="amp" value="120" />
+<par name="q" value="110" />
+</FORMANT>
+<FORMANT id="11">
+<par name="freq" value="15" />
+<par name="amp" value="127" />
+<par name="q" value="121" />
+</FORMANT>
+</VOWEL>
+<VOWEL id="1">
+<FORMANT id="0">
+<par name="freq" value="29" />
+<par name="amp" value="53" />
+<par name="q" value="17" />
+</FORMANT>
+<FORMANT id="1">
+<par name="freq" value="42" />
+<par name="amp" value="60" />
+<par name="q" value="28" />
+</FORMANT>
+<FORMANT id="2">
+<par name="freq" value="55" />
+<par name="amp" value="67" />
+<par name="q" value="39" />
+</FORMANT>
+<FORMANT id="3">
+<par name="freq" value="68" />
+<par name="amp" value="74" />
+<par name="q" value="50" />
+</FORMANT>
+<FORMANT id="4">
+<par name="freq" value="81" />
+<par name="amp" value="81" />
+<par name="q" value="61" />
+</FORMANT>
+<FORMANT id="5">
+<par name="freq" value="94" />
+<par name="amp" value="88" />
+<par name="q" value="72" />
+</FORMANT>
+<FORMANT id="6">
+<par name="freq" value="107" />
+<par name="amp" value="95" />
+<par name="q" value="83" />
+</FORMANT>
+<FORMANT id="7">
+<par name="freq" value="120" />
+<par name="amp" value="102" />
+<par name="q" value="94" />
+</FORMANT>
+<FORMANT id="8">
+<par name="freq" value="5" />
+<par name="amp" value="109" />
+<par name="q" value="105" />
+</FORMANT>
+<FORMANT id="9">
+<par name="freq" value="18" />
+<par name="amp" value="116" />
+<par name="q" value="116" />
+</FORMANT>
+<FORMANT id="10">
+<par name="freq" value="31" />
+<par name="amp" value="123" />
+<par name="q" value="127" />
+</FORMANT>
+<FORMANT id="11">
+<par name="freq" value="44" />
+<par name="amp" value="2" />
+<par name="q" value="10" />
+</FORMANT>
+</VOWEL>
+<VOWEL id="2">
+<FORMANT id="0">
+<par name="freq" value="58" />
+<par name="amp" value="56" />
+<par name="q" value="34" />
+</FORMANT>
+<FORMANT id="1">
+<par name="freq" value="71" />
+<par name="amp" value="63" />
+<par name="q" value="45" />
+</FORMANT>
+<FORMANT id="2">
+<par name="freq" value="84" />
+<par name="amp" value="70" />
+<par name="q" value="56" />
+</FORMANT>
+<FORMANT id="3">
+<par name="freq" value="97" />
+<par name="amp" value="77" />
+<par name="q" value="67" />
+</FORMANT>
+<FORMANT id="4">
+<par name="freq" value="110" />
+<par name="amp" value="84" />
+<par name="q" value="78" />
+</FORMANT>
+<FORMANT id="5">
+<par name="freq" value="123" />
+<par name="amp" value="91" />
+<par name="q" value="89" />
+</FORMANT>
+<FORMANT id="6">
+<par name="freq" value="8" />
+<par name="amp" value="98" />
+<par name="q" value="100" />
+</FORMANT>
+<FORMANT id="7">
+<par name="freq" value="21" />
+<par name="amp" value="105" />
+<par name="q" value="111" />
+</FORMANT>
+<FORMANT id="8">
+<par name="freq" value="34" />
+<par name="amp" value="112" />
+<par name="q" value="122" />
+</FORMANT>
+<FORMANT id="9">
+<par name="freq" value="47" />
+<par name="amp" value="119" />
+<par name="q" value="5" />
+</FORMANT>
+<FORMANT id="10">
+<par name="freq" value="60" />
+<par name="amp" value="126" />
+<par name="q" value="16" />
+</FORMANT>
+<FORMANT id="11">
+<par name="freq" value="73" />
+<par name="amp" value="5" />
+<par name="q" value="27" />
+</FORMANT>
+</VOWEL>
+<VOWEL id="3">
+<FORMANT id="0">
+<par name="freq" value="87" />
+<par name="amp" value="59" />
+<par name="q" value="51" />
+</FORMANT>
+<FORMANT id="1">
+<par name="freq" value="100" />
+<par name="amp" value="66" />
+<par name="q" value="62" />
+</FORMANT>
+<FORMANT id="2">
+<par name="freq" value="113" />
+<par name="amp" value="73" />
+<par name="q" value="73" />
+</FORMANT>
+<FORMANT id="3">
+<par name="freq" value="126" />
+<par name="amp" value="80" />
+<par name="q" value="84" />
+</FORMANT>
+<FORMANT id="4">
+<par name="freq" value="11" />
+<par name="amp" value="87" />
+<par name="q" value="95" />
+</FORMANT>
+<FORMANT id="5">
+<par name="freq" value="24" />
+<par name="amp" value="94" />
+<par name="q" value="106" />
+</FORMANT>
+<FORMANT id="6">
+<par name="freq" value="37" />
+<par name="amp" value="101" />
+<par name="q" value="117" />
+</FORMANT>
+<FORMANT id="7">
+<par name="freq" value="50" />
+<par name="amp" value="108" />
+<par name="q" value="0" />
+</FORMANT>
+<FORMANT id="8">
+<par name="freq" value="63" />
+<par name="amp" value="115" />
+<par name="q" value="11" />
+</FORMANT>
+<FORMANT id="9">
+<par name="freq" value="76" />
+<par name="amp" value="122" />
+<par name="q" value="22" />
+</FORMANT>
+<FORMANT id="10">
+<par name="freq" value="89" />
+<par name="amp" value="1" />
+<par name="q" value="33" />
+</FORMANT>
+<FORMANT id="11">
+<par name="freq" value="102" />
+<par name="amp" value="8" />
+<par name="q" value="44" />
+</FORMANT>
+</VOWEL>
+<VOWEL id="4">
+<FORMANT id="0">
+<par name="freq" value="116" />
+<par name="amp" value="62" />
+<par name="q" value="68" />
+</FORMANT>
+<FORMANT id="1">
+<par name="freq" value="1" />
+<par name="amp" value="69" />
+<par name="q" value="79" />
+</FORMANT>
+<FORMANT id="2">
+<par name="freq" value="14" />
+<par name="amp" value="76" />
+<par name="q" value="90" />
+</FORMANT>
+<FORMANT id="3">
+<par name="freq" value="27" />
+<par name="amp" value="83" />
+<par name="q" value="101" />
+</FORMANT>
+<FORMANT id="4">
+<par name="freq" value="40" />
+<par name="amp" value="90" />
+<par name="q" value="112" />
+</FORMANT>
+<FORMANT id="5">
+<par name="freq" value="53" />
+<par name="amp" value="97" />
+<par name="q" value="123" />
+</FORMANT>
+<FORMANT id="6">
+<par name="freq" value="66" />
+<par name="amp" value="104" />
+<par name="q" value="6" />
+</FORMANT>
+<FORMANT id="7">
+<par name="freq" value="79" />
+<par name="amp" value="111" />
+<par name="q" value="17" />
+</FORMANT>
+<FORMANT id="8">
+<par name="freq" value="92" />
+<par name="amp" value="118" />
+<par name="q" value="28" />
+</FORMANT>
+<FORMANT id="9">
+<par name="freq" value="105" />
+<par name="amp" value="125" />
+<par name="q" value="39" />
+</FORMANT>
+<FORMANT id="10">
+<par name="freq" value="118" />
+<par name="amp" value="4" />
+<par name="q" value="50" />
+</FORMANT>
+<FORMANT id="11">
+<par name="freq" value="3" />
+<par name="amp" value="11" />
+<par name="q" value="61" />
+</FORMANT>
+</VOWEL>
+<VOWEL id="5">
+<FORMANT id="0">
+<par name="freq" value="17" />
+<par name="amp" value="65" />
+<par name="q" value="85" />
+</FORMANT>
+<FORMANT id="1">
+<par name="freq" value="30" />
+<par name="amp" value="72" />
+<par name="q" value="96" />
+</FORMANT>
+<FORMANT id="2">
+<par name="freq" value="43" />
+<par name="amp" value="79" />
+<par name="q" value="107" />
+</FORMANT>
+<FORMANT id="3">
+<par name="freq" value="56" />
+<par name="amp" value="86" />
+<par name="q" value="118" />
+</FORMANT>
+<FORMANT id="4">
+<par name="freq" value="69" />
+<par name="amp" value="93" />
+<par name="q" value="1" />
+</FORMANT>
+<FORMANT id="5">
+<par name="freq" value="82" />
+<par name="amp" value="100" />
+<par name="q" value="12" />
+</FORMANT>
+<FORMANT id="6">
+<par name="freq" value="95" />
+<par name="amp" value="107" />
+<par name="q" value="23" />
+</FORMANT>
+<FORMANT id="7">
+<par name="freq" value="108" />
+<par name="amp" value="114" />
+<par name="q" value="34" />
+</FORMANT>
+<FORMANT id="8">
+<par name="freq" value="121" />
+<par name="amp" value="121" />
+<par name="q" value="45" />
+</FORMANT>
+<FORMANT id="9">
+<par name="freq" value="6" />
+<par name="amp" value="0" />
+<par name="q" value="56" />
+</FORMANT>
+<FORMANT id="10">
+<par name="freq" value="19" />
+<par name="amp" value="7" />
+<par name="q" value="67" />
+</FORMANT>
+<FORMANT id="11">
+<par name="freq" value="32" />
+<par name="amp" value="14" />
+<par name="q" value="78" />
+</FORMANT>
+</VOWEL>
+<par name="sequence_size" value="6" />
+<par name="sequence_stretch" value="77" />
+<par_bool name="sequence_reversed" value="yes" />
+<SEQUENCE_POS id="0">
+<par name="vowel_id" value="0" />
+</SEQUENCE_POS>
+<SEQUENCE_POS id="1">
+<par name="vowel_id" value="5" />
+</SEQUENCE_POS>
+<SEQUENCE_POS id="2">
+<par name="vowel_id" value="4" />
+</SEQUENCE_POS>
+<SEQUENCE_POS id="3">
+<par name="vowel_id" value="3" />
+</SEQUENCE_POS>
+<SEQUENCE_POS id="4">
+<par name="vowel_id" value="2" />
+</SEQUENCE_POS>
+<SEQUENCE_POS id="5">
+<par name="vowel_id" value="1" />
+</SEQUENCE_POS>
+<SEQUENCE_POS id="6">
+<par name="vowel_id" value="0" />
+</SEQUENCE_POS>
+<SEQUENCE_POS id="7">
+<par name="vowel_id" value="5" />
+</SEQUENCE_POS>
+</FORMANT_FILTER>
+</FILTER>
+</ZynAddSubFX-data>

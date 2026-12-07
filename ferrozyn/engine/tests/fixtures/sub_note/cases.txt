@@ -1,0 +1,52 @@
+# SUBnote cases for tools/reference/dump_sub.cpp and engine/tests/sub_note.rs.
+#
+# <name> key=value ...
+#   sr bs            sample rate, buffer size (default 48000 256)
+#   note vel seed    log2 frequency, velocity, prng seed before the note
+#   blocks rel       blocks to render at most, block of releasekey()
+#   stride           blocks kept in the .f32 fixture: 0-2, every stride-th,
+#                    rel, rel+1, each event block and the one after
+#   cpm              constPowerMixing (default 1)
+#   xiz              kit item 0 of a bank instrument ('|' for spaces)
+#   parameters: stages bw bwscale magtype start stereo pan vol sense fixed
+#     fixedet bend offset detune cdetune dtype freqenv bwenv filter fvs fvsf
+#     fcat ftype fstages ffreq fq ftrack spread=type:p1:p2:p3
+#     hmag=i:v,... relbw=i:v,...
+#   port=<old log2 freq> ptime   a portamento from the old note
+#   at=<block>:<op>:<value>      pitch, bwctl, fc (controllers), legato
+#                                (new log2 freq), hmagN, bwpar (edit and stamp)
+def48 sr=48000 bs=256 blocks=120 rel=40 stride=48
+def44 sr=44100 bs=128 note=7.3 vel=1.0 seed=77 blocks=160 rel=60 stride=60
+stages5 sr=44100 bs=128 stages=5 bw=90 magtype=2 hmag=0:127,1:100,2:80,5:60,9:40 relbw=1:30,2:100,5:127 blocks=80 rel=30 stride=48
+mag1 sr=48000 bs=256 magtype=1 hmag=1:64,2:32,3:100 bw=20 blocks=40 rel=20 stride=24
+mag3 sr=48000 bs=256 magtype=3 hmag=1:64,2:32,3:100 start=0 blocks=40 rel=20 stride=24
+mag4 sr=48000 bs=256 magtype=4 hmag=1:64,2:32,3:100 start=2 bwscale=110 blocks=40 rel=20 stride=24
+bwscale sr=44100 bs=128 note=6.0 bwscale=10 bw=100 stages=1 hmag=3:90,7:70 blocks=40 rel=20 stride=24
+mono sr=44100 bs=128 stereo=0 pan=0 cpm=0 hmag=1:90 blocks=40 rel=20 stride=24
+pan sr=48000 bs=256 pan=20 vol=-12 sense=40 vel=0.3 blocks=40 rel=20 stride=24
+spread1 sr=48000 bs=256 spread=1:120:90:30 hmag=1:100,2:90,3:80,4:70,8:60,20:50 blocks=30 rel=15 stride=24
+spread2 sr=48000 bs=256 spread=2:200:150:0 hmag=1:100,2:90,3:80,4:70,8:60,20:50 blocks=30 rel=15 stride=24
+spread3 sr=48000 bs=256 spread=3:100:60:200 hmag=1:100,2:90,3:80,4:70,8:60,20:50 blocks=30 rel=15 stride=24
+spread4 sr=48000 bs=256 spread=4:180:100:50 hmag=1:100,2:90,3:80,4:70,8:60,20:50 blocks=30 rel=15 stride=24
+spread5 sr=48000 bs=256 spread=5:90:200:0 hmag=1:100,2:90,3:80,4:70,8:60,20:50 blocks=30 rel=15 stride=24
+spread6 sr=48000 bs=256 spread=6:60:120:100 hmag=1:100,2:90,3:80,4:70,8:60,20:50 blocks=30 rel=15 stride=24
+spread7 sr=48000 bs=256 spread=7:255:0:128 hmag=1:100,2:90,3:80,4:70,8:60,20:50 blocks=30 rel=15 stride=24
+envs sr=44100 bs=128 freqenv=1 bwenv=1 filter=1 fvs=80 hmag=1:100,2:80 blocks=120 rel=50 stride=48
+filt2 sr=48000 bs=256 filter=1 fcat=2 ftype=1 fstages=2 ffreq=800 fq=4 ftrack=40 stereo=0 blocks=60 rel=30 stride=30
+fixed0 sr=48000 bs=256 fixed=1 note=6.5 blocks=30 rel=15 stride=24
+fixed80 sr=48000 bs=256 fixed=1 fixedet=80 note=9.5 blocks=30 rel=15 stride=24
+fixed40 sr=44100 bs=128 fixed=1 fixedet=40 note=7.5 blocks=30 rel=15 stride=24
+detune sr=48000 bs=256 bend=40 offset=100 detune=9000 cdetune=1030 dtype=2 at=10:pitch:3000 at=25:pitch:-5000 blocks=50 rel=35 stride=30
+detune3 sr=44100 bs=128 bend=64 offset=10 detune=2000 cdetune=7170 dtype=3 at=8:pitch:-8000 blocks=30 rel=20 stride=24
+nyquist sr=44100 bs=128 note=13.6 hmag=1:100,2:100 bw=60 blocks=30 rel=15 stride=24
+subaudio sr=44100 bs=128 note=4.0 hmag=1:100,2:100,3:100 blocks=30 rel=15 stride=24
+legato sr=48000 bs=256 at=20:legato:9.2 hmag=1:80 blocks=60 rel=45 stride=30
+porta sr=44100 bs=128 port=7.8 ptime=70 note=8.6 blocks=60 rel=40 stride=30
+automate sr=48000 bs=256 at=15:hmag3:90 at=30:bwpar:70 at=40:hmag0:0 blocks=70 rel=55 stride=30
+bwctl sr=44100 bs=128 at=10:bwctl:110 at=20:fc:20 filter=1 blocks=40 rel=30 stride=30
+xiz_subphase sr=48000 bs=256 note=6.5 xiz=Companion/0054-Sub|Phase|Bass.xiz blocks=80 rel=40 stride=48
+xiz_laser sr=44100 bs=128 note=8.5 xiz=Cormi_Noise/0003-Laser_01.xiz blocks=100 rel=50 stride=60
+xiz_choir sr=48000 bs=256 note=8.0 xiz=Choir|and|Voice/0033-Choir.xiz blocks=100 rel=50 stride=60
+xiz_piano sr=44100 bs=128 note=8.3 vel=0.9 xiz=Collection/0113-Soft|Piano2.xiz blocks=120 rel=60 stride=60
+xiz_glass sr=48000 bs=256 note=9.0 xiz=Cormi_Sound/0116-Glass_04.xiz blocks=100 rel=50 stride=60
+xiz_wah sr=44100 bs=128 note=7.7 xiz=Cormi_Sound/0031-Wah_dolce_1.xiz blocks=120 rel=60 stride=60

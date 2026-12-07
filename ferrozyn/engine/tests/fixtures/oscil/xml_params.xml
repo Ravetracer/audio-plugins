@@ -1,0 +1,67 @@
+
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE ZynAddSubFX-data>
+<ZynAddSubFX-data version-major="3" version-minor="0"
+version-revision="7" ZynAddSubFX-author="Nasca Octavian Paul">
+<INFORMATION />
+<BASE_PARAMETERS>
+<par name="max_midi_parts" value="16" />
+<par name="max_kit_items_per_instrument" value="16" />
+<par name="max_system_effects" value="4" />
+<par name="max_insertion_effects" value="8" />
+<par name="max_instrument_effects" value="3" />
+<par name="max_addsynth_voices" value="8" />
+</BASE_PARAMETERS>
+<OSCIL>
+<par name="harmonic_mag_type" value="2" />
+<par name="base_function" value="7" />
+<par name="base_function_par" value="99" />
+<par name="base_function_modulation" value="3" />
+<par name="base_function_modulation_par1" value="1" />
+<par name="base_function_modulation_par2" value="2" />
+<par name="base_function_modulation_par3" value="3" />
+<par name="modulation" value="2" />
+<par name="modulation_par1" value="4" />
+<par name="modulation_par2" value="5" />
+<par name="modulation_par3" value="6" />
+<par name="wave_shaping" value="7" />
+<par name="wave_shaping_function" value="8" />
+<par name="filter_type" value="9" />
+<par name="filter_par1" value="10" />
+<par name="filter_par2" value="11" />
+<par name="filter_before_wave_shaping" value="1" />
+<par name="spectrum_adjust_type" value="2" />
+<par name="spectrum_adjust_par" value="12" />
+<par name="rand" value="13" />
+<par name="amp_rand_type" value="1" />
+<par name="amp_rand_power" value="14" />
+<par name="harmonic_shift" value="-15" />
+<par_bool name="harmonic_shift_first" value="yes" />
+<par name="adaptive_harmonics" value="4" />
+<par name="adaptive_harmonics_base_frequency" value="200" />
+<par name="adaptive_harmonics_power" value="150" />
+<par name="adaptive_harmonics_par" value="16" />
+<HARMONICS>
+<HARMONIC id="2">
+<par name="mag" value="100" />
+<par name="phase" value="40" />
+</HARMONIC>
+<HARMONIC id="3">
+<par name="mag" value="30" />
+<par name="phase" value="64" />
+</HARMONIC>
+<HARMONIC id="5">
+<par name="mag" value="90" />
+<par name="phase" value="100" />
+</HARMONIC>
+<HARMONIC id="61">
+<par name="mag" value="10" />
+<par name="phase" value="64" />
+</HARMONIC>
+<HARMONIC id="128">
+<par name="mag" value="64" />
+<par name="phase" value="3" />
+</HARMONIC>
+</HARMONICS>
+</OSCIL>
+</ZynAddSubFX-data>

@@ -1,0 +1,10 @@
+[vendor]
+name = "Ravetracer"
+id = "ravetracer"
+url = "https://github.com/Ravetracer/audio-plugins"
+
+[[plugin]]
+name = "Ferrozyn"
+bundle_id = "ferrozyn"
+crate = "ferrozyn"
+category = "instrument"

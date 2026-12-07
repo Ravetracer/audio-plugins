@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE ZynAddSubFX-data>
+<ZynAddSubFX-data version-major="2" version-minor="4" version-revision="1" ZynAddSubFX-author="Nasca Octavian Paul">
+<FILTER>
+<par name="category" value="1"/>
+<par name="type" value="2"/>
+<par name="freq" value="90"/>
+<par name="q" value="70"/>
+<par name="stages" value="1"/>
+<par name="freq_track" value="100"/>
+<par name="gain" value="80"/>
+<FORMANT_FILTER>
+<par name="num_formants" value="4"/>
+<par name="formant_slowness" value="20"/>
+<par name="vowel_clearness" value="100"/>
+<par name="center_freq" value="50"/>
+<par name="octaves_freq" value="70"/>
+<VOWEL id="0">
+<FORMANT id="0">
+<par name="freq" value="34"/>
+<par name="amp" value="127"/>
+<par name="q" value="64"/>
+</FORMANT>
+<FORMANT id="1">
+<par name="freq" value="99"/>
+<par name="amp" value="122"/>
+<par name="q" value="200"/>
+</FORMANT>
+</VOWEL>
+<VOWEL id="3">
+<FORMANT id="11">
+<par name="freq" value="-5"/>
+<par name="amp" value="10"/>
+</FORMANT>
+</VOWEL>
+<par name="sequence_size" value="4"/>
+<par name="sequence_stretch" value="60"/>
+<par_bool name="sequence_reversed" value="yes"/>
+<SEQUENCE_POS id="0">
+<par name="vowel_id" value="3"/>
+</SEQUENCE_POS>
+<SEQUENCE_POS id="2">
+<par name="vowel_id" value="9"/>
+</SEQUENCE_POS>
+</FORMANT_FILTER>
+</FILTER>
+</ZynAddSubFX-data>

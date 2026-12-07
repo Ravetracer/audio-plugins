@@ -1,0 +1,17 @@
+! test.scl
+!
+Test scale – mixed cents and ratios
+ 12
+!
+ 100.0
+ 9/8
+ 300.00 cents
+ 5/4
+ 4/3 ! comment
+ 590.2
+ 3/2
+ 25/16
+ 813.686
+ 5/3
+ 1088.27
+ 2

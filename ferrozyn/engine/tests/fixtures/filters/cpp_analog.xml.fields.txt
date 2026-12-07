@@ -1,0 +1,98 @@
+Pcategory 3
+Ptype 3
+Pstages 2
+basefreq 45129ad9
+baseq 404d70a4
+freqtracking c2160000
+gain 40880000
+Pnumformants 3
+Pformantslowness 64
+Pvowelclearness 64
+Pcenterfreq 64
+Poctavesfreq 64
+Phpf 0
+Plpf 127
+vowel 0 0 255 77 127 64
+vowel 0 1 255 75 127 64
+vowel 0 2 255 23 127 64
+vowel 0 3 255 36 127 64
+vowel 0 4 255 64 127 64
+vowel 0 5 255 72 127 64
+vowel 0 6 255 5 127 64
+vowel 0 7 255 31 127 64
+vowel 0 8 255 3 127 64
+vowel 0 9 255 48 127 64
+vowel 0 10 255 82 127 64
+vowel 0 11 255 45 127 64
+vowel 1 0 255 21 127 64
+vowel 1 1 255 89 127 64
+vowel 1 2 255 77 127 64
+vowel 1 3 255 120 127 64
+vowel 1 4 255 109 127 64
+vowel 1 5 255 89 127 64
+vowel 1 6 255 113 127 64
+vowel 1 7 255 90 127 64
+vowel 1 8 255 99 127 64
+vowel 1 9 255 37 127 64
+vowel 1 10 255 39 127 64
+vowel 1 11 255 33 127 64
+vowel 2 0 255 125 127 64
+vowel 2 1 255 33 127 64
+vowel 2 2 255 88 127 64
+vowel 2 3 255 118 127 64
+vowel 2 4 255 41 127 64
+vowel 2 5 255 0 127 64
+vowel 2 6 255 92 127 64
+vowel 2 7 255 102 127 64
+vowel 2 8 255 3 127 64
+vowel 2 9 255 104 127 64
+vowel 2 10 255 55 127 64
+vowel 2 11 255 8 127 64
+vowel 3 0 255 61 127 64
+vowel 3 1 255 68 127 64
+vowel 3 2 255 34 127 64
+vowel 3 3 255 122 127 64
+vowel 3 4 255 92 127 64
+vowel 3 5 255 36 127 64
+vowel 3 6 255 99 127 64
+vowel 3 7 255 13 127 64
+vowel 3 8 255 56 127 64
+vowel 3 9 255 48 127 64
+vowel 3 10 255 101 127 64
+vowel 3 11 255 79 127 64
+vowel 4 0 255 23 127 64
+vowel 4 1 255 6 127 64
+vowel 4 2 255 26 127 64
+vowel 4 3 255 113 127 64
+vowel 4 4 255 66 127 64
+vowel 4 5 255 112 127 64
+vowel 4 6 255 12 127 64
+vowel 4 7 255 28 127 64
+vowel 4 8 255 111 127 64
+vowel 4 9 255 109 127 64
+vowel 4 10 255 60 127 64
+vowel 4 11 255 47 127 64
+vowel 5 0 255 88 127 64
+vowel 5 1 255 97 127 64
+vowel 5 2 255 35 127 64
+vowel 5 3 255 24 127 64
+vowel 5 4 255 89 127 64
+vowel 5 5 255 117 127 64
+vowel 5 6 255 115 127 64
+vowel 5 7 255 31 127 64
+vowel 5 8 255 3 127 64
+vowel 5 9 255 120 127 64
+vowel 5 10 255 126 127 64
+vowel 5 11 255 102 127 64
+Psequencesize 3
+Psequencestretch 40
+Psequencereversed 0
+seq 0 0
+seq 1 1
+seq 2 2
+seq 3 3
+seq 4 4
+seq 5 5
+seq 6 0
+seq 7 1
+loc 11

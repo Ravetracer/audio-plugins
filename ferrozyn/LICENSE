@@ -1,0 +1,26 @@
+Ferrozyn -- ZynAddSubFX in Rust, as a CLAP and VST3 plugin
+Copyright (c) 2026 Christian Nielebock
+
+Ferrozyn is a port of ZynAddSubFX 3.0.7 to Rust. ZynAddSubFX is
+Copyright (C) 2002-2005 Nasca Octavian Paul, and Copyright (C) 2009-2017
+Mark McCurry and the other ZynAddSubFX authors, licensed under the GNU
+General Public License, version 2 or (at your option) any later version.
+The example projects in tools/selftest/projects/ and the data in
+engine/tests/fixtures/ come from, or were produced by, ZynAddSubFX and its
+instrument bank under the same licence.
+
+This folder (ferrozyn/) is licensed under the GNU General Public License,
+version 3 or (at your option) any later version, because it is built on the
+AURA framework (GPL-3.0). The full licence text is in COPYING beside this
+file.
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+The rest of the audio-plugins repository remains under its MIT licence.

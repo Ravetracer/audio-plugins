@@ -1,0 +1,733 @@
+getfreq 41fa0000 c0a00000
+getfreq 42c80000 c0549a77
+getfreq 43dc0000 bf979b38
+getfreq 447a0000 34636753
+getfreq 449a5000 3e9b9c53
+getfreq 45fa0000 40400001
+getfreq 46ecd26c 409d8000
+getfreq 46fa0000 40a00000
+baseqFromOldPq 0 3dccccd0
+gainFromOldPgain 0 c1f00000
+basefreqFromOldPreq 0 41f9fffe
+getformantamp 0 38d1b716
+getformantq 0 3e4ccccc
+baseqFromOldPq 3 3dd4b5a0
+gainFromOldPgain 3 c1e4c000
+basefreqFromOldPreq 3 42130cb3
+getformantamp 3 390257d8
+getformantq 3 3e6e277f
+baseqFromOldPq 6 3dec9f00
+gainFromOldPgain 6 c1d98000
+basefreqFromOldPreq 6 422cfd1c
+getformantamp 6 392205d6
+getformantq 6 3e8a786a
+baseqFromOldPq 9 3e0a8bf8
+gainFromOldPgain 9 c1ce4000
+basefreqFromOldPreq 9 424b80df
+getformantamp 9 394966fe
+getformantq 9 3ea105a2
+baseqFromOldPq 12 3e278a70
+gainFromOldPgain 12 c1c30000
+basefreqFromOldPreq 12 426f669a
+getformantamp 12 397a5a5e
+getformantq 12 3ebb3f1a
+baseqFromOldPq 15 3e4dfca8
+gainFromOldPgain 15 c1b7c000
+basefreqFromOldPreq 15 428cd0b0
+getformantamp 15 399b99b4
+getformantq 15 3ed9bdf1
+baseqFromOldPq 18 3e7ed318
+gainFromOldPgain 18 c1ac8000
+basefreqFromOldPreq 18 42a5a791
+getformantamp 18 39c16b3c
+getformantq 18 3efd343a
+baseqFromOldPq 21 3e9da350
+gainFromOldPgain 21 c1a14000
+basefreqFromOldPreq 21 42c2e022
+getformantamp 21 39f06de0
+getformantq 21 3f133883
+baseqFromOldPq 24 3ec272e0
+gainFromOldPgain 24 c1960000
+basefreqFromOldPreq 24 42e54040
+getformantamp 24 3a156ec3
+getformantq 24 3f2b3290
+baseqFromOldPq 27 3eeed2c0
+gainFromOldPgain 27 c18ac000
+basefreqFromOldPreq 27 4306d857
+getformantamp 27 3a39c088
+getformantq 27 3f471447
+baseqFromOldPq 30 3f11fdf0
+gainFromOldPgain 30 c17f0000
+basefreqFromOldPreq 30 431ea1a0
+getformantamp 30 3a66e61d
+getformantq 30 3f678075
+baseqFromOldPq 33 3f31b9e2
+gainFromOldPgain 33 c1688000
+basefreqFromOldPreq 33 433a9d0a
+getformantamp 33 3a8f8260
+getformantq 33 3f869a36
+baseqFromOldPq 36 3f578f7e
+gainFromOldPgain 36 c1520000
+basefreqFromOldPreq 36 435b8810
+getformantamp 36 3ab26396
+getformantq 36 3f9c862c
+baseqFromOldPq 39 3f825637
+gainFromOldPgain 39 c13b8000
+basefreqFromOldPreq 39 438120cb
+getformantamp 39 3addbf08
+getformantq 39 3fb6041b
+baseqFromOldPq 42 3f9d4477
+gainFromOldPgain 42 c1250000
+basefreqFromOldPreq 42 4397e7e9
+getformantamp 42 3b09d218
+getformantq 42 3fd3a8e0
+baseqFromOldPq 45 3fbd7de5
+gainFromOldPgain 45 c10e8000
+basefreqFromOldPreq 45 43b2b39f
+getformantamp 45 3b2b5161
+getformantq 45 3ff62192
+baseqFromOldPq 48 3fe429ff
+gainFromOldPgain 48 c0f00000
+basefreqFromOldPreq 48 43d2395d
+getformantamp 48 3b54f4db
+getformantq 48 400f1bbd
+baseqFromOldPq 51 40095e9e
+gainFromOldPgain 51 c0c30000
+basefreqFromOldPreq 51 43f74e95
+getformantamp 51 3b845b8d
+getformantq 51 40266a55
+baseqFromOldPq 54 40258790
+gainFromOldPgain 54 c0960000
+basefreqFromOldPreq 54 44117731
+getformantamp 54 3ba486f2
+getformantq 54 404184aa
+baseqFromOldPq 57 4047bb98
+gainFromOldPgain 57 c0520000
+basefreqFromOldPreq 57 442b2012
+getformantamp 57 3bcc83e6
+getformantq 57 406108fd
+baseqFromOldPq 60 407179d0
+gainFromOldPgain 60 bff00000
+basefreqFromOldPreq 60 44494faf
+getformantamp 60 3bfe38ee
+getformantq 60 4082d7ac
+baseqFromOldPq 63 4092570c
+gainFromOldPgain 63 bef00000
+basefreqFromOldPreq 63 446cd26c
+getformantamp 63 3c1e0162
+getformantq 63 409826df
+baseqFromOldPq 66 40b1e9b2
+gainFromOldPgain 66 3f700000
+basefreqFromOldPreq 66 448b4c5f
+getformantamp 66 3c44688d
+getformantq 66 40b0ee83
+baseqFromOldPq 69 40d910c7
+gainFromOldPgain 69 40160000
+basefreqFromOldPreq 69 44a3dec1
+getformantamp 69 3c74252c
+getformantq 69 40cdbf4c
+baseqFromOldPq 72 4104f2d3
+gainFromOldPgain 72 40700000
+basefreqFromOldPreq 72 44c0c6bd
+getformantamp 72 3c97be00
+getformantq 72 40ef417d
+baseqFromOldPq 75 41239494
+gainFromOldPgain 75 40a50000
+basefreqFromOldPreq 75 44e2c810
+getformantamp 75 3cbc9f7e
+getformantq 75 410b1c60
+baseqFromOldPq 78 414a3e6c
+gainFromOldPgain 78 40d20000
+basefreqFromOldPreq 78 4505647d
+getformantamp 78 3cea77b7
+getformantq 78 4121c44e
+baseqFromOldPq 81 417b58d6
+gainFromOldPgain 81 40ff0000
+basefreqFromOldPreq 81 451cec2e
+getformantamp 81 3d11ba33
+getformantq 81 413c1cd1
+baseqFromOldPq 84 419d0d1c
+gainFromOldPgain 84 41160000
+basefreqFromOldPreq 84 45389a6e
+getformantamp 84 3d35256c
+getformantq 84 415abfc5
+baseqFromOldPq 87 41c568f3
+gainFromOldPgain 87 412c8000
+basefreqFromOldPreq 87 45592aad
+getformantamp 87 3d612c6c
+getformantq 87 417e600b
+baseqFromOldPq 90 41f9a873
+gainFromOldPgain 90 41430000
+basefreqFromOldPreq 90 457f7968
+getformantamp 90 3d8bf36d
+getformantq 90 4193e6d4
+baseqFromOldPq 93 421edf1c
+gainFromOldPgain 93 41598000
+basefreqFromOldPreq 93 45964502
+getformantamp 93 3dadf73c
+getformantq 93 41abfd46
+baseqFromOldPq 96 424b873c
+gainFromOldPgain 96 41700000
+basefreqFromOldPreq 96 45b0c6d4
+getformantamp 96 3dd83f7a
+getformantq 96 41c80001
+baseqFromOldPq 99 42834061
+gainFromOldPgain 99 41834000
+basefreqFromOldPreq 99 45cff5a5
+getformantamp 99 3e066743
+getformantq 99 41e89294
+baseqFromOldPq 102 42aa7516
+gainFromOldPgain 102 418e8000
+basefreqFromOldPreq 102 45f4a49a
+getformantamp 102 3e2711e7
+getformantq 102 42073999
+baseqFromOldPq 105 42def129
+gainFromOldPgain 105 4199c000
+basefreqFromOldPreq 105 460fe60d
+getformantamp 105 3e4fad18
+getformantq 105 421d3f81
+baseqFromOldPq 108 4312d7f0
+gainFromOldPgain 108 41a50000
+basefreqFromOldPreq 108 4629482c
+getformantamp 108 3e811368
+getformantq 108 4236dba1
+baseqFromOldPq 111 4342daa1
+gainFromOldPgain 111 41b04000
+basefreqFromOldPreq 111 4647248b
+getformantamp 111 3ea0728f
+getformantq 111 4254a380
+baseqFromOldPq 114 43823c8b
+gainFromOldPgain 114 41bb8000
+basefreqFromOldPreq 114 466a455b
+getformantamp 114 3ec771ad
+getformantq 114 42774500
+baseqFromOldPq 117 43af6503
+gainFromOldPgain 117 41c6c000
+basefreqFromOldPreq 117 4689cc3d
+getformantamp 117 3ef7eb2f
+getformantq 117 428fc532
+baseqFromOldPq 120 43edfcec
+gainFromOldPgain 120 41d20000
+basefreqFromOldPreq 120 46a21adc
+getformantamp 120 3f1a166b
+getformantq 120 42a72f62
+baseqFromOldPq 123 4422ae9a
+gainFromOldPgain 123 41dd4000
+basefreqFromOldPreq 123 46beb322
+getformantamp 123 3f3f89d2
+getformantq 123 42c269cc
+baseqFromOldPq 126 44601a26
+gainFromOldPgain 126 41e88000
+basefreqFromOldPreq 126 46e056af
+getformantamp 126 3f6e176d
+getformantq 126 42e21375
+getcenterfreq 0 0 42c80000
+getoctavesfreq 0 0 3e800000
+getformantfreq 0 0 0 42b7669c
+getformantfreq 0 0 18 42bbf602
+getformantfreq 0 0 36 42c0a26f
+getformantfreq 0 0 54 42c56c9c
+getformantfreq 0 0 72 42ca5546
+getformantfreq 0 0 90 42cf5d2f
+getformantfreq 0 0 108 42d4851e
+getformantfreq 0 0 126 42d9cdde
+getfreqx 0 0 bf000000 42a82de6
+getfreqx 0 0 00000000 42b7669c
+getfreqx 0 0 3e800000 42bf8549
+getfreqx 0 0 3f000000 42c80000
+getfreqx 0 0 3f800000 42da19ff
+getfreqx 0 0 3fc00000 42da19ff
+getfreqpos 0 0 41fa0000 c0c6cb11
+getfreqpos 0 0 42c80000 3effffdd
+getfreqpos 0 0 43dc0000 4110ccdb
+getfreqpos 0 0 447a0000 415c9a77
+getfreqpos 0 0 449a5000 41700dff
+getfreqpos 0 0 45fa0000 41ce4d3c
+getfreqpos 0 0 46ecd26c 4205e69d
+getfreqpos 0 0 46fa0000 4207269e
+getcenterfreq 0 40 42c80000
+getoctavesfreq 0 40 40599326
+getformantfreq 0 40 0 41f64332
+getformantfreq 0 40 18 422bf479
+getformantfreq 0 40 36 42702360
+getformantfreq 0 40 54 42a7adba
+getformantfreq 0 40 72 42ea2a89
+getformantfreq 0 40 90 43238235
+getformantfreq 0 40 108 436457bc
+getformantfreq 0 40 126 439f713d
+getfreqx 0 40 bf000000 41179cef
+getfreqx 0 40 00000000 41f64332
+getfreqx 0 40 3e800000 425dedd5
+getfreqx 0 40 3f000000 42c80000
+getfreqx 0 40 3f800000 43a26da6
+getfreqx 0 40 3fc00000 43a26da6
+getfreqpos 0 40 41fa0000 3bd176b3
+getfreqpos 0 40 42c80000 3f000001
+getfreqpos 0 40 43dc0000 3f907ae4
+getfreqpos 0 40 447a0000 3fbd1348
+getfreqpos 0 40 449a5000 3fc884c1
+getfreqpos 0 40 45fa0000 401703c9
+getfreqpos 0 40 46ecd26c 403b3209
+getfreqpos 0 40 46fa0000 403caa8c
+getcenterfreq 0 64 42c80000
+getoctavesfreq 0 64 40a94285
+getformantfreq 0 64 0 417fda5c
+getformantfreq 0 64 18 41d718e9
+getformantfreq 0 64 36 4234d56f
+getformantfreq 0 64 54 42980734
+getformantfreq 0 64 72 42ff9f44
+getformantfreq 0 64 90 4356e73d
+getformantfreq 0 64 108 43b4abad
+getformantfreq 0 64 126 4417e41a
+getfreqx 0 64 bf000000 4023a6df
+getfreqx 0 64 00000000 417fda5c
+getfreqx 0 64 3e800000 421ff43d
+getfreqx 0 64 3f000000 42c7ffff
+getfreqx 0 64 3f800000 441c56fd
+getfreqx 0 64 3fc00000 441c56fd
+getfreqpos 0 64 41fa0000 3e3b21e0
+getfreqpos 0 64 42c80000 3f000001
+getfreqpos 0 64 43dc0000 3f6773f5
+getfreqpos 0 64 447a0000 3f906391
+getfreqpos 0 64 449a5000 3f97be69
+getfreqpos 0 64 45fa0000 3fd8fcc4
+getfreqpos 0 64 46ecd26c 4003bf74
+getfreqpos 0 64 46fa0000 4004b173
+getcenterfreq 0 127 42c80000
+getoctavesfreq 0 127 41240000
+getformantfreq 0 127 0 4037669c
+getformantfreq 0 127 18 40fb030c
+getformantfreq 0 127 36 41abc624
+getformantfreq 0 127 54 426b1952
+getformantfreq 0 127 72 4320e25f
+getformantfreq 0 127 90 43dc31d7
+getformantfreq 0 127 108 4496af5a
+getformantfreq 0 127 126 454e3c3f
+getfreqx 0 127 bf000000 3da82de6
+getfreqx 0 127 00000000 4037669c
+getfreqx 0 127 3e800000 41876cf2
+getfreqx 0 127 3f000000 42c80000
+getfreqx 0 127 3f800000 455a19ff
+getfreqx 0 127 3fc00000 455a19ff
+getfreqpos 0 127 41fa0000 3eac2da3
+getfreqpos 0 127 42c80000 3f000000
+getfreqpos 0 127 43dc0000 3f3562ae
+getfreqpos 0 127 447a0000 3f52f799
+getfreqpos 0 127 449a5000 3f5a8ed4
+getfreqpos 0 127 45fa0000 3f8ef26f
+getfreqpos 0 127 46ecd26c 3fa6f26f
+getfreqpos 0 127 46fa0000 3fa7ec30
+getcenterfreq 32 0 439f8dc3
+getoctavesfreq 32 0 3e800000
+getformantfreq 32 0 0 43924fbb
+getformantfreq 32 0 18 4395f30b
+getformantfreq 32 0 36 4399ad84
+getformantfreq 32 0 54 439d7fb8
+getformantfreq 32 0 72 43a16a40
+getformantfreq 32 0 90 43a56db4
+getformantfreq 32 0 108 43a98ab4
+getformantfreq 32 0 126 43adc1e2
+getfreqx 32 0 bf000000 43862b0e
+getfreqx 32 0 00000000 43924fbb
+getfreqx 32 0 3e800000 4398ca09
+getfreqx 32 0 3f000000 439f8dc3
+getfreqx 32 0 3f800000 43adfe9e
+getfreqx 32 0 3fc00000 43adfe9e
+getfreqpos 32 0 41fa0000 c14e8909
+getfreqpos 32 0 42c80000 c0c64704
+getfreqpos 32 0 43dc0000 4016a567
+getfreqpos 32 0 447a0000 40e2eded
+getfreqpos 32 0 449a5000 4104ea7e
+getfreqpos 32 0 45fa0000 4198bb7b
+getfreqpos 32 0 46ecd26c 41d63b7a
+getfreqpos 32 0 46fa0000 41d8bb7b
+getcenterfreq 32 40 439f8dc3
+getoctavesfreq 32 40 40599326
+getformantfreq 32 40 0 42c475e5
+getformantfreq 32 40 18 43092e28
+getformantfreq 32 40 36 433f9322
+getformantfreq 32 40 54 4385c4ce
+getformantfreq 32 40 72 43bacf7a
+getformantfreq 32 40 90 4402712c
+getformantfreq 32 40 108 44362a29
+getformantfreq 32 40 126 447e656f
+getfreqx 32 40 bf000000 41f1e77f
+getfreqx 32 40 00000000 42c475e5
+getfreqx 32 40 3e800000 43310c4e
+getfreqx 32 40 3f000000 439f8dc3
+getfreqx 32 40 3f800000 4481948a
+getfreqx 32 40 3fc00000 4481948a
+getfreqpos 32 40 41fa0000 bef8d8f0
+getfreqpos 32 40 42c80000 3bf84db7
+getfreqpos 32 40 43dc0000 3f22e664
+getfreqpos 32 40 447a0000 3f7c172b
+getfreqpos 32 40 449a5000 3f897d0e
+getfreqpos 32 40 45fa0000 3feeffe0
+getfreqpos 32 40 46ecd26c 401bae2f
+getfreqpos 32 40 46fa0000 401d26b3
+getcenterfreq 32 64 439f8dc3
+getoctavesfreq 32 64 40a94285
+getformantfreq 32 64 0 424c1c8c
+getformantfreq 32 64 18 42ab9911
+getformantfreq 32 64 36 43104375
+getformantfreq 32 64 54 4372910d
+getformantfreq 32 64 72 43cbed67
+getformantfreq 32 64 90 442b7171
+getformantfreq 32 64 108 44902225
+getformantfreq 32 64 126 44f2590c
+getfreqx 32 64 bf000000 41028e6c
+getfreqx 32 64 00000000 424c1c8c
+getfreqx 32 64 3e800000 42ff3673
+getfreqx 32 64 3f000000 439f8dc3
+getfreqx 32 64 3f800000 44f9722e
+getfreqx 32 64 3fc00000 44f9722e
+getfreqpos 32 64 41fa0000 be08f493
+getfreqpos 32 64 42c80000 3e3be990
+getfreqpos 32 64 43dc0000 3f166e58
+getfreqpos 32 64 447a0000 3f4fc186
+getfreqpos 32 64 449a5000 3f5e7736
+getfreqpos 32 64 45fa0000 3fb079f6
+getfreqpos 32 64 46ecd26c 3fdefc1a
+getfreqpos 32 64 46fa0000 3fe0e019
+getcenterfreq 32 127 439f8dc3
+getoctavesfreq 32 127 41240000
+getformantfreq 32 127 0 41124fbb
+getformantfreq 32 127 18 41c83fdd
+getformantfreq 32 127 36 42890933
+getformantfreq 32 127 54 433b8df8
+getformantfreq 32 127 72 44005934
+getformantfreq 32 127 90 44afaa1a
+getformantfreq 32 127 108 45706c6d
+getformantfreq 32 127 126 46248732
+getfreqx 32 127 bf000000 3e862b0e
+getfreqx 32 127 00000000 41124fbb
+getfreqx 32 127 3e800000 4258139a
+getfreqx 32 127 3f000000 439f8dc3
+getfreqx 32 127 3f800000 462dfe9e
+getfreqx 32 127 3fc00000 462dfe9e
+getfreqpos 32 127 41fa0000 3e311d97
+getfreqpos 32 127 42c80000 3eac6129
+getfreqpos 32 127 43dc0000 3f0b9342
+getfreqpos 32 127 447a0000 3f29282e
+getfreqpos 32 127 449a5000 3f30bf69
+getfreqpos 32 127 45fa0000 3f741572
+getfreqpos 32 127 46ecd26c 3f920ab8
+getfreqpos 32 127 46fa0000 3f93047b
+getcenterfreq 64 0 447e92f0
+getoctavesfreq 64 0 3e800000
+getformantfreq 64 0 0 44697204
+getformantfreq 64 0 18 446f3ff6
+getformantfreq 64 0 36 447532dc
+getformantfreq 64 0 54 447b4b9e
+getformantfreq 64 0 72 4480c598
+getformantfreq 64 0 90 4483f944
+getformantfreq 64 0 108 44874151
+getformantfreq 64 0 126 448a9e41
+getfreqx 64 0 bf000000 44561202
+getfreqx 64 0 00000000 44697204
+getfreqx 64 0 3e800000 4473c7e7
+getfreqx 64 0 3f000000 447e92f0
+getfreqx 64 0 3f800000 448aceb4
+getfreqx 64 0 3fc00000 448aceb4
+getfreqpos 64 0 41fa0000 c19cd647
+getfreqpos 64 0 42c80000 c14e4706
+getfreqpos 64 0 43dc0000 c08af454
+getfreqpos 64 0 447a0000 3eca6e54
+getfreqpos 64 0 449a5000 3fce37d1
+getfreqpos 64 0 45fa0000 41465372
+getfreqpos 64 0 46ecd26c 41a0a9b8
+getfreqpos 64 0 46fa0000 41a329b9
+getcenterfreq 64 40 447e92f0
+getoctavesfreq 64 40 40599326
+getformantfreq 64 40 0 439cbae5
+getformantfreq 64 40 18 43dae055
+getformantfreq 64 40 36 4418d513
+getformantfreq 64 40 54 44556ede
+getformantfreq 64 40 72 44950812
+getformantfreq 64 40 90 44d0200d
+getformantfreq 64 40 108 45115346
+getformantfreq 64 40 126 454af308
+getfreqx 64 40 bf000000 42c0fbd1
+getfreqx 64 40 00000000 439cbae5
+getfreqx 64 40 3e800000 440d3e4f
+getfreqx 64 40 3f000000 447e92f0
+getfreqx 64 40 3f800000 454ec007
+getfreqx 64 40 3fc00000 454ec007
+getfreqpos 64 40 41fa0000 bf7a7bdf
+getfreqpos 64 40 42c80000 bef83d97
+getfreqpos 64 40 43dc0000 3e135bf3
+getfreqpos 64 40 447a0000 3efc0f87
+getfreqpos 64 40 449a5000 3f14eab6
+getfreqpos 64 40 45fa0000 3faff82c
+getfreqpos 64 40 46ecd26c 3ff854aa
+getfreqpos 64 40 46fa0000 3ffb45b3
+getcenterfreq 64 64 447e92f0
+getoctavesfreq 64 64 40a94285
+getformantfreq 64 64 0 4322d572
+getformantfreq 64 64 18 4388e53b
+getformantfreq 64 64 36 43e62d85
+getformantfreq 64 64 54 44418315
+getformantfreq 64 64 72 44a2afd5
+getformantfreq 64 64 90 4508c59f
+getformantfreq 64 64 108 4565f85e
+getformantfreq 64 64 126 45c15667
+getfreqx 64 64 bf000000 41d04eb9
+getfreqx 64 64 00000000 4322d572
+getfreqx 64 64 3e800000 43cb99c7
+getfreqx 64 64 3f000000 447e92ef
+getfreqx 64 64 3f800000 45c7000e
+getfreqx 64 64 3fc00000 45c7000e
+getfreqpos 64 64 41fa0000 bee68582
+getfreqpos 64 64 42c80000 be082ce2
+getfreqpos 64 64 43dc0000 3e8ad177
+getfreqpos 64 64 447a0000 3efd77d2
+getfreqpos 64 64 449a5000 3f0d7199
+getfreqpos 64 64 45fa0000 3f87f728
+getfreqpos 64 64 46ecd26c 3fb6794c
+getfreqpos 64 64 46fa0000 3fb85d4a
+getcenterfreq 64 127 447e92f0
+getoctavesfreq 64 127 41240000
+getformantfreq 64 127 0 41e97204
+getformantfreq 64 127 18 429fc0b4
+getformantfreq 64 127 36 435aa55c
+getformantfreq 64 127 54 4415a00a
+getformantfreq 64 127 72 44ccc8e4
+getformantfreq 64 127 90 458c23bd
+getformantfreq 64 127 108 463fcd68
+getformantfreq 64 127 126 47034160
+getfreqx 64 127 bf000000 3f561202
+getfreqx 64 127 00000000 41e97204
+getfreqx 64 127 3e800000 432c610e
+getfreqx 64 127 3f000000 447e92f0
+getfreqx 64 127 3f800000 470aceb4
+getfreqx 64 127 3fc00000 470aceb4
+getfreqpos 64 127 41fa0000 3c1dfeb2
+getfreqpos 64 127 42c80000 3e3184a5
+getfreqpos 64 127 43dc0000 3ec387ad
+getfreqpos 64 127 447a0000 3efeb185
+getfreqpos 64 127 449a5000 3f06effe
+getfreqpos 64 127 45fa0000 3f4a4608
+getfreqpos 64 127 46ecd26c 3f7a4606
+getfreqpos 64 127 46fa0000 3f7c398b
+getcenterfreq 100 0 456acabb
+getoctavesfreq 100 0 3e800000
+getformantfreq 100 0 0 45574e1e
+getformantfreq 100 0 18 455ca899
+getformantfreq 100 0 36 45622527
+getformantfreq 100 0 54 4567c4a2
+getformantfreq 100 0 72 456d87e8
+getformantfreq 100 0 90 45736fdc
+getformantfreq 100 0 108 45797d68
+getformantfreq 100 0 126 457fb17b
+getfreqx 100 0 bf000000 45456f89
+getfreqx 100 0 00000000 45574e1e
+getfreqx 100 0 3e800000 4560d667
+getfreqx 100 0 3f000000 456acabb
+getfreqx 100 0 3f800000 4580056d
+getfreqx 100 0 3fc00000 4580056d
+getfreqpos 100 0 41fa0000 c1d91a3f
+getfreqpos 100 0 42c80000 c1a3677c
+getfreqpos 100 0 43dc0000 c13e021c
+getfreqpos 100 0 447a0000 c0e468fe
+getfreqpos 100 0 449a5000 c0bd81ef
+getfreqpos 100 0 45fa0000 409b9702
+getfreqpos 100 0 46ecd26c 4148cb7e
+getfreqpos 100 0 46fa0000 414dcb81
+getcenterfreq 100 40 456acabb
+getoctavesfreq 100 40 40599326
+getformantfreq 100 40 0 44908d15
+getformantfreq 100 40 18 44c9de41
+getformantfreq 100 40 36 450cf4cd
+getformantfreq 100 40 54 4544d912
+getformantfreq 100 40 72 45897368
+getformantfreq 100 40 90 45bff3d8
+getformantfreq 100 40 108 46060856
+getformantfreq 100 40 126 463b2dc9
+getfreqx 100 40 bf000000 43b1fcd1
+getfreqx 100 40 00000000 44908d15
+getfreqx 100 40 3e800000 45024492
+getfreqx 100 40 3f000000 456acabb
+getfreqx 100 40 3f800000 463eaf2c
+getfreqx 100 40 3fc00000 463eaf2c
+getfreqpos 100 40 41fa0000 bfc42699
+getfreqpos 100 40 42c80000 bf84f810
+getfreqpos 100 40 43dc0000 bed1f4af
+getfreqpos 100 40 447a0000 bd7c990d
+getfreqpos 100 40 449a5000 3ce32c42
+getfreqpos 100 40 45fa0000 3f521f04
+getfreqpos 100 40 46ecd26c 3fb16c00
+getfreqpos 100 40 46fa0000 3fb45d08
+getcenterfreq 100 64 456acabb
+getoctavesfreq 100 64 40a94285
+getformantfreq 100 64 0 44162e37
+getformantfreq 100 64 18 447c83fa
+getformantfreq 100 64 36 44d44a9f
+getformantfreq 100 64 54 45327992
+getformantfreq 100 64 72 45960b86
+getformantfreq 100 64 90 45fc49ab
+getformantfreq 100 64 108 4654199a
+getformantfreq 100 64 126 46b2505d
+getfreqx 100 64 bf000000 42c01ee3
+getfreqx 100 64 00000000 44162e37
+getfreqx 100 64 3e800000 44bbc793
+getfreqx 100 64 3f000000 456acaba
+getfreqx 100 64 3f800000 46b7895f
+getfreqx 100 64 3fc00000 46b7895f
+getfreqpos 100 64 41fa0000 bf4e690f
+getfreqpos 100 64 42c80000 befa630d
+getfreqpos 100 64 43dc0000 bdadec95
+getfreqpos 100 64 447a0000 3e0e566c
+getfreqpos 100 64 449a5000 3e492d2d
+getfreqpos 100 64 45fa0000 3f34c802
+getfreqpos 100 64 46ecd26c 3f88e624
+getfreqpos 100 64 46fa0000 3f8aca23
+getcenterfreq 100 127 456acabb
+getoctavesfreq 100 127 41240000
+getformantfreq 100 127 0 42d74e1e
+getformantfreq 100 127 18 439356c3
+getformantfreq 100 127 36 4449a7de
+getformantfreq 100 127 54 4509ff91
+getformantfreq 100 127 72 45bcdf23
+getformantfreq 100 127 90 46813ff5
+getformantfreq 100 127 108 4730e5e8
+getformantfreq 100 127 126 47f21ca9
+getfreqx 100 127 bf000000 40456f89
+getfreqx 100 127 00000000 42d74e1e
+getfreqx 100 127 3e800000 441efbf0
+getfreqx 100 127 3f000000 456acabb
+getfreqx 100 127 3f800000 4800056d
+getfreqx 100 127 3fc00000 4800056d
+getfreqpos 100 127 41fa0000 be32457a
+getfreqpos 100 127 42c80000 bc2a0bf4
+getfreqpos 100 127 43dc0000 3e4ae9f5
+getfreqpos 100 127 447a0000 3ea09ed3
+getfreqpos 100 127 449a5000 3eafcd49
+getfreqpos 100 127 45fa0000 3f1b3cae
+getfreqpos 100 127 46ecd26c 3f4b3cad
+getfreqpos 100 127 46fa0000 3f4d3030
+getcenterfreq 127 0 461c4000
+getoctavesfreq 127 0 3e800000
+getformantfreq 127 0 0 460f482a
+getformantfreq 127 0 18 4612d832
+getformantfreq 127 0 36 46167ee7
+getformantfreq 127 0 54 461a3cda
+getformantfreq 127 0 72 461e129f
+getformantfreq 127 0 90 462200cc
+getformantfreq 127 0 108 462607ff
+getformantfreq 127 0 126 462a28d5
+getfreqx 127 0 bf000000 460363db
+getfreqx 127 0 00000000 460f482a
+getfreqx 127 0 3e800000 4615a021
+getfreqx 127 0 3f000000 461c4000
+getfreqx 127 0 3f800000 462a644f
+getfreqx 127 0 3fc00000 462a644f
+getfreqpos 127 0 41fa0000 c203269e
+getfreqpos 127 0 42c80000 c1d09a79
+getfreqpos 127 0 43dc0000 c18c340b
+getfreqpos 127 0 447a0000 c14c9a79
+getfreqpos 127 0 449a5000 c13926f2
+getfreqpos 127 0 45fa0000 bf49a798
+getfreqpos 127 0 46ecd26c 40dccb08
+getfreqpos 127 0 46fa0000 40e6cb0d
+getcenterfreq 127 40 461c4000
+getoctavesfreq 127 40 40599326
+getformantfreq 127 40 0 4540647f
+getformantfreq 127 40 18 458656fe
+getformantfreq 127 40 36 45bb9ba3
+getformantfreq 127 40 54 4602ffba
+getformantfreq 127 40 72 4636f13b
+getformantfreq 127 40 90 467f7b73
+getformantfreq 127 40 108 46b2648b
+getformantfreq 127 40 126 46f920ef
+getfreqx 127 40 bf000000 446ce536
+getfreqx 127 40 00000000 4540647f
+getfreqx 127 40 3e800000 45ad61cf
+getfreqx 127 40 3f000000 461c4000
+getfreqx 127 40 3f800000 46fdcb53
+getfreqx 127 40 3fc00000 46fdcb53
+getfreqpos 127 40 41fa0000 bff95518
+getfreqpos 127 40 42c80000 bfba268e
+getfreqpos 127 40 43dc0000 bf535753
+getfreqpos 127 40 447a0000 bef44d19
+getfreqpos 127 40 449a5000 bec68734
+getfreqpos 127 40 45fa0000 3ecf8410
+getfreqpos 127 40 46ecd26c 3f787b04
+getfreqpos 127 40 46fa0000 3f7e5d15
+getcenterfreq 127 64 461c4000
+getoctavesfreq 127 64 40a94285
+getformantfreq 127 64 0 44c7e298
+getformantfreq 127 64 18 45280b76
+getformantfreq 127 64 36 458d46bf
+getformantfreq 127 64 54 45ed8b42
+getformantfreq 127 64 72 4647b46d
+getformantfreq 127 64 90 46a7e4a8
+getformantfreq 127 64 108 470d2620
+getformantfreq 127 64 126 476d5469
+getfreqx 127 64 bf000000 437fb4bd
+getfreqx 127 64 00000000 44c7e298
+getfreqx 127 64 3e800000 4579ed9f
+getfreqx 127 64 3f000000 461c4000
+getfreqx 127 64 3f800000 477447eb
+getfreqx 127 64 3fc00000 477447eb
+getfreqpos 127 64 41fa0000 bf8962e6
+getfreqpos 127 64 42c80000 bf418e43
+getfreqpos 127 64 43dc0000 beb4349e
+getfreqpos 127 64 447a0000 be031c85
+getfreqpos 127 64 449a5000 bd908b89
+getfreqpos 127 64 45fa0000 3ee0d68a
+getfreqpos 127 64 46ecd26c 3f4d6f8c
+getfreqpos 127 64 46fa0000 3f51378a
+getcenterfreq 127 127 461c4000
+getoctavesfreq 127 127 41240000
+getformantfreq 127 127 0 438f482a
+getformantfreq 127 127 18 44441a62
+getformantfreq 127 127 36 450632cc
+getformantfreq 127 127 54 45b7abc8
+getformantfreq 127 127 72 467b61b5
+getformantfreq 127 127 90 472c06f0
+getformantfreq 127 127 108 47eb71fd
+getformantfreq 127 127 126 48a11f11
+getfreqx 127 127 bf000000 410363db
+getfreqx 127 127 00000000 438f482a
+getfreqx 127 127 3e800000 44d39a39
+getfreqx 127 127 3f000000 461c4000
+getfreqx 127 127 3f800000 48aa644f
+getfreqx 127 127 3fc00000 48aa644f
+getfreqpos 127 127 41fa0000 be9fb0c2
+getfreqpos 127 127 42c80000 be17bccb
+getfreqpos 127 127 43dc0000 3d7737a7
+getfreqpos 127 127 447a0000 3e34219a
+getfreqpos 127 127 449a5000 3e527e86
+getfreqpos 127 127 45fa0000 3eefeb56
+getfreqpos 127 127 46ecd26c 3f27f5aa
+getfreqpos 127 127 46fa0000 3f29e92e
+getfreqtracking c2c80000 41dc0000 40800000
+getfreqtracking c2c80000 42dc0000 40000000
+getfreqtracking c2c80000 4382cccd 3f40093f
+getfreqtracking c2c80000 43dc0000 33b8aa3b
+getfreqtracking c2c80000 44dc0000 bfffffff
+getfreqtracking c2c80000 4582d000 c04ffff2
+getfreqtracking c2160000 41dc0000 3fc00000
+getfreqtracking c2160000 42dc0000 3f400000
+getfreqtracking c2160000 4382cccd 3e9006ef
+getfreqtracking c2160000 43dc0000 330a7fac
+getfreqtracking c2160000 44dc0000 bf3fffff
+getfreqtracking c2160000 4582d000 bf9bfff6
+getfreqtracking 00000000 41dc0000 80000000
+getfreqtracking 00000000 42dc0000 80000000
+getfreqtracking 00000000 4382cccd 80000000
+getfreqtracking 00000000 43dc0000 80000000
+getfreqtracking 00000000 44dc0000 00000000
+getfreqtracking 00000000 4582d000 00000000
+getfreqtracking 42480000 41dc0000 c0000000
+getfreqtracking 42480000 42dc0000 bf800000
+getfreqtracking 42480000 4382cccd bec0093f
+getfreqtracking 42480000 43dc0000 b338aa3b
+getfreqtracking 42480000 44dc0000 3f7fffff
+getfreqtracking 42480000 4582d000 3fcffff2
+getfreqtracking 42c80000 41dc0000 c0800000
+getfreqtracking 42c80000 42dc0000 c0000000
+getfreqtracking 42c80000 4382cccd bf40093f
+getfreqtracking 42c80000 43dc0000 b3b8aa3b
+getfreqtracking 42c80000 44dc0000 3fffffff
+getfreqtracking 42c80000 4582d000 404ffff2

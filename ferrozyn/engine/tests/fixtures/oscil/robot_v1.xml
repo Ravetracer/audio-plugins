@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE ZynAddSubFX-data>
+<ZynAddSubFX-data version-major="3" version-minor="0" version-revision="6" ZynAddSubFX-author="Nasca Octavian Paul">
+<OSCIL>
+<par name="harmonic_mag_type" value="1" />
+<par name="base_function" value="127" />
+<par name="base_function_par" value="95" />
+<par name="base_function_modulation" value="0" />
+<par name="base_function_modulation_par1" value="64" />
+<par name="base_function_modulation_par2" value="64" />
+<par name="base_function_modulation_par3" value="32" />
+<par name="modulation" value="0" />
+<par name="modulation_par1" value="39" />
+<par name="modulation_par2" value="44" />
+<par name="modulation_par3" value="67" />
+<par name="wave_shaping" value="64" />
+<par name="wave_shaping_function" value="0" />
+<par name="filter_type" value="0" />
+<par name="filter_par1" value="64" />
+<par name="filter_par2" value="64" />
+<par name="filter_before_wave_shaping" value="0" />
+<par name="spectrum_adjust_type" value="0" />
+<par name="spectrum_adjust_par" value="115" />
+<par name="rand" value="64" />
+<par name="amp_rand_type" value="1" />
+<par name="amp_rand_power" value="2" />
+<par name="harmonic_shift" value="0" />
+<par_bool name="harmonic_shift_first" value="no" />
+<par name="adaptive_harmonics" value="0" />
+<par name="adaptive_harmonics_base_frequency" value="128" />
+<par name="adaptive_harmonics_power" value="100" />
+<HARMONICS>
+<HARMONIC id="1">
+<par name="mag" value="127" />
+<par name="phase" value="127" />
+</HARMONIC>
+</HARMONICS>
+<BASE_FUNCTION>
+<BF_HARMONIC id="1">
+<par_real name="cos" value="-3.9886e-14" />
+<par_real name="sin" value="1" />
+</BF_HARMONIC>
+</BASE_FUNCTION>
+</OSCIL>
+</ZynAddSubFX-data>

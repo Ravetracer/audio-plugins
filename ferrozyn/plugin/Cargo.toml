@@ -1,0 +1,24 @@
+[package]
+name = "ferrozyn"
+description = "Ferrozyn: ZynAddSubFX as a CLAP plugin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["clap", "vst3"]
+clap = ["lx-aura/clap"]
+vst3 = ["lx-aura/vst3"]
+
+[dependencies]
+ferrozyn-engine = { workspace = true }
+lx-aura = { version = "=0.16.1", default-features = false }
+flate2 = "1"
+rlsf = "0.2"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

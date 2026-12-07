@@ -1,0 +1,284 @@
+# PADsynth reference cases; see tools/reference/dump_pad.cpp for the ops.
+# The same script drives engine/tests/pad_note.rs.
+
+# --- harmonic profile, harmonic positions, bandwidth -------------------
+case prof_default 44100 256 1024
+profile
+nhr
+bw 0
+bw 1
+bw 137
+bw 500
+bw 1000
+end
+
+case prof_gauss_mod 44100 256 1024
+set base_par1 30
+set freqmult 40
+set mod_par1 90
+set mod_freq 70
+set width 60
+set amp_type 1
+set amp_mode 0
+set amp_par1 100
+set amp_par2 30
+profile
+set hrpos_type 1
+set hrpos_par1 200
+set hrpos_par2 120
+nhr
+end
+
+case prof_square_half 48000 128 512
+set base_type 1
+set base_par1 100
+set onehalf 1
+set mod_par1 40
+set mod_freq 0
+set amp_type 2
+set amp_mode 1
+set amp_par1 64
+set amp_par2 100
+profile
+set hrpos_type 2
+set hrpos_par1 90
+set hrpos_par2 200
+set hrpos_par3 100
+nhr
+end
+
+case prof_doubleexp 44100 256 1024
+set base_type 2
+set base_par1 10
+set onehalf 2
+set width 10
+set amp_type 3
+set amp_mode 2
+set amp_par1 20
+set amp_par2 10
+profile
+set amp_mode 3
+profile
+set amp_type 4
+set amp_mode 1
+profile
+set autoscale 0
+profile
+set hrpos_type 3
+set hrpos_par1 30
+set hrpos_par2 250
+nhr
+end
+
+case prof_narrow 44100 256 2048
+set base_par1 127
+set width 127
+set freqmult 127
+set mod_par1 127
+set mod_freq 127
+set amp_type 3
+set amp_mode 0
+set amp_par1 127
+set amp_par2 127
+profile
+set hrpos_type 4
+set hrpos_par1 180
+set hrpos_par2 60
+nhr
+set hrpos_type 5
+set hrpos_par1 100
+set hrpos_par2 230
+set hrpos_par3 40
+nhr
+set hrpos_type 6
+set hrpos_par1 140
+set hrpos_par2 90
+nhr
+set hrpos_type 7
+set hrpos_par1 77
+nhr
+set hrpos_type 9
+nhr
+end
+
+# --- spectra and sample tables (small sizes) --------------------------
+case gen_bw_default 44100 256 1024
+set q_samplesize 0
+set q_oct 1
+set q_smpoct 1
+spectrum 777 130.812
+gen 4242 256
+end
+
+case gen_bw_wide 48000 128 512
+set q_samplesize 0
+set q_oct 0
+set q_smpoct 2
+set Pbandwidth 1000
+set Pbwscale 5
+set osc_basefunc 1
+set res_enabled 1
+spectrum 9 98.0
+gen 17 256
+end
+
+case gen_bw_narrow 44100 256 1024
+set q_samplesize 1
+set q_basenote 7
+set q_oct 0
+set q_smpoct 0
+set Pbandwidth 20
+set Pbwscale 7
+set hrpos_type 4
+set hrpos_par1 180
+set hrpos_par2 60
+set osc_basefunc 2
+spectrum 31337 200.0
+gen 31337 512
+end
+
+case gen_discrete 44100 256 1024
+set Pmode 1
+set q_samplesize 0
+set q_oct 2
+set q_smpoct 1
+set osc_basefunc 1
+set hrpos_type 6
+set hrpos_par1 140
+set hrpos_par2 90
+spectrum 5 65.406
+gen 5 256
+end
+
+case gen_continuous 96000 64 2048
+set Pmode 2
+set q_samplesize 0
+set q_oct 0
+set q_smpoct 5
+set osc_basefunc 3
+set res_enabled 1
+spectrum 1000 440.0
+gen 1000 256
+end
+
+# --- PADnote on deterministic tables ----------------------------------
+case note_linear 44100 256 1024
+set filter_type 0
+synth 4 12 110.0
+note 99 0.8 7.7813597 0 1 6 3
+note 100 0.3 9.2 0 0 6 -1
+end
+
+case note_cubic_mono 48000 128 512
+set filter_type 0
+synth 6 13 55.0
+set PStereo 0
+set PPanning 0
+set amp_R_dt 0.01
+note 7 1.0 8.031359 1 1 8 4
+note 8 0.6 6.5 1 0 8 2
+end
+
+case note_punch 44100 256 1024
+set filter_type 0
+synth 3 12 220.0
+set PPunchStrength 100
+set PPunchTime 40
+set PPunchStretch 90
+set PPunchVelocitySensing 50
+set Fadein_adjustment 60
+set PDetune 9000
+set PCoarseDetune 1027
+set PDetuneType 2
+note 1 0.9 8.5 0 1 10 5
+# a punch that lasts about 60 ms, over many blocks
+set PPunchTime 110
+set PPunchStretch 20
+note 2 0.6 6.9 1 1 7 -1
+end
+
+case note_fixed 96000 64 2048
+set filter_type 0
+synth 4 12 300.0
+set Pfixedfreq 1
+set PfixedfreqET 0
+note 3 0.7 7.0 0 1 6 -1
+set PfixedfreqET 40
+note 4 0.7 7.0 1 1 6 -1
+set PfixedfreqET 90
+note 5 0.7 9.0 0 1 6 -1
+end
+
+case note_legato 44100 128 1024
+synth 6 12 70.0
+set filter_type 0
+set PPanning 0
+set PPunchStrength 70
+note 31 0.7 7.5 0 1 10 8 4 8.25 0
+note 32 0.5 8.0 1 0 7 -1 3 7.1 1
+end
+
+case note_ctl_release 44100 128 1024
+synth 5 12 80.0
+set PBendAdjust 70
+set POffsetHz 100
+set PVolume 120
+set PAmpVelocityScaleFunction 100
+set PFilterVelocityScale 80
+set amp_R_dt 0.05
+set freqlfo_intensity 90
+ctl pitchwheel 12000
+ctl modwheel 100
+ctl filtercutoff 90
+note 11 0.75 8.2 0 1 12 2
+end
+
+# --- bank instruments, kit item 0 -------------------------------------
+case bank_choir_pad1 44100 256 1024
+xiz Choir and Voice/0005-Choir Pad1.xiz
+gen 12345 8192
+note 54321 0.8 7.7813597 0 1 8 5
+end
+
+case bank_bizzarro 48000 128 1024
+xiz net-wisdom/0015-bizzarro.xiz
+gen 2024 8192
+note 77 0.9 8.2 1 1 10 6
+set filter_type 0
+note 78 0.9 8.2 1 1 10 6
+end
+
+case bank_detuned_harmonic 44100 256 1024
+xiz Synth/0067-Detuned Harmonic.xiz
+gen 3 8192
+note 4 0.7 8.6 0 1 6 4
+end
+
+case bank_noise2 44100 256 1024
+xiz Noises/0004-Noise2.xiz
+gen 66 8192
+note 67 1.0 8.0 0 1 6 3
+end
+
+case bank_ghost_bells 48000 128 512
+xiz net-wisdom/0022-Ghost Bells.xiz
+gen 8 1024
+note 9 0.6 9.1 1 0 10 5
+end
+
+case bank_space_choir2 44100 256 1024
+xiz Fantasy/0012-Space Choir2.xiz
+gen 13 8192
+note 14 0.8 7.3 0 1 6 4
+# the same with a one-pole filter, which the port reproduces bit for bit:
+# what remains is the tables' FFT error
+set filter_type 0
+note 15 0.8 7.3 0 1 6 4
+end
+
+case bank_donk_donk 44100 256 1024
+xiz olivers-100/0094-Donk Donk Chord.xiz
+profile
+gen 21 8192
+note 22 0.85 8.4 0 1 8 4
+end

@@ -1,0 +1,1400 @@
+
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE ZynAddSubFX-data>
+<ZynAddSubFX-data version-major="3" version-minor="0"
+version-revision="7" ZynAddSubFX-author="Nasca Octavian Paul">
+<INFORMATION />
+<BASE_PARAMETERS>
+<par name="max_midi_parts" value="16" />
+<par name="max_kit_items_per_instrument" value="16" />
+<par name="max_system_effects" value="4" />
+<par name="max_insertion_effects" value="8" />
+<par name="max_instrument_effects" value="3" />
+<par name="max_addsynth_voices" value="8" />
+</BASE_PARAMETERS>
+<MICROTONAL id="0">
+<string name="name">12tET</string>
+<string name="comment">Equal Temperament 12 notes per octave</string>
+<par_bool name="invert_up_down" value="no" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="no" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="440" exact_value="0x43DC0000" />
+</MICROTONAL>
+<MICROTONAL id="1">
+<string name="name">12tET</string>
+<string name="comment">Equal Temperament 12 notes per octave</string>
+<par_bool name="invert_up_down" value="no" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="no" />
+<par name="global_fine_detune" value="90" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="432" exact_value="0x43D80000" />
+</MICROTONAL>
+<MICROTONAL id="2">
+<string name="name">12tET</string>
+<string name="comment">Equal Temperament 12 notes per octave</string>
+<par_bool name="invert_up_down" value="yes" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="no" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="440" exact_value="0x43DC0000" />
+</MICROTONAL>
+<MICROTONAL id="3">
+<string name="name">12tET</string>
+<string name="comment">Equal Temperament 12 notes per octave</string>
+<par_bool name="invert_up_down" value="yes" />
+<par name="invert_up_down_center" value="20" />
+<par_bool name="enabled" value="no" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="440" exact_value="0x43DC0000" />
+</MICROTONAL>
+<MICROTONAL id="4">
+<string name="name">12tET</string>
+<string name="comment">Equal Temperament 12 notes per octave</string>
+<par_bool name="invert_up_down" value="no" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="no" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="57" />
+<par_real name="a_freq" value="220" exact_value="0x435C0000" />
+</MICROTONAL>
+<MICROTONAL id="5">
+<string name="name">12tET</string>
+<string name="comment">Equal Temperament 12 notes per octave</string>
+<par_bool name="invert_up_down" value="no" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="yes" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="440" exact_value="0x43DC0000" />
+<SCALE>
+<par name="scale_shift" value="64" />
+<par name="first_key" value="0" />
+<par name="last_key" value="127" />
+<par name="middle_note" value="60" />
+<OCTAVE>
+<par name="octave_size" value="7" />
+<DEGREE id="0">
+<par name="numerator" value="9" />
+<par name="denominator" value="8" />
+</DEGREE>
+<DEGREE id="1">
+<par name="numerator" value="5" />
+<par name="denominator" value="4" />
+</DEGREE>
+<DEGREE id="2">
+<par name="numerator" value="4" />
+<par name="denominator" value="3" />
+</DEGREE>
+<DEGREE id="3">
+<par name="numerator" value="3" />
+<par name="denominator" value="2" />
+</DEGREE>
+<DEGREE id="4">
+<par name="numerator" value="5" />
+<par name="denominator" value="3" />
+</DEGREE>
+<DEGREE id="5">
+<par name="numerator" value="15" />
+<par name="denominator" value="8" />
+</DEGREE>
+<DEGREE id="6">
+<par name="numerator" value="2" />
+<par name="denominator" value="1" />
+</DEGREE>
+</OCTAVE>
+<KEYBOARD_MAPPING>
+<par name="map_size" value="12" />
+<par name="mapping_enabled" value="0" />
+<KEYMAP id="0">
+<par name="degree" value="0" />
+</KEYMAP>
+<KEYMAP id="1">
+<par name="degree" value="1" />
+</KEYMAP>
+<KEYMAP id="2">
+<par name="degree" value="2" />
+</KEYMAP>
+<KEYMAP id="3">
+<par name="degree" value="3" />
+</KEYMAP>
+<KEYMAP id="4">
+<par name="degree" value="4" />
+</KEYMAP>
+<KEYMAP id="5">
+<par name="degree" value="5" />
+</KEYMAP>
+<KEYMAP id="6">
+<par name="degree" value="6" />
+</KEYMAP>
+<KEYMAP id="7">
+<par name="degree" value="7" />
+</KEYMAP>
+<KEYMAP id="8">
+<par name="degree" value="8" />
+</KEYMAP>
+<KEYMAP id="9">
+<par name="degree" value="9" />
+</KEYMAP>
+<KEYMAP id="10">
+<par name="degree" value="10" />
+</KEYMAP>
+<KEYMAP id="11">
+<par name="degree" value="11" />
+</KEYMAP>
+</KEYBOARD_MAPPING>
+</SCALE>
+</MICROTONAL>
+<MICROTONAL id="6">
+<string name="name">12tET</string>
+<string name="comment">Equal Temperament 12 notes per octave</string>
+<par_bool name="invert_up_down" value="no" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="yes" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="440" exact_value="0x43DC0000" />
+<SCALE>
+<par name="scale_shift" value="66" />
+<par name="first_key" value="0" />
+<par name="last_key" value="127" />
+<par name="middle_note" value="60" />
+<OCTAVE>
+<par name="octave_size" value="7" />
+<DEGREE id="0">
+<par name="numerator" value="9" />
+<par name="denominator" value="8" />
+</DEGREE>
+<DEGREE id="1">
+<par name="numerator" value="5" />
+<par name="denominator" value="4" />
+</DEGREE>
+<DEGREE id="2">
+<par name="numerator" value="4" />
+<par name="denominator" value="3" />
+</DEGREE>
+<DEGREE id="3">
+<par name="numerator" value="3" />
+<par name="denominator" value="2" />
+</DEGREE>
+<DEGREE id="4">
+<par name="numerator" value="5" />
+<par name="denominator" value="3" />
+</DEGREE>
+<DEGREE id="5">
+<par name="numerator" value="15" />
+<par name="denominator" value="8" />
+</DEGREE>
+<DEGREE id="6">
+<par name="numerator" value="2" />
+<par name="denominator" value="1" />
+</DEGREE>
+</OCTAVE>
+<KEYBOARD_MAPPING>
+<par name="map_size" value="12" />
+<par name="mapping_enabled" value="0" />
+<KEYMAP id="0">
+<par name="degree" value="0" />
+</KEYMAP>
+<KEYMAP id="1">
+<par name="degree" value="1" />
+</KEYMAP>
+<KEYMAP id="2">
+<par name="degree" value="2" />
+</KEYMAP>
+<KEYMAP id="3">
+<par name="degree" value="3" />
+</KEYMAP>
+<KEYMAP id="4">
+<par name="degree" value="4" />
+</KEYMAP>
+<KEYMAP id="5">
+<par name="degree" value="5" />
+</KEYMAP>
+<KEYMAP id="6">
+<par name="degree" value="6" />
+</KEYMAP>
+<KEYMAP id="7">
+<par name="degree" value="7" />
+</KEYMAP>
+<KEYMAP id="8">
+<par name="degree" value="8" />
+</KEYMAP>
+<KEYMAP id="9">
+<par name="degree" value="9" />
+</KEYMAP>
+<KEYMAP id="10">
+<par name="degree" value="10" />
+</KEYMAP>
+<KEYMAP id="11">
+<par name="degree" value="11" />
+</KEYMAP>
+</KEYBOARD_MAPPING>
+</SCALE>
+</MICROTONAL>
+<MICROTONAL id="7">
+<string name="name">12tET</string>
+<string name="comment">Equal Temperament 12 notes per octave</string>
+<par_bool name="invert_up_down" value="yes" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="yes" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="440" exact_value="0x43DC0000" />
+<SCALE>
+<par name="scale_shift" value="60" />
+<par name="first_key" value="0" />
+<par name="last_key" value="127" />
+<par name="middle_note" value="60" />
+<OCTAVE>
+<par name="octave_size" value="7" />
+<DEGREE id="0">
+<par name="numerator" value="9" />
+<par name="denominator" value="8" />
+</DEGREE>
+<DEGREE id="1">
+<par name="numerator" value="5" />
+<par name="denominator" value="4" />
+</DEGREE>
+<DEGREE id="2">
+<par name="numerator" value="4" />
+<par name="denominator" value="3" />
+</DEGREE>
+<DEGREE id="3">
+<par name="numerator" value="3" />
+<par name="denominator" value="2" />
+</DEGREE>
+<DEGREE id="4">
+<par name="numerator" value="5" />
+<par name="denominator" value="3" />
+</DEGREE>
+<DEGREE id="5">
+<par name="numerator" value="15" />
+<par name="denominator" value="8" />
+</DEGREE>
+<DEGREE id="6">
+<par name="numerator" value="2" />
+<par name="denominator" value="1" />
+</DEGREE>
+</OCTAVE>
+<KEYBOARD_MAPPING>
+<par name="map_size" value="12" />
+<par name="mapping_enabled" value="0" />
+<KEYMAP id="0">
+<par name="degree" value="0" />
+</KEYMAP>
+<KEYMAP id="1">
+<par name="degree" value="1" />
+</KEYMAP>
+<KEYMAP id="2">
+<par name="degree" value="2" />
+</KEYMAP>
+<KEYMAP id="3">
+<par name="degree" value="3" />
+</KEYMAP>
+<KEYMAP id="4">
+<par name="degree" value="4" />
+</KEYMAP>
+<KEYMAP id="5">
+<par name="degree" value="5" />
+</KEYMAP>
+<KEYMAP id="6">
+<par name="degree" value="6" />
+</KEYMAP>
+<KEYMAP id="7">
+<par name="degree" value="7" />
+</KEYMAP>
+<KEYMAP id="8">
+<par name="degree" value="8" />
+</KEYMAP>
+<KEYMAP id="9">
+<par name="degree" value="9" />
+</KEYMAP>
+<KEYMAP id="10">
+<par name="degree" value="10" />
+</KEYMAP>
+<KEYMAP id="11">
+<par name="degree" value="11" />
+</KEYMAP>
+</KEYBOARD_MAPPING>
+</SCALE>
+</MICROTONAL>
+<MICROTONAL id="8">
+<string name="name">Test scale </string>
+<string name="comment">Test scale </string>
+<par_bool name="invert_up_down" value="no" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="yes" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="440" exact_value="0x43DC0000" />
+<SCALE>
+<par name="scale_shift" value="64" />
+<par name="first_key" value="0" />
+<par name="last_key" value="127" />
+<par name="middle_note" value="60" />
+<OCTAVE>
+<par name="octave_size" value="12" />
+<DEGREE id="0">
+<par_real name="cents" value="1.05946" exact_value="0x3F879C7D" />
+</DEGREE>
+<DEGREE id="1">
+<par name="numerator" value="9" />
+<par name="denominator" value="8" />
+</DEGREE>
+<DEGREE id="2">
+<par_real name="cents" value="1.18921" exact_value="0x3F9837F0" />
+</DEGREE>
+<DEGREE id="3">
+<par name="numerator" value="5" />
+<par name="denominator" value="4" />
+</DEGREE>
+<DEGREE id="4">
+<par name="numerator" value="4" />
+<par name="denominator" value="3" />
+</DEGREE>
+<DEGREE id="5">
+<par_real name="cents" value="1.40623" exact_value="0x3FB3FF5F" />
+</DEGREE>
+<DEGREE id="6">
+<par name="numerator" value="3" />
+<par name="denominator" value="2" />
+</DEGREE>
+<DEGREE id="7">
+<par name="numerator" value="25" />
+<par name="denominator" value="16" />
+</DEGREE>
+<DEGREE id="8">
+<par_real name="cents" value="1.6" exact_value="0x3FCCCCCB" />
+</DEGREE>
+<DEGREE id="9">
+<par name="numerator" value="5" />
+<par name="denominator" value="3" />
+</DEGREE>
+<DEGREE id="10">
+<par_real name="cents" value="1.875" exact_value="0x3FF0000C" />
+</DEGREE>
+<DEGREE id="11">
+<par name="numerator" value="2" />
+<par name="denominator" value="1" />
+</DEGREE>
+</OCTAVE>
+<KEYBOARD_MAPPING>
+<par name="map_size" value="12" />
+<par name="mapping_enabled" value="0" />
+<KEYMAP id="0">
+<par name="degree" value="0" />
+</KEYMAP>
+<KEYMAP id="1">
+<par name="degree" value="1" />
+</KEYMAP>
+<KEYMAP id="2">
+<par name="degree" value="2" />
+</KEYMAP>
+<KEYMAP id="3">
+<par name="degree" value="3" />
+</KEYMAP>
+<KEYMAP id="4">
+<par name="degree" value="4" />
+</KEYMAP>
+<KEYMAP id="5">
+<par name="degree" value="5" />
+</KEYMAP>
+<KEYMAP id="6">
+<par name="degree" value="6" />
+</KEYMAP>
+<KEYMAP id="7">
+<par name="degree" value="7" />
+</KEYMAP>
+<KEYMAP id="8">
+<par name="degree" value="8" />
+</KEYMAP>
+<KEYMAP id="9">
+<par name="degree" value="9" />
+</KEYMAP>
+<KEYMAP id="10">
+<par name="degree" value="10" />
+</KEYMAP>
+<KEYMAP id="11">
+<par name="degree" value="11" />
+</KEYMAP>
+</KEYBOARD_MAPPING>
+</SCALE>
+</MICROTONAL>
+<MICROTONAL id="9">
+<string name="name">Test scale </string>
+<string name="comment">Test scale </string>
+<par_bool name="invert_up_down" value="no" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="yes" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="440" exact_value="0x43DC0000" />
+<SCALE>
+<par name="scale_shift" value="64" />
+<par name="first_key" value="0" />
+<par name="last_key" value="127" />
+<par name="middle_note" value="60" />
+<OCTAVE>
+<par name="octave_size" value="12" />
+<DEGREE id="0">
+<par_real name="cents" value="1.05946" exact_value="0x3F879C7D" />
+</DEGREE>
+<DEGREE id="1">
+<par name="numerator" value="9" />
+<par name="denominator" value="8" />
+</DEGREE>
+<DEGREE id="2">
+<par_real name="cents" value="1.18921" exact_value="0x3F9837F0" />
+</DEGREE>
+<DEGREE id="3">
+<par name="numerator" value="5" />
+<par name="denominator" value="4" />
+</DEGREE>
+<DEGREE id="4">
+<par name="numerator" value="4" />
+<par name="denominator" value="3" />
+</DEGREE>
+<DEGREE id="5">
+<par_real name="cents" value="1.40623" exact_value="0x3FB3FF5F" />
+</DEGREE>
+<DEGREE id="6">
+<par name="numerator" value="3" />
+<par name="denominator" value="2" />
+</DEGREE>
+<DEGREE id="7">
+<par name="numerator" value="25" />
+<par name="denominator" value="16" />
+</DEGREE>
+<DEGREE id="8">
+<par_real name="cents" value="1.6" exact_value="0x3FCCCCCB" />
+</DEGREE>
+<DEGREE id="9">
+<par name="numerator" value="5" />
+<par name="denominator" value="3" />
+</DEGREE>
+<DEGREE id="10">
+<par_real name="cents" value="1.875" exact_value="0x3FF0000C" />
+</DEGREE>
+<DEGREE id="11">
+<par name="numerator" value="2" />
+<par name="denominator" value="1" />
+</DEGREE>
+</OCTAVE>
+<KEYBOARD_MAPPING>
+<par name="map_size" value="12" />
+<par name="mapping_enabled" value="1" />
+<KEYMAP id="0">
+<par name="degree" value="0" />
+</KEYMAP>
+<KEYMAP id="1">
+<par name="degree" value="-1" />
+</KEYMAP>
+<KEYMAP id="2">
+<par name="degree" value="2" />
+</KEYMAP>
+<KEYMAP id="3">
+<par name="degree" value="3" />
+</KEYMAP>
+<KEYMAP id="4">
+<par name="degree" value="4" />
+</KEYMAP>
+<KEYMAP id="5">
+<par name="degree" value="-1" />
+</KEYMAP>
+<KEYMAP id="6">
+<par name="degree" value="6" />
+</KEYMAP>
+<KEYMAP id="7">
+<par name="degree" value="7" />
+</KEYMAP>
+<KEYMAP id="8">
+<par name="degree" value="8" />
+</KEYMAP>
+<KEYMAP id="9">
+<par name="degree" value="9" />
+</KEYMAP>
+<KEYMAP id="10">
+<par name="degree" value="10" />
+</KEYMAP>
+<KEYMAP id="11">
+<par name="degree" value="11" />
+</KEYMAP>
+</KEYBOARD_MAPPING>
+</SCALE>
+</MICROTONAL>
+<MICROTONAL id="10">
+<string name="name">Test scale </string>
+<string name="comment">Test scale </string>
+<par_bool name="invert_up_down" value="yes" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="yes" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="440" exact_value="0x43DC0000" />
+<SCALE>
+<par name="scale_shift" value="64" />
+<par name="first_key" value="0" />
+<par name="last_key" value="127" />
+<par name="middle_note" value="60" />
+<OCTAVE>
+<par name="octave_size" value="12" />
+<DEGREE id="0">
+<par_real name="cents" value="1.05946" exact_value="0x3F879C7D" />
+</DEGREE>
+<DEGREE id="1">
+<par name="numerator" value="9" />
+<par name="denominator" value="8" />
+</DEGREE>
+<DEGREE id="2">
+<par_real name="cents" value="1.18921" exact_value="0x3F9837F0" />
+</DEGREE>
+<DEGREE id="3">
+<par name="numerator" value="5" />
+<par name="denominator" value="4" />
+</DEGREE>
+<DEGREE id="4">
+<par name="numerator" value="4" />
+<par name="denominator" value="3" />
+</DEGREE>
+<DEGREE id="5">
+<par_real name="cents" value="1.40623" exact_value="0x3FB3FF5F" />
+</DEGREE>
+<DEGREE id="6">
+<par name="numerator" value="3" />
+<par name="denominator" value="2" />
+</DEGREE>
+<DEGREE id="7">
+<par name="numerator" value="25" />
+<par name="denominator" value="16" />
+</DEGREE>
+<DEGREE id="8">
+<par_real name="cents" value="1.6" exact_value="0x3FCCCCCB" />
+</DEGREE>
+<DEGREE id="9">
+<par name="numerator" value="5" />
+<par name="denominator" value="3" />
+</DEGREE>
+<DEGREE id="10">
+<par_real name="cents" value="1.875" exact_value="0x3FF0000C" />
+</DEGREE>
+<DEGREE id="11">
+<par name="numerator" value="2" />
+<par name="denominator" value="1" />
+</DEGREE>
+</OCTAVE>
+<KEYBOARD_MAPPING>
+<par name="map_size" value="12" />
+<par name="mapping_enabled" value="1" />
+<KEYMAP id="0">
+<par name="degree" value="0" />
+</KEYMAP>
+<KEYMAP id="1">
+<par name="degree" value="-1" />
+</KEYMAP>
+<KEYMAP id="2">
+<par name="degree" value="2" />
+</KEYMAP>
+<KEYMAP id="3">
+<par name="degree" value="3" />
+</KEYMAP>
+<KEYMAP id="4">
+<par name="degree" value="4" />
+</KEYMAP>
+<KEYMAP id="5">
+<par name="degree" value="-1" />
+</KEYMAP>
+<KEYMAP id="6">
+<par name="degree" value="6" />
+</KEYMAP>
+<KEYMAP id="7">
+<par name="degree" value="7" />
+</KEYMAP>
+<KEYMAP id="8">
+<par name="degree" value="8" />
+</KEYMAP>
+<KEYMAP id="9">
+<par name="degree" value="9" />
+</KEYMAP>
+<KEYMAP id="10">
+<par name="degree" value="10" />
+</KEYMAP>
+<KEYMAP id="11">
+<par name="degree" value="11" />
+</KEYMAP>
+</KEYBOARD_MAPPING>
+</SCALE>
+</MICROTONAL>
+<MICROTONAL id="11">
+<string name="name">Test scale </string>
+<string name="comment">Test scale </string>
+<par_bool name="invert_up_down" value="no" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="yes" />
+<par name="global_fine_detune" value="30" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="440" exact_value="0x43DC0000" />
+<SCALE>
+<par name="scale_shift" value="70" />
+<par name="first_key" value="0" />
+<par name="last_key" value="127" />
+<par name="middle_note" value="60" />
+<OCTAVE>
+<par name="octave_size" value="12" />
+<DEGREE id="0">
+<par_real name="cents" value="1.05946" exact_value="0x3F879C7D" />
+</DEGREE>
+<DEGREE id="1">
+<par name="numerator" value="9" />
+<par name="denominator" value="8" />
+</DEGREE>
+<DEGREE id="2">
+<par_real name="cents" value="1.18921" exact_value="0x3F9837F0" />
+</DEGREE>
+<DEGREE id="3">
+<par name="numerator" value="5" />
+<par name="denominator" value="4" />
+</DEGREE>
+<DEGREE id="4">
+<par name="numerator" value="4" />
+<par name="denominator" value="3" />
+</DEGREE>
+<DEGREE id="5">
+<par_real name="cents" value="1.40623" exact_value="0x3FB3FF5F" />
+</DEGREE>
+<DEGREE id="6">
+<par name="numerator" value="3" />
+<par name="denominator" value="2" />
+</DEGREE>
+<DEGREE id="7">
+<par name="numerator" value="25" />
+<par name="denominator" value="16" />
+</DEGREE>
+<DEGREE id="8">
+<par_real name="cents" value="1.6" exact_value="0x3FCCCCCB" />
+</DEGREE>
+<DEGREE id="9">
+<par name="numerator" value="5" />
+<par name="denominator" value="3" />
+</DEGREE>
+<DEGREE id="10">
+<par_real name="cents" value="1.875" exact_value="0x3FF0000C" />
+</DEGREE>
+<DEGREE id="11">
+<par name="numerator" value="2" />
+<par name="denominator" value="1" />
+</DEGREE>
+</OCTAVE>
+<KEYBOARD_MAPPING>
+<par name="map_size" value="12" />
+<par name="mapping_enabled" value="1" />
+<KEYMAP id="0">
+<par name="degree" value="0" />
+</KEYMAP>
+<KEYMAP id="1">
+<par name="degree" value="-1" />
+</KEYMAP>
+<KEYMAP id="2">
+<par name="degree" value="2" />
+</KEYMAP>
+<KEYMAP id="3">
+<par name="degree" value="3" />
+</KEYMAP>
+<KEYMAP id="4">
+<par name="degree" value="4" />
+</KEYMAP>
+<KEYMAP id="5">
+<par name="degree" value="-1" />
+</KEYMAP>
+<KEYMAP id="6">
+<par name="degree" value="6" />
+</KEYMAP>
+<KEYMAP id="7">
+<par name="degree" value="7" />
+</KEYMAP>
+<KEYMAP id="8">
+<par name="degree" value="8" />
+</KEYMAP>
+<KEYMAP id="9">
+<par name="degree" value="9" />
+</KEYMAP>
+<KEYMAP id="10">
+<par name="degree" value="10" />
+</KEYMAP>
+<KEYMAP id="11">
+<par name="degree" value="11" />
+</KEYMAP>
+</KEYBOARD_MAPPING>
+</SCALE>
+</MICROTONAL>
+<MICROTONAL id="12">
+<string name="name">12tET</string>
+<string name="comment">Equal Temperament 12 notes per octave</string>
+<par_bool name="invert_up_down" value="no" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="yes" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="440" exact_value="0x43DC0000" />
+<SCALE>
+<par name="scale_shift" value="64" />
+<par name="first_key" value="40" />
+<par name="last_key" value="100" />
+<par name="middle_note" value="62" />
+<OCTAVE>
+<par name="octave_size" value="2" />
+<DEGREE id="0">
+<par_real name="cents" value="1.5" exact_value="0x3FC00000" />
+</DEGREE>
+<DEGREE id="1">
+<par_real name="cents" value="2" exact_value="0x40000000" />
+</DEGREE>
+</OCTAVE>
+<KEYBOARD_MAPPING>
+<par name="map_size" value="4" />
+<par name="mapping_enabled" value="1" />
+<KEYMAP id="0">
+<par name="degree" value="0" />
+</KEYMAP>
+<KEYMAP id="1">
+<par name="degree" value="-1" />
+</KEYMAP>
+<KEYMAP id="2">
+<par name="degree" value="1" />
+</KEYMAP>
+<KEYMAP id="3">
+<par name="degree" value="-1" />
+</KEYMAP>
+</KEYBOARD_MAPPING>
+</SCALE>
+</MICROTONAL>
+<MICROTONAL id="13">
+<string name="name">Test scale </string>
+<string name="comment">Test scale </string>
+<par_bool name="invert_up_down" value="no" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="yes" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="57" />
+<par_real name="a_freq" value="261.626" exact_value="0x4382D013" />
+<SCALE>
+<par name="scale_shift" value="64" />
+<par name="first_key" value="10" />
+<par name="last_key" value="110" />
+<par name="middle_note" value="62" />
+<OCTAVE>
+<par name="octave_size" value="12" />
+<DEGREE id="0">
+<par_real name="cents" value="1.05946" exact_value="0x3F879C7D" />
+</DEGREE>
+<DEGREE id="1">
+<par name="numerator" value="9" />
+<par name="denominator" value="8" />
+</DEGREE>
+<DEGREE id="2">
+<par_real name="cents" value="1.18921" exact_value="0x3F9837F0" />
+</DEGREE>
+<DEGREE id="3">
+<par name="numerator" value="5" />
+<par name="denominator" value="4" />
+</DEGREE>
+<DEGREE id="4">
+<par name="numerator" value="4" />
+<par name="denominator" value="3" />
+</DEGREE>
+<DEGREE id="5">
+<par_real name="cents" value="1.40623" exact_value="0x3FB3FF5F" />
+</DEGREE>
+<DEGREE id="6">
+<par name="numerator" value="3" />
+<par name="denominator" value="2" />
+</DEGREE>
+<DEGREE id="7">
+<par name="numerator" value="25" />
+<par name="denominator" value="16" />
+</DEGREE>
+<DEGREE id="8">
+<par_real name="cents" value="1.6" exact_value="0x3FCCCCCB" />
+</DEGREE>
+<DEGREE id="9">
+<par name="numerator" value="5" />
+<par name="denominator" value="3" />
+</DEGREE>
+<DEGREE id="10">
+<par_real name="cents" value="1.875" exact_value="0x3FF0000C" />
+</DEGREE>
+<DEGREE id="11">
+<par name="numerator" value="2" />
+<par name="denominator" value="1" />
+</DEGREE>
+</OCTAVE>
+<KEYBOARD_MAPPING>
+<par name="map_size" value="1" />
+<par name="mapping_enabled" value="0" />
+<KEYMAP id="0">
+<par name="degree" value="0" />
+</KEYMAP>
+</KEYBOARD_MAPPING>
+</SCALE>
+</MICROTONAL>
+<MICROTONAL id="14">
+<string name="name">Test scale </string>
+<string name="comment">Test scale </string>
+<par_bool name="invert_up_down" value="no" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="yes" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="432" exact_value="0x43D80000" />
+<SCALE>
+<par name="scale_shift" value="64" />
+<par name="first_key" value="20" />
+<par name="last_key" value="100" />
+<par name="middle_note" value="60" />
+<OCTAVE>
+<par name="octave_size" value="12" />
+<DEGREE id="0">
+<par_real name="cents" value="1.05946" exact_value="0x3F879C7D" />
+</DEGREE>
+<DEGREE id="1">
+<par name="numerator" value="9" />
+<par name="denominator" value="8" />
+</DEGREE>
+<DEGREE id="2">
+<par_real name="cents" value="1.18921" exact_value="0x3F9837F0" />
+</DEGREE>
+<DEGREE id="3">
+<par name="numerator" value="5" />
+<par name="denominator" value="4" />
+</DEGREE>
+<DEGREE id="4">
+<par name="numerator" value="4" />
+<par name="denominator" value="3" />
+</DEGREE>
+<DEGREE id="5">
+<par_real name="cents" value="1.40623" exact_value="0x3FB3FF5F" />
+</DEGREE>
+<DEGREE id="6">
+<par name="numerator" value="3" />
+<par name="denominator" value="2" />
+</DEGREE>
+<DEGREE id="7">
+<par name="numerator" value="25" />
+<par name="denominator" value="16" />
+</DEGREE>
+<DEGREE id="8">
+<par_real name="cents" value="1.6" exact_value="0x3FCCCCCB" />
+</DEGREE>
+<DEGREE id="9">
+<par name="numerator" value="5" />
+<par name="denominator" value="3" />
+</DEGREE>
+<DEGREE id="10">
+<par_real name="cents" value="1.875" exact_value="0x3FF0000C" />
+</DEGREE>
+<DEGREE id="11">
+<par name="numerator" value="2" />
+<par name="denominator" value="1" />
+</DEGREE>
+</OCTAVE>
+<KEYBOARD_MAPPING>
+<par name="map_size" value="5" />
+<par name="mapping_enabled" value="1" />
+<KEYMAP id="0">
+<par name="degree" value="3" />
+</KEYMAP>
+<KEYMAP id="1">
+<par name="degree" value="3" />
+</KEYMAP>
+<KEYMAP id="2">
+<par name="degree" value="1" />
+</KEYMAP>
+<KEYMAP id="3">
+<par name="degree" value="-1" />
+</KEYMAP>
+<KEYMAP id="4">
+<par name="degree" value="4" />
+</KEYMAP>
+</KEYBOARD_MAPPING>
+</SCALE>
+</MICROTONAL>
+<MICROTONAL id="15">
+<string name="name">12tET</string>
+<string name="comment">Equal Temperament 12 notes per octave</string>
+<par_bool name="invert_up_down" value="no" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="no" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="440" exact_value="0x43DC0000" />
+</MICROTONAL>
+<MICROTONAL id="16">
+<string name="name">12tET</string>
+<string name="comment">Equal Temperament 12 notes per octave</string>
+<par_bool name="invert_up_down" value="no" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="no" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="440" exact_value="0x43DC0000" />
+</MICROTONAL>
+<MICROTONAL id="17">
+<string name="name">12tET</string>
+<string name="comment">Equal Temperament 12 notes per octave</string>
+<par_bool name="invert_up_down" value="no" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="no" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="440" exact_value="0x43DC0000" />
+</MICROTONAL>
+<MICROTONAL id="18">
+<string name="name">12tET</string>
+<string name="comment">Equal Temperament 12 notes per octave</string>
+<par_bool name="invert_up_down" value="no" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="yes" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="440" exact_value="0x43DC0000" />
+<SCALE>
+<par name="scale_shift" value="64" />
+<par name="first_key" value="0" />
+<par name="last_key" value="127" />
+<par name="middle_note" value="60" />
+<OCTAVE>
+<par name="octave_size" value="12" />
+<DEGREE id="0">
+<par_real name="cents" value="1.05946" exact_value="0x3F879C7D" />
+</DEGREE>
+<DEGREE id="1">
+<par_real name="cents" value="1.12246" exact_value="0x3F8FACD6" />
+</DEGREE>
+<DEGREE id="2">
+<par_real name="cents" value="1.18921" exact_value="0x3F9837F0" />
+</DEGREE>
+<DEGREE id="3">
+<par_real name="cents" value="1.25992" exact_value="0x3FA14518" />
+</DEGREE>
+<DEGREE id="4">
+<par_real name="cents" value="1.33484" exact_value="0x3FAADC08" />
+</DEGREE>
+<DEGREE id="5">
+<par_real name="cents" value="1.41421" exact_value="0x3FB504F3" />
+</DEGREE>
+<DEGREE id="6">
+<par_real name="cents" value="1.49831" exact_value="0x3FBFC887" />
+</DEGREE>
+<DEGREE id="7">
+<par_real name="cents" value="1.5874" exact_value="0x3FCB2FF5" />
+</DEGREE>
+<DEGREE id="8">
+<par_real name="cents" value="1.68179" exact_value="0x3FD744FD" />
+</DEGREE>
+<DEGREE id="9">
+<par_real name="cents" value="1.7818" exact_value="0x3FE411F1" />
+</DEGREE>
+<DEGREE id="10">
+<par_real name="cents" value="1.88775" exact_value="0x3FF1A1BF" />
+</DEGREE>
+<DEGREE id="11">
+<par name="numerator" value="2" />
+<par name="denominator" value="1" />
+</DEGREE>
+</OCTAVE>
+<KEYBOARD_MAPPING>
+<par name="map_size" value="12" />
+<par name="mapping_enabled" value="0" />
+<KEYMAP id="0">
+<par name="degree" value="0" />
+</KEYMAP>
+<KEYMAP id="1">
+<par name="degree" value="1" />
+</KEYMAP>
+<KEYMAP id="2">
+<par name="degree" value="2" />
+</KEYMAP>
+<KEYMAP id="3">
+<par name="degree" value="3" />
+</KEYMAP>
+<KEYMAP id="4">
+<par name="degree" value="4" />
+</KEYMAP>
+<KEYMAP id="5">
+<par name="degree" value="5" />
+</KEYMAP>
+<KEYMAP id="6">
+<par name="degree" value="6" />
+</KEYMAP>
+<KEYMAP id="7">
+<par name="degree" value="7" />
+</KEYMAP>
+<KEYMAP id="8">
+<par name="degree" value="8" />
+</KEYMAP>
+<KEYMAP id="9">
+<par name="degree" value="9" />
+</KEYMAP>
+<KEYMAP id="10">
+<par name="degree" value="10" />
+</KEYMAP>
+<KEYMAP id="11">
+<par name="degree" value="11" />
+</KEYMAP>
+</KEYBOARD_MAPPING>
+</SCALE>
+</MICROTONAL>
+<MICROTONAL id="19">
+<string name="name">12tET</string>
+<string name="comment">Equal Temperament 12 notes per octave</string>
+<par_bool name="invert_up_down" value="no" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="yes" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="440" exact_value="0x43DC0000" />
+<SCALE>
+<par name="scale_shift" value="64" />
+<par name="first_key" value="0" />
+<par name="last_key" value="127" />
+<par name="middle_note" value="60" />
+<OCTAVE>
+<par name="octave_size" value="4" />
+<DEGREE id="0">
+<par_real name="cents" value="1.09082" exact_value="0x3F8BA014" />
+</DEGREE>
+<DEGREE id="1">
+<par name="numerator" value="1" />
+<par name="denominator" value="1" />
+</DEGREE>
+<DEGREE id="2">
+<par name="numerator" value="3" />
+<par name="denominator" value="2" />
+</DEGREE>
+<DEGREE id="3">
+<par_real name="cents" value="2" exact_value="0x40000000" />
+</DEGREE>
+</OCTAVE>
+<KEYBOARD_MAPPING>
+<par name="map_size" value="12" />
+<par name="mapping_enabled" value="0" />
+<KEYMAP id="0">
+<par name="degree" value="0" />
+</KEYMAP>
+<KEYMAP id="1">
+<par name="degree" value="1" />
+</KEYMAP>
+<KEYMAP id="2">
+<par name="degree" value="2" />
+</KEYMAP>
+<KEYMAP id="3">
+<par name="degree" value="3" />
+</KEYMAP>
+<KEYMAP id="4">
+<par name="degree" value="4" />
+</KEYMAP>
+<KEYMAP id="5">
+<par name="degree" value="5" />
+</KEYMAP>
+<KEYMAP id="6">
+<par name="degree" value="6" />
+</KEYMAP>
+<KEYMAP id="7">
+<par name="degree" value="7" />
+</KEYMAP>
+<KEYMAP id="8">
+<par name="degree" value="8" />
+</KEYMAP>
+<KEYMAP id="9">
+<par name="degree" value="9" />
+</KEYMAP>
+<KEYMAP id="10">
+<par name="degree" value="10" />
+</KEYMAP>
+<KEYMAP id="11">
+<par name="degree" value="11" />
+</KEYMAP>
+</KEYBOARD_MAPPING>
+</SCALE>
+</MICROTONAL>
+<MICROTONAL id="20">
+<string name="name">12tET</string>
+<string name="comment">Equal Temperament 12 notes per octave</string>
+<par_bool name="invert_up_down" value="no" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="yes" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="440" exact_value="0x43DC0000" />
+<SCALE>
+<par name="scale_shift" value="64" />
+<par name="first_key" value="0" />
+<par name="last_key" value="127" />
+<par name="middle_note" value="60" />
+<OCTAVE>
+<par name="octave_size" value="4" />
+<DEGREE id="0">
+<par name="numerator" value="1" />
+<par name="denominator" value="1" />
+</DEGREE>
+<DEGREE id="1">
+<par name="numerator" value="2" />
+<par name="denominator" value="1" />
+</DEGREE>
+<DEGREE id="2">
+<par name="numerator" value="4" />
+<par name="denominator" value="3" />
+</DEGREE>
+<DEGREE id="3">
+<par_real name="cents" value="2" exact_value="0x40000000" />
+</DEGREE>
+</OCTAVE>
+<KEYBOARD_MAPPING>
+<par name="map_size" value="12" />
+<par name="mapping_enabled" value="0" />
+<KEYMAP id="0">
+<par name="degree" value="0" />
+</KEYMAP>
+<KEYMAP id="1">
+<par name="degree" value="1" />
+</KEYMAP>
+<KEYMAP id="2">
+<par name="degree" value="2" />
+</KEYMAP>
+<KEYMAP id="3">
+<par name="degree" value="3" />
+</KEYMAP>
+<KEYMAP id="4">
+<par name="degree" value="4" />
+</KEYMAP>
+<KEYMAP id="5">
+<par name="degree" value="5" />
+</KEYMAP>
+<KEYMAP id="6">
+<par name="degree" value="6" />
+</KEYMAP>
+<KEYMAP id="7">
+<par name="degree" value="7" />
+</KEYMAP>
+<KEYMAP id="8">
+<par name="degree" value="8" />
+</KEYMAP>
+<KEYMAP id="9">
+<par name="degree" value="9" />
+</KEYMAP>
+<KEYMAP id="10">
+<par name="degree" value="10" />
+</KEYMAP>
+<KEYMAP id="11">
+<par name="degree" value="11" />
+</KEYMAP>
+</KEYBOARD_MAPPING>
+</SCALE>
+</MICROTONAL>
+<MICROTONAL id="21">
+<string name="name">12tET</string>
+<string name="comment">Equal Temperament 12 notes per octave</string>
+<par_bool name="invert_up_down" value="no" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="no" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="440" exact_value="0x43DC0000" />
+</MICROTONAL>
+<MICROTONAL id="22">
+<string name="name">12tET</string>
+<string name="comment">Equal Temperament 12 notes per octave</string>
+<par_bool name="invert_up_down" value="no" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="yes" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="440" exact_value="0x43DC0000" />
+<SCALE>
+<par name="scale_shift" value="64" />
+<par name="first_key" value="0" />
+<par name="last_key" value="127" />
+<par name="middle_note" value="60" />
+<OCTAVE>
+<par name="octave_size" value="12" />
+<DEGREE id="0">
+<par_real name="cents" value="1.05946" exact_value="0x3F879C7D" />
+</DEGREE>
+<DEGREE id="1">
+<par_real name="cents" value="1.12246" exact_value="0x3F8FACD6" />
+</DEGREE>
+<DEGREE id="2">
+<par_real name="cents" value="1.18921" exact_value="0x3F9837F0" />
+</DEGREE>
+<DEGREE id="3">
+<par_real name="cents" value="1.25992" exact_value="0x3FA14518" />
+</DEGREE>
+<DEGREE id="4">
+<par_real name="cents" value="1.33484" exact_value="0x3FAADC08" />
+</DEGREE>
+<DEGREE id="5">
+<par_real name="cents" value="1.41421" exact_value="0x3FB504F3" />
+</DEGREE>
+<DEGREE id="6">
+<par_real name="cents" value="1.49831" exact_value="0x3FBFC887" />
+</DEGREE>
+<DEGREE id="7">
+<par_real name="cents" value="1.5874" exact_value="0x3FCB2FF5" />
+</DEGREE>
+<DEGREE id="8">
+<par_real name="cents" value="1.68179" exact_value="0x3FD744FD" />
+</DEGREE>
+<DEGREE id="9">
+<par_real name="cents" value="1.7818" exact_value="0x3FE411F1" />
+</DEGREE>
+<DEGREE id="10">
+<par_real name="cents" value="1.88775" exact_value="0x3FF1A1BF" />
+</DEGREE>
+<DEGREE id="11">
+<par name="numerator" value="2" />
+<par name="denominator" value="1" />
+</DEGREE>
+</OCTAVE>
+<KEYBOARD_MAPPING>
+<par name="map_size" value="12" />
+<par name="mapping_enabled" value="0" />
+<KEYMAP id="0">
+<par name="degree" value="0" />
+</KEYMAP>
+<KEYMAP id="1">
+<par name="degree" value="1" />
+</KEYMAP>
+<KEYMAP id="2">
+<par name="degree" value="2" />
+</KEYMAP>
+<KEYMAP id="3">
+<par name="degree" value="3" />
+</KEYMAP>
+<KEYMAP id="4">
+<par name="degree" value="4" />
+</KEYMAP>
+<KEYMAP id="5">
+<par name="degree" value="5" />
+</KEYMAP>
+<KEYMAP id="6">
+<par name="degree" value="6" />
+</KEYMAP>
+<KEYMAP id="7">
+<par name="degree" value="7" />
+</KEYMAP>
+<KEYMAP id="8">
+<par name="degree" value="8" />
+</KEYMAP>
+<KEYMAP id="9">
+<par name="degree" value="9" />
+</KEYMAP>
+<KEYMAP id="10">
+<par name="degree" value="10" />
+</KEYMAP>
+<KEYMAP id="11">
+<par name="degree" value="11" />
+</KEYMAP>
+</KEYBOARD_MAPPING>
+</SCALE>
+</MICROTONAL>
+<MICROTONAL id="23">
+<string name="name">12tET</string>
+<string name="comment">Equal Temperament 12 notes per octave</string>
+<par_bool name="invert_up_down" value="no" />
+<par name="invert_up_down_center" value="60" />
+<par_bool name="enabled" value="yes" />
+<par name="global_fine_detune" value="64" />
+<par name="a_note" value="69" />
+<par_real name="a_freq" value="440" exact_value="0x43DC0000" />
+<SCALE>
+<par name="scale_shift" value="64" />
+<par name="first_key" value="0" />
+<par name="last_key" value="127" />
+<par name="middle_note" value="60" />
+<OCTAVE>
+<par name="octave_size" value="12" />
+<DEGREE id="0">
+<par_real name="cents" value="1.05946" exact_value="0x3F879C7D" />
+</DEGREE>
+<DEGREE id="1">
+<par_real name="cents" value="1.12246" exact_value="0x3F8FACD6" />
+</DEGREE>
+<DEGREE id="2">
+<par_real name="cents" value="1.18921" exact_value="0x3F9837F0" />
+</DEGREE>
+<DEGREE id="3">
+<par_real name="cents" value="1.25992" exact_value="0x3FA14518" />
+</DEGREE>
+<DEGREE id="4">
+<par_real name="cents" value="1.33484" exact_value="0x3FAADC08" />
+</DEGREE>
+<DEGREE id="5">
+<par_real name="cents" value="1.41421" exact_value="0x3FB504F3" />
+</DEGREE>
+<DEGREE id="6">
+<par_real name="cents" value="1.49831" exact_value="0x3FBFC887" />
+</DEGREE>
+<DEGREE id="7">
+<par_real name="cents" value="1.5874" exact_value="0x3FCB2FF5" />
+</DEGREE>
+<DEGREE id="8">
+<par_real name="cents" value="1.68179" exact_value="0x3FD744FD" />
+</DEGREE>
+<DEGREE id="9">
+<par_real name="cents" value="1.7818" exact_value="0x3FE411F1" />
+</DEGREE>
+<DEGREE id="10">
+<par_real name="cents" value="1.88775" exact_value="0x3FF1A1BF" />
+</DEGREE>
+<DEGREE id="11">
+<par name="numerator" value="2" />
+<par name="denominator" value="1" />
+</DEGREE>
+</OCTAVE>
+<KEYBOARD_MAPPING>
+<par name="map_size" value="12" />
+<par name="mapping_enabled" value="0" />
+<KEYMAP id="0">
+<par name="degree" value="0" />
+</KEYMAP>
+<KEYMAP id="1">
+<par name="degree" value="1" />
+</KEYMAP>
+<KEYMAP id="2">
+<par name="degree" value="2" />
+</KEYMAP>
+<KEYMAP id="3">
+<par name="degree" value="3" />
+</KEYMAP>
+<KEYMAP id="4">
+<par name="degree" value="4" />
+</KEYMAP>
+<KEYMAP id="5">
+<par name="degree" value="5" />
+</KEYMAP>
+<KEYMAP id="6">
+<par name="degree" value="6" />
+</KEYMAP>
+<KEYMAP id="7">
+<par name="degree" value="7" />
+</KEYMAP>
+<KEYMAP id="8">
+<par name="degree" value="8" />
+</KEYMAP>
+<KEYMAP id="9">
+<par name="degree" value="9" />
+</KEYMAP>
+<KEYMAP id="10">
+<par name="degree" value="10" />
+</KEYMAP>
+<KEYMAP id="11">
+<par name="degree" value="11" />
+</KEYMAP>
+</KEYBOARD_MAPPING>
+</SCALE>
+</MICROTONAL>
+</ZynAddSubFX-data>

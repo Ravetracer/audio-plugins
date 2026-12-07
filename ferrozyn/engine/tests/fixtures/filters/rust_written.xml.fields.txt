@@ -1,0 +1,98 @@
+Pcategory 2
+Ptype 1
+Pstages 4
+basefreq 44424800
+baseq 41480000
+freqtracking 427d0000
+gain c18e0000
+Pnumformants 9
+Pformantslowness 5
+Pvowelclearness 120
+Pcenterfreq 33
+Poctavesfreq 101
+Phpf 0
+Plpf 127
+vowel 0 0 255 0 3 9
+vowel 0 1 255 31 8 32
+vowel 0 2 255 62 13 55
+vowel 0 3 255 93 18 78
+vowel 0 4 255 124 23 101
+vowel 0 5 255 27 28 124
+vowel 0 6 255 58 33 19
+vowel 0 7 255 89 38 42
+vowel 0 8 255 120 43 65
+vowel 0 9 255 23 48 88
+vowel 0 10 255 54 53 111
+vowel 0 11 255 85 58 6
+vowel 1 0 255 7 22 11
+vowel 1 1 255 38 27 34
+vowel 1 2 255 69 32 57
+vowel 1 3 255 100 37 80
+vowel 1 4 255 3 42 103
+vowel 1 5 255 34 47 126
+vowel 1 6 255 65 52 21
+vowel 1 7 255 96 57 44
+vowel 1 8 255 127 62 67
+vowel 1 9 255 30 67 90
+vowel 1 10 255 61 72 113
+vowel 1 11 255 92 77 8
+vowel 2 0 255 14 41 13
+vowel 2 1 255 45 46 36
+vowel 2 2 255 76 51 59
+vowel 2 3 255 107 56 82
+vowel 2 4 255 10 61 105
+vowel 2 5 255 41 66 0
+vowel 2 6 255 72 71 23
+vowel 2 7 255 103 76 46
+vowel 2 8 255 6 81 69
+vowel 2 9 255 37 86 92
+vowel 2 10 255 68 91 115
+vowel 2 11 255 99 96 10
+vowel 3 0 255 21 60 15
+vowel 3 1 255 52 65 38
+vowel 3 2 255 83 70 61
+vowel 3 3 255 114 75 84
+vowel 3 4 255 17 80 107
+vowel 3 5 255 48 85 2
+vowel 3 6 255 79 90 25
+vowel 3 7 255 110 95 48
+vowel 3 8 255 13 100 71
+vowel 3 9 255 44 105 94
+vowel 3 10 255 75 110 117
+vowel 3 11 255 106 115 12
+vowel 4 0 255 28 79 17
+vowel 4 1 255 59 84 40
+vowel 4 2 255 90 89 63
+vowel 4 3 255 121 94 86
+vowel 4 4 255 24 99 109
+vowel 4 5 255 55 104 4
+vowel 4 6 255 86 109 27
+vowel 4 7 255 117 114 50
+vowel 4 8 255 20 119 73
+vowel 4 9 255 51 124 96
+vowel 4 10 255 82 1 119
+vowel 4 11 255 113 6 14
+vowel 5 0 255 35 98 19
+vowel 5 1 255 66 103 42
+vowel 5 2 255 97 108 65
+vowel 5 3 255 0 113 88
+vowel 5 4 255 31 118 111
+vowel 5 5 255 62 123 6
+vowel 5 6 255 93 0 29
+vowel 5 7 255 124 5 52
+vowel 5 8 255 27 10 75
+vowel 5 9 255 58 15 98
+vowel 5 10 255 89 20 121
+vowel 5 11 255 120 25 16
+Psequencesize 8
+Psequencestretch 3
+Psequencereversed 0
+seq 0 2
+seq 1 3
+seq 2 4
+seq 3 5
+seq 4 0
+seq 5 1
+seq 6 2
+seq 7 3
+loc 11

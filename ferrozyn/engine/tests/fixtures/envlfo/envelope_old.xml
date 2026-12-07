@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE ZynAddSubFX-data>
+<ZynAddSubFX-data version-major="2" version-minor="4" version-revision="1" ZynAddSubFX-author="Nasca Octavian Paul">
+<ENVELOPE id="0">
+<par_bool name="free_mode" value="no"/>
+<par name="env_points" value="4"/>
+<par name="env_sustain" value="2"/>
+<par name="env_stretch" value="64"/>
+<par_bool name="forced_release" value="yes"/>
+<par_bool name="linear_envelope" value="no"/>
+<par name="A_dt" value="0"/>
+<par name="D_dt" value="40"/>
+<par name="R_dt" value="60"/>
+<par name="A_val" value="64"/>
+<par name="D_val" value="64"/>
+<par name="S_val" value="100"/>
+<par name="R_val" value="64"/>
+<POINT id="0">
+<par name="val" value="0"/>
+</POINT>
+<POINT id="1">
+<par name="dt" value="0"/>
+<par name="val" value="127"/>
+</POINT>
+<POINT id="2">
+<par name="dt" value="40"/>
+<par name="val" value="100"/>
+</POINT>
+<POINT id="3">
+<par name="dt" value="60"/>
+<par name="val" value="0"/>
+</POINT>
+</ENVELOPE>
+<ENVELOPE id="1">
+<par_bool name="free_mode" value="yes"/>
+<par name="env_points" value="5"/>
+<par name="env_sustain" value="3"/>
+<par name="env_stretch" value="80"/>
+<par_bool name="forced_release" value="yes"/>
+<par name="A_dt" value="10"/>
+<par name="D_dt" value="20"/>
+<par name="R_dt" value="30"/>
+<par name="A_val" value="90"/>
+<par name="D_val" value="30"/>
+<par name="S_val" value="64"/>
+<par name="R_val" value="20"/>
+<POINT id="0">
+<par name="val" value="90"/>
+</POINT>
+<POINT id="1">
+<par name="dt" value="10"/>
+<par name="val" value="30"/>
+</POINT>
+<POINT id="2">
+<par name="dt" value="20"/>
+<par name="val" value="64"/>
+</POINT>
+<POINT id="3">
+<par name="dt" value="127"/>
+<par name="val" value="100"/>
+</POINT>
+<POINT id="4">
+<par name="dt" value="30"/>
+<par name="val" value="20"/>
+</POINT>
+</ENVELOPE>
+<ENVELOPE id="2">
+<par_bool name="free_mode" value="yes"/>
+<par name="env_points" value="4"/>
+<par name="env_sustain" value="2"/>
+<POINT id="0">
+<par name="val" value="0"/>
+</POINT>
+<POINT id="1">
+<par name="dt" value="5"/>
+<par name="val" value="127"/>
+</POINT>
+<POINT id="2">
+<par name="dt" value="50"/>
+<par name="val" value="90"/>
+</POINT>
+<POINT id="3">
+<par name="dt" value="70"/>
+<par name="val" value="0"/>
+</POINT>
+</ENVELOPE>
+<ENVELOPE id="3">
+<par name="S_val" value="50"/>
+</ENVELOPE>
+<ENVELOPE id="4">
+<par_bool name="free_mode" value="yes"/>
+<par name="env_points" value="6"/>
+<par name="env_sustain" value="1"/>
+<POINT id="0">
+<par name="val" value="20"/>
+</POINT>
+<POINT id="1">
+</POINT>
+<POINT id="3">
+<par name="val" value="64"/>
+</POINT>
+<POINT id="4">
+<par name="val" value="110"/>
+</POINT>
+<POINT id="5">
+<par name="val" value="40"/>
+</POINT>
+</ENVELOPE>
+</ZynAddSubFX-data>

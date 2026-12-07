@@ -1,0 +1,111 @@
+volume 0xc0fd5556
+keyshift 64
+nrpn_receive 1
+micro.enabled 0
+micro.name 12tET
+micro.octavesize 12
+micro.anote 69
+micro.afreq 0x43dc0000
+micro.finedetune 64
+micro.invert 0 60
+micro.mapsize 12 0
+part0.enabled 1
+part0.rcvchn 0
+part0.volume 0xc0700001
+part0.gain 0x3f263de0
+part0.panning 64 0x3f010204
+part0.keys 0 127 64
+part0.velocity 64 64
+part0.modes 1 0 1
+part0.limits 15 0
+part0.kitmode 0 0
+part0.name Synth Brass 4
+part0.kit 1100 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000
+part0.ctl.pitchwheel 200 0 0
+part0.ctl.depths 64 64 64 64 80 64 64
+part0.ctl.receive 1 1 0 1 0
+part0.ctl.portamento 1 1 27 3 1 1 64 0 80 90
+part0.efx0.type 6
+part0.efx0.preset 0
+part0.efx0.pars 94 64 35 68 42 11 0 127 0 1 0 32 64 0 0 0
+part0.efx0.route 0 1
+part0.efx1.type 3
+part0.efx1.preset 0
+part0.efx1.pars 64 64 50 0 0 90 57 17 64 119 0 0 0 0 0 0
+part0.efx1.route 0 0
+part0.efx2.type 4
+part0.efx2.preset 0
+part0.efx2.pars 64 64 22 0 0 64 88 63 1 0 0 20 0 0 0 0
+part0.efx2.route 0 0
+part1.enabled 0
+part1.rcvchn 1
+part2.enabled 0
+part2.rcvchn 2
+part3.enabled 0
+part3.rcvchn 3
+part4.enabled 0
+part4.rcvchn 4
+part5.enabled 0
+part5.rcvchn 5
+part6.enabled 0
+part6.rcvchn 6
+part7.enabled 0
+part7.rcvchn 7
+part8.enabled 0
+part8.rcvchn 8
+part9.enabled 0
+part9.rcvchn 9
+part10.enabled 0
+part10.rcvchn 10
+part11.enabled 0
+part11.rcvchn 11
+part12.enabled 0
+part12.rcvchn 12
+part13.enabled 0
+part13.rcvchn 13
+part14.enabled 0
+part14.rcvchn 14
+part15.enabled 0
+part15.rcvchn 15
+sysefx0.type 1
+sysefx0.preset 0
+sysefx0.pars 80 64 63 24 0 0 0 85 5 83 1 64 0 0 0 0
+sysefx0.vol 78 90 64 64 64 64 64 64 64 64 64 64 64 64 64 64
+sysefx0.send 0 0 0 0
+sysefx1.type 0
+sysefx1.vol 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sysefx1.send 0 0 0 0
+sysefx2.type 0
+sysefx2.vol 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sysefx2.send 0 0 0 0
+sysefx3.type 0
+sysefx3.vol 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sysefx3.send 0 0 0 0
+insefx0.part 0
+insefx0.type 3
+insefx0.preset 0
+insefx0.pars 64 64 50 0 0 90 58 14 64 119 0 0 0 0 0 0
+insefx1.part 0
+insefx1.type 3
+insefx1.preset 0
+insefx1.pars 64 64 65 0 0 90 40 85 64 119 0 0 0 0 0 0
+insefx2.part 0
+insefx2.type 2
+insefx2.preset 0
+insefx2.pars 53 64 52 50 30 59 39 0 0 0 0 0 0 0 0 0
+insefx3.part 0
+insefx3.type 2
+insefx3.preset 0
+insefx3.pars 53 64 38 64 30 59 39 0 0 0 0 0 0 0 0 0
+insefx4.part 0
+insefx4.type 2
+insefx4.preset 0
+insefx4.pars 50 64 52 30 30 59 0 0 0 0 0 0 0 0 0 0
+insefx5.part 0
+insefx5.type 3
+insefx5.preset 0
+insefx5.pars 64 64 50 0 0 63 40 111 64 119 0 0 0 0 0 0
+insefx6.part -1
+insefx6.type 0
+insefx7.part -1
+insefx7.type 0

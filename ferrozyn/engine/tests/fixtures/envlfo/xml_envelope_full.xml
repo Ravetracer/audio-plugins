@@ -1,0 +1,406 @@
+
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE ZynAddSubFX-data>
+<ZynAddSubFX-data version-major="3" version-minor="0"
+version-revision="7" ZynAddSubFX-author="Nasca Octavian Paul">
+<INFORMATION />
+<BASE_PARAMETERS>
+<par name="max_midi_parts" value="16" />
+<par name="max_kit_items_per_instrument" value="16" />
+<par name="max_system_effects" value="4" />
+<par name="max_insertion_effects" value="8" />
+<par name="max_instrument_effects" value="3" />
+<par name="max_addsynth_voices" value="8" />
+</BASE_PARAMETERS>
+<ENVELOPE id="0">
+<par_bool name="free_mode" value="no" />
+<par name="env_points" value="4" />
+<par name="env_sustain" value="2" />
+<par name="env_stretch" value="64" />
+<par_bool name="forced_release" value="yes" />
+<par_bool name="linear_envelope" value="no" />
+<par_bool name="repeating_envelope" value="no" />
+<par_real name="A_dt" value="0" exact_value="0x00000000" />
+<par_real name="D_dt" value="0.127" exact_value="0x3E020C4A" />
+<par_real name="R_dt" value="0.041" exact_value="0x3D27EF9E" />
+<par name="A_val" value="64" />
+<par name="D_val" value="64" />
+<par name="S_val" value="127" />
+<par name="R_val" value="64" />
+<POINT id="0">
+<par name="val" value="0" />
+</POINT>
+<POINT id="1">
+<par_real name="dt" value="0" exact_value="0x00000000" />
+<par name="val" value="127" />
+</POINT>
+<POINT id="2">
+<par_real name="dt" value="0.127" exact_value="0x3E020C4A" />
+<par name="val" value="127" />
+</POINT>
+<POINT id="3">
+<par_real name="dt" value="0.041" exact_value="0x3D27EF9E" />
+<par name="val" value="0" />
+</POINT>
+</ENVELOPE>
+<ENVELOPE id="1">
+<par_bool name="free_mode" value="no" />
+<par name="env_points" value="3" />
+<par name="env_sustain" value="1" />
+<par name="env_stretch" value="0" />
+<par_bool name="forced_release" value="no" />
+<par_bool name="linear_envelope" value="no" />
+<par_bool name="repeating_envelope" value="no" />
+<par_real name="A_dt" value="0.254" exact_value="0x3E820C4A" />
+<par_real name="D_dt" value="0.009" exact_value="0x3C1374BC" />
+<par_real name="R_dt" value="0.499" exact_value="0x3EFF7CEE" />
+<par name="A_val" value="64" />
+<par name="D_val" value="64" />
+<par name="S_val" value="64" />
+<par name="R_val" value="64" />
+<POINT id="0">
+<par name="val" value="64" />
+</POINT>
+<POINT id="1">
+<par_real name="dt" value="0.254" exact_value="0x3E820C4A" />
+<par name="val" value="64" />
+</POINT>
+<POINT id="2">
+<par_real name="dt" value="0.499" exact_value="0x3EFF7CEE" />
+<par name="val" value="64" />
+</POINT>
+</ENVELOPE>
+<ENVELOPE id="2">
+<par_bool name="free_mode" value="no" />
+<par name="env_points" value="4" />
+<par name="env_sustain" value="2" />
+<par name="env_stretch" value="0" />
+<par_bool name="forced_release" value="yes" />
+<par_bool name="linear_envelope" value="no" />
+<par_bool name="repeating_envelope" value="no" />
+<par_real name="A_dt" value="0.127" exact_value="0x3E020C4A" />
+<par_real name="D_dt" value="0.97" exact_value="0x3F7851EC" />
+<par_real name="R_dt" value="0.499" exact_value="0x3EFF7CEE" />
+<par name="A_val" value="64" />
+<par name="D_val" value="64" />
+<par name="S_val" value="64" />
+<par name="R_val" value="64" />
+<POINT id="0">
+<par name="val" value="64" />
+</POINT>
+<POINT id="1">
+<par_real name="dt" value="0.127" exact_value="0x3E020C4A" />
+<par name="val" value="64" />
+</POINT>
+<POINT id="2">
+<par_real name="dt" value="0.97" exact_value="0x3F7851EC" />
+<par name="val" value="64" />
+</POINT>
+<POINT id="3">
+<par_real name="dt" value="0.499" exact_value="0x3EFF7CEE" />
+<par name="val" value="64" />
+</POINT>
+</ENVELOPE>
+<ENVELOPE id="3">
+<par_bool name="free_mode" value="no" />
+<par name="env_points" value="4" />
+<par name="env_sustain" value="2" />
+<par name="env_stretch" value="64" />
+<par_bool name="forced_release" value="yes" />
+<par_bool name="linear_envelope" value="no" />
+<par_bool name="repeating_envelope" value="no" />
+<par_real name="A_dt" value="0" exact_value="0x00000000" />
+<par_real name="D_dt" value="6.978" exact_value="0x40DF4BC7" />
+<par_real name="R_dt" value="6.978" exact_value="0x40DF4BC7" />
+<par name="A_val" value="64" />
+<par name="D_val" value="64" />
+<par name="S_val" value="127" />
+<par name="R_val" value="64" />
+<POINT id="0">
+<par name="val" value="0" />
+</POINT>
+<POINT id="1">
+<par_real name="dt" value="0" exact_value="0x00000000" />
+<par name="val" value="127" />
+</POINT>
+<POINT id="2">
+<par_real name="dt" value="6.978" exact_value="0x40DF4BC7" />
+<par name="val" value="127" />
+</POINT>
+<POINT id="3">
+<par_real name="dt" value="6.978" exact_value="0x40DF4BC7" />
+<par name="val" value="0" />
+</POINT>
+</ENVELOPE>
+<ENVELOPE id="4">
+<par_bool name="free_mode" value="no" />
+<par name="env_points" value="3" />
+<par name="env_sustain" value="1" />
+<par name="env_stretch" value="0" />
+<par_bool name="forced_release" value="no" />
+<par_bool name="linear_envelope" value="no" />
+<par_bool name="repeating_envelope" value="no" />
+<par_real name="A_dt" value="0.127" exact_value="0x3E020C4A" />
+<par_real name="D_dt" value="0.009" exact_value="0x3C1374BC" />
+<par_real name="R_dt" value="0.499" exact_value="0x3EFF7CEE" />
+<par name="A_val" value="30" />
+<par name="D_val" value="64" />
+<par name="S_val" value="64" />
+<par name="R_val" value="64" />
+<POINT id="0">
+<par name="val" value="30" />
+</POINT>
+<POINT id="1">
+<par_real name="dt" value="0.127" exact_value="0x3E020C4A" />
+<par name="val" value="64" />
+</POINT>
+<POINT id="2">
+<par_real name="dt" value="0.499" exact_value="0x3EFF7CEE" />
+<par name="val" value="64" />
+</POINT>
+</ENVELOPE>
+<ENVELOPE id="5">
+<par_bool name="free_mode" value="no" />
+<par name="env_points" value="4" />
+<par name="env_sustain" value="2" />
+<par name="env_stretch" value="0" />
+<par_bool name="forced_release" value="no" />
+<par_bool name="linear_envelope" value="no" />
+<par_bool name="repeating_envelope" value="no" />
+<par_real name="A_dt" value="0.97" exact_value="0x3F7851EC" />
+<par_real name="D_dt" value="0.97" exact_value="0x3F7851EC" />
+<par_real name="R_dt" value="0.009" exact_value="0x3C1374BC" />
+<par name="A_val" value="90" />
+<par name="D_val" value="40" />
+<par name="S_val" value="64" />
+<par name="R_val" value="40" />
+<POINT id="0">
+<par name="val" value="90" />
+</POINT>
+<POINT id="1">
+<par_real name="dt" value="0.97" exact_value="0x3F7851EC" />
+<par name="val" value="40" />
+</POINT>
+<POINT id="2">
+<par_real name="dt" value="0.97" exact_value="0x3F7851EC" />
+<par name="val" value="64" />
+</POINT>
+<POINT id="3">
+<par_real name="dt" value="0.009" exact_value="0x3C1374BC" />
+<par name="val" value="40" />
+</POINT>
+</ENVELOPE>
+<ENVELOPE id="6">
+<par_bool name="free_mode" value="no" />
+<par name="env_points" value="4" />
+<par name="env_sustain" value="2" />
+<par name="env_stretch" value="64" />
+<par_bool name="forced_release" value="yes" />
+<par_bool name="linear_envelope" value="no" />
+<par_bool name="repeating_envelope" value="no" />
+<par_real name="A_dt" value="1.876" exact_value="0x3FF020C5" />
+<par_real name="D_dt" value="3.62" exact_value="0x4067AE14" />
+<par_real name="R_dt" value="6.978" exact_value="0x40DF4BC7" />
+<par name="A_val" value="64" />
+<par name="D_val" value="64" />
+<par name="S_val" value="127" />
+<par name="R_val" value="64" />
+<POINT id="0">
+<par name="val" value="0" />
+</POINT>
+<POINT id="1">
+<par_real name="dt" value="1.876" exact_value="0x3FF020C5" />
+<par name="val" value="127" />
+</POINT>
+<POINT id="2">
+<par_real name="dt" value="3.62" exact_value="0x4067AE14" />
+<par name="val" value="127" />
+</POINT>
+<POINT id="3">
+<par_real name="dt" value="6.978" exact_value="0x40DF4BC7" />
+<par name="val" value="0" />
+</POINT>
+</ENVELOPE>
+<ENVELOPE id="7">
+<par_bool name="free_mode" value="no" />
+<par name="env_points" value="3" />
+<par name="env_sustain" value="1" />
+<par name="env_stretch" value="0" />
+<par_bool name="forced_release" value="no" />
+<par_bool name="linear_envelope" value="no" />
+<par_bool name="repeating_envelope" value="no" />
+<par_real name="A_dt" value="3.62" exact_value="0x4067AE14" />
+<par_real name="D_dt" value="0.009" exact_value="0x3C1374BC" />
+<par_real name="R_dt" value="1.876" exact_value="0x3FF020C5" />
+<par name="A_val" value="20" />
+<par name="D_val" value="64" />
+<par name="S_val" value="64" />
+<par name="R_val" value="40" />
+<POINT id="0">
+<par name="val" value="20" />
+</POINT>
+<POINT id="1">
+<par_real name="dt" value="3.62" exact_value="0x4067AE14" />
+<par name="val" value="64" />
+</POINT>
+<POINT id="2">
+<par_real name="dt" value="1.876" exact_value="0x3FF020C5" />
+<par name="val" value="40" />
+</POINT>
+</ENVELOPE>
+<ENVELOPE id="8">
+<par_bool name="free_mode" value="no" />
+<par name="env_points" value="3" />
+<par name="env_sustain" value="1" />
+<par name="env_stretch" value="64" />
+<par_bool name="forced_release" value="no" />
+<par_bool name="linear_envelope" value="no" />
+<par_bool name="repeating_envelope" value="no" />
+<par_real name="A_dt" value="0.254" exact_value="0x3E820C4A" />
+<par_real name="D_dt" value="0.009" exact_value="0x3C1374BC" />
+<par_real name="R_dt" value="0.499" exact_value="0x3EFF7CEE" />
+<par name="A_val" value="30" />
+<par name="D_val" value="64" />
+<par name="S_val" value="64" />
+<par name="R_val" value="64" />
+<POINT id="0">
+<par name="val" value="30" />
+</POINT>
+<POINT id="1">
+<par_real name="dt" value="0.254" exact_value="0x3E820C4A" />
+<par name="val" value="64" />
+</POINT>
+<POINT id="2">
+<par_real name="dt" value="0.499" exact_value="0x3EFF7CEE" />
+<par name="val" value="64" />
+</POINT>
+</ENVELOPE>
+<ENVELOPE id="9">
+<par_bool name="free_mode" value="no" />
+<par name="env_points" value="4" />
+<par name="env_sustain" value="2" />
+<par name="env_stretch" value="0" />
+<par_bool name="forced_release" value="yes" />
+<par_bool name="linear_envelope" value="no" />
+<par_bool name="repeating_envelope" value="no" />
+<par_real name="A_dt" value="0.127" exact_value="0x3E020C4A" />
+<par_real name="D_dt" value="0.97" exact_value="0x3F7851EC" />
+<par_real name="R_dt" value="0.499" exact_value="0x3EFF7CEE" />
+<par name="A_val" value="64" />
+<par name="D_val" value="64" />
+<par name="S_val" value="64" />
+<par name="R_val" value="64" />
+<POINT id="0">
+<par name="val" value="64" />
+</POINT>
+<POINT id="1">
+<par_real name="dt" value="0.127" exact_value="0x3E020C4A" />
+<par name="val" value="64" />
+</POINT>
+<POINT id="2">
+<par_real name="dt" value="0.97" exact_value="0x3F7851EC" />
+<par name="val" value="64" />
+</POINT>
+<POINT id="3">
+<par_real name="dt" value="0.499" exact_value="0x3EFF7CEE" />
+<par name="val" value="64" />
+</POINT>
+</ENVELOPE>
+<ENVELOPE id="10">
+<par_bool name="free_mode" value="no" />
+<par name="env_points" value="3" />
+<par name="env_sustain" value="1" />
+<par name="env_stretch" value="64" />
+<par_bool name="forced_release" value="no" />
+<par_bool name="linear_envelope" value="no" />
+<par_bool name="repeating_envelope" value="no" />
+<par_real name="A_dt" value="0.97" exact_value="0x3F7851EC" />
+<par_real name="D_dt" value="0.009" exact_value="0x3C1374BC" />
+<par_real name="R_dt" value="0.499" exact_value="0x3EFF7CEE" />
+<par name="A_val" value="100" />
+<par name="D_val" value="64" />
+<par name="S_val" value="64" />
+<par name="R_val" value="64" />
+<POINT id="0">
+<par name="val" value="100" />
+</POINT>
+<POINT id="1">
+<par_real name="dt" value="0.97" exact_value="0x3F7851EC" />
+<par name="val" value="64" />
+</POINT>
+<POINT id="2">
+<par_real name="dt" value="0.499" exact_value="0x3EFF7CEE" />
+<par name="val" value="64" />
+</POINT>
+</ENVELOPE>
+<ENVELOPE id="11">
+<par_bool name="free_mode" value="yes" />
+<par name="env_points" value="6" />
+<par name="env_sustain" value="3" />
+<par name="env_stretch" value="64" />
+<par_bool name="forced_release" value="yes" />
+<par_bool name="linear_envelope" value="yes" />
+<par_bool name="repeating_envelope" value="yes" />
+<par_real name="A_dt" value="0" exact_value="0x00000000" />
+<par_real name="D_dt" value="0.127" exact_value="0x3E020C4A" />
+<par_real name="R_dt" value="0.041" exact_value="0x3D27EF9E" />
+<par name="A_val" value="64" />
+<par name="D_val" value="64" />
+<par name="S_val" value="127" />
+<par name="R_val" value="64" />
+<POINT id="0">
+<par name="val" value="0" />
+</POINT>
+<POINT id="1">
+<par_real name="dt" value="0.05" exact_value="0x3D4CCCCD" />
+<par name="val" value="127" />
+</POINT>
+<POINT id="2">
+<par_real name="dt" value="0.1" exact_value="0x3DCCCCCD" />
+<par name="val" value="90" />
+</POINT>
+<POINT id="3">
+<par_real name="dt" value="0.08" exact_value="0x3DA3D70A" />
+<par name="val" value="30" />
+</POINT>
+<POINT id="4">
+<par_real name="dt" value="0.06" exact_value="0x3D75C28F" />
+<par name="val" value="100" />
+</POINT>
+<POINT id="5">
+<par_real name="dt" value="0.2" exact_value="0x3E4CCCCD" />
+<par name="val" value="0" />
+</POINT>
+</ENVELOPE>
+<ENVELOPE id="12">
+<par_bool name="free_mode" value="no" />
+<par name="env_points" value="4" />
+<par name="env_sustain" value="2" />
+<par name="env_stretch" value="99" />
+<par_bool name="forced_release" value="yes" />
+<par_bool name="linear_envelope" value="no" />
+<par_bool name="repeating_envelope" value="no" />
+<par_real name="A_dt" value="0.3" exact_value="0x3E99999A" />
+<par_real name="D_dt" value="1.7" exact_value="0x3FD9999A" />
+<par_real name="R_dt" value="0.012345" exact_value="0x3C4A42AF" />
+<par name="A_val" value="10" />
+<par name="D_val" value="100" />
+<par name="S_val" value="3" />
+<par name="R_val" value="127" />
+<POINT id="0">
+<par name="val" value="10" />
+</POINT>
+<POINT id="1">
+<par_real name="dt" value="0.3" exact_value="0x3E99999A" />
+<par name="val" value="100" />
+</POINT>
+<POINT id="2">
+<par_real name="dt" value="1.7" exact_value="0x3FD9999A" />
+<par name="val" value="64" />
+</POINT>
+<POINT id="3">
+<par_real name="dt" value="0.012345" exact_value="0x3C4A42AF" />
+<par name="val" value="127" />
+</POINT>
+</ENVELOPE>
+</ZynAddSubFX-data>

@@ -1,0 +1,137 @@
+volume 0xc0baaaab
+keyshift 64
+nrpn_receive 1
+micro.enabled 0
+micro.name 12tET
+micro.octavesize 12
+micro.anote 69
+micro.afreq 0x43dc0000
+micro.finedetune 64
+micro.invert 0 60
+micro.mapsize 12 0
+part0.enabled 1
+part0.rcvchn 0
+part0.volume 0xc0e2aaab
+part0.gain 0x3ee284af
+part0.panning 64 0x3f010204
+part0.keys 0 59 64
+part0.velocity 64 71
+part0.modes 1 1 0
+part0.limits 0 0
+part0.kitmode 0 0
+part0.name Synth Saw 4
+part0.kit 1100 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000
+part0.ctl.pitchwheel 200 0 0
+part0.ctl.depths 64 64 64 64 80 64 64
+part0.ctl.receive 1 1 0 1 0
+part0.ctl.portamento 1 1 64 3 1 0 64 0 80 90
+part0.efx0.type 0
+part0.efx0.route 0 0
+part0.efx1.type 0
+part0.efx1.route 0 0
+part0.efx2.type 0
+part0.efx2.route 0 0
+part1.enabled 1
+part1.rcvchn 0
+part1.volume 0x40055556
+part1.gain 0x3fa2b227
+part1.panning 64 0x3f010204
+part1.keys 60 127 64
+part1.velocity 64 64
+part1.modes 1 1 0
+part1.limits 0 0
+part1.kitmode 0 0
+part1.name Reed 1
+part1.kit 1100 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000
+part1.ctl.pitchwheel 200 0 0
+part1.ctl.depths 64 64 64 64 80 64 64
+part1.ctl.receive 1 1 0 1 0
+part1.ctl.portamento 1 1 64 3 1 0 64 0 80 90
+part1.efx0.type 0
+part1.efx0.route 0 0
+part1.efx1.type 0
+part1.efx1.route 0 0
+part1.efx2.type 0
+part1.efx2.route 0 0
+part2.enabled 1
+part2.rcvchn 0
+part2.volume 0xc0a00000
+part2.gain 0x3f0ff59a
+part2.panning 64 0x3f010204
+part2.keys 57 127 52
+part2.velocity 89 64
+part2.modes 1 1 0
+part2.limits 0 0
+part2.kitmode 0 0
+part2.name FM Thrumpet
+part2.kit 1100 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000
+part2.ctl.pitchwheel 200 0 0
+part2.ctl.depths 64 64 64 64 80 64 64
+part2.ctl.receive 1 1 0 1 0
+part2.ctl.portamento 1 1 64 3 1 0 64 0 80 90
+part2.efx0.type 0
+part2.efx0.route 0 0
+part2.efx1.type 0
+part2.efx1.route 0 0
+part2.efx2.type 0
+part2.efx2.route 0 0
+part3.enabled 0
+part3.rcvchn 3
+part4.enabled 0
+part4.rcvchn 4
+part5.enabled 0
+part5.rcvchn 5
+part6.enabled 0
+part6.rcvchn 6
+part7.enabled 0
+part7.rcvchn 7
+part8.enabled 0
+part8.rcvchn 8
+part9.enabled 0
+part9.rcvchn 9
+part10.enabled 0
+part10.rcvchn 10
+part11.enabled 0
+part11.rcvchn 11
+part12.enabled 0
+part12.rcvchn 12
+part13.enabled 0
+part13.rcvchn 13
+part14.enabled 0
+part14.rcvchn 14
+part15.enabled 0
+part15.rcvchn 15
+sysefx0.type 1
+sysefx0.preset 0
+sysefx0.pars 84 64 60 8 0 0 0 127 67 73 0 64 0 0 0 0
+sysefx0.vol 101 78 82 107 64 64 64 64 64 64 64 64 64 64 64 64
+sysefx0.send 0 0 0 0
+sysefx1.type 2
+sysefx1.preset 0
+sysefx1.pars 24 64 81 100 100 51 81 0 0 0 0 0 0 0 0 0
+sysefx1.vol 28 41 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sysefx1.send 0 0 0 0
+sysefx2.type 0
+sysefx2.vol 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sysefx2.send 0 0 0 0
+sysefx3.type 0
+sysefx3.vol 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sysefx3.send 0 0 0 0
+insefx0.part -1
+insefx0.type 2
+insefx0.preset 0
+insefx0.pars 50 64 40 65 100 51 34 0 0 0 0 0 0 0 0 0
+insefx1.part 0
+insefx1.type 0
+insefx2.part -1
+insefx2.type 0
+insefx3.part -1
+insefx3.type 0
+insefx4.part -1
+insefx4.type 0
+insefx5.part -1
+insefx5.type 0
+insefx6.part -1
+insefx6.type 0
+insefx7.part -1
+insefx7.type 0

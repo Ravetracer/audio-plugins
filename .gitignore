@@ -61,3 +61,8 @@ _designs/website-copy.md
 # Cairo, pixman and FreeType cross-built for WebAssembly
 # (shared/cmake/build-wasm-cairo.sh); reproducible at any time.
 /wasmbuild/
+
+# Cargo build output and Ferrozyn's persistent cargo home (registry and git
+# cache for its build container); both reproducible at any time.
+*/target/
+*/.devbox-cache/

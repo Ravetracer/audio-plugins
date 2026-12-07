@@ -1,0 +1,143 @@
+
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE ZynAddSubFX-data>
+<ZynAddSubFX-data version-major="3" version-minor="0"
+version-revision="7" ZynAddSubFX-author="Nasca Octavian Paul">
+<INFORMATION />
+<BASE_PARAMETERS>
+<par name="max_midi_parts" value="16" />
+<par name="max_kit_items_per_instrument" value="16" />
+<par name="max_system_effects" value="4" />
+<par name="max_insertion_effects" value="8" />
+<par name="max_instrument_effects" value="3" />
+<par name="max_addsynth_voices" value="8" />
+</BASE_PARAMETERS>
+<LFO id="0">
+<par_real name="freq" value="6.49" exact_value="0x40CFAE14" />
+<par name="intensity" value="0" />
+<par name="start_phase" value="64" />
+<par name="cutoff" value="127" />
+<par name="lfo_type" value="0" />
+<par name="randomness_amplitude" value="0" />
+<par name="randomness_frequency" value="0" />
+<par_real name="delay" value="0" exact_value="0x00000000" />
+<par_real name="fadein" value="0" exact_value="0x00000000" />
+<par_real name="fadeout" value="10" exact_value="0x41200000" />
+<par name="stretch" value="64" />
+<par_bool name="continous" value="no" />
+<par name="numerator" value="0" />
+<par name="denominator" value="4" />
+</LFO>
+<LFO id="1">
+<par_real name="freq" value="3.71" exact_value="0x406D70A4" />
+<par name="intensity" value="0" />
+<par name="start_phase" value="64" />
+<par name="cutoff" value="127" />
+<par name="lfo_type" value="0" />
+<par name="randomness_amplitude" value="0" />
+<par name="randomness_frequency" value="0" />
+<par_real name="delay" value="0" exact_value="0x00000000" />
+<par_real name="fadein" value="0" exact_value="0x00000000" />
+<par_real name="fadeout" value="10" exact_value="0x41200000" />
+<par name="stretch" value="64" />
+<par_bool name="continous" value="no" />
+<par name="numerator" value="0" />
+<par name="denominator" value="4" />
+</LFO>
+<LFO id="2">
+<par_real name="freq" value="6.49" exact_value="0x40CFAE14" />
+<par name="intensity" value="0" />
+<par name="start_phase" value="64" />
+<par name="cutoff" value="127" />
+<par name="lfo_type" value="0" />
+<par name="randomness_amplitude" value="0" />
+<par name="randomness_frequency" value="0" />
+<par_real name="delay" value="0" exact_value="0x00000000" />
+<par_real name="fadein" value="0" exact_value="0x00000000" />
+<par_real name="fadeout" value="10" exact_value="0x41200000" />
+<par name="stretch" value="64" />
+<par_bool name="continous" value="no" />
+<par name="numerator" value="0" />
+<par name="denominator" value="4" />
+</LFO>
+<LFO id="3">
+<par_real name="freq" value="11.25" exact_value="0x41340000" />
+<par name="intensity" value="32" />
+<par name="start_phase" value="64" />
+<par name="cutoff" value="127" />
+<par name="lfo_type" value="0" />
+<par name="randomness_amplitude" value="0" />
+<par name="randomness_frequency" value="0" />
+<par_real name="delay" value="0.94" exact_value="0x3F70A3D7" />
+<par_real name="fadein" value="0" exact_value="0x00000000" />
+<par_real name="fadeout" value="10" exact_value="0x41200000" />
+<par name="stretch" value="64" />
+<par_bool name="continous" value="no" />
+<par name="numerator" value="0" />
+<par name="denominator" value="4" />
+</LFO>
+<LFO id="4">
+<par_real name="freq" value="1.19" exact_value="0x3F9851EC" />
+<par name="intensity" value="40" />
+<par name="start_phase" value="0" />
+<par name="cutoff" value="127" />
+<par name="lfo_type" value="0" />
+<par name="randomness_amplitude" value="0" />
+<par name="randomness_frequency" value="0" />
+<par_real name="delay" value="0" exact_value="0x00000000" />
+<par_real name="fadein" value="0" exact_value="0x00000000" />
+<par_real name="fadeout" value="10" exact_value="0x41200000" />
+<par name="stretch" value="64" />
+<par_bool name="continous" value="no" />
+<par name="numerator" value="0" />
+<par name="denominator" value="4" />
+</LFO>
+<LFO id="5">
+<par_real name="freq" value="1.19" exact_value="0x3F9851EC" />
+<par name="intensity" value="20" />
+<par name="start_phase" value="64" />
+<par name="cutoff" value="127" />
+<par name="lfo_type" value="0" />
+<par name="randomness_amplitude" value="0" />
+<par name="randomness_frequency" value="0" />
+<par_real name="delay" value="0" exact_value="0x00000000" />
+<par_real name="fadein" value="0" exact_value="0x00000000" />
+<par_real name="fadeout" value="10" exact_value="0x41200000" />
+<par name="stretch" value="64" />
+<par_bool name="continous" value="no" />
+<par name="numerator" value="0" />
+<par name="denominator" value="4" />
+</LFO>
+<LFO id="6">
+<par_real name="freq" value="2.65" exact_value="0x4029999A" />
+<par name="intensity" value="0" />
+<par name="start_phase" value="0" />
+<par name="cutoff" value="127" />
+<par name="lfo_type" value="0" />
+<par name="randomness_amplitude" value="0" />
+<par name="randomness_frequency" value="0" />
+<par_real name="delay" value="0" exact_value="0x00000000" />
+<par_real name="fadein" value="0" exact_value="0x00000000" />
+<par_real name="fadeout" value="10" exact_value="0x41200000" />
+<par name="stretch" value="64" />
+<par_bool name="continous" value="no" />
+<par name="numerator" value="0" />
+<par name="denominator" value="4" />
+</LFO>
+<LFO id="7">
+<par_real name="freq" value="13.37" exact_value="0x4155EB85" />
+<par name="intensity" value="99" />
+<par name="start_phase" value="12" />
+<par name="cutoff" value="55" />
+<par name="lfo_type" value="6" />
+<par name="randomness_amplitude" value="7" />
+<par name="randomness_frequency" value="8" />
+<par_real name="delay" value="1.23" exact_value="0x3F9D70A4" />
+<par_real name="fadein" value="4.5" exact_value="0x40900000" />
+<par_real name="fadeout" value="0.25" exact_value="0x3E800000" />
+<par name="stretch" value="100" />
+<par_bool name="continous" value="yes" />
+<par name="numerator" value="3" />
+<par name="denominator" value="7" />
+</LFO>
+</ZynAddSubFX-data>

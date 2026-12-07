@@ -1,0 +1,693 @@
+== loc 2
+Pcategory 0
+Ptype 2
+Pstages 0
+basefreq 46ecd26c
+baseq 3f8ac956
+freqtracking 00000000
+gain 00000000
+Pnumformants 3
+Pformantslowness 64
+Pvowelclearness 64
+Pcenterfreq 64
+Poctavesfreq 64
+Phpf 0
+Plpf 127
+vowel 0 0 255 77 127 64
+vowel 0 1 255 75 127 64
+vowel 0 2 255 23 127 64
+vowel 0 3 255 36 127 64
+vowel 0 4 255 64 127 64
+vowel 0 5 255 72 127 64
+vowel 0 6 255 5 127 64
+vowel 0 7 255 31 127 64
+vowel 0 8 255 3 127 64
+vowel 0 9 255 48 127 64
+vowel 0 10 255 82 127 64
+vowel 0 11 255 45 127 64
+vowel 1 0 255 21 127 64
+vowel 1 1 255 89 127 64
+vowel 1 2 255 77 127 64
+vowel 1 3 255 120 127 64
+vowel 1 4 255 109 127 64
+vowel 1 5 255 89 127 64
+vowel 1 6 255 113 127 64
+vowel 1 7 255 90 127 64
+vowel 1 8 255 99 127 64
+vowel 1 9 255 37 127 64
+vowel 1 10 255 39 127 64
+vowel 1 11 255 33 127 64
+vowel 2 0 255 125 127 64
+vowel 2 1 255 33 127 64
+vowel 2 2 255 88 127 64
+vowel 2 3 255 118 127 64
+vowel 2 4 255 41 127 64
+vowel 2 5 255 0 127 64
+vowel 2 6 255 92 127 64
+vowel 2 7 255 102 127 64
+vowel 2 8 255 3 127 64
+vowel 2 9 255 104 127 64
+vowel 2 10 255 55 127 64
+vowel 2 11 255 8 127 64
+vowel 3 0 255 61 127 64
+vowel 3 1 255 68 127 64
+vowel 3 2 255 34 127 64
+vowel 3 3 255 122 127 64
+vowel 3 4 255 92 127 64
+vowel 3 5 255 36 127 64
+vowel 3 6 255 99 127 64
+vowel 3 7 255 13 127 64
+vowel 3 8 255 56 127 64
+vowel 3 9 255 48 127 64
+vowel 3 10 255 101 127 64
+vowel 3 11 255 79 127 64
+vowel 4 0 255 23 127 64
+vowel 4 1 255 6 127 64
+vowel 4 2 255 26 127 64
+vowel 4 3 255 113 127 64
+vowel 4 4 255 66 127 64
+vowel 4 5 255 112 127 64
+vowel 4 6 255 12 127 64
+vowel 4 7 255 28 127 64
+vowel 4 8 255 111 127 64
+vowel 4 9 255 109 127 64
+vowel 4 10 255 60 127 64
+vowel 4 11 255 47 127 64
+vowel 5 0 255 88 127 64
+vowel 5 1 255 97 127 64
+vowel 5 2 255 35 127 64
+vowel 5 3 255 24 127 64
+vowel 5 4 255 89 127 64
+vowel 5 5 255 117 127 64
+vowel 5 6 255 115 127 64
+vowel 5 7 255 31 127 64
+vowel 5 8 255 3 127 64
+vowel 5 9 255 120 127 64
+vowel 5 10 255 126 127 64
+vowel 5 11 255 102 127 64
+Psequencesize 3
+Psequencestretch 40
+Psequencereversed 0
+seq 0 0
+seq 1 1
+seq 2 2
+seq 3 3
+seq 4 4
+seq 5 5
+seq 6 0
+seq 7 1
+loc 2
+== loc 5
+Pcategory 0
+Ptype 2
+Pstages 0
+basefreq 46ecd26c
+baseq 407179d0
+freqtracking 00000000
+gain 00000000
+Pnumformants 3
+Pformantslowness 64
+Pvowelclearness 64
+Pcenterfreq 64
+Poctavesfreq 64
+Phpf 0
+Plpf 127
+vowel 0 0 255 77 127 64
+vowel 0 1 255 75 127 64
+vowel 0 2 255 23 127 64
+vowel 0 3 255 36 127 64
+vowel 0 4 255 64 127 64
+vowel 0 5 255 72 127 64
+vowel 0 6 255 5 127 64
+vowel 0 7 255 31 127 64
+vowel 0 8 255 3 127 64
+vowel 0 9 255 48 127 64
+vowel 0 10 255 82 127 64
+vowel 0 11 255 45 127 64
+vowel 1 0 255 21 127 64
+vowel 1 1 255 89 127 64
+vowel 1 2 255 77 127 64
+vowel 1 3 255 120 127 64
+vowel 1 4 255 109 127 64
+vowel 1 5 255 89 127 64
+vowel 1 6 255 113 127 64
+vowel 1 7 255 90 127 64
+vowel 1 8 255 99 127 64
+vowel 1 9 255 37 127 64
+vowel 1 10 255 39 127 64
+vowel 1 11 255 33 127 64
+vowel 2 0 255 125 127 64
+vowel 2 1 255 33 127 64
+vowel 2 2 255 88 127 64
+vowel 2 3 255 118 127 64
+vowel 2 4 255 41 127 64
+vowel 2 5 255 0 127 64
+vowel 2 6 255 92 127 64
+vowel 2 7 255 102 127 64
+vowel 2 8 255 3 127 64
+vowel 2 9 255 104 127 64
+vowel 2 10 255 55 127 64
+vowel 2 11 255 8 127 64
+vowel 3 0 255 61 127 64
+vowel 3 1 255 68 127 64
+vowel 3 2 255 34 127 64
+vowel 3 3 255 122 127 64
+vowel 3 4 255 92 127 64
+vowel 3 5 255 36 127 64
+vowel 3 6 255 99 127 64
+vowel 3 7 255 13 127 64
+vowel 3 8 255 56 127 64
+vowel 3 9 255 48 127 64
+vowel 3 10 255 101 127 64
+vowel 3 11 255 79 127 64
+vowel 4 0 255 23 127 64
+vowel 4 1 255 6 127 64
+vowel 4 2 255 26 127 64
+vowel 4 3 255 113 127 64
+vowel 4 4 255 66 127 64
+vowel 4 5 255 112 127 64
+vowel 4 6 255 12 127 64
+vowel 4 7 255 28 127 64
+vowel 4 8 255 111 127 64
+vowel 4 9 255 109 127 64
+vowel 4 10 255 60 127 64
+vowel 4 11 255 47 127 64
+vowel 5 0 255 88 127 64
+vowel 5 1 255 97 127 64
+vowel 5 2 255 35 127 64
+vowel 5 3 255 24 127 64
+vowel 5 4 255 89 127 64
+vowel 5 5 255 117 127 64
+vowel 5 6 255 115 127 64
+vowel 5 7 255 31 127 64
+vowel 5 8 255 3 127 64
+vowel 5 9 255 120 127 64
+vowel 5 10 255 126 127 64
+vowel 5 11 255 102 127 64
+Psequencesize 3
+Psequencestretch 40
+Psequencereversed 0
+seq 0 0
+seq 1 1
+seq 2 2
+seq 3 3
+seq 4 4
+seq 5 5
+seq 6 0
+seq 7 1
+loc 5
+== loc 9
+Pcategory 0
+Ptype 2
+Pstages 0
+basefreq 46ecd26c
+baseq 3f8ac956
+freqtracking 00000000
+gain 00000000
+Pnumformants 3
+Pformantslowness 64
+Pvowelclearness 64
+Pcenterfreq 64
+Poctavesfreq 64
+Phpf 0
+Plpf 127
+vowel 0 0 255 77 127 64
+vowel 0 1 255 75 127 64
+vowel 0 2 255 23 127 64
+vowel 0 3 255 36 127 64
+vowel 0 4 255 64 127 64
+vowel 0 5 255 72 127 64
+vowel 0 6 255 5 127 64
+vowel 0 7 255 31 127 64
+vowel 0 8 255 3 127 64
+vowel 0 9 255 48 127 64
+vowel 0 10 255 82 127 64
+vowel 0 11 255 45 127 64
+vowel 1 0 255 21 127 64
+vowel 1 1 255 89 127 64
+vowel 1 2 255 77 127 64
+vowel 1 3 255 120 127 64
+vowel 1 4 255 109 127 64
+vowel 1 5 255 89 127 64
+vowel 1 6 255 113 127 64
+vowel 1 7 255 90 127 64
+vowel 1 8 255 99 127 64
+vowel 1 9 255 37 127 64
+vowel 1 10 255 39 127 64
+vowel 1 11 255 33 127 64
+vowel 2 0 255 125 127 64
+vowel 2 1 255 33 127 64
+vowel 2 2 255 88 127 64
+vowel 2 3 255 118 127 64
+vowel 2 4 255 41 127 64
+vowel 2 5 255 0 127 64
+vowel 2 6 255 92 127 64
+vowel 2 7 255 102 127 64
+vowel 2 8 255 3 127 64
+vowel 2 9 255 104 127 64
+vowel 2 10 255 55 127 64
+vowel 2 11 255 8 127 64
+vowel 3 0 255 61 127 64
+vowel 3 1 255 68 127 64
+vowel 3 2 255 34 127 64
+vowel 3 3 255 122 127 64
+vowel 3 4 255 92 127 64
+vowel 3 5 255 36 127 64
+vowel 3 6 255 99 127 64
+vowel 3 7 255 13 127 64
+vowel 3 8 255 56 127 64
+vowel 3 9 255 48 127 64
+vowel 3 10 255 101 127 64
+vowel 3 11 255 79 127 64
+vowel 4 0 255 23 127 64
+vowel 4 1 255 6 127 64
+vowel 4 2 255 26 127 64
+vowel 4 3 255 113 127 64
+vowel 4 4 255 66 127 64
+vowel 4 5 255 112 127 64
+vowel 4 6 255 12 127 64
+vowel 4 7 255 28 127 64
+vowel 4 8 255 111 127 64
+vowel 4 9 255 109 127 64
+vowel 4 10 255 60 127 64
+vowel 4 11 255 47 127 64
+vowel 5 0 255 88 127 64
+vowel 5 1 255 97 127 64
+vowel 5 2 255 35 127 64
+vowel 5 3 255 24 127 64
+vowel 5 4 255 89 127 64
+vowel 5 5 255 117 127 64
+vowel 5 6 255 115 127 64
+vowel 5 7 255 31 127 64
+vowel 5 8 255 3 127 64
+vowel 5 9 255 120 127 64
+vowel 5 10 255 126 127 64
+vowel 5 11 255 102 127 64
+Psequencesize 3
+Psequencestretch 40
+Psequencereversed 0
+seq 0 0
+seq 1 1
+seq 2 2
+seq 3 3
+seq 4 4
+seq 5 5
+seq 6 0
+seq 7 1
+loc 9
+== loc 11
+Pcategory 0
+Ptype 0
+Pstages 0
+basefreq 4479fffe
+baseq 409c214c
+freqtracking 00000000
+gain 00000000
+Pnumformants 3
+Pformantslowness 64
+Pvowelclearness 64
+Pcenterfreq 64
+Poctavesfreq 64
+Phpf 0
+Plpf 127
+vowel 0 0 255 77 127 64
+vowel 0 1 255 75 127 64
+vowel 0 2 255 23 127 64
+vowel 0 3 255 36 127 64
+vowel 0 4 255 64 127 64
+vowel 0 5 255 72 127 64
+vowel 0 6 255 5 127 64
+vowel 0 7 255 31 127 64
+vowel 0 8 255 3 127 64
+vowel 0 9 255 48 127 64
+vowel 0 10 255 82 127 64
+vowel 0 11 255 45 127 64
+vowel 1 0 255 21 127 64
+vowel 1 1 255 89 127 64
+vowel 1 2 255 77 127 64
+vowel 1 3 255 120 127 64
+vowel 1 4 255 109 127 64
+vowel 1 5 255 89 127 64
+vowel 1 6 255 113 127 64
+vowel 1 7 255 90 127 64
+vowel 1 8 255 99 127 64
+vowel 1 9 255 37 127 64
+vowel 1 10 255 39 127 64
+vowel 1 11 255 33 127 64
+vowel 2 0 255 125 127 64
+vowel 2 1 255 33 127 64
+vowel 2 2 255 88 127 64
+vowel 2 3 255 118 127 64
+vowel 2 4 255 41 127 64
+vowel 2 5 255 0 127 64
+vowel 2 6 255 92 127 64
+vowel 2 7 255 102 127 64
+vowel 2 8 255 3 127 64
+vowel 2 9 255 104 127 64
+vowel 2 10 255 55 127 64
+vowel 2 11 255 8 127 64
+vowel 3 0 255 61 127 64
+vowel 3 1 255 68 127 64
+vowel 3 2 255 34 127 64
+vowel 3 3 255 122 127 64
+vowel 3 4 255 92 127 64
+vowel 3 5 255 36 127 64
+vowel 3 6 255 99 127 64
+vowel 3 7 255 13 127 64
+vowel 3 8 255 56 127 64
+vowel 3 9 255 48 127 64
+vowel 3 10 255 101 127 64
+vowel 3 11 255 79 127 64
+vowel 4 0 255 23 127 64
+vowel 4 1 255 6 127 64
+vowel 4 2 255 26 127 64
+vowel 4 3 255 113 127 64
+vowel 4 4 255 66 127 64
+vowel 4 5 255 112 127 64
+vowel 4 6 255 12 127 64
+vowel 4 7 255 28 127 64
+vowel 4 8 255 111 127 64
+vowel 4 9 255 109 127 64
+vowel 4 10 255 60 127 64
+vowel 4 11 255 47 127 64
+vowel 5 0 255 88 127 64
+vowel 5 1 255 97 127 64
+vowel 5 2 255 35 127 64
+vowel 5 3 255 24 127 64
+vowel 5 4 255 89 127 64
+vowel 5 5 255 117 127 64
+vowel 5 6 255 115 127 64
+vowel 5 7 255 31 127 64
+vowel 5 8 255 3 127 64
+vowel 5 9 255 120 127 64
+vowel 5 10 255 126 127 64
+vowel 5 11 255 102 127 64
+Psequencesize 3
+Psequencestretch 40
+Psequencereversed 0
+seq 0 0
+seq 1 1
+seq 2 2
+seq 3 3
+seq 4 4
+seq 5 5
+seq 6 0
+seq 7 1
+loc 11
+== explicit
+Pcategory 0
+Ptype 1
+Pstages 0
+basefreq 457f7968
+baseq 3f11fdf0
+freqtracking 00000000
+gain 00000000
+Pnumformants 3
+Pformantslowness 64
+Pvowelclearness 64
+Pcenterfreq 64
+Poctavesfreq 64
+Phpf 0
+Plpf 127
+vowel 0 0 255 77 127 64
+vowel 0 1 255 75 127 64
+vowel 0 2 255 23 127 64
+vowel 0 3 255 36 127 64
+vowel 0 4 255 64 127 64
+vowel 0 5 255 72 127 64
+vowel 0 6 255 5 127 64
+vowel 0 7 255 31 127 64
+vowel 0 8 255 3 127 64
+vowel 0 9 255 48 127 64
+vowel 0 10 255 82 127 64
+vowel 0 11 255 45 127 64
+vowel 1 0 255 21 127 64
+vowel 1 1 255 89 127 64
+vowel 1 2 255 77 127 64
+vowel 1 3 255 120 127 64
+vowel 1 4 255 109 127 64
+vowel 1 5 255 89 127 64
+vowel 1 6 255 113 127 64
+vowel 1 7 255 90 127 64
+vowel 1 8 255 99 127 64
+vowel 1 9 255 37 127 64
+vowel 1 10 255 39 127 64
+vowel 1 11 255 33 127 64
+vowel 2 0 255 125 127 64
+vowel 2 1 255 33 127 64
+vowel 2 2 255 88 127 64
+vowel 2 3 255 118 127 64
+vowel 2 4 255 41 127 64
+vowel 2 5 255 0 127 64
+vowel 2 6 255 92 127 64
+vowel 2 7 255 102 127 64
+vowel 2 8 255 3 127 64
+vowel 2 9 255 104 127 64
+vowel 2 10 255 55 127 64
+vowel 2 11 255 8 127 64
+vowel 3 0 255 61 127 64
+vowel 3 1 255 68 127 64
+vowel 3 2 255 34 127 64
+vowel 3 3 255 122 127 64
+vowel 3 4 255 92 127 64
+vowel 3 5 255 36 127 64
+vowel 3 6 255 99 127 64
+vowel 3 7 255 13 127 64
+vowel 3 8 255 56 127 64
+vowel 3 9 255 48 127 64
+vowel 3 10 255 101 127 64
+vowel 3 11 255 79 127 64
+vowel 4 0 255 23 127 64
+vowel 4 1 255 6 127 64
+vowel 4 2 255 26 127 64
+vowel 4 3 255 113 127 64
+vowel 4 4 255 66 127 64
+vowel 4 5 255 112 127 64
+vowel 4 6 255 12 127 64
+vowel 4 7 255 28 127 64
+vowel 4 8 255 111 127 64
+vowel 4 9 255 109 127 64
+vowel 4 10 255 60 127 64
+vowel 4 11 255 47 127 64
+vowel 5 0 255 88 127 64
+vowel 5 1 255 97 127 64
+vowel 5 2 255 35 127 64
+vowel 5 3 255 24 127 64
+vowel 5 4 255 89 127 64
+vowel 5 5 255 117 127 64
+vowel 5 6 255 115 127 64
+vowel 5 7 255 31 127 64
+vowel 5 8 255 3 127 64
+vowel 5 9 255 120 127 64
+vowel 5 10 255 126 127 64
+vowel 5 11 255 102 127 64
+Psequencesize 3
+Psequencestretch 40
+Psequencereversed 0
+seq 0 0
+seq 1 1
+seq 2 2
+seq 3 3
+seq 4 4
+seq 5 5
+seq 6 0
+seq 7 1
+loc 2
+== dynfilter_3
+Pcategory 0
+Ptype 1
+Pstages 0
+basefreq 457f7968
+baseq 3f11fdf0
+freqtracking 00000000
+gain 00000000
+Pnumformants 3
+Pformantslowness 64
+Pvowelclearness 64
+Pcenterfreq 64
+Poctavesfreq 64
+Phpf 0
+Plpf 127
+vowel 0 0 0 77 127 64
+vowel 0 1 1 75 127 64
+vowel 0 2 255 23 127 64
+vowel 0 3 255 36 127 64
+vowel 0 4 255 64 127 64
+vowel 0 5 255 72 127 64
+vowel 0 6 255 5 127 64
+vowel 0 7 255 31 127 64
+vowel 0 8 255 3 127 64
+vowel 0 9 255 48 127 64
+vowel 0 10 255 82 127 64
+vowel 0 11 255 45 127 64
+vowel 1 0 3 21 127 64
+vowel 1 1 4 89 127 64
+vowel 1 2 255 77 127 64
+vowel 1 3 255 120 127 64
+vowel 1 4 255 109 127 64
+vowel 1 5 255 89 127 64
+vowel 1 6 255 113 127 64
+vowel 1 7 255 90 127 64
+vowel 1 8 255 99 127 64
+vowel 1 9 255 37 127 64
+vowel 1 10 255 39 127 64
+vowel 1 11 255 33 127 64
+vowel 2 0 6 125 127 64
+vowel 2 1 7 33 127 64
+vowel 2 2 255 88 127 64
+vowel 2 3 255 118 127 64
+vowel 2 4 255 41 127 64
+vowel 2 5 255 0 127 64
+vowel 2 6 255 92 127 64
+vowel 2 7 255 102 127 64
+vowel 2 8 255 3 127 64
+vowel 2 9 255 104 127 64
+vowel 2 10 255 55 127 64
+vowel 2 11 255 8 127 64
+vowel 3 0 255 61 127 64
+vowel 3 1 255 68 127 64
+vowel 3 2 255 34 127 64
+vowel 3 3 255 122 127 64
+vowel 3 4 255 92 127 64
+vowel 3 5 255 36 127 64
+vowel 3 6 255 99 127 64
+vowel 3 7 255 13 127 64
+vowel 3 8 255 56 127 64
+vowel 3 9 255 48 127 64
+vowel 3 10 255 101 127 64
+vowel 3 11 255 79 127 64
+vowel 4 0 255 23 127 64
+vowel 4 1 255 6 127 64
+vowel 4 2 255 26 127 64
+vowel 4 3 255 113 127 64
+vowel 4 4 255 66 127 64
+vowel 4 5 255 112 127 64
+vowel 4 6 255 12 127 64
+vowel 4 7 255 28 127 64
+vowel 4 8 255 111 127 64
+vowel 4 9 255 109 127 64
+vowel 4 10 255 60 127 64
+vowel 4 11 255 47 127 64
+vowel 5 0 255 88 127 64
+vowel 5 1 255 97 127 64
+vowel 5 2 255 35 127 64
+vowel 5 3 255 24 127 64
+vowel 5 4 255 89 127 64
+vowel 5 5 255 117 127 64
+vowel 5 6 255 115 127 64
+vowel 5 7 255 31 127 64
+vowel 5 8 255 3 127 64
+vowel 5 9 255 120 127 64
+vowel 5 10 255 126 127 64
+vowel 5 11 255 102 127 64
+Psequencesize 3
+Psequencestretch 40
+Psequencereversed 0
+seq 0 0
+seq 1 1
+seq 2 2
+seq 3 3
+seq 4 4
+seq 5 5
+seq 6 0
+seq 7 1
+loc 16
+== dynfilter_4 defaults
+Pcategory 0
+Ptype 1
+Pstages 0
+basefreq 457f7968
+baseq 3f11fdf0
+freqtracking 00000000
+gain 00000000
+Pnumformants 3
+Pformantslowness 64
+Pvowelclearness 64
+Pcenterfreq 64
+Poctavesfreq 64
+Phpf 0
+Plpf 127
+vowel 0 0 0 97 127 64
+vowel 0 1 1 64 127 64
+vowel 0 2 255 76 127 64
+vowel 0 3 255 123 127 64
+vowel 0 4 255 116 127 64
+vowel 0 5 255 102 127 64
+vowel 0 6 255 76 127 64
+vowel 0 7 255 46 127 64
+vowel 0 8 255 15 127 64
+vowel 0 9 255 102 127 64
+vowel 0 10 255 58 127 64
+vowel 0 11 255 19 127 64
+vowel 1 0 3 34 127 64
+vowel 1 1 4 97 127 64
+vowel 1 2 255 12 127 64
+vowel 1 3 255 98 127 64
+vowel 1 4 255 42 127 64
+vowel 1 5 255 34 127 64
+vowel 1 6 255 16 127 64
+vowel 1 7 255 34 127 64
+vowel 1 8 255 64 127 64
+vowel 1 9 255 33 127 64
+vowel 1 10 255 7 127 64
+vowel 1 11 255 60 127 64
+vowel 2 0 255 125 127 64
+vowel 2 1 255 31 127 64
+vowel 2 2 255 106 127 64
+vowel 2 3 255 114 127 64
+vowel 2 4 255 63 127 64
+vowel 2 5 255 18 127 64
+vowel 2 6 255 42 127 64
+vowel 2 7 255 101 127 64
+vowel 2 8 255 124 127 64
+vowel 2 9 255 6 127 64
+vowel 2 10 255 4 127 64
+vowel 2 11 255 15 127 64
+vowel 3 0 255 39 127 64
+vowel 3 1 255 45 127 64
+vowel 3 2 255 86 127 64
+vowel 3 3 255 84 127 64
+vowel 3 4 255 96 127 64
+vowel 3 5 255 46 127 64
+vowel 3 6 255 125 127 64
+vowel 3 7 255 60 127 64
+vowel 3 8 255 110 127 64
+vowel 3 9 255 9 127 64
+vowel 3 10 255 36 127 64
+vowel 3 11 255 77 127 64
+vowel 4 0 255 54 127 64
+vowel 4 1 255 4 127 64
+vowel 4 2 255 24 127 64
+vowel 4 3 255 28 127 64
+vowel 4 4 255 60 127 64
+vowel 4 5 255 20 127 64
+vowel 4 6 255 12 127 64
+vowel 4 7 255 38 127 64
+vowel 4 8 255 86 127 64
+vowel 4 9 255 30 127 64
+vowel 4 10 255 86 127 64
+vowel 4 11 255 117 127 64
+vowel 5 0 255 31 127 64
+vowel 5 1 255 6 127 64
+vowel 5 2 255 12 127 64
+vowel 5 3 255 39 127 64
+vowel 5 4 255 83 127 64
+vowel 5 5 255 2 127 64
+vowel 5 6 255 27 127 64
+vowel 5 7 255 68 127 64
+vowel 5 8 255 43 127 64
+vowel 5 9 255 123 127 64
+vowel 5 10 255 53 127 64
+vowel 5 11 255 42 127 64
+Psequencesize 3
+Psequencestretch 40
+Psequencereversed 0
+seq 0 0
+seq 1 1
+seq 2 2
+seq 3 3
+seq 4 4
+seq 5 5
+seq 6 0
+seq 7 1
+loc 17

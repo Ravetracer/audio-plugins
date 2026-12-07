@@ -1,0 +1,12 @@
+[package]
+name = "ferrozyn-selftest"
+description = "Loads the Ferrozyn .clap like a host does: renders MIDI through it and checks its state"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+clap-sys = "0.6"
+libloading = "0.8"
+ferrozyn-engine = { workspace = true }

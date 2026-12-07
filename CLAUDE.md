@@ -49,7 +49,8 @@ audio-plugins/
 ├── aurum/            Aurum — an algorithmic reverb, NOT built on shared/
 ├── substrike/        Substrike — a kick drum designer, NOT built on shared/
 ├── shapeau/          Shapeau — a multiband drawing rack, see *Shapeau* below
-└── resident/         ReSIDent — a C64 emulator for C64 MIDI programs, GPL, see *ReSIDent* below
+├── resident/         ReSIDent — a C64 emulator for C64 MIDI programs, GPL, see *ReSIDent* below
+└── ferrozyn/         Ferrozyn — ZynAddSubFX in Rust, GPL, in development, see *Ferrozyn* below
 ```
 
 ## The plugins
@@ -62,6 +63,7 @@ audio-plugins/
 | 4 | **Substrike** | `substrike/` | 1.3.0 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a layered kick drum designer for every style; standalone like Aurum, see *Substrike* below |
 | 5 | **Shapeau** | `shapeau/` | 0.6.0 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a multiband drawing rack: a reorderable chain of shape-driven effects per band, beat-synced or triggered by MIDI or a sidechain hit, with the audio drawn behind the shape; see *Shapeau* below |
 | 6 | **ReSIDent** | `resident/` | 1.2.0 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a Commodore 64 running the original C64 MIDI programs, played from the DAW through an emulated MIDI cartridge, with up to eight SIDs on reSIDfp or the light SIDLite engine; GPL, standalone, see *ReSIDent* below |
+| 7 | **Ferrozyn** | `ferrozyn/` | in development | Linux, Windows | CLAP, VST3 | ZynAddSubFX 3.0.7 ported to Rust on AURA, sound- and preset-compatible; no editor yet, not released; GPL, Rust, see *Ferrozyn* below |
 
 Naming follows the plugin, not a pattern: the CMake project, the installed
 artifact and the display name are CamelCase (`SaeureKiste`), the folder is
@@ -779,6 +781,43 @@ What to know before working there:
   Xvfb in the devbox with `resident-gui-host` (`RESIDENT_LOAD=<file>` loads a
   program through the plugin's `de.ravetracer.sidmidi.loader/5` extension, which also inserts a disk and
   starts from one for the tests).
+
+## Ferrozyn
+
+`ferrozyn/` is a Rust port of ZynAddSubFX with the Zyn-Fusion interface, on
+the AURA framework (Slint + baseview, CLAP first). Not built on `shared/`, not
+CMake: the *Rule for a shared change* does not cover it, and `release.sh` does
+not find it yet. `docs/PLAN.md` is the source of truth (design, phases).
+
+- **GPL-3.0-or-later** (AURA is GPL-3, Zyn GPL-2-or-later, Zest LGPL-2.1).
+  Never copy its code into an MIT plugin.
+- **Its own build container**: `ferrozyn/devbox.sh` (image from
+  `ferrozyn/devbox/Dockerfile`: rustup stable, the Windows GNU target,
+  mingw, wine, the Slint/baseview/wgpu libraries with Mesa's software
+  Vulkan/GL so the editor renders under Xvfb, cargo-aura v0.16.1,
+  clap-validator from the fork AURA pins, and the libraries the C++ Zyn needs).
+  The cargo registry persists in `ferrozyn/.devbox-cache/` (gitignored).
+- `ferrozyn/_dev_/` (gitignored) holds the upstream checkouts: zynaddsubfx
+  (with rtosc and the instrument bank), mruby-zest-build, zyn-fusion-build,
+  aura. `tools/build-reference.sh` builds the original C++ engine headless
+  into `build-reference/`, the reference the port is compared against.
+- **Status (2026-12-07):** engine and plugin done (phases 0-4), the Slint
+  editor (phase 5) and the release (phase 6) are next. No `CMakeLists.txt`,
+  so `release.sh` skips it; it needs its own release step when the time
+  comes. `LICENSE` + `COPYING` (GPL-3 text) in the folder, as ReSIDent.
+- **Tests:** `cargo test --release --workspace` (the engine against
+  fixtures written by the C++ dump programs in `tools/reference/`),
+  `tools/plugin-selftest.sh` (the `.clap` through a minimal host, bit for
+  bit against the engine; slots, programs, the audio thread's memory
+  pool), all inside `ferrozyn/devbox.sh`. `tools/bundle.sh [--windows]`
+  makes the `.clap` and `.vst3` bundles; `tools/build-vst3-validator.sh`
+  builds Steinberg's validator (46 of 47; AURA lacks
+  `IProcessContextRequirements`).
+- **The plugin's global allocator** (`plugin/src/rtalloc.rs`) serves the
+  audio thread from a TLSF pool, as Zyn does. Anything new that runs on
+  the audio thread must be inside `AudioScope`, and nothing in the
+  allocator may allocate (on windows-gnu the flag is a raw TLS slot for
+  that reason).
 
 ## WCLAP (WebCLAP) builds
 

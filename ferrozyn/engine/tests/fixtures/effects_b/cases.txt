@@ -1,0 +1,90 @@
+# Distortion
+dist_p0 fx=distortion preset=0 blocks=60 dec=16
+dist_p1 fx=distortion preset=1 blocks=60 dec=16
+dist_p2 fx=distortion preset=2 blocks=60 dec=16
+dist_p3 fx=distortion preset=3 blocks=60 dec=16
+dist_p4 fx=distortion preset=4 blocks=60 dec=16
+dist_p5 fx=distortion preset=5 blocks=60 dec=16
+dist_sys_p0 fx=distortion ins=0 preset=0 blocks=60 dec=16
+dist_sys_p3 fx=distortion ins=0 preset=3 blocks=60 dec=16
+dist_type0 fx=distortion preset=0 blocks=24 dec=8 par=5:0 par=11:20 par=12:40
+dist_type1 fx=distortion preset=0 blocks=24 dec=8 par=5:1 par=11:26 par=12:43
+dist_type2 fx=distortion preset=0 blocks=24 dec=8 par=5:2 par=11:32 par=12:46
+dist_type3 fx=distortion preset=0 blocks=24 dec=8 par=5:3 par=11:38 par=12:49
+dist_type4 fx=distortion preset=0 blocks=24 dec=8 par=5:4 par=11:44 par=12:52
+dist_type5 fx=distortion preset=0 blocks=24 dec=8 par=5:5 par=11:50 par=12:55
+dist_type6 fx=distortion preset=0 blocks=24 dec=8 par=5:6 par=11:56 par=12:58
+dist_type7 fx=distortion preset=0 blocks=24 dec=8 par=5:7 par=11:62 par=12:61
+dist_type8 fx=distortion preset=0 blocks=24 dec=8 par=5:8 par=11:68 par=12:64
+dist_type9 fx=distortion preset=0 blocks=24 dec=8 par=5:9 par=11:74 par=12:67
+dist_type10 fx=distortion preset=0 blocks=24 dec=8 par=5:10 par=11:80 par=12:70
+dist_type11 fx=distortion preset=0 blocks=24 dec=8 par=5:11 par=11:86 par=12:73
+dist_type12 fx=distortion preset=0 blocks=24 dec=8 par=5:12 par=11:92 par=12:76
+dist_type13 fx=distortion preset=0 blocks=24 dec=8 par=5:13 par=11:98 par=12:79
+dist_type14 fx=distortion preset=0 blocks=24 dec=8 par=5:14 par=11:104 par=12:82
+dist_type15 fx=distortion preset=0 blocks=24 dec=8 par=5:15 par=11:110 par=12:85
+dist_type16 fx=distortion preset=0 blocks=24 dec=8 par=5:16 par=11:116 par=12:88
+dist_neg_pre_st fx=distortion preset=4 blocks=40 dec=16 par=6:1 par=10:1 par=9:1 par=8:40 par=1:20 par=2:90
+dist_q_neg_pre_st fx=distortion preset=5 blocks=40 dec=16 par=6:1 par=10:1 par=9:1 par=8:40 par=7:90 par=1:20 par=2:90
+dist_q_mono_flt fx=distortion preset=5 blocks=40 dec=16 par=9:0 par=8:30 par=7:100 par=1:100 par=2:20
+dist_q_mono fx=distortion preset=5 blocks=40 dec=16 par=9:0
+dist_q_mono_pan fx=distortion preset=5 blocks=40 dec=16 par=9:0 par=1:100 par=2:20
+dist_q_mono_pre fx=distortion preset=5 blocks=40 dec=16 par=9:0 par=8:30 par=7:100 par=10:1
+dist_q_st_post fx=distortion preset=5 blocks=40 dec=16 par=8:30 par=7:100
+dist_44k fx=distortion sr=44100 bs=128 preset=2 blocks=100 dec=16 at=20:par:3:110 at=40:par:7:30 at=50:par:9:0 at=60:par:5:13 at=70:par:1:100 at=80:cleanup at=85:preset:1
+# EQ
+eq_p0 fx=eq preset=0 blocks=30 dec=16
+eq_type1 fx=eq preset=0 blocks=40 dec=12 par=10:1 par=11:48 par=12:90 par=13:70 par=14:1
+eq_type2 fx=eq preset=0 blocks=40 dec=12 par=10:2 par=11:56 par=12:90 par=13:70 par=14:2
+eq_type3 fx=eq preset=0 blocks=40 dec=12 par=10:3 par=11:64 par=12:90 par=13:70 par=14:0
+eq_type4 fx=eq preset=0 blocks=40 dec=12 par=10:4 par=11:72 par=12:90 par=13:70 par=14:1
+eq_type5 fx=eq preset=0 blocks=40 dec=12 par=10:5 par=11:80 par=12:90 par=13:70 par=14:2
+eq_type6 fx=eq preset=0 blocks=40 dec=12 par=10:6 par=11:88 par=12:90 par=13:70 par=14:0
+eq_type7 fx=eq preset=0 blocks=40 dec=12 par=10:7 par=11:96 par=12:90 par=13:70 par=14:1
+eq_type8 fx=eq preset=0 blocks=40 dec=12 par=10:8 par=11:104 par=12:90 par=13:70 par=14:2
+eq_type9 fx=eq preset=0 blocks=40 dec=12 par=10:9 par=11:112 par=12:90 par=13:70 par=14:0
+eq_multi fx=eq preset=1 blocks=50 dec=24 par=0:80 par=10:7 par=11:20 par=12:100 par=13:60 par=15:8 par=16:100 par=17:30 par=18:80 par=19:2 par=20:3 par=21:50 par=24:4 par=25:5 par=26:64 par=28:127 par=29:1 par=45:9 par=46:110 par=47:110 par=48:40
+eq_sys fx=eq ins=0 preset=0 blocks=30 dec=12 par=10:6 par=11:64 par=12:20 par=13:64 par=14:1
+eq_44k fx=eq sr=44100 bs=128 preset=0 blocks=80 dec=12 par=10:3 par=11:64 par=13:90 par=15:8 par=16:30 par=17:120 at=10:par:11:100 at=20:par:14:3 at=30:par:10:12 at=40:par:16:90 at=50:par:15:2 at=60:cleanup at=62:par:19:200
+# DynamicFilter
+dyn_p0 fx=dynfilter preset=0 blocks=80 dec=32
+dyn_p1 fx=dynfilter preset=1 blocks=80 dec=32
+dyn_p2 fx=dynfilter preset=2 blocks=80 dec=32
+dyn_p3 fx=dynfilter preset=3 blocks=80 dec=32
+dyn_p4 fx=dynfilter preset=4 blocks=80 dec=32
+dyn_sys_p1 fx=dynfilter ins=0 preset=1 blocks=60 dec=16
+dyn_ctor fx=dynfilter blocks=60 dec=16
+dyn_prot fx=dynfilter prot=1 blocks=60 dec=16
+dyn_prot_par fx=dynfilter prot=1 blocks=60 dec=16 par=6:90 par=2:100
+dyn_mod fx=dynfilter sr=44100 bs=128 preset=2 blocks=160 dec=32 par=3:80 par=4:1 par=5:30 par=8:1 par=9:20 at=30:par:6:127 at=50:par:7:127 at=60:fpfreq:2000 at=80:fpq:3.5 at=100:par:4:0 at=120:preset:3 at=140:par:1:10
+# Sympathetic
+sym_p0 fx=sympathetic preset=0 blocks=60 dec=16
+sym_p1 fx=sympathetic preset=1 blocks=60 dec=16
+sym_p2 fx=sympathetic preset=2 blocks=60 dec=16
+sym_p3 fx=sympathetic preset=3 blocks=60 dec=16
+sym_p4 fx=sympathetic preset=4 blocks=60 dec=16
+sym_sys_p0 fx=sympathetic ins=0 preset=0 blocks=40 dec=16
+sym_gen_uni1 fx=sympathetic preset=0 blocks=40 dec=12 par=9:1 par=5:40 par=11:45
+sym_gen_uni2 fx=sympathetic preset=0 blocks=40 dec=12 par=9:2 par=5:40 par=11:45
+sym_gen_uni3 fx=sympathetic preset=0 blocks=40 dec=12 par=9:3 par=5:40 par=11:45
+sym_gen_76 fx=sympathetic preset=0 blocks=30 dec=12 par=10:76 par=11:30 par=2:127
+sym_piano_76 fx=sympathetic preset=2 blocks=30 dec=12 par=10:76
+sym_guitar_uni3 fx=sympathetic preset=4 blocks=30 dec=12 par=9:3
+sym_stereo fx=sympathetic preset=1 blocks=40 dec=12 par=6:1 par=7:90 par=8:30 par=1:30 par=3:60 par=4:100
+sym_stereo_nf fx=sympathetic preset=1 blocks=40 dec=12 par=6:1 par=7:127 par=8:0 par=1:30 par=3:60 par=4:100
+sym_44k fx=sympathetic sr=44100 bs=128 preset=3 blocks=120 dec=16 at=20:par:11:40 at=40:par:10:20 at=60:preset:2 at=80:par:9:2 at=90:preset:4 at=100:par:2:0 at=110:par:0:0
+# Reverse
+rev_sys_st fx=reverse ins=0 preset=2 blocks=300 dec=128 per=25000 blen=8000 par=3:1 par=1:20 par=4:0 par=5:90 par=2:10
+rev_phase fx=reverse preset=0 blocks=300 dec=128 per=30000 blen=8000 par=4:127 par=2:5 par=5:0 at=1:noteon at=100:noteon at=101:noteon at=200:par:2:40 at=210:noteon
+rev_noteonoff_st fx=reverse preset=1 blocks=400 dec=192 per=30000 blen=6000 par=3:1 at=1:noteon at=120:noteon at=240:noteon at=260:cleanup at=300:noteon
+rev_host fx=reverse preset=0 blocks=500 dec=192 per=24000 blen=9000 playing=1 host=1024 sf=1 par=6:3 par=5:20 at=200:play:0 at=260:play:1 at=350:sf:0.5 at=420:tempo:90
+rev_host_st fx=reverse sr=44100 bs=128 preset=2 blocks=700 dec=96 per=20000 blen=7000 playing=1 host=512 sf=0.25 par=6:3 par=3:1 par=2:30 at=300:play:0 at=400:play:1 at=500:par:6:2
+rev_p0 fx=reverse preset=0 blocks=380 dec=96 per=8000 blen=6000 par=2:6 at=50:noteon at=120:noteon at=200:noteon at=290:noteon at=291:noteon
+rev_p1 fx=reverse preset=1 blocks=400 dec=96 per=20000 blen=6000 par=2:12 at=79:noteon at=157:noteon at=235:noteon at=320:noteon
+rev_p2 fx=reverse preset=2 blocks=380 dec=96 per=15000 blen=9000 par=2:10
+rev_ctor fx=reverse blocks=300 dec=128 per=12000 blen=8000 at=10:par:2:6 at=60:noteon at=150:noteon
+rev_44k fx=reverse sr=44100 bs=128 preset=2 blocks=700 dec=96 per=30000 blen=9000 at=100:par:2:20 at=300:par:6:0 at=310:noteon at=450:par:5:127 at=500:noteon
+rev_mode4 fx=reverse preset=0 blocks=50 dec=32 par=6:4 at=1:noteon
+eq_44k_lp fx=eq sr=44100 bs=128 preset=0 blocks=20 dec=12 par=10:3 par=11:64 par=13:90
+eq_44k_ls fx=eq sr=44100 bs=128 preset=0 blocks=20 dec=12 par=15:8 par=16:30 par=17:120
+eq_48k_ls fx=eq preset=0 blocks=20 dec=12 par=15:8 par=16:30 par=17:120

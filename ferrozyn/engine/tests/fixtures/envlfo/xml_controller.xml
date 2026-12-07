@@ -1,0 +1,69 @@
+
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE ZynAddSubFX-data>
+<ZynAddSubFX-data version-major="3" version-minor="0"
+version-revision="7" ZynAddSubFX-author="Nasca Octavian Paul">
+<INFORMATION />
+<BASE_PARAMETERS>
+<par name="max_midi_parts" value="16" />
+<par name="max_kit_items_per_instrument" value="16" />
+<par name="max_system_effects" value="4" />
+<par name="max_insertion_effects" value="8" />
+<par name="max_instrument_effects" value="3" />
+<par name="max_addsynth_voices" value="8" />
+</BASE_PARAMETERS>
+<CONTROLLER id="0">
+<par name="pitchwheel_bendrange" value="200" />
+<par name="pitchwheel_bendrange_down" value="0" />
+<par_bool name="pitchwheel_split" value="no" />
+<par_bool name="expression_receive" value="yes" />
+<par name="panning_depth" value="64" />
+<par name="filter_cutoff_depth" value="64" />
+<par name="filter_q_depth" value="64" />
+<par name="bandwidth_depth" value="64" />
+<par name="mod_wheel_depth" value="80" />
+<par_bool name="mod_wheel_exponential" value="no" />
+<par_bool name="fm_amp_receive" value="yes" />
+<par_bool name="volume_receive" value="yes" />
+<par_bool name="sustain_receive" value="yes" />
+<par_bool name="portamento_receive" value="yes" />
+<par name="portamento_time" value="64" />
+<par name="portamento_pitchthresh" value="3" />
+<par name="portamento_pitchthreshtype" value="1" />
+<par name="portamento_portamento" value="0" />
+<par_bool name="portamento_auto" value="yes" />
+<par name="portamento_updowntimestretch" value="64" />
+<par name="portamento_proportional" value="0" />
+<par name="portamento_proprate" value="80" />
+<par name="portamento_propdepth" value="90" />
+<par name="resonance_center_depth" value="64" />
+<par name="resonance_bandwidth_depth" value="64" />
+</CONTROLLER>
+<CONTROLLER id="1">
+<par name="pitchwheel_bendrange" value="-2400" />
+<par name="pitchwheel_bendrange_down" value="700" />
+<par_bool name="pitchwheel_split" value="yes" />
+<par_bool name="expression_receive" value="no" />
+<par name="panning_depth" value="1" />
+<par name="filter_cutoff_depth" value="2" />
+<par name="filter_q_depth" value="3" />
+<par name="bandwidth_depth" value="4" />
+<par name="mod_wheel_depth" value="5" />
+<par_bool name="mod_wheel_exponential" value="yes" />
+<par_bool name="fm_amp_receive" value="no" />
+<par_bool name="volume_receive" value="no" />
+<par_bool name="sustain_receive" value="no" />
+<par_bool name="portamento_receive" value="no" />
+<par name="portamento_time" value="7" />
+<par name="portamento_pitchthresh" value="8" />
+<par name="portamento_pitchthreshtype" value="0" />
+<par name="portamento_portamento" value="1" />
+<par_bool name="portamento_auto" value="no" />
+<par name="portamento_updowntimestretch" value="9" />
+<par name="portamento_proportional" value="1" />
+<par name="portamento_proprate" value="10" />
+<par name="portamento_propdepth" value="11" />
+<par name="resonance_center_depth" value="12" />
+<par name="resonance_bandwidth_depth" value="13" />
+</CONTROLLER>
+</ZynAddSubFX-data>

@@ -1,0 +1,14 @@
+[package]
+name = "ferrozyn-render"
+description = "Offline renderer and comparison tool for the Ferrozyn engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "ferrozyn-render"
+path = "src/main.rs"
+
+[dependencies]
+ferrozyn-engine.workspace = true

@@ -1,0 +1,3091 @@
+case default 1024 44100
+  prepare
+  get 440 0 1 100
+  spectrum 0
+  spectrum 1
+  basefunc
+  params
+  needprepare
+end
+case default_512_48k 512 48000
+  prepare
+  get 1000 0 7 5
+end
+case sine_magtype0 256 44100
+  set Phmagtype 0
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  hmag 10 0
+  hmag 127 127
+  prepare
+  get 330 0 3 9
+end
+case sine_magtype1 256 44100
+  set Phmagtype 1
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  hmag 10 0
+  hmag 127 127
+  prepare
+  get 330 0 3 9
+end
+case sine_magtype2 256 44100
+  set Phmagtype 2
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  hmag 10 0
+  hmag 127 127
+  prepare
+  get 330 0 3 9
+end
+case sine_magtype3 256 44100
+  set Phmagtype 3
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  hmag 10 0
+  hmag 127 127
+  prepare
+  get 330 0 3 9
+end
+case sine_magtype4 256 44100
+  set Phmagtype 4
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  hmag 10 0
+  hmag 127 127
+  prepare
+  get 330 0 3 9
+end
+case base1_par64 256 44100
+  set Pcurrentbasefunc 1
+  set Pbasefuncpar 64
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+  get 220 0 11 13
+end
+case base1_par20 256 44100
+  set Pcurrentbasefunc 1
+  set Pbasefuncpar 20
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base1_par110 256 44100
+  set Pcurrentbasefunc 1
+  set Pbasefuncpar 110
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base2_par64 256 44100
+  set Pcurrentbasefunc 2
+  set Pbasefuncpar 64
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+  get 220 0 11 13
+end
+case base2_par20 256 44100
+  set Pcurrentbasefunc 2
+  set Pbasefuncpar 20
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base2_par110 256 44100
+  set Pcurrentbasefunc 2
+  set Pbasefuncpar 110
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base3_par64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 64
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+  get 220 0 11 13
+end
+case base3_par20 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 20
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base3_par110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 110
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base4_par64 256 44100
+  set Pcurrentbasefunc 4
+  set Pbasefuncpar 64
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+  get 220 0 11 13
+end
+case base4_par20 256 44100
+  set Pcurrentbasefunc 4
+  set Pbasefuncpar 20
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base4_par110 256 44100
+  set Pcurrentbasefunc 4
+  set Pbasefuncpar 110
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base5_par64 256 44100
+  set Pcurrentbasefunc 5
+  set Pbasefuncpar 64
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+  get 220 0 11 13
+end
+case base5_par20 256 44100
+  set Pcurrentbasefunc 5
+  set Pbasefuncpar 20
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base5_par110 256 44100
+  set Pcurrentbasefunc 5
+  set Pbasefuncpar 110
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base6_par64 256 44100
+  set Pcurrentbasefunc 6
+  set Pbasefuncpar 64
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+  get 220 0 11 13
+end
+case base6_par20 256 44100
+  set Pcurrentbasefunc 6
+  set Pbasefuncpar 20
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base6_par110 256 44100
+  set Pcurrentbasefunc 6
+  set Pbasefuncpar 110
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base7_par64 256 44100
+  set Pcurrentbasefunc 7
+  set Pbasefuncpar 64
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+  get 220 0 11 13
+end
+case base7_par20 256 44100
+  set Pcurrentbasefunc 7
+  set Pbasefuncpar 20
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base7_par110 256 44100
+  set Pcurrentbasefunc 7
+  set Pbasefuncpar 110
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base8_par64 256 44100
+  set Pcurrentbasefunc 8
+  set Pbasefuncpar 64
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+  get 220 0 11 13
+end
+case base8_par20 256 44100
+  set Pcurrentbasefunc 8
+  set Pbasefuncpar 20
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base8_par110 256 44100
+  set Pcurrentbasefunc 8
+  set Pbasefuncpar 110
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base9_par64 256 44100
+  set Pcurrentbasefunc 9
+  set Pbasefuncpar 64
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+  get 220 0 11 13
+end
+case base9_par20 256 44100
+  set Pcurrentbasefunc 9
+  set Pbasefuncpar 20
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base9_par110 256 44100
+  set Pcurrentbasefunc 9
+  set Pbasefuncpar 110
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base10_par64 256 44100
+  set Pcurrentbasefunc 10
+  set Pbasefuncpar 64
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+  get 220 0 11 13
+end
+case base10_par20 256 44100
+  set Pcurrentbasefunc 10
+  set Pbasefuncpar 20
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base10_par110 256 44100
+  set Pcurrentbasefunc 10
+  set Pbasefuncpar 110
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base11_par64 256 44100
+  set Pcurrentbasefunc 11
+  set Pbasefuncpar 64
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+  get 220 0 11 13
+end
+case base11_par20 256 44100
+  set Pcurrentbasefunc 11
+  set Pbasefuncpar 20
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base11_par110 256 44100
+  set Pcurrentbasefunc 11
+  set Pbasefuncpar 110
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base12_par64 256 44100
+  set Pcurrentbasefunc 12
+  set Pbasefuncpar 64
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+  get 220 0 11 13
+end
+case base12_par20 256 44100
+  set Pcurrentbasefunc 12
+  set Pbasefuncpar 20
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base12_par110 256 44100
+  set Pcurrentbasefunc 12
+  set Pbasefuncpar 110
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base13_par64 256 44100
+  set Pcurrentbasefunc 13
+  set Pbasefuncpar 64
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+  get 220 0 11 13
+end
+case base13_par20 256 44100
+  set Pcurrentbasefunc 13
+  set Pbasefuncpar 20
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base13_par110 256 44100
+  set Pcurrentbasefunc 13
+  set Pbasefuncpar 110
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base14_par64 256 44100
+  set Pcurrentbasefunc 14
+  set Pbasefuncpar 64
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+  get 220 0 11 13
+end
+case base14_par20 256 44100
+  set Pcurrentbasefunc 14
+  set Pbasefuncpar 20
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base14_par110 256 44100
+  set Pcurrentbasefunc 14
+  set Pbasefuncpar 110
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base15_par64 256 44100
+  set Pcurrentbasefunc 15
+  set Pbasefuncpar 64
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+  get 220 0 11 13
+end
+case base15_par20 256 44100
+  set Pcurrentbasefunc 15
+  set Pbasefuncpar 20
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base15_par110 256 44100
+  set Pcurrentbasefunc 15
+  set Pbasefuncpar 110
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base16_par64 256 44100
+  set Pcurrentbasefunc 16
+  set Pbasefuncpar 64
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+  get 220 0 11 13
+end
+case base16_par20 256 44100
+  set Pcurrentbasefunc 16
+  set Pbasefuncpar 20
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case base16_par110 256 44100
+  set Pcurrentbasefunc 16
+  set Pbasefuncpar 110
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  spectrum 1
+  basefunc
+end
+case basemod1_64_64_32 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pbasefuncmodulation 1
+  set Pbasefuncmodulationpar1 64
+  set Pbasefuncmodulationpar2 64
+  set Pbasefuncmodulationpar3 32
+  prepare
+  basefunc
+end
+case basemod1_100_20_90 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pbasefuncmodulation 1
+  set Pbasefuncmodulationpar1 100
+  set Pbasefuncmodulationpar2 20
+  set Pbasefuncmodulationpar3 90
+  prepare
+  basefunc
+end
+case basemod2_64_64_32 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pbasefuncmodulation 2
+  set Pbasefuncmodulationpar1 64
+  set Pbasefuncmodulationpar2 64
+  set Pbasefuncmodulationpar3 32
+  prepare
+  basefunc
+end
+case basemod2_30_110_5 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pbasefuncmodulation 2
+  set Pbasefuncmodulationpar1 30
+  set Pbasefuncmodulationpar2 110
+  set Pbasefuncmodulationpar3 5
+  prepare
+  basefunc
+end
+case basemod3_64_64_32 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pbasefuncmodulation 3
+  set Pbasefuncmodulationpar1 64
+  set Pbasefuncmodulationpar2 64
+  set Pbasefuncmodulationpar3 32
+  prepare
+  basefunc
+end
+case basemod3_120_0_127 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pbasefuncmodulation 3
+  set Pbasefuncmodulationpar1 120
+  set Pbasefuncmodulationpar2 0
+  set Pbasefuncmodulationpar3 127
+  prepare
+  basefunc
+end
+case basemod4_64_64_32 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pbasefuncmodulation 4
+  set Pbasefuncmodulationpar1 64
+  set Pbasefuncmodulationpar2 64
+  set Pbasefuncmodulationpar3 32
+  prepare
+  basefunc
+end
+case basemod4_10_100_70 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pbasefuncmodulation 4
+  set Pbasefuncmodulationpar1 10
+  set Pbasefuncmodulationpar2 100
+  set Pbasefuncmodulationpar3 70
+  prepare
+  basefunc
+end
+case filter1_30_20 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 1
+  set Pfilterpar1 30
+  set Pfilterpar2 20
+  prepare
+end
+case filter1_90_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 1
+  set Pfilterpar1 90
+  set Pfilterpar2 64
+  prepare
+end
+case filter1_64_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 1
+  set Pfilterpar1 64
+  set Pfilterpar2 110
+  prepare
+end
+case filter1_127_127 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 1
+  set Pfilterpar1 127
+  set Pfilterpar2 127
+  prepare
+end
+case filter1_0_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 1
+  set Pfilterpar1 0
+  set Pfilterpar2 0
+  prepare
+end
+case filter2_30_20 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 2
+  set Pfilterpar1 30
+  set Pfilterpar2 20
+  prepare
+end
+case filter2_90_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 2
+  set Pfilterpar1 90
+  set Pfilterpar2 64
+  prepare
+end
+case filter2_64_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 2
+  set Pfilterpar1 64
+  set Pfilterpar2 110
+  prepare
+end
+case filter2_127_127 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 2
+  set Pfilterpar1 127
+  set Pfilterpar2 127
+  prepare
+end
+case filter2_0_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 2
+  set Pfilterpar1 0
+  set Pfilterpar2 0
+  prepare
+end
+case filter3_30_20 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 3
+  set Pfilterpar1 30
+  set Pfilterpar2 20
+  prepare
+end
+case filter3_90_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 3
+  set Pfilterpar1 90
+  set Pfilterpar2 64
+  prepare
+end
+case filter3_64_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 3
+  set Pfilterpar1 64
+  set Pfilterpar2 110
+  prepare
+end
+case filter3_127_127 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 3
+  set Pfilterpar1 127
+  set Pfilterpar2 127
+  prepare
+end
+case filter3_0_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 3
+  set Pfilterpar1 0
+  set Pfilterpar2 0
+  prepare
+end
+case filter4_30_20 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 4
+  set Pfilterpar1 30
+  set Pfilterpar2 20
+  prepare
+end
+case filter4_90_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 4
+  set Pfilterpar1 90
+  set Pfilterpar2 64
+  prepare
+end
+case filter4_64_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 4
+  set Pfilterpar1 64
+  set Pfilterpar2 110
+  prepare
+end
+case filter4_127_127 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 4
+  set Pfilterpar1 127
+  set Pfilterpar2 127
+  prepare
+end
+case filter4_0_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 4
+  set Pfilterpar1 0
+  set Pfilterpar2 0
+  prepare
+end
+case filter5_30_20 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 5
+  set Pfilterpar1 30
+  set Pfilterpar2 20
+  prepare
+end
+case filter5_90_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 5
+  set Pfilterpar1 90
+  set Pfilterpar2 64
+  prepare
+end
+case filter5_64_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 5
+  set Pfilterpar1 64
+  set Pfilterpar2 110
+  prepare
+end
+case filter5_127_127 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 5
+  set Pfilterpar1 127
+  set Pfilterpar2 127
+  prepare
+end
+case filter5_0_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 5
+  set Pfilterpar1 0
+  set Pfilterpar2 0
+  prepare
+end
+case filter6_30_20 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 6
+  set Pfilterpar1 30
+  set Pfilterpar2 20
+  prepare
+end
+case filter6_90_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 6
+  set Pfilterpar1 90
+  set Pfilterpar2 64
+  prepare
+end
+case filter6_64_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 6
+  set Pfilterpar1 64
+  set Pfilterpar2 110
+  prepare
+end
+case filter6_127_127 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 6
+  set Pfilterpar1 127
+  set Pfilterpar2 127
+  prepare
+end
+case filter6_0_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 6
+  set Pfilterpar1 0
+  set Pfilterpar2 0
+  prepare
+end
+case filter7_30_20 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 7
+  set Pfilterpar1 30
+  set Pfilterpar2 20
+  prepare
+end
+case filter7_90_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 7
+  set Pfilterpar1 90
+  set Pfilterpar2 64
+  prepare
+end
+case filter7_64_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 7
+  set Pfilterpar1 64
+  set Pfilterpar2 110
+  prepare
+end
+case filter7_127_127 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 7
+  set Pfilterpar1 127
+  set Pfilterpar2 127
+  prepare
+end
+case filter7_0_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 7
+  set Pfilterpar1 0
+  set Pfilterpar2 0
+  prepare
+end
+case filter8_30_20 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 8
+  set Pfilterpar1 30
+  set Pfilterpar2 20
+  prepare
+end
+case filter8_90_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 8
+  set Pfilterpar1 90
+  set Pfilterpar2 64
+  prepare
+end
+case filter8_64_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 8
+  set Pfilterpar1 64
+  set Pfilterpar2 110
+  prepare
+end
+case filter8_127_127 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 8
+  set Pfilterpar1 127
+  set Pfilterpar2 127
+  prepare
+end
+case filter8_0_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 8
+  set Pfilterpar1 0
+  set Pfilterpar2 0
+  prepare
+end
+case filter9_30_20 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 9
+  set Pfilterpar1 30
+  set Pfilterpar2 20
+  prepare
+end
+case filter9_90_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 9
+  set Pfilterpar1 90
+  set Pfilterpar2 64
+  prepare
+end
+case filter9_64_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 9
+  set Pfilterpar1 64
+  set Pfilterpar2 110
+  prepare
+end
+case filter9_127_127 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 9
+  set Pfilterpar1 127
+  set Pfilterpar2 127
+  prepare
+end
+case filter9_0_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 9
+  set Pfilterpar1 0
+  set Pfilterpar2 0
+  prepare
+end
+case filter10_30_20 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 10
+  set Pfilterpar1 30
+  set Pfilterpar2 20
+  prepare
+end
+case filter10_90_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 10
+  set Pfilterpar1 90
+  set Pfilterpar2 64
+  prepare
+end
+case filter10_64_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 10
+  set Pfilterpar1 64
+  set Pfilterpar2 110
+  prepare
+end
+case filter10_127_127 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 10
+  set Pfilterpar1 127
+  set Pfilterpar2 127
+  prepare
+end
+case filter10_0_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 10
+  set Pfilterpar1 0
+  set Pfilterpar2 0
+  prepare
+end
+case filter11_30_20 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 11
+  set Pfilterpar1 30
+  set Pfilterpar2 20
+  prepare
+end
+case filter11_90_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 11
+  set Pfilterpar1 90
+  set Pfilterpar2 64
+  prepare
+end
+case filter11_64_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 11
+  set Pfilterpar1 64
+  set Pfilterpar2 110
+  prepare
+end
+case filter11_127_127 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 11
+  set Pfilterpar1 127
+  set Pfilterpar2 127
+  prepare
+end
+case filter11_0_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 11
+  set Pfilterpar1 0
+  set Pfilterpar2 0
+  prepare
+end
+case filter12_30_20 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 12
+  set Pfilterpar1 30
+  set Pfilterpar2 20
+  prepare
+end
+case filter12_90_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 12
+  set Pfilterpar1 90
+  set Pfilterpar2 64
+  prepare
+end
+case filter12_64_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 12
+  set Pfilterpar1 64
+  set Pfilterpar2 110
+  prepare
+end
+case filter12_127_127 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 12
+  set Pfilterpar1 127
+  set Pfilterpar2 127
+  prepare
+end
+case filter12_0_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 12
+  set Pfilterpar1 0
+  set Pfilterpar2 0
+  prepare
+end
+case filter13_30_20 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 13
+  set Pfilterpar1 30
+  set Pfilterpar2 20
+  prepare
+end
+case filter13_90_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 13
+  set Pfilterpar1 90
+  set Pfilterpar2 64
+  prepare
+end
+case filter13_64_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 13
+  set Pfilterpar1 64
+  set Pfilterpar2 110
+  prepare
+end
+case filter13_127_127 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 13
+  set Pfilterpar1 127
+  set Pfilterpar2 127
+  prepare
+end
+case filter13_0_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 13
+  set Pfilterpar1 0
+  set Pfilterpar2 0
+  prepare
+end
+case filter14_30_20 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 14
+  set Pfilterpar1 30
+  set Pfilterpar2 20
+  prepare
+end
+case filter14_90_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 14
+  set Pfilterpar1 90
+  set Pfilterpar2 64
+  prepare
+end
+case filter14_64_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 14
+  set Pfilterpar1 64
+  set Pfilterpar2 110
+  prepare
+end
+case filter14_127_127 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 14
+  set Pfilterpar1 127
+  set Pfilterpar2 127
+  prepare
+end
+case filter14_0_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 14
+  set Pfilterpar1 0
+  set Pfilterpar2 0
+  prepare
+end
+case filter14_1024 1024 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 14
+  set Pfilterpar1 20
+  set Pfilterpar2 100
+  prepare
+end
+case sa1_20 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Psatype 1
+  set Psapar 20
+  prepare
+end
+case sa1_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Psatype 1
+  set Psapar 64
+  prepare
+end
+case sa1_100 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Psatype 1
+  set Psapar 100
+  prepare
+end
+case sa2_20 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Psatype 2
+  set Psapar 20
+  prepare
+end
+case sa2_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Psatype 2
+  set Psapar 64
+  prepare
+end
+case sa2_100 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Psatype 2
+  set Psapar 100
+  prepare
+end
+case sa3_20 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Psatype 3
+  set Psapar 20
+  prepare
+end
+case sa3_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Psatype 3
+  set Psapar 64
+  prepare
+end
+case sa3_100 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Psatype 3
+  set Psapar 100
+  prepare
+end
+case shift-40_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 1
+  set Pfilterpar1 70
+  set Pwaveshapingfunction 2
+  set Pwaveshaping 80
+  set Pharmonicshift -40
+  set Pharmonicshiftfirst 0
+  prepare
+end
+case shift-40_1 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 1
+  set Pfilterpar1 70
+  set Pwaveshapingfunction 2
+  set Pwaveshaping 80
+  set Pharmonicshift -40
+  set Pharmonicshiftfirst 1
+  prepare
+end
+case shift-5_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 1
+  set Pfilterpar1 70
+  set Pwaveshapingfunction 2
+  set Pwaveshaping 80
+  set Pharmonicshift -5
+  set Pharmonicshiftfirst 0
+  prepare
+end
+case shift-5_1 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 1
+  set Pfilterpar1 70
+  set Pwaveshapingfunction 2
+  set Pwaveshaping 80
+  set Pharmonicshift -5
+  set Pharmonicshiftfirst 1
+  prepare
+end
+case shift5_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 1
+  set Pfilterpar1 70
+  set Pwaveshapingfunction 2
+  set Pwaveshaping 80
+  set Pharmonicshift 5
+  set Pharmonicshiftfirst 0
+  prepare
+end
+case shift5_1 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 1
+  set Pfilterpar1 70
+  set Pwaveshapingfunction 2
+  set Pwaveshaping 80
+  set Pharmonicshift 5
+  set Pharmonicshiftfirst 1
+  prepare
+end
+case shift40_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 1
+  set Pfilterpar1 70
+  set Pwaveshapingfunction 2
+  set Pwaveshaping 80
+  set Pharmonicshift 40
+  set Pharmonicshiftfirst 0
+  prepare
+end
+case shift40_1 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 1
+  set Pfilterpar1 70
+  set Pwaveshapingfunction 2
+  set Pwaveshaping 80
+  set Pharmonicshift 40
+  set Pharmonicshiftfirst 1
+  prepare
+end
+case oscws1_30 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 1
+  set Pwaveshaping 30
+  prepare
+end
+case oscws1_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 1
+  set Pwaveshaping 64
+  prepare
+end
+case oscws1_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 1
+  set Pwaveshaping 110
+  prepare
+end
+case oscws2_30 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 2
+  set Pwaveshaping 30
+  prepare
+end
+case oscws2_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 2
+  set Pwaveshaping 64
+  prepare
+end
+case oscws2_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 2
+  set Pwaveshaping 110
+  prepare
+end
+case oscws3_30 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 3
+  set Pwaveshaping 30
+  prepare
+end
+case oscws3_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 3
+  set Pwaveshaping 64
+  prepare
+end
+case oscws3_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 3
+  set Pwaveshaping 110
+  prepare
+end
+case oscws4_30 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 4
+  set Pwaveshaping 30
+  prepare
+end
+case oscws4_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 4
+  set Pwaveshaping 64
+  prepare
+end
+case oscws4_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 4
+  set Pwaveshaping 110
+  prepare
+end
+case oscws5_30 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 5
+  set Pwaveshaping 30
+  prepare
+end
+case oscws5_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 5
+  set Pwaveshaping 64
+  prepare
+end
+case oscws5_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 5
+  set Pwaveshaping 110
+  prepare
+end
+case oscws6_30 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 6
+  set Pwaveshaping 30
+  prepare
+end
+case oscws6_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 6
+  set Pwaveshaping 64
+  prepare
+end
+case oscws6_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 6
+  set Pwaveshaping 110
+  prepare
+end
+case oscws7_30 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 7
+  set Pwaveshaping 30
+  prepare
+end
+case oscws7_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 7
+  set Pwaveshaping 64
+  prepare
+end
+case oscws7_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 7
+  set Pwaveshaping 110
+  prepare
+end
+case oscws8_30 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 8
+  set Pwaveshaping 30
+  prepare
+end
+case oscws8_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 8
+  set Pwaveshaping 64
+  prepare
+end
+case oscws8_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 8
+  set Pwaveshaping 110
+  prepare
+end
+case oscws9_30 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 9
+  set Pwaveshaping 30
+  prepare
+end
+case oscws9_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 9
+  set Pwaveshaping 64
+  prepare
+end
+case oscws9_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 9
+  set Pwaveshaping 110
+  prepare
+end
+case oscws10_30 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 10
+  set Pwaveshaping 30
+  prepare
+end
+case oscws10_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 10
+  set Pwaveshaping 64
+  prepare
+end
+case oscws10_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 10
+  set Pwaveshaping 110
+  prepare
+end
+case oscws11_30 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 11
+  set Pwaveshaping 30
+  prepare
+end
+case oscws11_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 11
+  set Pwaveshaping 64
+  prepare
+end
+case oscws11_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 11
+  set Pwaveshaping 110
+  prepare
+end
+case oscws12_30 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 12
+  set Pwaveshaping 30
+  prepare
+end
+case oscws12_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 12
+  set Pwaveshaping 64
+  prepare
+end
+case oscws12_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 12
+  set Pwaveshaping 110
+  prepare
+end
+case oscws13_30 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 13
+  set Pwaveshaping 30
+  prepare
+end
+case oscws13_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 13
+  set Pwaveshaping 64
+  prepare
+end
+case oscws13_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 13
+  set Pwaveshaping 110
+  prepare
+end
+case oscws14_30 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 14
+  set Pwaveshaping 30
+  prepare
+end
+case oscws14_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 14
+  set Pwaveshaping 64
+  prepare
+end
+case oscws14_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 14
+  set Pwaveshaping 110
+  prepare
+end
+case oscws15_30 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 15
+  set Pwaveshaping 30
+  prepare
+end
+case oscws15_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 15
+  set Pwaveshaping 64
+  prepare
+end
+case oscws15_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 15
+  set Pwaveshaping 110
+  prepare
+end
+case oscws16_30 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 16
+  set Pwaveshaping 30
+  prepare
+end
+case oscws16_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 16
+  set Pwaveshaping 64
+  prepare
+end
+case oscws16_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 16
+  set Pwaveshaping 110
+  prepare
+end
+case oscws17_30 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 17
+  set Pwaveshaping 30
+  prepare
+end
+case oscws17_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 17
+  set Pwaveshaping 64
+  prepare
+end
+case oscws17_110 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pwaveshapingfunction 17
+  set Pwaveshaping 110
+  prepare
+end
+case filterws_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 4
+  set Pfilterpar1 40
+  set Pwaveshapingfunction 1
+  set Pwaveshaping 100
+  set Pfilterbeforews 0
+  prepare
+end
+case filterws_1 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Pfiltertype 4
+  set Pfilterpar1 40
+  set Pwaveshapingfunction 1
+  set Pwaveshaping 100
+  set Pfilterbeforews 1
+  prepare
+end
+case mod1_64_64_32 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pmodulation 1
+  set Pmodulationpar1 64
+  set Pmodulationpar2 64
+  set Pmodulationpar3 32
+  prepare
+end
+case mod1_100_10_100 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pmodulation 1
+  set Pmodulationpar1 100
+  set Pmodulationpar2 10
+  set Pmodulationpar3 100
+  prepare
+end
+case mod2_64_64_32 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pmodulation 2
+  set Pmodulationpar1 64
+  set Pmodulationpar2 64
+  set Pmodulationpar3 32
+  prepare
+end
+case mod2_127_90_3 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pmodulation 2
+  set Pmodulationpar1 127
+  set Pmodulationpar2 90
+  set Pmodulationpar3 3
+  prepare
+end
+case mod3_64_64_32 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pmodulation 3
+  set Pmodulationpar1 64
+  set Pmodulationpar2 64
+  set Pmodulationpar3 32
+  prepare
+end
+case mod3_30_40_120 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pmodulation 3
+  set Pmodulationpar1 30
+  set Pmodulationpar2 40
+  set Pmodulationpar3 120
+  prepare
+end
+case mod1_39_44_67 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pmodulation 1
+  set Pmodulationpar1 39
+  set Pmodulationpar2 44
+  set Pmodulationpar3 67
+  prepare
+end
+case robot_v1 1024 48000
+  xmlload robot_v1.xml
+  prepare
+  get 32.7 0 1 100
+  get 261.6 0 1 100
+end
+case chain_1024 1024 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pbasefuncmodulation 2
+  set Pfiltertype 10
+  set Pfilterpar1 50
+  set Pwaveshapingfunction 13
+  set Pwaveshaping 90
+  set Pmodulation 3
+  set Psatype 1
+  set Psapar 40
+  set Pharmonicshift 3
+  prepare
+  get 261.6 0 5 6
+  spectrum 0
+end
+case adaptive1 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Padaptiveharmonics 1
+  prepare
+  get 110 0 1 2
+  get 440 0 1 2
+  get 1760 0 1 2
+  spectrum 0
+end
+case adaptive2 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Padaptiveharmonics 2
+  prepare
+  get 110 0 1 2
+  get 440 0 1 2
+  get 1760 0 1 2
+  spectrum 0
+end
+case adaptive3 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Padaptiveharmonics 3
+  prepare
+  get 110 0 1 2
+  get 440 0 1 2
+  get 1760 0 1 2
+  spectrum 0
+end
+case adaptive4 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Padaptiveharmonics 4
+  prepare
+  get 110 0 1 2
+  get 440 0 1 2
+  get 1760 0 1 2
+  spectrum 0
+end
+case adaptive5 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Padaptiveharmonics 5
+  prepare
+  get 110 0 1 2
+  get 440 0 1 2
+  get 1760 0 1 2
+  spectrum 0
+end
+case adaptive6 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Padaptiveharmonics 6
+  prepare
+  get 110 0 1 2
+  get 440 0 1 2
+  get 1760 0 1 2
+  spectrum 0
+end
+case adaptive7 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Padaptiveharmonics 7
+  prepare
+  get 110 0 1 2
+  get 440 0 1 2
+  get 1760 0 1 2
+  spectrum 0
+end
+case adaptive8 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Padaptiveharmonics 8
+  prepare
+  get 110 0 1 2
+  get 440 0 1 2
+  get 1760 0 1 2
+  spectrum 0
+end
+case adaptive3_0_100_50 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Padaptiveharmonics 3
+  set Padaptiveharmonicsbasefreq 0
+  set Padaptiveharmonicspower 100
+  set Padaptiveharmonicspar 50
+  get 80 0 1 2
+  get 3000 0 1 2
+  spectrum 0
+end
+case adaptive3_255_0_100 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Padaptiveharmonics 3
+  set Padaptiveharmonicsbasefreq 255
+  set Padaptiveharmonicspower 0
+  set Padaptiveharmonicspar 100
+  get 80 0 1 2
+  get 3000 0 1 2
+  spectrum 0
+end
+case adaptive3_60_200_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Padaptiveharmonics 3
+  set Padaptiveharmonicsbasefreq 60
+  set Padaptiveharmonicspower 200
+  set Padaptiveharmonicspar 0
+  get 80 0 1 2
+  get 3000 0 1 2
+  spectrum 0
+end
+case adaptive3_200_37_77 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Padaptiveharmonics 3
+  set Padaptiveharmonicsbasefreq 200
+  set Padaptiveharmonicspower 37
+  set Padaptiveharmonicspar 77
+  get 80 0 1 2
+  get 3000 0 1 2
+  spectrum 0
+end
+case rand_block0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Prand 0
+  get 440 0 12345 1
+  get 440 0 777 2
+  get 440 0 31337 3
+end
+case rand_block20 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Prand 20
+  get 440 0 12345 1
+  get 440 0 777 2
+  get 440 0 31337 3
+end
+case rand_block63 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  set Prand 63
+  get 440 0 12345 1
+  get 440 0 777 2
+  get 440 0 31337 3
+end
+case rand_phase65 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Prand 65
+  get 440 0 12345 1
+  get 880 0 999 2
+  get -1 0 5 3
+end
+case rand_phase100 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Prand 100
+  get 440 0 12345 1
+  get 880 0 999 2
+  get -1 0 5 3
+end
+case rand_phase127 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Prand 127
+  get 440 0 12345 1
+  get 880 0 999 2
+  get -1 0 5 3
+end
+case amprand1_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Prand 90
+  set Pamprandtype 1
+  set Pamprandpower 0
+  get 300 0 4242 17
+  get 2000 0 1 18
+end
+case amprand1_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Prand 90
+  set Pamprandtype 1
+  set Pamprandpower 64
+  get 300 0 4242 17
+  get 2000 0 1 18
+end
+case amprand1_127 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Prand 90
+  set Pamprandtype 1
+  set Pamprandpower 127
+  get 300 0 4242 17
+  get 2000 0 1 18
+end
+case amprand2_0 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Prand 90
+  set Pamprandtype 2
+  set Pamprandpower 0
+  get 300 0 4242 17
+  get 2000 0 1 18
+end
+case amprand2_64 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Prand 90
+  set Pamprandtype 2
+  set Pamprandpower 64
+  get 300 0 4242 17
+  get 2000 0 1 18
+end
+case amprand2_127 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Prand 90
+  set Pamprandtype 2
+  set Pamprandpower 127
+  get 300 0 4242 17
+  get 2000 0 1 18
+end
+case get_0hz 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Prand 100
+  get 0 0 1 1
+  get 0.05 0 1 1
+end
+case res_get 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  res Penabled 1
+  respattern 3
+  ressmooth
+  res PmaxdB 60
+  get 220 1 1 1
+  get 880 1 1 1
+  get 880 0 1 1
+  res Pprotectthefundamental 1
+  get 220 1 1 1
+  res ctlcenter 1.7
+  res ctlbw 0.6
+  get 330 1 1 1
+end
+case res_get_1024 1024 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Prand 110
+  res Penabled 1
+  respattern 11
+  res Pcenterfreq 90
+  res Poctavesfreq 30
+  get 100 1 9 9
+  get 5000 1 9 9
+end
+case pad 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  pad
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Padaptiveharmonics 2
+  params
+  get 440 0 1 1
+  get -1 0 1 1
+  get 440 1 1 1
+end
+case useasbase 256 44100
+  set Pcurrentbasefunc 5
+  set Pbasefuncpar 30
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pfiltertype 2
+  prepare
+  useasbase
+  params
+  prepare
+  basefunc
+  spectrum 1
+  set Pbasefuncmodulation 2
+  set Pbasefuncmodulationpar1 90
+  prepare
+  basefunc
+  set Pbasefuncmodulationpar1 40
+  prepare
+  basefunc
+  get 440 0 1 1
+end
+case convert2sine 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  set Pfiltertype 3
+  set Pfilterpar1 50
+  set Pwaveshapingfunction 1
+  set Pwaveshaping 90
+  prepare
+  convert2sine
+  params
+  prepare
+  get 440 0 1 1
+end
+case caching 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  prepare
+  needprepare
+  set Pfiltertype 1
+  needprepare
+  get 440 0 1 1
+  needprepare
+  hmag 3 120
+  needprepare
+  get 440 0 1 1
+  prepare
+  set Psatype 2
+  needprepare
+  needprepare
+  get 440 0 1 1
+  set Pharmonicshift 7
+  needprepare
+  set Pmodulation 1
+  needprepare
+  set Pwaveshapingfunction 1
+  needprepare
+  get 440 0 1 1
+  needprepare
+end
+case xml_params 256 44100
+  set Pcurrentbasefunc 7
+  set Pbasefuncpar 99
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  hmag 0 64
+  hphase 0 64
+  hmag 60 10
+  hphase 127 3
+  set Phmagtype 2
+  set Pbasefuncmodulation 3
+  set Pbasefuncmodulationpar1 1
+  set Pbasefuncmodulationpar2 2
+  set Pbasefuncmodulationpar3 3
+  set Pmodulation 2
+  set Pmodulationpar1 4
+  set Pmodulationpar2 5
+  set Pmodulationpar3 6
+  set Pwaveshaping 7
+  set Pwaveshapingfunction 8
+  set Pfiltertype 9
+  set Pfilterpar1 10
+  set Pfilterpar2 11
+  set Pfilterbeforews 1
+  set Psatype 2
+  set Psapar 12
+  set Prand 13
+  set Pamprandtype 1
+  set Pamprandpower 14
+  set Pharmonicshift -15
+  set Pharmonicshiftfirst 1
+  set Padaptiveharmonics 4
+  set Padaptiveharmonicsbasefreq 200
+  set Padaptiveharmonicspower 150
+  set Padaptiveharmonicspar 16
+  params
+  xml xml_params.xml
+  defaults
+  xmlload xml_params.xml
+  params
+  prepare
+end
+case xml_userbase 256 44100
+  set Pcurrentbasefunc 9
+  set Pbasefuncpar 80
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  prepare
+  useasbase
+  xml xml_userbase.xml
+  defaults
+  xmlload xml_userbase.xml
+  params
+  prepare
+  basefunc
+end
+case xml_partial 256 44100
+  set Pcurrentbasefunc 3
+  set Pbasefuncpar 50
+  hmag 1 100
+  hphase 1 40
+  hmag 2 30
+  hmag 4 90
+  hphase 4 100
+  hmag 6 99
+  prepare
+  xmlload xml_params.xml
+  params
+  prepare
+end
+case res_basic 256 44100
+  resparams
+  resresponse
+  resfreqs
+  resapply 100 220
+  res Penabled 1
+  resapply 100 220
+  respattern 5
+  resparams
+  resresponse
+  resapply 128 55
+  res PmaxdB 90
+  res Pcenterfreq 20
+  res Poctavesfreq 127
+  resfreqs
+  resresponse
+  resapply 128 440
+  res Pprotectthefundamental 1
+  res ctlcenter 0.5
+  res ctlbw 2
+  resresponse
+  resapply 128 440
+end
+case res_smooth 256 44100
+  respattern 9
+  ressmooth
+  resparams
+  ressmooth
+  resparams
+end
+case res_interp 256 44100
+  respoint 0 10
+  respoint 40 120
+  respoint 41 5
+  respoint 100 90
+  respoint 200 0
+  resinterp 0
+  resparams
+  respoint 0 64
+  respoint 150 127
+  respoint 255 30
+  resinterp 1
+  resparams
+end
+case res_random0 256 44100
+  resrandomize 0 1000
+  resparams
+  resrandomize 0 99
+  resparams
+end
+case res_random1 256 44100
+  resrandomize 1 1001
+  resparams
+  resrandomize 1 99
+  resparams
+end
+case res_random2 256 44100
+  resrandomize 2 1002
+  resparams
+  resrandomize 2 99
+  resparams
+end
+case res_xml 256 44100
+  res Penabled 1
+  respattern 17
+  res PmaxdB 33
+  res Pcenterfreq 70
+  res Poctavesfreq 12
+  res Pprotectthefundamental 1
+  resxml res.xml
+  respattern 2
+  res PmaxdB 1
+  resxmlload res.xml
+  resparams
+  res Penabled 0
+  resxml res_off.xml
+end
+case wsmps0 256 44100
+  ws 0 0 64 0
+  ws 0 1 64 0
+  ws 0 40 64 0
+  ws 0 64 64 0
+  ws 0 100 64 0
+  ws 0 127 64 0
+end
+case wsmps1 256 44100
+  ws 1 0 64 0
+  ws 1 1 64 0
+  ws 1 40 64 0
+  ws 1 64 64 0
+  ws 1 100 64 0
+  ws 1 127 64 0
+  ws 1 70 0 0
+  ws 1 70 30 0
+  ws 1 70 100 0
+  ws 1 70 127 0
+end
+case wsmps2 256 44100
+  ws 2 0 64 0
+  ws 2 1 64 0
+  ws 2 40 64 0
+  ws 2 64 64 0
+  ws 2 100 64 0
+  ws 2 127 64 0
+end
+case wsmps3 256 44100
+  ws 3 0 64 0
+  ws 3 1 64 0
+  ws 3 40 64 0
+  ws 3 64 64 0
+  ws 3 100 64 0
+  ws 3 127 64 0
+end
+case wsmps4 256 44100
+  ws 4 0 64 0
+  ws 4 1 64 0
+  ws 4 40 64 0
+  ws 4 64 64 0
+  ws 4 100 64 0
+  ws 4 127 64 0
+end
+case wsmps5 256 44100
+  ws 5 0 64 0
+  ws 5 1 64 0
+  ws 5 40 64 0
+  ws 5 64 64 0
+  ws 5 100 64 0
+  ws 5 127 64 0
+end
+case wsmps6 256 44100
+  ws 6 0 64 0
+  ws 6 1 64 0
+  ws 6 40 64 0
+  ws 6 64 64 0
+  ws 6 100 64 0
+  ws 6 127 64 0
+end
+case wsmps7 256 44100
+  ws 7 0 64 0
+  ws 7 1 64 0
+  ws 7 40 64 0
+  ws 7 64 64 0
+  ws 7 100 64 0
+  ws 7 127 64 0
+  ws 7 70 0 0
+  ws 7 70 30 0
+  ws 7 70 100 0
+  ws 7 70 127 0
+  ws 7 70 64 1
+  ws 7 70 64 32
+  ws 7 70 64 64
+  ws 7 70 64 127
+  ws 7 90 20 50
+end
+case wsmps8 256 44100
+  ws 8 0 64 0
+  ws 8 1 64 0
+  ws 8 40 64 0
+  ws 8 64 64 0
+  ws 8 100 64 0
+  ws 8 127 64 0
+end
+case wsmps9 256 44100
+  ws 9 0 64 0
+  ws 9 1 64 0
+  ws 9 40 64 0
+  ws 9 64 64 0
+  ws 9 100 64 0
+  ws 9 127 64 0
+end
+case wsmps10 256 44100
+  ws 10 0 64 0
+  ws 10 1 64 0
+  ws 10 40 64 0
+  ws 10 64 64 0
+  ws 10 100 64 0
+  ws 10 127 64 0
+  ws 10 70 0 0
+  ws 10 70 30 0
+  ws 10 70 100 0
+  ws 10 70 127 0
+  ws 10 70 64 1
+  ws 10 70 64 32
+  ws 10 70 64 64
+  ws 10 70 64 127
+  ws 10 90 20 50
+end
+case wsmps11 256 44100
+  ws 11 0 64 0
+  ws 11 1 64 0
+  ws 11 40 64 0
+  ws 11 64 64 0
+  ws 11 100 64 0
+  ws 11 127 64 0
+end
+case wsmps12 256 44100
+  ws 12 0 64 0
+  ws 12 1 64 0
+  ws 12 40 64 0
+  ws 12 64 64 0
+  ws 12 100 64 0
+  ws 12 127 64 0
+end
+case wsmps13 256 44100
+  ws 13 0 64 0
+  ws 13 1 64 0
+  ws 13 40 64 0
+  ws 13 64 64 0
+  ws 13 100 64 0
+  ws 13 127 64 0
+end
+case wsmps14 256 44100
+  ws 14 0 64 0
+  ws 14 1 64 0
+  ws 14 40 64 0
+  ws 14 64 64 0
+  ws 14 100 64 0
+  ws 14 127 64 0
+  ws 14 70 0 0
+  ws 14 70 30 0
+  ws 14 70 100 0
+  ws 14 70 127 0
+end
+case wsmps15 256 44100
+  ws 15 0 64 0
+  ws 15 1 64 0
+  ws 15 40 64 0
+  ws 15 64 64 0
+  ws 15 100 64 0
+  ws 15 127 64 0
+  ws 15 70 0 0
+  ws 15 70 30 0
+  ws 15 70 100 0
+  ws 15 70 127 0
+  ws 15 70 64 1
+  ws 15 70 64 32
+  ws 15 70 64 64
+  ws 15 70 64 127
+  ws 15 90 20 50
+end
+case wsmps16 256 44100
+  ws 16 0 64 0
+  ws 16 1 64 0
+  ws 16 40 64 0
+  ws 16 64 64 0
+  ws 16 100 64 0
+  ws 16 127 64 0
+  ws 16 70 0 0
+  ws 16 70 30 0
+  ws 16 70 100 0
+  ws 16 70 127 0
+end
+case wsmps17 256 44100
+  ws 17 0 64 0
+  ws 17 1 64 0
+  ws 17 40 64 0
+  ws 17 64 64 0
+  ws 17 100 64 0
+  ws 17 127 64 0
+  ws 17 70 0 0
+  ws 17 70 30 0
+  ws 17 70 100 0
+  ws 17 70 127 0
+end

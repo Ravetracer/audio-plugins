@@ -1,0 +1,193 @@
+# Generated case list for dump_effects_a / tests/effects_a.rs.
+# name fx=... preset=N ins=0|1 sr=N bs=N blocks=N seed=N [at=block:par:value ...]
+# Ops are given in 256-sample blocks at 48 kHz and scaled to each configuration.
+rev_p0_a fx=reverb preset=0 ins=0 sr=48000 bs=256 blocks=225 seed=1000
+rev_p1_a fx=reverb preset=1 ins=0 sr=48000 bs=256 blocks=225 seed=1007
+rev_p2_a fx=reverb preset=2 ins=0 sr=48000 bs=256 blocks=225 seed=1014
+rev_p3_a fx=reverb preset=3 ins=0 sr=48000 bs=256 blocks=225 seed=1021
+rev_p4_a fx=reverb preset=4 ins=0 sr=48000 bs=256 blocks=225 seed=1028
+rev_p5_a fx=reverb preset=5 ins=0 sr=48000 bs=256 blocks=225 seed=1035
+rev_p6_a fx=reverb preset=6 ins=0 sr=48000 bs=256 blocks=225 seed=1042
+rev_p7_a fx=reverb preset=7 ins=0 sr=48000 bs=256 blocks=225 seed=1049 tol=-30
+rev_p8_a fx=reverb preset=8 ins=0 sr=48000 bs=256 blocks=225 seed=1056
+rev_p9_a fx=reverb preset=9 ins=0 sr=48000 bs=256 blocks=225 seed=1063
+rev_p10_a fx=reverb preset=10 ins=0 sr=48000 bs=256 blocks=225 seed=1070
+rev_p11_a fx=reverb preset=11 ins=0 sr=48000 bs=256 blocks=225 seed=1077
+rev_p12_a fx=reverb preset=12 ins=0 sr=48000 bs=256 blocks=225 seed=1084
+rev_p0_ins_a fx=reverb preset=0 ins=1 sr=48000 bs=256 blocks=225 seed=1091
+rev_p5_ins_a fx=reverb preset=5 ins=1 sr=48000 bs=256 blocks=225 seed=1098
+rev_p8_ins_a fx=reverb preset=8 ins=1 sr=48000 bs=256 blocks=225 seed=1105
+rev_p12_ins_a fx=reverb preset=12 ins=1 sr=48000 bs=256 blocks=225 seed=1112
+rev_type0_a fx=reverb preset=3 ins=0 sr=48000 bs=256 blocks=225 seed=1119 at=50:10:0 at=100:11:100 at=150:11:20
+rev_bw0_a fx=reverb preset=4 ins=0 sr=48000 bs=256 blocks=225 seed=1126 at=0:10:2 at=0:12:0 at=120:12:100
+rev_bw64_a fx=reverb preset=4 ins=0 sr=48000 bs=256 blocks=225 seed=1133 at=0:10:2 at=0:12:64 at=120:12:100
+rev_bw127_a fx=reverb preset=4 ins=0 sr=48000 bs=256 blocks=225 seed=1140 at=0:10:2 at=0:12:127 at=120:12:100
+rev_bw_room_a fx=reverb preset=9 ins=1 sr=48000 bs=256 blocks=225 seed=1147 at=0:10:2 at=40:11:127 at=80:11:1 at=120:10:1 at=150:10:2
+rev_params_a fx=reverb preset=0 ins=0 sr=48000 bs=256 blocks=225 seed=1154 at=30:7:60 at=60:8:40 at=90:8:0 at=120:7:127 at=40:3:100 at=70:4:100 at=80:9:110 at=100:2:20 at=110:1:20 at=130:11:0 at=140:9:10 at=150:3:0 at=160:3:1 at=170:3:127
+rev_vol0_ins_a fx=reverb preset=2 ins=1 sr=48000 bs=256 blocks=225 seed=1161 at=80:0:0 at=150:0:60
+rev_presets_a fx=reverb preset=0 ins=0 sr=48000 bs=256 blocks=225 seed=1168 at=100:-1:11 at=150:-2:0 at=170:-1:1 at=190:-1:200
+rev_p0_nf_a fx=reverb preset=0 ins=0 sr=48000 bs=256 blocks=225 seed=1175 at=0:7:127 at=0:8:0
+rev_p2_nf_a fx=reverb preset=2 ins=0 sr=48000 bs=256 blocks=225 seed=1182 at=0:7:127 at=0:8:0
+rev_p3_nf_a fx=reverb preset=3 ins=0 sr=48000 bs=256 blocks=225 seed=1189 at=0:7:127 at=0:8:0
+rev_p4_nf_a fx=reverb preset=4 ins=0 sr=48000 bs=256 blocks=225 seed=1196 at=0:7:127 at=0:8:0
+rev_p6_nf_a fx=reverb preset=6 ins=0 sr=48000 bs=256 blocks=225 seed=1203 at=0:7:127 at=0:8:0
+rev_p7_nf_a fx=reverb preset=7 ins=0 sr=48000 bs=256 blocks=225 seed=1210 at=0:7:127 at=0:8:0
+rev_p8_nf_a fx=reverb preset=8 ins=0 sr=48000 bs=256 blocks=225 seed=1217 at=0:7:127 at=0:8:0
+rev_p9_nf_a fx=reverb preset=9 ins=0 sr=48000 bs=256 blocks=225 seed=1224 at=0:7:127 at=0:8:0
+rev_p10_nf_a fx=reverb preset=10 ins=0 sr=48000 bs=256 blocks=225 seed=1231 at=0:7:127 at=0:8:0
+rev_p11_nf_a fx=reverb preset=11 ins=0 sr=48000 bs=256 blocks=225 seed=1238 at=0:7:127 at=0:8:0
+rev_p12_nf_a fx=reverb preset=12 ins=0 sr=48000 bs=256 blocks=225 seed=1245 at=0:7:127 at=0:8:0
+rev_p0_ins_nf_a fx=reverb preset=0 ins=1 sr=48000 bs=256 blocks=225 seed=1252 at=0:7:127 at=0:8:0
+rev_type0_nf_a fx=reverb preset=3 ins=0 sr=48000 bs=256 blocks=225 seed=1259 at=0:7:127 at=0:8:0 at=50:10:0 at=100:11:100 at=150:11:20
+rev_bw64_nf_a fx=reverb preset=4 ins=0 sr=48000 bs=256 blocks=225 seed=1266 at=0:7:127 at=0:8:0 at=0:10:2 at=0:12:64 at=120:12:100
+rev_params_nf_a fx=reverb preset=0 ins=0 sr=48000 bs=256 blocks=225 seed=1273 at=0:7:127 at=0:8:0 at=30:7:127 at=40:3:100 at=70:4:100 at=80:9:110 at=100:2:20 at=110:1:20 at=130:11:0 at=140:9:10 at=150:3:0 at=160:3:1 at=170:3:127
+rev_presets_nf_a fx=reverb preset=0 ins=0 sr=48000 bs=256 blocks=225 seed=1280 at=0:7:127 at=0:8:0 at=100:-1:11 at=100:7:127 at=150:-2:0 at=170:-1:1 at=190:-1:9 at=190:7:127
+echo_p0_a fx=echo preset=0 ins=0 sr=48000 bs=256 blocks=225 seed=1287
+echo_p1_a fx=echo preset=1 ins=0 sr=48000 bs=256 blocks=225 seed=1294
+echo_p2_a fx=echo preset=2 ins=0 sr=48000 bs=256 blocks=225 seed=1301
+echo_p3_a fx=echo preset=3 ins=0 sr=48000 bs=256 blocks=225 seed=1308
+echo_p4_a fx=echo preset=4 ins=0 sr=48000 bs=256 blocks=225 seed=1315
+echo_p5_a fx=echo preset=5 ins=0 sr=48000 bs=256 blocks=225 seed=1322
+echo_p6_a fx=echo preset=6 ins=0 sr=48000 bs=256 blocks=225 seed=1329
+echo_p7_a fx=echo preset=7 ins=0 sr=48000 bs=256 blocks=225 seed=1336
+echo_p8_a fx=echo preset=8 ins=0 sr=48000 bs=256 blocks=225 seed=1343
+echo_p0_ins_a fx=echo preset=0 ins=1 sr=48000 bs=256 blocks=225 seed=1350
+echo_p4_ins_a fx=echo preset=4 ins=1 sr=48000 bs=256 blocks=225 seed=1357
+echo_long_a fx=echo preset=4 ins=0 sr=48000 bs=256 blocks=563 seed=1364 at=0:2:127 at=0:3:127
+echo_long2_a fx=echo preset=8 ins=0 sr=48000 bs=256 blocks=563 seed=1371 at=0:2:127 at=0:3:0 at=0:5:120
+echo_change_a fx=echo preset=0 ins=0 sr=48000 bs=256 blocks=282 seed=1378 at=60:2:90 at=100:3:20 at=120:4:127 at=140:5:127 at=150:6:127 at=160:0:0 at=170:0:80 at=180:1:0 at=190:2:0
+cho_p0_a fx=chorus preset=0 ins=0 sr=48000 bs=256 blocks=188 seed=1385
+cho_p1_a fx=chorus preset=1 ins=0 sr=48000 bs=256 blocks=188 seed=1392
+cho_p2_a fx=chorus preset=2 ins=0 sr=48000 bs=256 blocks=188 seed=1399
+cho_p3_a fx=chorus preset=3 ins=0 sr=48000 bs=256 blocks=188 seed=1406
+cho_p4_a fx=chorus preset=4 ins=0 sr=48000 bs=256 blocks=188 seed=1413
+cho_p5_a fx=chorus preset=5 ins=0 sr=48000 bs=256 blocks=188 seed=1420
+cho_p6_a fx=chorus preset=6 ins=0 sr=48000 bs=256 blocks=188 seed=1427
+cho_p7_a fx=chorus preset=7 ins=0 sr=48000 bs=256 blocks=188 seed=1434
+cho_p8_a fx=chorus preset=8 ins=0 sr=48000 bs=256 blocks=188 seed=1441
+cho_p9_a fx=chorus preset=9 ins=0 sr=48000 bs=256 blocks=188 seed=1448
+cho_p10_a fx=chorus preset=10 ins=0 sr=48000 bs=256 blocks=188 seed=1455
+cho_p11_a fx=chorus preset=11 ins=0 sr=48000 bs=256 blocks=188 seed=1462
+cho_p0_ins_a fx=chorus preset=0 ins=1 sr=48000 bs=256 blocks=188 seed=1469
+cho_p10_ins_a fx=chorus preset=10 ins=1 sr=48000 bs=256 blocks=188 seed=1476
+cho_modes_a fx=chorus preset=0 ins=0 sr=48000 bs=256 blocks=225 seed=1483 at=40:10:1 at=80:10:2 at=120:10:3 at=160:10:0 at=180:10:9
+cho_rand_a fx=chorus preset=2 ins=0 sr=48000 bs=256 blocks=225 seed=1490 at=0:3:127 at=0:4:1 at=0:2:127 at=50:11:1 at=60:9:64 at=90:5:0 at=100:10:3
+cho_bigdelay_a fx=chorus preset=0 ins=0 sr=48000 bs=256 blocks=150 seed=1497 at=0:7:127 at=0:6:127 at=40:8:127 at=60:8:0
+pha_p0_a fx=phaser preset=0 ins=0 sr=48000 bs=256 blocks=188 seed=1504
+pha_p1_a fx=phaser preset=1 ins=0 sr=48000 bs=256 blocks=188 seed=1511
+pha_p2_a fx=phaser preset=2 ins=0 sr=48000 bs=256 blocks=188 seed=1518
+pha_p3_a fx=phaser preset=3 ins=0 sr=48000 bs=256 blocks=188 seed=1525
+pha_p4_a fx=phaser preset=4 ins=0 sr=48000 bs=256 blocks=188 seed=1532
+pha_p5_a fx=phaser preset=5 ins=0 sr=48000 bs=256 blocks=188 seed=1539
+pha_p6_a fx=phaser preset=6 ins=0 sr=48000 bs=256 blocks=188 seed=1546
+pha_p7_a fx=phaser preset=7 ins=0 sr=48000 bs=256 blocks=188 seed=1553
+pha_p8_a fx=phaser preset=8 ins=0 sr=48000 bs=256 blocks=188 seed=1560
+pha_p9_a fx=phaser preset=9 ins=0 sr=48000 bs=256 blocks=188 seed=1567
+pha_p10_a fx=phaser preset=10 ins=0 sr=48000 bs=256 blocks=188 seed=1574
+pha_p11_a fx=phaser preset=11 ins=0 sr=48000 bs=256 blocks=188 seed=1581
+pha_p0_ins_a fx=phaser preset=0 ins=1 sr=48000 bs=256 blocks=188 seed=1588
+pha_p6_ins_a fx=phaser preset=6 ins=1 sr=48000 bs=256 blocks=188 seed=1595
+pha_switch_a fx=phaser preset=1 ins=0 sr=48000 bs=256 blocks=225 seed=1602 at=50:14:1 at=100:14:0 at=120:8:12 at=130:12:1 at=140:13:100 at=150:10:1 at=160:9:100 at=170:7:0 at=180:14:1
+pha_analog_a fx=phaser preset=6 ins=0 sr=48000 bs=256 blocks=225 seed=1609 at=0:2:110 at=0:12:0 at=30:8:1 at=60:11:0 at=90:11:127 at=100:6:0 at=110:6:127 at=120:3:127 at=130:8:0 at=140:4:1 at=150:7:127 at=160:9:127
+aw_p0_a fx=alienwah preset=0 ins=0 sr=48000 bs=256 blocks=188 seed=1616
+aw_p1_a fx=alienwah preset=1 ins=0 sr=48000 bs=256 blocks=188 seed=1623
+aw_p2_a fx=alienwah preset=2 ins=0 sr=48000 bs=256 blocks=188 seed=1630
+aw_p3_a fx=alienwah preset=3 ins=0 sr=48000 bs=256 blocks=188 seed=1637
+aw_p0_ins_a fx=alienwah preset=0 ins=1 sr=48000 bs=256 blocks=188 seed=1644
+aw_p3_ins_a fx=alienwah preset=3 ins=1 sr=48000 bs=256 blocks=188 seed=1651
+aw_vars_a fx=alienwah preset=0 ins=0 sr=48000 bs=256 blocks=225 seed=1658 at=40:8:1 at=80:8:100 at=100:7:0 at=120:7:63 at=130:7:64 at=140:10:0 at=150:9:100 at=160:3:127 at=170:6:127 at=180:-1:2
+rev_p0_b fx=reverb preset=0 ins=0 sr=44100 bs=128 blocks=414 seed=1665
+rev_p1_b fx=reverb preset=1 ins=0 sr=44100 bs=128 blocks=414 seed=1672
+rev_p2_b fx=reverb preset=2 ins=0 sr=44100 bs=128 blocks=414 seed=1679
+rev_p3_b fx=reverb preset=3 ins=0 sr=44100 bs=128 blocks=414 seed=1686
+rev_p4_b fx=reverb preset=4 ins=0 sr=44100 bs=128 blocks=414 seed=1693
+rev_p5_b fx=reverb preset=5 ins=0 sr=44100 bs=128 blocks=414 seed=1700
+rev_p6_b fx=reverb preset=6 ins=0 sr=44100 bs=128 blocks=414 seed=1707
+rev_p7_b fx=reverb preset=7 ins=0 sr=44100 bs=128 blocks=414 seed=1714 tol=-30
+rev_p8_b fx=reverb preset=8 ins=0 sr=44100 bs=128 blocks=414 seed=1721
+rev_p9_b fx=reverb preset=9 ins=0 sr=44100 bs=128 blocks=414 seed=1728
+rev_p10_b fx=reverb preset=10 ins=0 sr=44100 bs=128 blocks=414 seed=1735
+rev_p11_b fx=reverb preset=11 ins=0 sr=44100 bs=128 blocks=414 seed=1742
+rev_p12_b fx=reverb preset=12 ins=0 sr=44100 bs=128 blocks=414 seed=1749
+rev_p0_ins_b fx=reverb preset=0 ins=1 sr=44100 bs=128 blocks=414 seed=1756
+rev_p5_ins_b fx=reverb preset=5 ins=1 sr=44100 bs=128 blocks=414 seed=1763
+rev_p8_ins_b fx=reverb preset=8 ins=1 sr=44100 bs=128 blocks=414 seed=1770
+rev_p12_ins_b fx=reverb preset=12 ins=1 sr=44100 bs=128 blocks=414 seed=1777
+rev_type0_b fx=reverb preset=3 ins=0 sr=44100 bs=128 blocks=414 seed=1784 at=92:10:0 at=184:11:100 at=276:11:20
+rev_bw0_b fx=reverb preset=4 ins=0 sr=44100 bs=128 blocks=414 seed=1791 at=0:10:2 at=0:12:0 at=220:12:100
+rev_bw64_b fx=reverb preset=4 ins=0 sr=44100 bs=128 blocks=414 seed=1798 at=0:10:2 at=0:12:64 at=220:12:100
+rev_bw127_b fx=reverb preset=4 ins=0 sr=44100 bs=128 blocks=414 seed=1805 at=0:10:2 at=0:12:127 at=220:12:100
+rev_bw_room_b fx=reverb preset=9 ins=1 sr=44100 bs=128 blocks=414 seed=1812 at=0:10:2 at=74:11:127 at=147:11:1 at=220:10:1 at=276:10:2
+rev_params_b fx=reverb preset=0 ins=0 sr=44100 bs=128 blocks=414 seed=1819 at=55:7:60 at=110:8:40 at=165:8:0 at=220:7:127 at=74:3:100 at=129:4:100 at=147:9:110 at=184:2:20 at=202:1:20 at=239:11:0 at=257:9:10 at=276:3:0 at=294:3:1 at=312:3:127
+rev_vol0_ins_b fx=reverb preset=2 ins=1 sr=44100 bs=128 blocks=414 seed=1826 at=147:0:0 at=276:0:60
+rev_presets_b fx=reverb preset=0 ins=0 sr=44100 bs=128 blocks=414 seed=1833 at=184:-1:11 at=276:-2:0 at=312:-1:1 at=349:-1:200
+rev_p0_nf_b fx=reverb preset=0 ins=0 sr=44100 bs=128 blocks=414 seed=1840 at=0:7:127 at=0:8:0
+rev_p2_nf_b fx=reverb preset=2 ins=0 sr=44100 bs=128 blocks=414 seed=1847 at=0:7:127 at=0:8:0
+rev_p3_nf_b fx=reverb preset=3 ins=0 sr=44100 bs=128 blocks=414 seed=1854 at=0:7:127 at=0:8:0
+rev_p4_nf_b fx=reverb preset=4 ins=0 sr=44100 bs=128 blocks=414 seed=1861 at=0:7:127 at=0:8:0
+rev_p6_nf_b fx=reverb preset=6 ins=0 sr=44100 bs=128 blocks=414 seed=1868 at=0:7:127 at=0:8:0
+rev_p7_nf_b fx=reverb preset=7 ins=0 sr=44100 bs=128 blocks=414 seed=1875 at=0:7:127 at=0:8:0
+rev_p8_nf_b fx=reverb preset=8 ins=0 sr=44100 bs=128 blocks=414 seed=1882 at=0:7:127 at=0:8:0
+rev_p9_nf_b fx=reverb preset=9 ins=0 sr=44100 bs=128 blocks=414 seed=1889 at=0:7:127 at=0:8:0
+rev_p10_nf_b fx=reverb preset=10 ins=0 sr=44100 bs=128 blocks=414 seed=1896 at=0:7:127 at=0:8:0
+rev_p11_nf_b fx=reverb preset=11 ins=0 sr=44100 bs=128 blocks=414 seed=1903 at=0:7:127 at=0:8:0
+rev_p12_nf_b fx=reverb preset=12 ins=0 sr=44100 bs=128 blocks=414 seed=1910 at=0:7:127 at=0:8:0
+rev_p0_ins_nf_b fx=reverb preset=0 ins=1 sr=44100 bs=128 blocks=414 seed=1917 at=0:7:127 at=0:8:0
+rev_type0_nf_b fx=reverb preset=3 ins=0 sr=44100 bs=128 blocks=414 seed=1924 at=0:7:127 at=0:8:0 at=92:10:0 at=184:11:100 at=276:11:20
+rev_bw64_nf_b fx=reverb preset=4 ins=0 sr=44100 bs=128 blocks=414 seed=1931 at=0:7:127 at=0:8:0 at=0:10:2 at=0:12:64 at=220:12:100
+rev_params_nf_b fx=reverb preset=0 ins=0 sr=44100 bs=128 blocks=414 seed=1938 at=0:7:127 at=0:8:0 at=55:7:127 at=74:3:100 at=129:4:100 at=147:9:110 at=184:2:20 at=202:1:20 at=239:11:0 at=257:9:10 at=276:3:0 at=294:3:1 at=312:3:127
+rev_presets_nf_b fx=reverb preset=0 ins=0 sr=44100 bs=128 blocks=414 seed=1945 at=0:7:127 at=0:8:0 at=184:-1:11 at=184:7:127 at=276:-2:0 at=312:-1:1 at=349:-1:9 at=349:7:127
+echo_p0_b fx=echo preset=0 ins=0 sr=44100 bs=128 blocks=414 seed=1952
+echo_p1_b fx=echo preset=1 ins=0 sr=44100 bs=128 blocks=414 seed=1959
+echo_p2_b fx=echo preset=2 ins=0 sr=44100 bs=128 blocks=414 seed=1966
+echo_p3_b fx=echo preset=3 ins=0 sr=44100 bs=128 blocks=414 seed=1973
+echo_p4_b fx=echo preset=4 ins=0 sr=44100 bs=128 blocks=414 seed=1980
+echo_p5_b fx=echo preset=5 ins=0 sr=44100 bs=128 blocks=414 seed=1987
+echo_p6_b fx=echo preset=6 ins=0 sr=44100 bs=128 blocks=414 seed=1994
+echo_p7_b fx=echo preset=7 ins=0 sr=44100 bs=128 blocks=414 seed=2001
+echo_p8_b fx=echo preset=8 ins=0 sr=44100 bs=128 blocks=414 seed=2008
+echo_p0_ins_b fx=echo preset=0 ins=1 sr=44100 bs=128 blocks=414 seed=2015
+echo_p4_ins_b fx=echo preset=4 ins=1 sr=44100 bs=128 blocks=414 seed=2022
+echo_long_b fx=echo preset=4 ins=0 sr=44100 bs=128 blocks=1034 seed=2029 at=0:2:127 at=0:3:127
+echo_long2_b fx=echo preset=8 ins=0 sr=44100 bs=128 blocks=1034 seed=2036 at=0:2:127 at=0:3:0 at=0:5:120
+echo_change_b fx=echo preset=0 ins=0 sr=44100 bs=128 blocks=517 seed=2043 at=110:2:90 at=184:3:20 at=220:4:127 at=257:5:127 at=276:6:127 at=294:0:0 at=312:0:80 at=331:1:0 at=349:2:0
+cho_p0_b fx=chorus preset=0 ins=0 sr=44100 bs=128 blocks=345 seed=2050
+cho_p1_b fx=chorus preset=1 ins=0 sr=44100 bs=128 blocks=345 seed=2057
+cho_p2_b fx=chorus preset=2 ins=0 sr=44100 bs=128 blocks=345 seed=2064
+cho_p3_b fx=chorus preset=3 ins=0 sr=44100 bs=128 blocks=345 seed=2071
+cho_p4_b fx=chorus preset=4 ins=0 sr=44100 bs=128 blocks=345 seed=2078
+cho_p5_b fx=chorus preset=5 ins=0 sr=44100 bs=128 blocks=345 seed=2085
+cho_p6_b fx=chorus preset=6 ins=0 sr=44100 bs=128 blocks=345 seed=2092
+cho_p7_b fx=chorus preset=7 ins=0 sr=44100 bs=128 blocks=345 seed=2099
+cho_p8_b fx=chorus preset=8 ins=0 sr=44100 bs=128 blocks=345 seed=2106
+cho_p9_b fx=chorus preset=9 ins=0 sr=44100 bs=128 blocks=345 seed=2113
+cho_p10_b fx=chorus preset=10 ins=0 sr=44100 bs=128 blocks=345 seed=2120
+cho_p11_b fx=chorus preset=11 ins=0 sr=44100 bs=128 blocks=345 seed=2127
+cho_p0_ins_b fx=chorus preset=0 ins=1 sr=44100 bs=128 blocks=345 seed=2134
+cho_p10_ins_b fx=chorus preset=10 ins=1 sr=44100 bs=128 blocks=345 seed=2141
+cho_modes_b fx=chorus preset=0 ins=0 sr=44100 bs=128 blocks=414 seed=2148 at=74:10:1 at=147:10:2 at=220:10:3 at=294:10:0 at=331:10:9
+cho_rand_b fx=chorus preset=2 ins=0 sr=44100 bs=128 blocks=414 seed=2155 at=0:3:127 at=0:4:1 at=0:2:127 at=92:11:1 at=110:9:64 at=165:5:0 at=184:10:3
+cho_bigdelay_b fx=chorus preset=0 ins=0 sr=44100 bs=128 blocks=276 seed=2162 at=0:7:127 at=0:6:127 at=74:8:127 at=110:8:0
+pha_p0_b fx=phaser preset=0 ins=0 sr=44100 bs=128 blocks=345 seed=2169
+pha_p1_b fx=phaser preset=1 ins=0 sr=44100 bs=128 blocks=345 seed=2176
+pha_p2_b fx=phaser preset=2 ins=0 sr=44100 bs=128 blocks=345 seed=2183
+pha_p3_b fx=phaser preset=3 ins=0 sr=44100 bs=128 blocks=345 seed=2190
+pha_p4_b fx=phaser preset=4 ins=0 sr=44100 bs=128 blocks=345 seed=2197
+pha_p5_b fx=phaser preset=5 ins=0 sr=44100 bs=128 blocks=345 seed=2204
+pha_p6_b fx=phaser preset=6 ins=0 sr=44100 bs=128 blocks=345 seed=2211
+pha_p7_b fx=phaser preset=7 ins=0 sr=44100 bs=128 blocks=345 seed=2218
+pha_p8_b fx=phaser preset=8 ins=0 sr=44100 bs=128 blocks=345 seed=2225
+pha_p9_b fx=phaser preset=9 ins=0 sr=44100 bs=128 blocks=345 seed=2232
+pha_p10_b fx=phaser preset=10 ins=0 sr=44100 bs=128 blocks=345 seed=2239
+pha_p11_b fx=phaser preset=11 ins=0 sr=44100 bs=128 blocks=345 seed=2246
+pha_p0_ins_b fx=phaser preset=0 ins=1 sr=44100 bs=128 blocks=345 seed=2253
+pha_p6_ins_b fx=phaser preset=6 ins=1 sr=44100 bs=128 blocks=345 seed=2260
+pha_switch_b fx=phaser preset=1 ins=0 sr=44100 bs=128 blocks=414 seed=2267 at=92:14:1 at=184:14:0 at=220:8:12 at=239:12:1 at=257:13:100 at=276:10:1 at=294:9:100 at=312:7:0 at=331:14:1
+pha_analog_b fx=phaser preset=6 ins=0 sr=44100 bs=128 blocks=414 seed=2274 at=0:2:110 at=0:12:0 at=55:8:1 at=110:11:0 at=165:11:127 at=184:6:0 at=202:6:127 at=220:3:127 at=239:8:0 at=257:4:1 at=276:7:127 at=294:9:127
+aw_p0_b fx=alienwah preset=0 ins=0 sr=44100 bs=128 blocks=345 seed=2281
+aw_p1_b fx=alienwah preset=1 ins=0 sr=44100 bs=128 blocks=345 seed=2288
+aw_p2_b fx=alienwah preset=2 ins=0 sr=44100 bs=128 blocks=345 seed=2295
+aw_p3_b fx=alienwah preset=3 ins=0 sr=44100 bs=128 blocks=345 seed=2302
+aw_p0_ins_b fx=alienwah preset=0 ins=1 sr=44100 bs=128 blocks=345 seed=2309
+aw_p3_ins_b fx=alienwah preset=3 ins=1 sr=44100 bs=128 blocks=345 seed=2316
+aw_vars_b fx=alienwah preset=0 ins=0 sr=44100 bs=128 blocks=414 seed=2323 at=74:8:1 at=147:8:100 at=184:7:0 at=220:7:63 at=239:7:64 at=257:10:0 at=276:9:100 at=294:3:127 at=312:6:127 at=331:-1:2
