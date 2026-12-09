@@ -335,9 +335,14 @@ export component Selector inherits Rectangle {
     // `value-offset + 1`, ... instead of the port's own (Zest's `opt_vals`).
     in property <bool> by-value: false;
     in property <int> value-offset: 0;
-    property <int> selected: by-value ? Zyn.ival(path, Zyn.serial) - value-offset : Zyn.index(path, Zyn.serial);
+    // With `local`, no port: the choice is `local-index`.
+    in property <bool> local: false;
+    in-out property <int> local-index: 0;
+    property <int> selected: local ? local-index
+        : by-value ? Zyn.ival(path, Zyn.serial) - value-offset : Zyn.index(path, Zyn.serial);
     function put(i: int) {
-        if (root.by-value) { Zyn.set-int(root.path, i + root.value-offset); } else { Zyn.set-index(root.path, i); }
+        if (root.local) { root.local-index = i; }
+        else if (root.by-value) { Zyn.set-int(root.path, i + root.value-offset); } else { Zyn.set-index(root.path, i); }
     }
     // The box's place in the cell when there is a label, in parts of
     // the height.
@@ -471,9 +476,20 @@ export component NumEntry inherits Rectangle {
     in property <bool> decimal: false;
     in property <bool> float-value: false;
     in property <bool> active: true;
-    property <float> value: float-value ? Zyn.fval(path, Zyn.serial) : Zyn.ival(path, Zyn.serial);
+    // Zest's `format`: text before the value ("PKs ").
+    in property <string> prefix: "";
+    in property <float> text-scale: 0.7;
+    // With `local`, no port: the value is `local-value`, kept in
+    // `local-min`..`local-max`.
+    in property <bool> local: false;
+    in-out property <int> local-value: 0;
+    in property <int> local-min: 0;
+    in property <int> local-max: 127;
+    property <float> value: local ? local-value
+        : float-value ? Zyn.fval(path, Zyn.serial) : Zyn.ival(path, Zyn.serial);
     function put(v: float) {
-        if (root.float-value) { Zyn.set-float(root.path, v); } else { Zyn.set-int(root.path, round(v)); }
+        if (root.local) { root.local-value = clamp(round(v), root.local-min, root.local-max); }
+        else if (root.float-value) { Zyn.set-float(root.path, v); } else { Zyn.set-int(root.path, round(v)); }
     }
     border-width: 1px;
     border-color: Theme.outline;
@@ -495,11 +511,11 @@ export component NumEntry inherits Rectangle {
         x: root.width * 0.2;
         width: root.width * 0.6;
         height: root.height;
-        text: root.float-value ? (round(root.value * 10) / 10) + (mod(round(root.value * 10), 10) == 0 ? ".0" : "")
-            : (root.value + root.offset) + (root.decimal ? ".0" : "");
+        text: root.prefix + (root.float-value ? (round(root.value * 10) / 10) + (mod(round(root.value * 10), 10) == 0 ? ".0" : "")
+            : (root.value + root.offset) + (root.decimal ? ".0" : ""));
         color: Theme.text;
         font-weight: 700;
-        font-size: max(6px, root.height * 0.7);
+        font-size: max(6px, root.height * root.text-scale);
         horizontal-alignment: center;
         vertical-alignment: center;
     }

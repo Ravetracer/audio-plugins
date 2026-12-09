@@ -12,6 +12,7 @@
 
 #![allow(clippy::needless_range_loop, clippy::excessive_precision)]
 
+use crate::misc::watch::NoteKind;
 use crate::globals::{FADEIN_ADJUSTMENT_SCALE, PAD_MAX_SAMPLES, PI, above_amplitude_threshold, f2i};
 use crate::params::pad_note_parameters::PADnoteParameters;
 use crate::synth::ad_note::NoteCtx;
@@ -464,7 +465,9 @@ impl PADnote {
             self.compute_linear(pars, outl, outr, freqhi, freqlo, bs);
         }
 
-        // watch: noteout/after_interpolation
+        if let Some(w) = &ctx.watch {
+            w.noteout(NoteKind::Pad, "after_interpolation", &outl[..bs]);
+        }
 
         let st = &mut self.st;
         if st.firsttime {
@@ -489,7 +492,9 @@ impl PADnote {
             }
         }
 
-        // watch: noteout/after_punch
+        if let Some(w) = &ctx.watch {
+            w.noteout(NoteKind::Pad, "after_punch", &outl[..bs]);
+        }
 
         // compute panning factors
         let (pan_l, pan_r) = if st.base.const_power_mixing() {
@@ -532,14 +537,18 @@ impl PADnote {
             }
         }
 
-        // watch: noteout/after_amp_interpolation
+        if let Some(w) = &ctx.watch {
+            w.noteout(NoteKind::Pad, "after_amp_interpolation", &outl[..bs]);
+        }
 
         // Apply legato-specific sound signal modifications
         if let Some(lp) = st.base.legato.apply(bs, outl, outr) {
             self.legatonote(pars, &lp);
         }
 
-        // watch: noteout/after_legato
+        if let Some(w) = &ctx.watch {
+            w.noteout(NoteKind::Pad, "after_legato", &outl[..bs]);
+        }
 
         // Check if the global amplitude is finished.
         // If it does, disable the note

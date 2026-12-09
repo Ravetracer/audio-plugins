@@ -205,6 +205,7 @@ impl PluginLogic for Ferrozyn {
         report_slots(state, params, master, context);
         meter(&params.shared.link, buffer);
         params.shared.link.meter_vu(master);
+        params.shared.link.watch_out(master);
         ProcessStatus::Continue
     }
 

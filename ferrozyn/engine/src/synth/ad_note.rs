@@ -20,6 +20,7 @@
 )]
 
 use crate::globals::*;
+use crate::misc::watch::NoteKind;
 use crate::params::ad_note_parameters::{ADnoteParameters, FMTYPE};
 use crate::params::controller::Controller;
 use crate::synth::envelope::Envelope;
@@ -44,6 +45,9 @@ pub struct NoteCtx<'a> {
     pub ctl: &'a Controller,
     /// The part's realtime portamento slots, which a note refers to by index.
     pub portamento: &'a [Option<PortamentoRealtime>],
+    /// The note's watch points (`WatchManager *wm` and the prefix); `None`
+    /// where no editor can be watching (tests, offline tools).
+    pub watch: Option<crate::misc::watch::WatchPrefix<'a>>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -2074,6 +2078,11 @@ impl ADnote {
                         st.tmpwavel[i] += tw[i];
                     }
                 }
+                if nvoice == 0
+                    && let Some(w) = &ctx.watch
+                {
+                    w.noteout(NoteKind::Ad, "be4_mix", &st.tmpwavel[..bs]);
+                }
             }
 
             // reduce the amplitude for large unison sizes
@@ -2248,9 +2257,18 @@ impl ADnote {
             }
         }
 
+        if let Some(w) = &ctx.watch {
+            w.noteout(NoteKind::Ad, "punch", &outl[..bs]);
+            w.noteout(NoteKind::Ad, "after_mix", &outl[..bs]);
+        }
+
         // Apply legato-specific sound signal modifications
         if let Some(lp) = st.base.legato.apply(bs, outl, outr) {
             self.legatonote(pars, ctx, &lp);
+        }
+
+        if let Some(w) = &ctx.watch {
+            w.noteout(NoteKind::Ad, "legato", &outl[..bs]);
         }
 
         // Check if the global amplitude is finished. If it does, disable

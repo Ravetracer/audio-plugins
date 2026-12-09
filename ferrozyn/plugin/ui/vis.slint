@@ -3,7 +3,8 @@
 
 import { Theme } from "theme.slint";
 import { Zyn, View, EnvView, LfoView, FilterView } from "zyn.slint";
-import { ZText, Button, NumEntry } from "widgets.slint";
+import { ZText, Button, NumEntry, Selector, HSlider, Toggle } from "widgets.slint";
+import { Group } from "modules.slint";
 
 // `Envelope`: the points over a dark box, 12 px in from its edges. Press
 // near a point to select it, drag to move it.
@@ -243,5 +244,195 @@ export component FilterPlot inherits Rectangle {
         commands: root.v.line;
         stroke: Theme.visual-line;
         stroke-width: 2px;
+    }
+}
+
+// `ZynOscilloscope`: a watch point's last frame (`noteout/...` of the
+// notes under `prefix`), with the point chosen on the right. Zest's paths
+// name part 1, kit item 1 whatever is shown; here `prefix` is the part and
+// kit item on screen.
+export component Scope inherits Rectangle {
+    in property <string> prefix;
+    in property <[string]> options;
+    in property <[string]> points;
+    property <int> sel: 0;
+    property <string> path: root.prefix + "noteout/" + root.points[root.sel];
+    property <length> pw: root.width * 0.9;
+    property <length> pad: 12px;
+    // Zest asks for the next frame on every animation frame.
+    Timer {
+        interval: 50ms;
+        running: true;
+        triggered => { Zyn.watch(root.path); }
+    }
+    Rectangle {
+        x: 0; y: 0; width: root.pw - 1px; height: root.height;
+        background: Theme.visual-background;
+        Rectangle {
+            x: root.pad; y: floor((root.pad + (parent.height - 2 * root.pad) / 2) / 1px) * 1px;
+            width: parent.width - 2 * root.pad; height: 1px;
+            background: Theme.visual-dim;
+        }
+        Rectangle {
+            x: root.pad; y: root.pad; width: parent.width - 2 * root.pad; height: parent.height - 2 * root.pad;
+            border-width: 1px; border-color: Theme.grid-line; border-radius: 2px;
+        }
+        Path {
+            x: root.pad; y: root.pad; width: parent.width - 2 * root.pad; height: parent.height - 2 * root.pad;
+            viewbox-width: self.width / 1px; viewbox-height: self.height / 1px;
+            commands: Zyn.scope(root.path, self.width / 1px, self.height / 1px, Zyn.serial);
+            stroke: Theme.visual-line; stroke-width: 2px;
+        }
+    }
+    Rectangle {
+        x: root.pw + 1px; y: 0; width: root.width - root.pw - 1px; height: root.height;
+        background: @linear-gradient(180deg, Theme.inner-grad1 0%, Theme.inner-grad2 100%);
+        border-width: 1px; border-color: #000000;
+        Selector {
+            x: 0; y: parent.height * 0.42; width: parent.width; height: parent.height * 0.16;
+            show-label: false; local: true; options: root.options;
+            local-index <=> root.sel;
+        }
+    }
+}
+
+// Zest's `ZynAddOscilloscope`, `ZynSubOscilloscope`, `ZynPadOscilloscope`:
+// two scopes over each other, in a black frame.
+export component Oscilloscope inherits Rectangle {
+    // The kit item's path and "ad", "sub" or "pad".
+    in property <string> kit-path;
+    in property <string> kind;
+    property <bool> is-pad: root.kind == "pad";
+    property <bool> is-sub: root.kind == "sub";
+    background: #000000;
+    property <length> m: 4px;
+    property <length> gap: 2px;
+    property <length> sh: (root.height - 2 * root.m - root.gap) / 2;
+    for i in 2: Scope {
+        x: root.m; y: root.m + i * (root.sh + root.gap); width: root.width - 2 * root.m; height: root.sh;
+        prefix: root.kit-path + root.kind + "pars/";
+        options: root.is-pad ? ["> interpo", "> punch", "> amp_interpo", "> legato"]
+            : root.is-sub ? ["> filter", "> amp int", "> legato"]
+            : i == 0 ? ["< mixing", "> mixing", "> punch", "> legato"]
+            : ["> mixing", "< mixing", "> punch", "> legato"];
+        points: root.is-pad ? ["after_interpolation", "after_punch", "after_amp_interpolation", "after_legato"]
+            : root.is-sub ? ["filter", "amp_int", "legato"]
+            : i == 0 ? ["be4_mix", "after_mix", "punch", "legato"]
+            : ["after_mix", "be4_mix", "punch", "legato"];
+    }
+}
+
+// Zest's `VisFormant`: the response of one vowel's formants, the data
+// 5 px in from the edges, the grid 10 px.
+export component FormantPlot inherits Rectangle {
+    in property <string> base;
+    in property <int> vowel;
+    property <length> pad: 5px;
+    property <length> bw: root.width - 2 * pad;
+    property <length> bh: root.height - 2 * pad;
+    property <FilterView> v: Zyn.formant-view(root.base, root.vowel, bw / 1px, bh / 1px, Zyn.serial);
+    background: Theme.visual-background;
+    Path {
+        x: 2 * root.pad; y: 2 * root.pad; width: root.bw - 2 * root.pad; height: root.bh - 2 * root.pad;
+        viewbox-width: self.width / 1px; viewbox-height: self.height / 1px;
+        commands: root.v.grid;
+        stroke: Theme.grid-line; stroke-width: 1px;
+    }
+    Path {
+        x: root.pad; y: root.pad; width: root.bw; height: root.bh;
+        viewbox-width: root.bw / 1px; viewbox-height: root.bh / 1px;
+        commands: root.v.fill;
+        fill: @linear-gradient(0deg, #0a4d7000 0%, #0a4d70C8 100%);
+    }
+    Path {
+        x: root.pad; y: root.pad; width: root.bw; height: root.bh;
+        viewbox-width: root.bw / 1px; viewbox-height: root.bh / 1px;
+        commands: root.v.line;
+        stroke: Theme.visual-line;
+        stroke-width: 2px;
+    }
+}
+
+// Zest's `ZynFormant`: the plot (70 %), the formant count and the
+// sliders that act on every vowel, then the vowel and sequence groups.
+export component FormantEdit inherits Rectangle {
+    in property <string> base;
+    property <int> vow: 1;
+    property <int> form: 1;
+    property <int> pos: 1;
+    property <string> fpath: root.base + "Pvowels" + (root.vow - 1) + "/Pformants" + (root.form - 1) + "/";
+    property <length> vw: root.width * 0.7;
+    property <length> cw: root.width - root.vw - 2px;
+    property <length> tw: root.cw * 0.3;
+    property <length> gw: root.cw - root.tw - 2px;
+    background: #000000;
+    FormantPlot { x: 0; y: 0; width: root.vw; height: root.height; base: root.base; vowel: root.vow - 1; }
+    // `vpack(..., 0.1, 0.8, 12)`: each in a sixth of the height, 12 px in.
+    Rectangle {
+        x: root.vw + 2px; y: 0; width: root.tw; height: root.height;
+        background: @linear-gradient(180deg, Theme.inner-grad1 0%, Theme.inner-grad2 100%);
+        border-width: 1px; border-color: #000000;
+        property <length> sh: self.height / 6;
+        property <length> ix: self.width * 0.1;
+        property <length> iw: self.width * 0.8;
+        property <length> ih: self.sh - 24px;
+        ZText { x: parent.ix; y: 12px; width: parent.iw; height: parent.ih; label: "formants"; }
+        NumEntry {
+            x: parent.ix; y: parent.sh + 12px; width: parent.iw; height: parent.ih;
+            path: root.base + "Pnumformants"; prefix: "PKs "; decimal: true; text-scale: 0.5;
+        }
+        for p[i] in ["Pformantslowness", "Pvowelclearness", "Pcenterfreq", "Poctavesfreq"]: HSlider {
+            x: parent.ix; y: (i + 2) * parent.sh + 12px; width: parent.iw; height: parent.ih;
+            path: root.base + p; text-height: 0.5;
+        }
+    }
+    property <length> gh: root.height / 2;
+    Group {
+        x: root.vw + root.tw + 4px; y: 0; width: root.gw; height: root.gh;
+        title: "vowel"; top-size: 0.2; pad: 8px;
+        // Zest's own path; Zyn finds no preset type there.
+        extern: root.base + "Pvowels0/Pformants0/";
+        // `grid(4, 2, 2, 2)`.
+        Rectangle {
+            property <length> cw: self.width / 2;
+            property <length> rh: self.height / 4;
+            NumEntry {
+                x: 2px; y: 2px; width: parent.cw - 4px; height: parent.rh - 4px;
+                text-scale: 0.5; prefix: "VW "; local: true; local-min: 1; local-max: 6; local-value <=> root.vow;
+            }
+            HSlider { x: parent.cw + 2px; y: 2px; width: parent.cw - 4px; height: parent.rh - 4px; path: root.fpath + "freq"; label: "freq"; text-height: 0.5; }
+            NumEntry {
+                x: 2px; y: parent.rh + 2px; width: parent.cw - 4px; height: parent.rh - 4px;
+                text-scale: 0.5; prefix: "PK "; local: true; local-min: 1; local-max: 12; local-value <=> root.form;
+            }
+            HSlider { x: parent.cw + 2px; y: parent.rh + 2px; width: parent.cw - 4px; height: parent.rh - 4px; path: root.fpath + "q"; label: "q"; text-height: 0.5; }
+            HSlider { x: parent.cw + 2px; y: 3 * parent.rh + 2px; width: parent.cw - 4px; height: parent.rh - 4px; path: root.fpath + "amp"; label: "amp"; text-height: 0.5; }
+        }
+    }
+    Group {
+        x: root.vw + root.tw + 4px; y: root.gh; width: root.gw; height: root.height - root.gh;
+        title: "sequence"; top-size: 0.2; pad: 8px; copyable: false;
+        // `grid(3, 2, 2, 4)`.
+        Rectangle {
+            property <length> cw: self.width / 2;
+            property <length> rh: self.height / 3;
+            NumEntry {
+                x: 2px; y: 4px; width: parent.cw - 4px; height: parent.rh - 8px;
+                path: root.base + "Psequencesize"; text-scale: 0.5; prefix: "LEN "; decimal: true;
+            }
+            NumEntry {
+                x: parent.cw + 2px; y: 4px; width: parent.cw - 4px; height: parent.rh - 8px;
+                text-scale: 0.5; prefix: "POS "; local: true; local-min: 1; local-max: 8; local-value <=> root.pos;
+            }
+            HSlider { x: 2px; y: parent.rh + 4px; width: parent.cw - 4px; height: parent.rh - 8px; path: root.base + "Psequencestretch"; label: "strch"; text-height: 0.5; }
+            NumEntry {
+                x: 2px; y: 2 * parent.rh + 4px; width: parent.cw - 4px; height: parent.rh - 8px;
+                path: root.base + "vowel_seq" + (root.pos - 1); text-scale: 0.5; prefix: "VW "; offset: 1; decimal: true;
+            }
+            Toggle {
+                x: parent.cw + 2px; y: 2 * parent.rh + 4px; width: parent.cw - 4px; height: parent.rh - 8px;
+                path: root.base + "Psequencereversed"; label: "neg. input"; text-scale: 0.5;
+            }
+        }
     }
 }

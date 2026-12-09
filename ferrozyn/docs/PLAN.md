@@ -316,5 +316,33 @@ with `FERROZYN_FEATURES=clap,vst3,backend-gl`; wgpu renders black there).
   into a PADsynth lights "apply". The clipboard lives as long as the
   editor window (Zyn's is per MiddleWare); the formant filter's vowel
   copy (an array copy of `FilterParams`) waits for the formant view.
-- Open: the oscilloscope view, the formant and comb filter views, an
-  editor smoke test in the self-test.
+- The oscilloscope (ADD, SUB, PAD): Zyn's `WatchManager`
+  (`engine/src/misc/watch.rs`, fixed tables, no allocation) in the master;
+  the notes' `noteout` watch points feed it through `NoteCtx::watch`, it
+  ticks after every `audio_out` as in Zyn, and the plugin sends its frames
+  to the editor on a ring of their own after each block. Each scope keeps
+  its point watched with a timer, as Zest re-adds it every frame. One
+  difference: Zest's scope paths name part 1, kit item 1 whatever is
+  shown; here they follow the part and kit item on screen. The envelope
+  and LFO watch points (the live dot on their plots) are not wired.
+- The formant editor (`ZynFormant`, in ADD/PAD/SUB filters and the
+  DynFilter effect): `VisFormant`'s response with Zest's quirks kept --
+  its `RemoteParam`s have no metadata, so `q_value`, `Pstages` and
+  `Pgain` reach it divided by 127, which is what gives the broad hump --
+  the formant count and sliders, the vowel and sequence groups. The vowel
+  group's C/P name `Pvowels0/Pformants0/`, where Zyn finds no preset
+  type: no-ops, as there. The comb filter has no view of its own: Zyn's
+  `response` port has no comb case, so Zest keeps the last curve; here
+  the grid stays empty.
+- Editor smoke test in `tools/plugin-selftest.sh`: the GL editor on a
+  private Xvfb with photons.xmz playing, a walk through the screens and
+  the oscilloscope with a key held; it needs a clean exit, a clean
+  audio-thread pool and a picture that is not blank. (wgpu presents
+  nothing to Xvfb, so the GL build; the default bundle is rebuilt after.)
+- Open: it found that every editor open/close leaves 32 threads behind
+  under Mesa's software GL (16 `llvmpipe-N`, 16 unnamed), and the host
+  segfaults at process exit in about one run in five, after `destroy`
+  and `deinit`. baseview's own teardown destroys the GLX context and
+  closes its display, so the leak is further in (the Slint/femtovg
+  renderer kept alive, or Mesa's screen cache). Not yet seen with
+  hardware GL or in a DAW.

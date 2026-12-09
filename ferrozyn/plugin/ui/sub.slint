@@ -5,7 +5,7 @@ import { Theme } from "theme.slint";
 import { Zyn, View } from "zyn.slint";
 import { Button, Toggle, Knob, Selector, NumEntry } from "widgets.slint";
 import { Group, Row, Col, Spacer, TabButton, RowNum, RowToggle, Rocker, AmpEnv, FreqEnv, FilterEnv, FilterGeneral } from "modules.slint";
-import { EnvEdit, FilterPlot } from "vis.slint";
+import { EnvEdit, FilterPlot, Oscilloscope, FormantEdit } from "vis.slint";
 import { HarmonicEdit } from "oscil.slint";
 
 // `ZynSubAmpbutton`.
@@ -131,13 +131,18 @@ component SubGlobal inherits Rectangle {
         base: root.base + (root.vis == "frequency" ? "FreqEnvelope/"
             : root.vis == "filter_envelope" ? "GlobalFilterEnvelope/" : "AmpEnvelope/");
     }
-    if root.vis == "filter": FilterPlot {
+    property <bool> formant: Zyn.ival(root.base + "GlobalFilter/Pcategory", Zyn.serial) == 1;
+    if root.vis == "filter" && !root.formant: FilterPlot {
         x: 0; y: 0; width: root.width; height: root.vis-h;
         base: root.base + "GlobalFilter/";
     }
-    if root.vis == "oscilloscope": Rectangle {
+    if root.vis == "filter" && root.formant: FormantEdit {
         x: 0; y: 0; width: root.width; height: root.vis-h;
-        background: Theme.visual-background;
+        base: root.base + "GlobalFilter/";
+    }
+    if root.vis == "oscilloscope": Oscilloscope {
+        x: 0; y: 0; width: root.width; height: root.vis-h;
+        kit-path: View.kit-path; kind: "sub";
     }
 
     if root.sub == "amplitude": SubAmpGeneral {

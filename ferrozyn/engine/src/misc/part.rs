@@ -111,7 +111,7 @@ impl<'a> PoolNote<PartEnv<'a>> for PartNote {
     type Legato = LegatoParams;
 
     fn releasekey(&mut self, env: &mut PartEnv<'a>) {
-        let ctx = NoteCtx { synth: env.synth, time: env.time, ctl: env.ctl, portamento: &[] };
+        let ctx = NoteCtx { synth: env.synth, time: env.time, ctl: env.ctl, portamento: &[], watch: None };
         match &mut self.kind {
             PartNoteKind::Ad(n) => {
                 if let Some(p) = env.kits[self.kit].adpars.as_deref() {
@@ -136,7 +136,7 @@ impl<'a> PoolNote<PartEnv<'a>> for PartNote {
     }
 
     fn legatonote(&mut self, par: &LegatoParams, env: &mut PartEnv<'a>) {
-        let ctx = NoteCtx { synth: env.synth, time: env.time, ctl: env.ctl, portamento: &[] };
+        let ctx = NoteCtx { synth: env.synth, time: env.time, ctl: env.ctl, portamento: &[], watch: None };
         match &mut self.kind {
             PartNoteKind::Ad(n) => {
                 if let Some(p) = env.kits[self.kit].adpars.as_deref_mut() {
@@ -157,7 +157,7 @@ impl<'a> PoolNote<PartEnv<'a>> for PartNote {
     }
 
     fn clone_legato(&self, env: &mut PartEnv<'a>) -> Self {
-        let ctx = NoteCtx { synth: env.synth, time: env.time, ctl: env.ctl, portamento: &[] };
+        let ctx = NoteCtx { synth: env.synth, time: env.time, ctl: env.ctl, portamento: &[], watch: None };
         let kind = match &self.kind {
             PartNoteKind::Ad(n) => {
                 let p = env.kits[self.kit].adpars.as_deref_mut().expect("kit without ADsynth parameters");
@@ -645,7 +645,7 @@ impl Part {
             let Part { notePool, kit, ctl, .. } = self;
             if kit[i].Padenabled {
                 if let Some(adpars) = kit[i].adpars.as_deref_mut() {
-                    let ctx = NoteCtx { synth, time, ctl, portamento: &[] };
+                    let ctx = NoteCtx { synth, time, ctl, portamento: &[], watch: None };
                     let n = ADnote::new(adpars, &ctx, &pars, cpm);
                     let _ = notePool.insert_note(
                         note,
@@ -662,7 +662,7 @@ impl Part {
             }
             if kit[i].Psubenabled {
                 if let Some(subpars) = kit[i].subpars.as_deref_mut() {
-                    let ctx = NoteCtx { synth, time, ctl, portamento: &[] };
+                    let ctx = NoteCtx { synth, time, ctl, portamento: &[], watch: None };
                     let n = SUBnote::new(subpars, &ctx, &pars, cpm);
                     let _ = notePool.insert_note(
                         note,
@@ -679,7 +679,7 @@ impl Part {
             }
             if kit[i].Ppadenabled {
                 if let Some(padpars) = kit[i].padpars.as_deref_mut() {
-                    let ctx = NoteCtx { synth, time, ctl, portamento: &[] };
+                    let ctx = NoteCtx { synth, time, ctl, portamento: &[], watch: None };
                     let n = PADnote::new(padpars, &ctx, &pars, self.interpolation, cpm);
                     let _ = notePool.insert_note(
                         note,
@@ -1008,7 +1008,13 @@ impl Part {
     }
 
     /// Compute the part's samples into `partoutl`/`partoutr`.
-    pub fn compute_part_smps(&mut self, synth: &SynthT, time: &AbsTime) {
+    /// `watch`: the master's watch points and this part's index.
+    pub fn compute_part_smps(
+        &mut self,
+        synth: &SynthT,
+        time: &AbsTime,
+        watch: Option<(&crate::misc::watch::WatchManager, usize)>,
+    ) {
         let bs = synth.buffersize;
         // When being disabled, AllNotesOff has set killallnotes, which lets
         // the notes end and fades this buffer out; after that the output
@@ -1037,7 +1043,8 @@ impl Part {
                 let Part { notePool, kit, ctl, tmpoutl, tmpoutr, partfxinputl, partfxinputr, .. } = self;
                 let NotePool { sdesc, portamento, .. } = notePool;
                 let Some(note) = sdesc[s].note.as_deref_mut() else { continue };
-                let ctx = NoteCtx { synth, time, ctl, portamento };
+                let watch = watch.map(|(wm, part)| crate::misc::watch::WatchPrefix { wm, part, kit: note.kit });
+                let ctx = NoteCtx { synth, time, ctl, portamento, watch };
                 let finished = match &mut note.kind {
                     PartNoteKind::Ad(n) => {
                         let p = kit[note.kit].adpars.as_deref_mut().expect("kit without ADsynth parameters");

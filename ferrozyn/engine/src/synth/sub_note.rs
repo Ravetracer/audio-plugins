@@ -21,6 +21,7 @@
 
 use crate::fastmath::{pow2, powc};
 use crate::globals::*;
+use crate::misc::watch::NoteKind;
 use crate::params::sub_note_parameters::SUBnoteParameters;
 use crate::synth::ad_note::NoteCtx;
 use crate::synth::envelope::Envelope;
@@ -570,7 +571,9 @@ impl SUBnote {
 
             outr[..bs].copy_from_slice(&outl[..bs]);
         }
-        // watch: noteout/filter
+        if let Some(w) = &ctx.watch {
+            w.noteout(NoteKind::Sub, "filter", &outl[..bs]);
+        }
         if self.firsttick {
             fade_in(&mut outl[..bs], &mut outr[..bs]);
             self.firsttick = false;
@@ -586,7 +589,9 @@ impl SUBnote {
 
         apply_amplitude(&mut outl[..bs], &mut outr[..bs], self.oldamplitude, self.newamplitude, pan_l, pan_r);
 
-        // watch: noteout/amp_int
+        if let Some(w) = &ctx.watch {
+            w.noteout(NoteKind::Sub, "amp_int", &outl[..bs]);
+        }
         self.oldamplitude = self.newamplitude;
         self.computecurrentparameters(pars, ctx);
 
@@ -594,7 +599,9 @@ impl SUBnote {
         if let Some(lp) = self.base.legato.apply(bs, outl, outr) {
             self.legatonote(pars, ctx, &lp);
         }
-        // watch: noteout/legato
+        if let Some(w) = &ctx.watch {
+            w.noteout(NoteKind::Sub, "legato", &outl[..bs]);
+        }
 
         // Check if the note needs to be computed more
         if self.AmpEnvelope.as_ref().is_some_and(|e| e.finished()) {

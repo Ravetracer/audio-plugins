@@ -22,6 +22,10 @@ use crate::ports::lookup_meta;
 pub struct Master {
     pub synth: SynthT,
     pub time: AbsTime,
+    /// `watcher`: the editor's scopes (`/watch/add`); the plugin sends
+    /// what [`WatchManager::tick`](crate::misc::watch::WatchManager::tick)
+    /// collected after every block.
+    pub watcher: crate::misc::watch::WatchManager,
     pub part: Vec<Part>,
     pub microtonal: Microtonal,
 
@@ -132,6 +136,7 @@ impl Master {
                 shutup: false,
                 prng: PrngState::default(),
                 vu: VuData::default(),
+                watcher: crate::misc::watch::WatchManager::new(),
                 vuoutpeakpartl: [1e-9; NUM_MIDI_PARTS],
                 vuoutpeakpartr: [1e-9; NUM_MIDI_PARTS],
                 smoothing,
@@ -802,6 +807,8 @@ impl Master {
         let mut prng = self.prng;
         with_prng(&mut prng, || self.audio_out_inner(outl, outr));
         self.prng = prng;
+        // Handle watch points
+        self.watcher.tick();
     }
 
     fn audio_out_inner(&mut self, outl: &mut [f32], outr: &mut [f32]) {
@@ -816,8 +823,8 @@ impl Master {
         // Compute part samples and store them part[npart].partoutl,partoutr.
         // Done regardless of whether the part is enabled, to allow it to
         // shut down gracefully when disabled.
-        for p in self.part.iter_mut() {
-            p.compute_part_smps(&self.synth, &self.time);
+        for (i, p) in self.part.iter_mut().enumerate() {
+            p.compute_part_smps(&self.synth, &self.time, Some((&self.watcher, i)));
         }
 
         // Insertion effects

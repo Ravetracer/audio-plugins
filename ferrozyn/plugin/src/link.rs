@@ -16,6 +16,7 @@ use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use std::sync::{Mutex, MutexGuard};
 
 use ferrozyn_engine::misc::master::Master;
+use ferrozyn_engine::misc::watch::MAX_SAMPLE;
 use ferrozyn_engine::ports::Value;
 
 /// Longest port path or string value a message holds. Zyn's longest
@@ -103,6 +104,8 @@ pub enum ToEngine {
     Controller { chan: u8, control: u8, value: u8 },
     /// All notes off at once (Zyn-Fusion's panic button, `Master::ShutUp`).
     Panic,
+    /// `/watch/add`: a watch point the scopes want a frame of.
+    Watch { path: Text },
 }
 
 /// Engine to editor.
@@ -111,21 +114,33 @@ pub enum FromEngine {
     Value { id: u32, arg: Arg },
 }
 
-/// Ring sizes. A screen reads a few hundred ports at a time.
+/// A frame of a watch point (`WatchManager::tick`'s write back).
+#[derive(Clone, Copy)]
+pub struct WatchFrame {
+    pub path: Text,
+    pub len: usize,
+    pub data: [f32; MAX_SAMPLE],
+}
+
+/// Ring sizes. A screen reads a few hundred ports at a time; the scopes
+/// take a frame of each of their points per editor frame at most.
 const TO_ENGINE: usize = 4096;
 const FROM_ENGINE: usize = 4096;
+const WATCH_FRAMES: usize = 32;
 
 /// The engine's ends of the rings, while an editor is open.
 struct EngineEnds {
     connection: u64,
     rx: rtrb::Consumer<ToEngine>,
     tx: rtrb::Producer<FromEngine>,
+    watch_tx: rtrb::Producer<WatchFrame>,
 }
 
 /// The editor's ends.
 pub struct EditorEnds {
     pub tx: rtrb::Producer<ToEngine>,
     pub rx: rtrb::Consumer<FromEngine>,
+    pub watch_rx: rtrb::Consumer<WatchFrame>,
 }
 
 /// Lives in [`crate::Shared`].
@@ -166,11 +181,12 @@ impl Link {
     pub fn connect(&self) -> (u64, EditorEnds) {
         let (etx, erx) = rtrb::RingBuffer::new(TO_ENGINE);
         let (ftx, frx) = rtrb::RingBuffer::new(FROM_ENGINE);
+        let (wtx, wrx) = rtrb::RingBuffer::new(WATCH_FRAMES);
         let connection = self.connections.fetch_add(1, Ordering::Relaxed) + 1;
         // Dropped outside the lock.
-        let old = lock(&self.ends).replace(EngineEnds { connection, rx: erx, tx: ftx });
+        let old = lock(&self.ends).replace(EngineEnds { connection, rx: erx, tx: ftx, watch_tx: wtx });
         drop(old);
-        (connection, EditorEnds { tx: etx, rx: frx })
+        (connection, EditorEnds { tx: etx, rx: frx, watch_rx: wrx })
     }
 
     /// When an editor closes; a later connection is left alone.
@@ -205,6 +221,22 @@ impl Link {
         let _audio = crate::rtalloc::AudioScope::enter();
         shared.programs.apply(master);
         self.service(master, &shared.programs);
+    }
+
+    /// Audio thread, after a block: the watch frames the block made, to the
+    /// editor (dropped without one).
+    pub fn watch_out(&self, master: &Master) {
+        let mut g = self.ends.try_lock().ok();
+        let tx = g.as_mut().and_then(|g| g.as_mut()).map(|e| &mut e.watch_tx);
+        let mut tx = tx;
+        master.watcher.drain(|path, d| {
+            if let Some(tx) = tx.as_deref_mut() {
+                let mut data = [0.0; MAX_SAMPLE];
+                let len = d.len().min(MAX_SAMPLE);
+                data[..len].copy_from_slice(&d[..len]);
+                let _ = tx.push(WatchFrame { path: Text::truncated(path), len, data });
+            }
+        });
     }
 
     /// Audio thread: the block's RMS levels.
@@ -276,6 +308,7 @@ fn serve(master: &mut Master, ends: &mut EngineEnds, programs: &crate::programs:
                 let _ = ends.tx.push(FromEngine::Value { id, arg });
             }
             ToEngine::Panic => master.shut_up(),
+            ToEngine::Watch { path } => master.watcher.add_watch(path.as_str()),
             ToEngine::Controller { chan, control, value } => {
                 master.set_controller(chan, i32::from(control), i32::from(value));
             }

@@ -445,7 +445,7 @@ fn run_op(c: &mut Ctx, op: &str, args: &[&str], rest: &str) {
             let sp = SynthParams { velocity: vel, portamento: None, note_log2_freq: log2freq, quiet: false, seed };
             let mut rng = PrngState(seed);
             let mut note = {
-                let ctx = NoteCtx { synth: &c.synth, time: &c.time, ctl: &c.ctl, portamento: &[] };
+                let ctx = NoteCtx { synth: &c.synth, time: &c.time, ctl: &c.ctl, portamento: &[], watch: None };
                 let pars = &mut c.pars;
                 with_prng(&mut rng, || PADnote::new(pars, &ctx, &sp, interp, cpm))
             };
@@ -461,7 +461,7 @@ fn run_op(c: &mut Ctx, op: &str, args: &[&str], rest: &str) {
             let mut r = vec![0.0f32; bs];
             for b in 0..blocks {
                 {
-                    let ctx = NoteCtx { synth: &c.synth, time: &c.time, ctl: &c.ctl, portamento: &[] };
+                    let ctx = NoteCtx { synth: &c.synth, time: &c.time, ctl: &c.ctl, portamento: &[], watch: None };
                     let pars = &c.pars;
                     with_prng(&mut rng, || {
                         if b == release_at {

@@ -95,4 +95,28 @@ CFG
       echo "FAIL programs"; cat build-plugin/selftest/programs.log; status=1
    fi
 fi
+# The editor, with a project playing: open it on a private Xvfb, walk the
+# screens (part settings, browser, mixer, kits, effects, ADD's tabs, the
+# oscilloscope with a key held, the filter view, SUB and PAD switched),
+# and require a clean exit, a clean audio-thread pool and a picture that is
+# not blank. The GL build, since wgpu presents nothing to Xvfb; the
+# default bundle is rebuilt afterwards. Skipped without Xvfb and xdotool.
+if command -v Xvfb > /dev/null && command -v xdotool > /dev/null; then
+   shot=build-plugin/selftest/editor.png
+   if FERROZYN_POOL_STATS=1 SHOT_SECONDS=20 FERROZYN_FEATURES=clap,vst3,backend-gl \
+         tools/editor-shot.sh $shot tools/selftest/projects/photons.xmz -- \
+         click:60,77 click:60,209 click:60,236 click:60,263 click:60,422 \
+         click:72,448 click:325,78 click:270,79 click:937,79 \
+         press:300,640 "sleep 1" "mouseup 1" click:362,581 click:300,378 \
+         click:24,543 click:72,543 click:24,575 click:72,575 click:72,448 \
+         > build-plugin/selftest/editor.log 2>&1 \
+         && ! grep -q panicked build-plugin/selftest/editor.log \
+         && pool_ok build-plugin/selftest/editor.log \
+         && [ "$(convert $shot -format '%[fx:standard_deviation > 0.05]' info:)" = 1 ]; then
+      echo "ok   editor"
+   else
+      echo "FAIL editor"; cat build-plugin/selftest/editor.log; status=1
+   fi
+   tools/bundle.sh > /dev/null
+fi
 exit $status

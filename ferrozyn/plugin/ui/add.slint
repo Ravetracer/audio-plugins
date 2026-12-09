@@ -5,7 +5,7 @@ import { Theme } from "theme.slint";
 import { Zyn, View } from "zyn.slint";
 import { Button, NumEntry, PowButton } from "widgets.slint";
 import { TabButton, AmpGeneral, AmpEnv, FreqEnv, FilterEnv, Lfo, FreqGeneral, FilterGeneral, AmpVoiceGeneral, FreqVoiceGeneral, PadAmpGeneral, PadFreqGeneral } from "modules.slint";
-import { EnvEdit, LfoPlot, FilterPlot } from "vis.slint";
+import { EnvEdit, LfoPlot, FilterPlot, Oscilloscope, FormantEdit } from "vis.slint";
 import { OscilPage } from "oscil.slint";
 import { VoiceListPage } from "voicelist.slint";
 import { ResonancePage } from "resonance.slint";
@@ -37,13 +37,18 @@ export component AddPage inherits Rectangle {
         x: 0; y: 0; width: root.width; height: root.vis-h;
         base: root.base + root.lfo;
     }
-    if View.vis == "filter": FilterPlot {
+    property <bool> formant: Zyn.ival(root.filter + "Pcategory", Zyn.serial) == 1;
+    if View.vis == "filter" && !root.formant: FilterPlot {
         x: 0; y: 0; width: root.width; height: root.vis-h;
         base: root.filter;
     }
-    if View.vis == "oscilloscope": Rectangle {
+    if View.vis == "filter" && root.formant: FormantEdit {
         x: 0; y: 0; width: root.width; height: root.vis-h;
-        background: Theme.visual-background;
+        base: root.filter;
+    }
+    if View.vis == "oscilloscope": Oscilloscope {
+        x: 0; y: 0; width: root.width; height: root.vis-h;
+        kit-path: View.kit-path; kind: root.pad ? "pad" : "ad";
     }
 
     property <length> gw: root.width / 3;

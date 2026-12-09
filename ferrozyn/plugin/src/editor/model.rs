@@ -52,6 +52,9 @@ pub struct Model {
     quiet: u64,
     /// Something the screen shows changed since the last tick.
     pub dirty: bool,
+    /// The scopes' watch points: the tick a screen last drew one, and its
+    /// last frame (`OSC::RemoteParam#set_watch`).
+    scopes: HashMap<String, (u64, Vec<f32>)>,
 }
 
 impl Drop for Model {
@@ -76,6 +79,7 @@ impl Model {
             last_blocks: u64::MAX,
             quiet: 0,
             dirty: false,
+            scopes: HashMap::new(),
         }
     }
 
@@ -237,6 +241,22 @@ impl Model {
             }
         }
 
+        while let Ok(frame) = self.ends.watch_rx.pop() {
+            if let Some(s) = self.scopes.get_mut(frame.path.as_str()) {
+                s.1.clear();
+                s.1.extend_from_slice(&frame.data[..frame.len]);
+                self.dirty = true;
+            }
+        }
+        // Zest asks for the next frame on every animation frame; the
+        // engine drops a point once it sent a frame of it.
+        let tick = self.tick;
+        self.scopes.retain(|_, s| tick.saturating_sub(s.0) <= WATCH_TICKS);
+        let paths: Vec<Text> = self.scopes.keys().filter_map(|p| Text::new(p)).collect();
+        for path in paths {
+            self.send(ToEngine::Watch { path });
+        }
+
         if self.tick.is_multiple_of(REFRESH_EVERY) {
             let tick = self.tick;
             let watched: Vec<u32> = (0..self.ports.len())
@@ -251,6 +271,17 @@ impl Model {
                 self.ask(id);
             }
         }
+    }
+
+    /// Keeps a watch point watched (the scope calls it while it is shown).
+    pub fn watch(&mut self, path: &str) {
+        let tick = self.tick;
+        self.scopes.entry(path.to_owned()).or_insert_with(|| (tick, Vec::new())).0 = tick;
+    }
+
+    /// A watch point's last frame; empty until one came.
+    pub fn scope(&self, path: &str) -> &[f32] {
+        self.scopes.get(path).map_or(&[], |s| &s.1)
     }
 
     /// Asks for every port again (after the master was replaced).

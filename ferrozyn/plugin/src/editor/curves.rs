@@ -6,7 +6,8 @@ use std::fmt::Write as _;
 use ferrozyn_engine::dsp::analog_filter::AnalogFilter;
 use ferrozyn_engine::dsp::filter::Filter;
 use ferrozyn_engine::dsp::sv_filter::SVFilter;
-use ferrozyn_engine::globals::MAX_SUB_HARMONICS;
+use ferrozyn_engine::globals::{FF_MAX_FORMANTS, MAX_SUB_HARMONICS};
+use ferrozyn_engine::params::filter_params::FilterParams;
 use ferrozyn_engine::params::sub_note_parameters::SUBnoteParameters;
 use ferrozyn_engine::ports::Value;
 
@@ -342,6 +343,82 @@ pub fn sub_response(m: &mut Model, base: &str, w: f32, h: f32, p: &mut SUBnotePa
     data_view(ys, n, w, h, log_grid(400.0, 20000.0, w, h))
 }
 
+/// Zest's `VisFormant` for vowel `vowel`: `formant_filter_response`
+/// over the `vowels` port's data, from 1 Hz to 20 kHz, normalised. The
+/// grid (`log_x` 50..1000) is for a box 5 px further in than the data,
+/// as Zest draws it.
+pub fn formant_response(m: &mut Model, base: &str, vowel: usize, w: f32, h: f32) -> Response {
+    let int = |m: &mut Model, path: String, d: i32| m.value(&path).map_or(d, |v| v.as_i());
+    let flt = |m: &mut Model, path: String, d: f32| m.value(&path).map_or(d, |v| v.as_f());
+    let grid = log_grid(50.0, 1000.0, w - 10.0, h - 10.0);
+    let mut fp = FilterParams::default();
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    {
+        fp.Pcenterfreq = int(m, format!("{base}Pcenterfreq"), 64) as u8;
+        fp.Poctavesfreq = int(m, format!("{base}Poctavesfreq"), 64) as u8;
+    }
+    let numformants = usize::try_from(int(m, format!("{base}Pnumformants"), 3)).unwrap_or(0);
+    // VisFormant's `RemoteParam`s carry no metadata, so everything not
+    // read with `:full` arrives as value / 127: `q_value` (the filter's Q),
+    // `Pstages` and `Pgain` (the old 0..127 port, added to the dB values
+    // as is). `stages` stays a float below 2, which the magnitude's integer
+    // argument truncates to 1.
+    let q_value = flt(m, format!("{base}baseq"), 1.0) / 127.0;
+    #[allow(clippy::cast_precision_loss)]
+    let stages_f = 1.0 + int(m, format!("{base}Pstages"), 0) as f32 / 127.0;
+    let stages = 1;
+    let gain = ((flt(m, format!("{base}gain"), 0.0) / 30.0 + 1.0) * 64.0).round() / 127.0;
+
+    let fs = 48000.0;
+    let mut filters = Vec::new();
+    for f in 0..numformants.min(FF_MAX_FORMANTS) {
+        let fb = format!("{base}Pvowels{vowel}/Pformants{f}/");
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let (freq, amp, q) = (
+            fp.getformantfreq(int(m, format!("{fb}freq"), 64) as u8),
+            fp.getformantamp(int(m, format!("{fb}amp"), 127) as u8),
+            fp.getformantq(int(m, format!("{fb}q"), 64) as u8),
+        );
+        let mut filter_q = q * q_value;
+        if stages_f > 1.0 && filter_q > 1.0 {
+            filter_q = filter_q.powf(1.0 / stages_f);
+        }
+        if freq > fs / 2.0 - 100.0 {
+            continue;
+        }
+        filters.push(formant(freq, fs, filter_q, amp));
+    }
+
+    let n = 256;
+    let (lo, hi) = (0.0f32, 20000f32.log10());
+    #[allow(clippy::cast_precision_loss)]
+    let mut ys: Vec<f32> = (0..n)
+        .map(|i| {
+            let f = 10f32.powf(lo + i as f32 / n as f32 * (hi - lo));
+            let sum: f32 = filters.iter().map(|(b, a)| magnitude(b, a, f / fs * 2.0, stages)).sum();
+            (20.0 * sum.log10() + gain).max(-40.0)
+        })
+        .collect();
+    // `DSP::normalize`.
+    let (mn, mx) = ys.iter().fold((1.0f32, -1.0f32), |(a, b), &y| (a.min(y), b.max(y)));
+    let mag = if mx.max(-mn) == 0.0 { 1.0 } else { mx.max(-mn) };
+    for y in &mut ys {
+        *y /= mag;
+    }
+    data_view(ys.into_iter(), n, w, h, grid)
+}
+
+/// Zest's `make_formant`, with its 3.14159.
+fn formant(freq: f32, fs: f32, q: f32, gain: f32) -> ([f32; 3], [f32; 3]) {
+    #[allow(clippy::approx_constant)]
+    let omega = 2.0 * 3.14159 * freq / fs;
+    let (sn, cs) = omega.sin_cos();
+    let alpha = sn / (2.0 * q);
+    let gain = gain * (q + 1.0).sqrt();
+    let b0 = alpha / (1.0 + alpha) * gain;
+    ([b0, 0.0, -b0], [0.0, 2.0 * cs / (1.0 + alpha), -(1.0 - alpha) / (1.0 + alpha)])
+}
+
 /// Zest's `make_bandpass`, with its 3.14159.
 fn bandpass(freq: f32, fs: f32, bw: f32, gain: f32, stages: f32) -> ([f32; 3], [f32; 3]) {
     #[allow(clippy::approx_constant)]
@@ -437,4 +514,34 @@ pub fn resonance_draw(m: &mut Model, base: &str, relx: f32, rely: f32, prev: Opt
             }
     }
     Some(sel)
+}
+
+/// `Draw::WaveForm::plot` of a watch point's frame, normalised (Zest's
+/// `normalize`: by the larger of the peaks, at least 1 apart from silence)
+/// and clipped to the box. Empty without a frame.
+pub fn scope(data: &[f32], w: f32, h: f32) -> String {
+    let n = data.len();
+    if n < 2 {
+        return String::new();
+    }
+    let (mut min, mut max) = (1.0f32, -1.0f32);
+    for &x in data {
+        min = min.min(x);
+        max = max.max(x);
+    }
+    let mut mag = max.max(-min);
+    if mag == 0.0 {
+        mag = 1.0;
+    }
+    #[allow(clippy::cast_precision_loss)]
+    let pts: Vec<(f32, f32)> = data
+        .iter()
+        .enumerate()
+        .map(|(i, &v)| {
+            let y = -h / 2.0 * (v / mag) + h / 2.0;
+            let y = if i == 0 { y } else { y.clamp(0.0, h) };
+            (w * i as f32 / n as f32, y)
+        })
+        .collect();
+    path_of(&pts)
 }

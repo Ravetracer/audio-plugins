@@ -7,4 +7,5 @@ pub mod master;
 pub mod microtonal;
 pub mod part;
 pub mod preset_extractor;
+pub mod watch;
 pub mod wave_shape_smps;

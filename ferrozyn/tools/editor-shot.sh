@@ -6,7 +6,8 @@
 #
 # Steps after `--` are run in order with `sleep 0.5` between them, each as
 # `xdotool <step>` relative to the editor window (e.g. "click:120,300" is
-# turned into a mousemove + click), so a screenshot can show a given view.
+# turned into a mousemove + click, "press:x,y" holds the button down, as
+# on a key of the keyboard), so a screenshot can show a given view.
 set -e
 cd "$(dirname "$0")/.."
 out="$1"; shift
@@ -39,6 +40,7 @@ for step in "$@"; do
       rclick:*) xy=${step#rclick:}; xdotool mousemove --window "$win" ${xy%,*} ${xy#*,} click 3 ;;
       drag:*)   v=${step#drag:}; set -- $(echo "$v" | tr ',' ' ')
                 xdotool mousemove --window "$win" $1 $2 mousedown 1 mousemove --window "$win" $3 $4 mouseup 1 ;;
+      press:*)  xy=${step#press:};  xdotool mousemove --window "$win" ${xy%,*} ${xy#*,} mousedown 1 ;;
       wheel:*)  v=${step#wheel:}; set -- $(echo "$v" | tr ',' ' ')
                 xdotool mousemove --window "$win" $1 $2 click $3 ;;
       *)        xdotool $step ;;

@@ -74,6 +74,8 @@ export global Zyn {
     pure callback lfo-view(string, float, float, int) -> LfoView;
     callback lfo-drag(string, bool, float, float);
     pure callback filter-view(string, float, float, int) -> FilterView;
+    // `VisFormant`: base, vowel, width, height, serial.
+    pure callback formant-view(string, int, float, float, int) -> FilterView;
     // SUBsynth's harmonic response (`VisSubHarmonics`), 400 Hz to 20 kHz.
     pure callback sub-view(string, float, float, int) -> FilterView;
     // An oscillator's plot as a path in a w x h box: 0 base waveform,
@@ -92,6 +94,9 @@ export global Zyn {
     // `/presets/copy` and `/presets/paste`: the object at the path (Zest's
     // `extern`), one voice of it with an index from 0, the whole with -1.
     callback copy(string, int);
+    // A scope: keeps the watch point watched; its last frame as a path.
+    callback watch(string);
+    pure callback scope(string, float, float, int) -> string;
     callback paste(string, int);
     // A parameter's range as `PlotLabelY` shows it: max, middle, min.
     pure callback axis(string) -> [string];

@@ -357,6 +357,14 @@ fn build(shared: Arc<crate::Shared>) -> AppWindow {
             FilterView { line: r.line.into(), fill: r.fill.into(), grid: r.grid.into() }
         });
     }
+    {
+        let model = Rc::clone(&model);
+        z.on_formant_view(move |base, vowel, w, h, _| {
+            let vowel = usize::try_from(vowel).unwrap_or(0).min(ferrozyn_engine::globals::FF_MAX_VOWELS - 1);
+            let r = curves::formant_response(&mut model.borrow_mut(), &base, vowel, w, h);
+            FilterView { line: r.line.into(), fill: r.fill.into(), grid: r.grid.into() }
+        });
+    }
 
     // The editor's copies of the oscillators it plots, by path.
     let mirrors: Rc<RefCell<std::collections::HashMap<String, oscil::Mirror>>> = Rc::default();
@@ -540,6 +548,14 @@ fn build(shared: Arc<crate::Shared>) -> AppWindow {
     {
         let model = Rc::clone(&model);
         z.on_dist_curve(move |base, w, h, _| effects::distortion_curve(&mut model.borrow_mut(), &base, w, h).into());
+    }
+    {
+        let model = Rc::clone(&model);
+        z.on_watch(move |path| model.borrow_mut().watch(&path));
+    }
+    {
+        let model = Rc::clone(&model);
+        z.on_scope(move |path, w, h, _| curves::scope(model.borrow().scope(&path), w, h).into());
     }
 
     // The instrument browser.

@@ -263,7 +263,7 @@ fn run(c: &Case) -> Run {
     util::sprng(seed);
     let spars = SynthParams { velocity: vel, portamento: port, note_log2_freq: note, quiet: false, seed };
     let mut n = {
-        let ctx = NoteCtx { synth: &synth, time: &time, ctl: &ctl, portamento: &slots };
+        let ctx = NoteCtx { synth: &synth, time: &time, ctl: &ctl, portamento: &slots, watch: None };
         SUBnote::new(&mut pars, &ctx, &spars, c.i("cpm", 1) != 0)
     };
 
@@ -286,7 +286,7 @@ fn run(c: &Case) -> Run {
                         externcall: false,
                         seed,
                     };
-                    let ctx = NoteCtx { synth: &synth, time: &time, ctl: &ctl, portamento: &slots };
+                    let ctx = NoteCtx { synth: &synth, time: &time, ctl: &ctl, portamento: &slots, watch: None };
                     n.legatonote(&mut pars, &ctx, &lp);
                 }
                 "bwpar" => {
@@ -304,7 +304,7 @@ fn run(c: &Case) -> Run {
             n.releasekey();
         }
         {
-            let ctx = NoteCtx { synth: &synth, time: &time, ctl: &ctl, portamento: &slots };
+            let ctx = NoteCtx { synth: &synth, time: &time, ctl: &ctl, portamento: &slots, watch: None };
             n.noteout(&mut pars, &ctx, &mut l, &mut r);
         }
         let ms = |x: &[f32]| ((x.iter().map(|&v| v as f64 * v as f64).sum::<f64>() / bs as f64).sqrt()) as f32;
