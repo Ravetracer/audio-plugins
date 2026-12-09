@@ -10,5 +10,9 @@ license = "GPL-3.0-or-later"
 [workspace.dependencies]
 ferrozyn-engine = { path = "engine" }
 
+# Patched third-party crates; see third_party/README.md.
+[patch.crates-io]
+baseview = { path = "third_party/baseview" }
+
 [profile.release]
 debug = 1

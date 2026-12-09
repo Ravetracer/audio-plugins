@@ -67,7 +67,7 @@ RUN curl -sSf https://sh.rustup.rs \
 # A layer of its own, so adding it did not rebuild the Rust toolchain.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      ruby rake bison libuv1-dev libglu1-mesa-dev \
+      ruby rake bison libuv1-dev libglu1-mesa-dev gdb \
  && rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -m 1777 /home/dev

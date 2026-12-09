@@ -339,10 +339,9 @@ with `FERROZYN_FEATURES=clap,vst3,backend-gl`; wgpu renders black there).
   the oscilloscope with a key held; it needs a clean exit, a clean
   audio-thread pool and a picture that is not blank. (wgpu presents
   nothing to Xvfb, so the GL build; the default bundle is rebuilt after.)
-- Open: it found that every editor open/close leaves 32 threads behind
-  under Mesa's software GL (16 `llvmpipe-N`, 16 unnamed), and the host
-  segfaults at process exit in about one run in five, after `destroy`
-  and `deinit`. baseview's own teardown destroys the GLX context and
-  closes its display, so the leak is further in (the Slint/femtovg
-  renderer kept alive, or Mesa's screen cache). Not yet seen with
-  hardware GL or in a DAW.
+- It found two bugs in baseview 0.4.2's X11 backend, now patched in a
+  vendored copy (`third_party/`, see its README): closing the editor did
+  not join the window thread, so the window was torn down after
+  `gui.destroy` returned (the host segfaulted at exit in about one run in
+  five), and the EGL context was destroyed while still current, so every
+  open left the driver's state behind (with llvmpipe, 32 threads).

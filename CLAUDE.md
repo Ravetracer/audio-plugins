@@ -795,7 +795,8 @@ not find it yet. `docs/PLAN.md` is the source of truth (design, phases).
   `ferrozyn/devbox/Dockerfile`: rustup stable, the Windows GNU target,
   mingw, wine, the Slint/baseview/wgpu libraries with Mesa's software
   Vulkan/GL so the editor renders under Xvfb, cargo-aura v0.16.1,
-  clap-validator from the fork AURA pins, and the libraries the C++ Zyn needs).
+  clap-validator from the fork AURA pins, gdb, and the libraries the C++ Zyn
+  needs).
   The cargo registry persists in `ferrozyn/.devbox-cache/` (gitignored).
 - `ferrozyn/_dev_/` (gitignored) holds the upstream checkouts: zynaddsubfx
   (with rtosc and the instrument bank), mruby-zest-build, zyn-fusion-build,
@@ -813,6 +814,11 @@ not find it yet. `docs/PLAN.md` is the source of truth (design, phases).
   makes the `.clap` and `.vst3` bundles; `tools/build-vst3-validator.sh`
   builds Steinberg's validator (46 of 47; AURA lacks
   `IProcessContextRequirements`).
+- **`ferrozyn/third_party/`** holds crates.io crates built with patches
+  of ours through `[patch.crates-io]`: baseview 0.4.2 (the window thread
+  is joined on close; the EGL context is released before it is
+  destroyed). The diffs are in `third_party/patches/`, the reasons in its
+  README; re-apply them when updating the crate.
 - **The plugin's global allocator** (`plugin/src/rtalloc.rs`) serves the
   audio thread from a TLSF pool, as Zyn does. Anything new that runs on
   the audio thread must be inside `AudioScope`, and nothing in the
