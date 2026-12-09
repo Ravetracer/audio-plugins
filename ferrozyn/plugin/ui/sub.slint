@@ -1,0 +1,256 @@
+// The SUBsynth screen (`ZynSubSynth`): the harmonic, global and bandwidth
+// tabs over the page they choose.
+
+import { Theme } from "theme.slint";
+import { Zyn, View } from "zyn.slint";
+import { Button, Toggle, Knob, Selector, NumEntry } from "widgets.slint";
+import { Group, Row, Col, Spacer, TabButton, RowNum, RowToggle, Rocker, AmpEnv, FreqEnv, FilterEnv, FilterGeneral } from "modules.slint";
+import { EnvEdit, FilterPlot } from "vis.slint";
+import { HarmonicEdit } from "oscil.slint";
+
+// `ZynSubAmpbutton`.
+component SubAmpGeneral inherits Group {
+    in property <string> base;
+    extern: root.base;
+    title: "general";
+    Row {
+        RowToggle { path: root.base + "Pstereo"; big: true; }
+        Knob { path: root.base + "Volume"; }
+        Knob { path: root.base + "PPanning"; }
+        Knob { path: root.base + "AmpVelocityScaleFunction"; }
+    }
+    Row { Spacer { } }
+}
+
+// `ZynSubFreqbutton`.
+component SubFreqGeneral inherits Group {
+    in property <string> base;
+    extern: root.base;
+    title: "general";
+    Row {
+        Knob { path: root.base + "PDetune"; }
+        Selector { path: root.base + "PDetuneType"; box-y: 0.2; box-h: 0.32; }
+        RowNum { path: root.base + "octave"; box-y: 0.2; box-h: 0.32; }
+        Knob { path: root.base + "PBendAdjust"; }
+    }
+    Row {
+        RowToggle { path: root.base + "Pfixedfreq"; big: true; }
+        Knob { path: root.base + "PfixedfreqET"; }
+        Knob { path: root.base + "POffsetHz"; }
+    }
+}
+
+// `ZynSubBandwidth`'s general group.
+component SubBandwidthGeneral inherits Group {
+    in property <string> base;
+    extern: root.base;
+    title: "general";
+    Row {
+        Selector { path: root.base + "Pstart"; box-y: 0.2; box-h: 0.32; }
+        RowNum { path: root.base + "Pnumstages"; box-y: 0.2; box-h: 0.32; decimal: true; }
+        Knob { path: root.base + "Pbandwidth"; }
+        Knob { path: root.base + "Pbwscale"; }
+    }
+    Row { Spacer { } }
+}
+
+// `ZynBandwidthEnv`.
+component BandwidthEnv inherits Group {
+    in property <string> base;
+    extern: root.base;
+    title: "envelope";
+    Row {
+        Knob { path: root.base + "PA_val"; }
+        Knob { path: root.base + "A_dt"; }
+        Knob { path: root.base + "R_dt"; }
+        Knob { path: root.base + "PR_val"; }
+    }
+    Row {
+        Knob { path: root.base + "Penvstretch"; }
+        RowToggle { path: root.base + "Pforcedrelease"; label: "frcr"; big: true; }
+    }
+}
+
+// `ZynSubHarmonic`: the response (50 %), the options row (10 %), the
+// harmonic editor (40 %).
+component SubHarmonic inherits Rectangle {
+    in property <string> base;
+    property <length> vis-h: root.height * 0.5;
+    property <length> row-h: root.height * 0.1;
+    property <length> cw: root.width / 8;
+    FilterPlot {
+        x: 0; y: 0; width: root.width; height: root.vis-h;
+        base: root.base; sub: true;
+    }
+    Rectangle {
+        x: 0; y: root.vis-h; width: root.width; height: root.row-h;
+        background: @linear-gradient(180deg, Theme.inner-grad1 0%, Theme.inner-grad2 100%);
+        border-width: 1px; border-color: #000000;
+        Button {
+            x: root.cw * 0.2; y: parent.height * 0.08; width: root.cw * 0.6; height: parent.height * 0.53;
+            label: "clear"; text-scale: 0.6;
+            clicked => { Zyn.action(root.base + "clear"); }
+        }
+        Selector {
+            x: root.cw * 1 + root.cw * 0.05; y: 0; width: root.cw * 0.9; height: parent.height;
+            path: root.base + "Phmagtype"; box-y: 0.08; box-h: 0.53;
+        }
+        RowNum {
+            x: root.cw * 2; y: 0; width: root.cw; height: parent.height;
+            path: root.base + "Pnumstages"; label: "stages"; decimal: true;
+        }
+        Selector {
+            x: root.cw * 4 + root.cw * 0.05; y: 0; width: root.cw * 0.9; height: parent.height;
+            path: root.base + "POvertoneSpread.type"; box-y: 0.08; box-h: 0.53;
+        }
+        for k[i] in ["POvertoneSpread.par1", "POvertoneSpread.par2", "POvertoneSpread.par3"]: Knob {
+            x: root.cw * (5 + i); y: 0; width: root.cw; height: parent.height;
+            path: root.base + k;
+        }
+    }
+    HarmonicEdit {
+        x: 0; y: root.vis-h + root.row-h; width: root.width; height: root.height - root.vis-h - root.row-h;
+        base: root.base; offset: 0; sub: true;
+    }
+}
+
+// `ZynSubGlobal`: the visualisation (55 %), the general and envelope groups
+// of the chosen tab (40 %), the amplitude / frequency / filter tabs (5 %).
+component SubGlobal inherits Rectangle {
+    in property <string> base;
+    property <length> vis-h: root.height * 0.55;
+    property <length> row-h: root.height * 0.40;
+    property <length> tab-h: root.height - self.vis-h - self.row-h;
+    property <length> gw: root.width / 2;
+    property <string> sub: View.subsubview == "frequency" || View.subsubview == "filter" ? View.subsubview : "amplitude";
+    property <string> vis: View.vis == "frequency" || View.vis == "filter" || View.vis == "filter_envelope"
+        || View.vis == "oscilloscope" ? View.vis : "amplitude";
+
+    if root.vis == "amplitude" || root.vis == "frequency" || root.vis == "filter_envelope": EnvEdit {
+        x: 0; y: 0; width: root.width; height: root.vis-h;
+        base: root.base + (root.vis == "frequency" ? "FreqEnvelope/"
+            : root.vis == "filter_envelope" ? "GlobalFilterEnvelope/" : "AmpEnvelope/");
+    }
+    if root.vis == "filter": FilterPlot {
+        x: 0; y: 0; width: root.width; height: root.vis-h;
+        base: root.base + "GlobalFilter/";
+    }
+    if root.vis == "oscilloscope": Rectangle {
+        x: 0; y: 0; width: root.width; height: root.vis-h;
+        background: Theme.visual-background;
+    }
+
+    if root.sub == "amplitude": SubAmpGeneral {
+        x: 0; y: root.vis-h; width: root.gw; height: root.row-h;
+        base: root.base;
+    }
+    if root.sub == "amplitude": AmpEnv {
+        x: root.gw; y: root.vis-h; width: root.width - root.gw; height: root.row-h;
+        base: root.base + "AmpEnvelope/";
+        clicked => { View.vis = "amplitude"; }
+    }
+    if root.sub == "frequency": SubFreqGeneral {
+        x: 0; y: root.vis-h; width: root.gw; height: root.row-h;
+        base: root.base;
+    }
+    if root.sub == "frequency": FreqEnv {
+        x: root.gw; y: root.vis-h; width: root.width - root.gw; height: root.row-h;
+        base: root.base + "FreqEnvelope/";
+        toggle-path: root.base + "PFreqEnvelopeEnabled";
+        clicked => { View.vis = "frequency"; }
+    }
+    if root.sub == "filter": FilterGeneral {
+        x: 0; y: root.vis-h; width: root.gw; height: root.row-h;
+        base: root.base + "GlobalFilter/";
+        toggle-path: root.base + "PGlobalFilterEnabled";
+        sense-a: root.base + "PGlobalFilterVelocityScale";
+        sense-b: root.base + "PGlobalFilterVelocityScaleFunction";
+        box-y: 0.17; box-h: 0.26;
+        clicked => { View.vis = "filter"; }
+    }
+    if root.sub == "filter": FilterEnv {
+        x: root.gw; y: root.vis-h; width: root.width - root.gw; height: root.row-h;
+        base: root.base + "GlobalFilterEnvelope/";
+        clicked => { View.vis = "filter_envelope"; }
+    }
+
+    for t[i] in [
+        { name: "amplitude", x: 0, w: 104 },
+        { name: "frequency", x: 104, w: 108 },
+        { name: "filter", x: 212, w: 61 },
+    ]: TabButton {
+        x: t.x * 1px; y: root.vis-h + root.row-h; width: t.w * 1px; height: root.tab-h;
+        label: t.name;
+        value: root.sub == t.name;
+        clicked => { View.subsubview = t.name; View.vis = t.name; }
+    }
+}
+
+// `ZynSubBandwidth`: the envelope (60 %) over its two groups.
+component SubBandwidth inherits Rectangle {
+    in property <string> base;
+    property <length> vis-h: root.height * 0.6;
+    EnvEdit {
+        x: 0; y: 0; width: root.width; height: root.vis-h;
+        base: root.base + "BandWidthEnvelope/";
+    }
+    SubBandwidthGeneral {
+        x: 0; y: root.vis-h; width: root.width / 2; height: root.height - root.vis-h;
+        base: root.base;
+    }
+    BandwidthEnv {
+        x: root.width / 2; y: root.vis-h; width: root.width / 2; height: root.height - root.vis-h;
+        base: root.base + "BandWidthEnvelope/";
+        toggle-path: root.base + "PBandWidthEnvelopeEnabled";
+    }
+}
+
+export component SubScreen inherits Rectangle {
+    property <string> base: View.kit-path + "subpars/";
+    property <length> head-h: root.height * 0.05;
+    property <string> page: View.subview == "sub_global" || View.subview == "bandwidth" ? View.subview : "harmonic";
+    // Zest's header widths at 1181 px, scaled with the window.
+    property <float> s: root.width / 1051px;
+    for t[i] in [
+        { name: "harmonic", id: "harmonic", x: 0, w: 103 },
+        { name: "global", id: "sub_global", x: 103, w: 75 },
+        { name: "bandwidth", id: "bandwidth", x: 178, w: 115 },
+    ]: TabButton {
+        x: t.x * 1px * root.s; y: 0; width: t.w * 1px * root.s; height: root.head-h;
+        label: t.name;
+        value: root.page == t.id && !(t.id == "sub_global" && View.vis == "oscilloscope");
+        bottom-highlight: true;
+        clicked => {
+            View.subview = t.id;
+            if (t.id == "sub_global") { View.vis = "envelope"; }
+        }
+    }
+    Button {
+        x: 753.5px * root.s; y: 0; width: 240px * root.s; height: root.head-h;
+        label: "oscilloscope"; text-scale: 0.6;
+        value: View.vis == "oscilloscope";
+        clicked => { View.subview = "sub_global"; View.vis = "oscilloscope"; }
+    }
+    Button {
+        x: 998.5px * root.s; y: 0; width: 25px * root.s; height: root.head-h;
+        label: "c"; tooltip: "copy";
+        clicked => { Zyn.copy(root.base, -1); }
+    }
+    Button {
+        x: 1024.5px * root.s; y: 0; width: 25px * root.s; height: root.head-h;
+        label: "p"; tooltip: "paste";
+        clicked => { Zyn.paste(root.base, -1); }
+    }
+    if root.page == "harmonic": SubHarmonic {
+        x: 0; y: root.head-h; width: root.width; height: root.height - root.head-h;
+        base: root.base;
+    }
+    if root.page == "sub_global": SubGlobal {
+        x: 0; y: root.head-h; width: root.width; height: root.height - root.head-h;
+        base: root.base;
+    }
+    if root.page == "bandwidth": SubBandwidth {
+        x: 0; y: root.head-h; width: root.width; height: root.height - root.head-h;
+        base: root.base;
+    }
+}

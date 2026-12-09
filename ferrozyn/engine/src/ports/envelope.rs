@@ -91,6 +91,7 @@ macro_rules! secs {
 
 static PORTS: &[Entry<EnvelopeParams>] = &[
     toggle!(Pfreemode, default = "false", doc = "Complex Envelope Definitions"),
+    zyn!(Penvpoints, internal = true, default = "4", doc = "Number of points in complex definition"),
     zyn!(Penvsustain, default = "2", doc = "Location of the sustain point"),
     zyn!(Penvstretch, short = "stretch", default = "64", doc = "Stretch with respect to frequency"),
     toggle!(Pforcedrelease, short = "frcr", default = "false", doc = "Force Envelope to fully evaluate"),
@@ -138,9 +139,29 @@ static PORTS: &[Entry<EnvelopeParams>] = &[
             changed_point(o, i, ctx);
         },
     },
+    // `Envmode:`, read only.
+    Entry::Param {
+        meta: port_meta!("Envmode", Kind::I, internal = true, doc = "Envelope variant type"),
+        get: |o| Value::I(o.Envmode as i32),
+        set: |_, _, _| {},
+    },
+    // `addPoint:i` and `delPoint:i`: actions with the point's index.
+    Entry::Param {
+        meta: port_meta!("addPoint", Kind::I, internal = true, doc = "Add point to envelope"),
+        get: |_| Value::I(0),
+        set: |o, v, _| o.add_point(v.as_i()),
+    },
+    Entry::Param {
+        meta: port_meta!("delPoint", Kind::I, internal = true, doc = "Delete Envelope Point"),
+        get: |_| Value::I(0),
+        set: |o, v, _| o.del_point(v.as_i()),
+    },
 ];
 
 impl HasPorts for EnvelopeParams {
+    fn presets(&mut self) -> Option<&mut dyn crate::misc::preset_extractor::Presets> {
+        Some(self)
+    }
     fn ports() -> &'static [Entry<Self>] {
         PORTS
     }

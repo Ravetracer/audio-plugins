@@ -45,6 +45,9 @@ static PORTS: &[Entry<LFOParams>] = &[
 ];
 
 impl HasPorts for LFOParams {
+    fn presets(&mut self) -> Option<&mut dyn crate::misc::preset_extractor::Presets> {
+        Some(self)
+    }
     fn ports() -> &'static [Entry<Self>] {
         PORTS
     }

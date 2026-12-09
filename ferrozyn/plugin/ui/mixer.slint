@@ -1,0 +1,197 @@
+// The mixer (`ZynMixer`, `ZynMixerCol`, `ZynMixerMasterCol`): the master
+// volume and every part's volume, pan, channel and meters.
+
+import { Theme } from "theme.slint";
+import { Zyn, View } from "zyn.slint";
+import { Button, Toggle, Selector, HSlider } from "widgets.slint";
+
+// `VUSlider` (visual): a peak, -40 dB at the bottom, 0 dB at 80 % of the
+// height, yellow from -10 dB, red above 0 dB.
+component Vu inherits Rectangle {
+    in property <float> level;
+    pure function cv(x: float) -> float {
+        x <= 0.000001 ? 0 : max(0, min(1.25, (-40 - 20 * log(x, 10)) / -40))
+    }
+    property <float> pad: 0.01;
+    property <length> ih: root.height * (1 - 2 * pad);
+    property <float> v: 0.8 * cv(level);
+    property <float> y-lim: 0.8 * cv(0.316);
+    property <float> r-lim: 0.8;
+    Rectangle {
+        x: root.width * root.pad; y: root.height * root.pad;
+        width: root.width * (1 - 2 * root.pad); height: root.ih;
+        background: Theme.slider-background;
+    }
+    Rectangle { x: root.width * root.pad; y: root.height * root.pad; width: 1px; height: root.ih; background: #000000; }
+    Rectangle { x: root.width * (1 - root.pad) - 1px; y: root.height * root.pad; width: 1px; height: root.ih; background: #000000; }
+    if root.v > 0: Rectangle {
+        x: root.width * root.pad; width: root.width * (1 - 2 * root.pad);
+        y: root.height * root.pad + root.ih * (1 - min(root.v, root.y-lim));
+        height: root.ih * min(root.v, root.y-lim);
+        background: Theme.slider-vis-active;
+    }
+    if root.v > root.y-lim: Rectangle {
+        x: root.width * root.pad; width: root.width * (1 - 2 * root.pad);
+        y: root.height * root.pad + root.ih * (1 - min(root.v, root.r-lim));
+        height: root.ih * (min(root.v, root.r-lim) - root.y-lim);
+        background: #FFCC00;
+    }
+    if root.v > root.r-lim: Rectangle {
+        x: root.width * root.pad; width: root.width * (1 - 2 * root.pad);
+        y: root.height * root.pad + root.ih * (1 - root.v);
+        height: root.ih * (root.v - root.r-lim);
+        background: #FF0000;
+    }
+    if root.v > 0: Rectangle {
+        x: root.width * root.pad; width: root.width * (1 - 2 * root.pad);
+        y: root.height * root.pad + root.ih * (1 - root.v) - 1px; height: 2px;
+        background: Theme.slider-stroke;
+    }
+}
+
+// `Slider` (vertical, not centred): dragged up and down.
+component VSlider inherits Rectangle {
+    in property <string> path;
+    property <float> pad: 0.01;
+    property <length> ih: root.height * (1 - 2 * pad);
+    property <float> shown: Zyn.norm(path, Zyn.serial);
+    property <float> drag;
+    property <float> value: ta.pressed ? drag : shown;
+    Rectangle {
+        x: root.width * root.pad; y: root.height * root.pad;
+        width: root.width * (1 - 2 * root.pad); height: root.ih;
+        background: Theme.slider-background;
+    }
+    Rectangle { x: root.width * root.pad; y: root.height * root.pad; width: 1px; height: root.ih; background: #000000; }
+    Rectangle { x: root.width * (1 - root.pad) - 1px; y: root.height * root.pad; width: 1px; height: root.ih; background: #000000; }
+    Rectangle {
+        x: root.width * root.pad; width: root.width * (1 - 2 * root.pad);
+        y: root.height - root.ih * root.value; height: root.ih * root.value;
+        background: Theme.slider-active;
+    }
+    Rectangle {
+        x: root.width * root.pad; width: root.width * (1 - 2 * root.pad);
+        y: root.height - root.ih * root.value - 1px; height: 2px;
+        background: Theme.slider-stroke;
+    }
+    property <length> press-y;
+    property <float> press-value;
+    ta := TouchArea {
+        pointer-event(ev) => {
+            if (ev.kind == PointerEventKind.down && (View.learn || ev.modifiers.control) && root.path != "") {
+                View.learn-press(root.path);
+            }
+        }
+        changed pressed => {
+            if (self.pressed) {
+                root.press-y = self.mouse-y;
+                root.press-value = root.shown;
+                root.drag = root.shown;
+            }
+        }
+        moved => {
+            if (self.pressed) {
+                root.drag = max(0, min(1, root.press-value
+                    - (View.fine ? 0.05 : 1) * (self.mouse-y - root.press-y) / root.height));
+                Zyn.set-norm(root.path, root.drag);
+                View.status = Zyn.text(root.path, Zyn.serial) + "   " + Zyn.label(root.path);
+            }
+        }
+        double-clicked => { Zyn.reset(root.path); }
+        changed has-hover => { if (self.has-hover) { View.status = Zyn.tip(root.path); } }
+    }
+}
+
+// The meters and the fader (`mixbox`).
+component MixBox inherits Rectangle {
+    in property <string> path;
+    in property <float> left;
+    in property <float> right;
+    background: Theme.general-background;
+    Vu { x: 0; width: root.width / 3; level: root.left; }
+    Vu { x: root.width / 3; width: root.width / 3; level: root.right; }
+    VSlider { x: root.width * 2 / 3; width: root.width - self.x; path: root.path; }
+}
+
+// The part name (`TextEdit`, a third of the box high, wrapped).
+component NameBox inherits Rectangle {
+    in property <string> path;
+    property <string> value: Zyn.sval(path, Zyn.serial);
+    background: Theme.general-background;
+    if !ti.has-focus: Text {
+        x: 6px; y: 4px; width: root.width - 8px; height: root.height - 6px;
+        text: root.value; color: Theme.text; font-weight: 700;
+        font-size: max(6px, root.height * 0.27);
+        wrap: word-wrap; overflow: elide;
+        vertical-alignment: top;
+    }
+    TouchArea {
+        clicked => { ti.text = root.value; ti.focus(); }
+        changed has-hover => { if (self.has-hover) { View.status = Zyn.tip(root.path); } }
+    }
+    ti := TextInput {
+        x: 6px; y: 4px; width: root.width - 8px; height: root.height - 6px;
+        visible: self.has-focus;
+        color: Theme.text; font-weight: 700;
+        font-size: max(6px, root.height * 0.27);
+        wrap: word-wrap; single-line: true;
+        edited => { Zyn.set-str(root.path, self.text); }
+        accepted => { self.clear-focus(); }
+    }
+}
+
+export component MixerScreen inherits Rectangle {
+    background: @linear-gradient(180deg, Theme.inner-grad1 0%, Theme.inner-grad2 100%);
+    border-width: 1px; border-color: #000000;
+    property <length> cy: root.height * 0.02;
+    property <length> ch: root.height * 0.96;
+    property <length> cw: (root.width - 2px) / 17;
+    // `fixed_long` with a 2 px pad: a child of weight w starting at `off`.
+    pure function ry(off: float) -> length { root.cy + root.ch * off + 2px }
+    pure function rh(w: float) -> length { root.ch * w - 4px }
+
+    // Master.
+    Rectangle {
+        x: 1px + 2px; width: root.cw - 4px;
+        Text {
+            y: root.ry(0); height: root.rh(0.05);
+            text: "MASTER"; color: Theme.text; font-weight: 700;
+            font-size: max(6px, root.rh(0.05) * 0.5);
+            horizontal-alignment: center; vertical-alignment: center;
+        }
+        MixBox {
+            y: root.ry(0.05); height: root.rh(0.95);
+            path: "/Volume"; left: Zyn.vu[0]; right: Zyn.vu[1];
+        }
+    }
+
+    for i in 16: Rectangle {
+        property <string> base: "/part" + i + "/";
+        x: 1px + (i + 1) * root.cw + 2px; width: root.cw - 4px;
+        Toggle {
+            y: root.ry(0); height: root.rh(0.05);
+            path: parent.base + "Penabled"; label: i + 1; text-scale: 0.55;
+        }
+        NameBox {
+            y: root.ry(0.05); height: root.rh(0.1);
+            path: parent.base + "Pname";
+        }
+        MixBox {
+            y: root.ry(0.15); height: root.rh(0.7);
+            path: parent.base + "Volume"; left: Zyn.vu[2 + 2 * i]; right: Zyn.vu[3 + 2 * i];
+        }
+        HSlider {
+            y: root.ry(0.85); height: root.rh(0.05);
+            path: parent.base + "Ppanning"; label: "pan"; centered: true; text-height: 0.5;
+        }
+        Selector {
+            y: root.ry(0.9); height: root.rh(0.05);
+            path: parent.base + "Prcvchn"; show-label: false;
+        }
+        Button {
+            y: root.ry(0.95); height: root.rh(0.05);
+            label: "edit"; text-scale: 0.55;
+            clicked => { View.part = i; }
+        }
+    }
+}

@@ -17,6 +17,9 @@
 #   sox python3-numpy python3-scipy    render comparison and analysis
 #   cargo-aura (AURA v0.16.1)          scaffold, build, install, run, preview
 #   clap-validator (lxndrbe fork)      the validator AURA pins
+#   ruby rake bison libuv              Zyn-Fusion's own UI (zest), built from
+#                                      _dev_/mruby-zest-build as the visual
+#                                      reference for the editor
 FROM ubuntu:24.04
 
 ENV DEBIAN_FRONTEND=noninteractive \
@@ -60,6 +63,12 @@ RUN curl -sSf https://sh.rustup.rs \
       --rev f806ebaa06c7179889778bfbd1ee98b92639715c clap-validator \
  && rm -rf /opt/rust/cargo/registry /opt/rust/cargo/git \
  && chmod -R a+rX /opt/rust
+
+# A layer of its own, so adding it did not rebuild the Rust toolchain.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ruby rake bison libuv1-dev libglu1-mesa-dev \
+ && rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -m 1777 /home/dev
 ENV HOME=/home/dev \

@@ -12,6 +12,7 @@ use realfft::{ComplexToReal, RealFftPlanner, RealToComplex};
 
 pub type FftT = Complex32;
 
+#[derive(Clone)]
 pub struct FftWrapper {
     fftsize: usize,
     forward: Arc<dyn RealToComplex<f32>>,

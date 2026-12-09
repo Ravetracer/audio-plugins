@@ -1,0 +1,282 @@
+// The oscillator screen (`ZynOscil`): base waveform and full oscillator
+// plots left and right, the generator's settings between them, the
+// harmonic editor under them.
+
+import { Theme } from "theme.slint";
+import { Zyn, View } from "zyn.slint";
+import { ZText, Button, Toggle, Selector, HSlider } from "widgets.slint";
+
+// `TitleBar`.
+component TitleBar inherits Rectangle {
+    in property <string> label;
+    background: Theme.button-grad1;
+    border-width: 1px;
+    border-color: #000000;
+    Text {
+        width: parent.width; height: parent.height;
+        text: root.label.to-uppercase();
+        color: Theme.text; font-weight: 700;
+        font-size: max(6px, parent.height * 0.6);
+        horizontal-alignment: center; vertical-alignment: center;
+    }
+}
+
+// `WaveView` (a line) or `HarmonicView` (bars), from the editor's copy of
+// the generator. `what`: 0 base wave, 1 wave, 2 base spectrum, 3 spectrum.
+export component OscPlot inherits Rectangle {
+    in property <string> base;
+    in property <int> what;
+    in property <float> pad: 1 / 32;
+    in property <bool> grid: true;
+    property <bool> bars: what == 2 || what == 3;
+    property <length> px: root.width * root.pad;
+    property <length> py: root.height * root.pad;
+    property <length> bw: root.width - 2 * px;
+    property <length> bh: root.height - 2 * py;
+    background: root.grid ? Theme.visual-background : transparent;
+    if !root.bars && root.grid: Rectangle {
+        x: root.px; y: root.py; width: root.bw; height: root.bh;
+        border-width: 1px; border-color: Theme.grid-line;
+    }
+    Path {
+        x: root.px; y: root.py; width: root.bw; height: root.bh;
+        viewbox-width: root.bw / 1px; viewbox-height: root.bh / 1px;
+        commands: Zyn.oscil-plot(root.base, root.what, root.bw / 1px, root.bh / 1px, Zyn.serial);
+        stroke: root.bars ? Theme.harmonic : Theme.visual-line;
+        stroke-width: root.bars ? 1px : 2px;
+    }
+}
+
+// A cell of the settings grid: `TextBox` text.
+component Caption inherits Rectangle {
+    in property <string> label;
+    Text {
+        width: parent.width; height: parent.height;
+        text: root.label.to-uppercase();
+        color: Theme.text; font-weight: 700;
+        font-size: max(6px, parent.height * 0.55);
+        horizontal-alignment: center; vertical-alignment: center;
+    }
+}
+
+// One column of the harmonic editor: magnitude over the number over the
+// phase, both drawn from the middle (`HarmonicEditSingle`).
+component HarmSlider inherits Rectangle {
+    in property <float> value;
+    in property <bool> centered: true;
+    background: Theme.slider-background;
+    Rectangle { x: 0; width: 1px; background: #000000; }
+    Rectangle { x: parent.width - 1px; width: 1px; background: #000000; }
+    if root.centered: Rectangle {
+        x: 0; width: parent.width;
+        y: root.value > 0.5 ? parent.height * (1 - root.value) : parent.height / 2;
+        height: parent.height * abs(root.value - 0.5);
+        background: Theme.slider-active;
+    }
+    if !root.centered: Rectangle {
+        x: 0; width: parent.width;
+        y: parent.height * (1 - root.value);
+        height: parent.height * root.value;
+        background: Theme.slider-active;
+    }
+    Rectangle {
+        x: 0; width: parent.width; height: 2px;
+        y: parent.height * (1 - root.value) - 1px;
+        background: Theme.slider-stroke;
+    }
+}
+
+// `HarmonicEdit`: 32 harmonics from `offset`, magnitude and phase. Drag
+// over the sliders: on the one pressed it moves with the mouse, on the
+// others it jumps to the mouse. Double-click resets.
+export component HarmonicEdit inherits Rectangle {
+    in property <string> base;
+    in property <int> offset;
+    // SUBsynth's (`type: :subsynth`): magnitude and relative bandwidth,
+    // drawn from the bottom.
+    in property <bool> sub: false;
+    property <string> top-name: sub ? "Phmag" : "magnitude";
+    property <string> bot-name: sub ? "Phrelbw" : "phase";
+    property <length> cw: root.width / 32;
+    property <length> top-h: root.height * 0.47;
+    property <length> bot-y: root.height * 0.57;
+    property <length> bot-h: root.height * 0.43;
+    for i in 32: Rectangle {
+        x: i * root.cw; y: 0; width: root.cw; height: root.height;
+        HarmSlider {
+            x: 0; y: 0; width: parent.width; height: root.top-h;
+            value: Zyn.ival(root.base + root.top-name + (root.offset + i), Zyn.serial) / 127;
+            centered: !root.sub;
+        }
+        Text {
+            x: 0; y: root.height * 0.48; width: parent.width; height: root.height * 0.08;
+            text: root.offset + i + 1;
+            color: Theme.text; font-weight: 700;
+            font-size: max(6px, root.height * 0.07);
+            horizontal-alignment: center; vertical-alignment: center;
+        }
+        HarmSlider {
+            x: 0; y: root.bot-y; width: parent.width; height: root.bot-h;
+            value: Zyn.ival(root.base + root.bot-name + (root.offset + i), Zyn.serial) / 127;
+            centered: !root.sub;
+        }
+    }
+    property <bool> phase;
+    property <int> press-col;
+    property <length> prev-y;
+    function slot(c: int) -> string {
+        return root.base + (root.phase ? root.bot-name : root.top-name) + (root.offset + c);
+    }
+    function column(x: length) -> int {
+        return max(0, min(31, floor(x / root.cw)));
+    }
+    TouchArea {
+        changed pressed => {
+            if (self.pressed) {
+                root.phase = self.mouse-y > root.height * 0.52;
+                root.press-col = root.column(self.mouse-x);
+                root.prev-y = self.mouse-y;
+            }
+        }
+        moved => {
+            if (!self.pressed) { return; }
+            let c = root.column(self.mouse-x);
+            let h = root.phase ? root.bot-h : root.top-h;
+            let y0 = root.phase ? root.bot-y : 0px;
+            if (c == root.press-col) {
+                let v = Zyn.ival(root.slot(c), Zyn.serial)
+                    - 127 * (View.fine ? 0.05 : 1) * (self.mouse-y - root.prev-y) / h;
+                Zyn.set-int(root.slot(c), max(0, min(127, round(v))));
+            } else {
+                root.press-col = -1;
+                Zyn.set-int(root.slot(c), max(0, min(127, round(127 * (1 - (self.mouse-y - y0) / h)))));
+            }
+            root.prev-y = self.mouse-y;
+        }
+        double-clicked => {
+            let c = root.column(self.mouse-x);
+            Zyn.set-int(root.slot(c), !root.phase && root.offset + c == 0 ? 127
+                : !root.phase && root.sub ? 0 : 64);
+        }
+        scroll-event(ev) => {
+            root.phase = self.mouse-y > root.height * 0.52;
+            let c = root.column(self.mouse-x);
+            Zyn.set-int(root.slot(c), max(0, min(127,
+                Zyn.ival(root.slot(c), Zyn.serial) + (ev.delta-y > 0 ? 1 : -1))));
+            accept
+        }
+    }
+}
+
+export component OscilPage inherits Rectangle {
+    in property <string> base;
+    property <length> W: root.width;
+    property <length> H: root.height;
+    property <int> page: 0;   // the scroll bar's page of 32 harmonics
+
+    TitleBar { x: 0; y: 0; width: 0.3 * W; height: 0.05 * H; label: "base waveform"; }
+    OscPlot { x: 0; y: 0.05 * H; width: 0.3 * W; height: 0.12 * H; base: root.base; what: 2; }
+    OscPlot { x: 0; y: 0.15 * H; width: 0.3 * W; height: 0.38 * H; base: root.base; what: 0; }
+    TitleBar { x: 0.7 * W; y: 0; width: 0.3 * W; height: 0.05 * H; label: "full oscillator"; }
+    OscPlot { x: 0.7 * W; y: 0.05 * H; width: 0.3 * W; height: 0.12 * H; base: root.base; what: 3; }
+    OscPlot { x: 0.7 * W; y: 0.15 * H; width: 0.3 * W; height: 0.38 * H; base: root.base; what: 1; }
+
+    // The settings: a 10 x 4 grid, filled column by column.
+    Rectangle {
+        x: 0.3 * W; y: 0; width: 0.4 * W; height: 0.53 * H;
+        background: @linear-gradient(180deg, Theme.inner-grad1 0%, Theme.inner-grad2 100%);
+        border-width: 1px; border-color: #000000;
+        property <length> gx: 6px;
+        property <length> cw: (self.width - 12px) / 4;
+        property <length> rh: (self.height - 12px) / 10;
+        property <string> b: root.base;
+        // Column 1
+        Caption { x: parent.gx + 3px; y: 6px + 0 * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px; label: "base func."; }
+        Selector { x: parent.gx + 3px; y: 6px + 1 * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px; show-label: false; path: parent.b + "Pcurrentbasefunc"; }
+        HSlider { x: parent.gx + 3px; y: 6px + 2 * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px; path: parent.b + "Pbasefuncpar"; text-height: 0.5; }
+        Caption { x: parent.gx + 3px; y: 6px + 4 * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px; label: "bf mod."; }
+        Selector { x: parent.gx + 3px; y: 6px + 5 * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px; show-label: false; path: parent.b + "Pbasefuncmodulation"; }
+        for p[i] in ["par1", "par2", "par3"]: HSlider {
+            x: parent.gx + 3px; y: 6px + (6 + i) * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px;
+            path: parent.b + "Pbasefuncmodulation" + p; text-height: 0.5;
+        }
+        Button {
+            x: parent.gx + 3px; y: 6px + 9 * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px;
+            label: "as base"; text-scale: 0.55; tooltip: "use combined waveform as base waveform";
+            clicked => { Zyn.action(root.base + "use-as-base"); }
+        }
+        // Column 2
+        Caption { x: parent.gx + parent.cw + 3px; y: 6px + 3px; width: parent.cw - 6px; height: parent.rh - 6px; label: "waveshaping"; }
+        Selector { x: parent.gx + parent.cw + 3px; y: 6px + parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px; show-label: false; path: parent.b + "Pwaveshapingfunction"; }
+        HSlider { x: parent.gx + parent.cw + 3px; y: 6px + 2 * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px; path: parent.b + "Pwaveshaping"; text-height: 0.5; }
+        Caption { x: parent.gx + parent.cw + 3px; y: 6px + 4 * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px; label: "filter"; }
+        Selector { x: parent.gx + parent.cw + 3px; y: 6px + 5 * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px; show-label: false; path: parent.b + "Pfiltertype"; }
+        HSlider { x: parent.gx + parent.cw + 3px; y: 6px + 6 * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px; path: parent.b + "Pfilterpar1"; text-height: 0.5; }
+        HSlider { x: parent.gx + parent.cw + 3px; y: 6px + 7 * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px; path: parent.b + "Pfilterpar2"; text-height: 0.5; }
+        Toggle { x: parent.gx + parent.cw + 3px; y: 6px + 9 * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px; path: parent.b + "Pfilterbeforews"; label: "pre/post"; text-scale: 0.55; }
+        // Column 3
+        Caption { x: parent.gx + 2 * parent.cw + 3px; y: 6px + 3px; width: parent.cw - 6px; height: parent.rh - 6px; label: "mag. type"; }
+        Selector { x: parent.gx + 2 * parent.cw + 3px; y: 6px + parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px; show-label: false; path: parent.b + "Phmagtype"; }
+        HSlider { x: parent.gx + 2 * parent.cw + 3px; y: 6px + 2 * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px; path: parent.b + "Pharmonicshift"; text-height: 0.5; centered: true; }
+        Button {
+            x: parent.gx + 2 * parent.cw + parent.cw / 4 - parent.rh / 2 + 3px; y: 6px + 3 * parent.rh + 3px;
+            width: parent.rh - 6px; height: parent.rh - 6px;
+            label: "r"; text-scale: 0.6; tooltip: "Reset harmonic shift";
+            clicked => { Zyn.set-int(root.base + "Pharmonicshift", 0); }
+        }
+        Toggle {
+            x: parent.gx + 2 * parent.cw + parent.cw / 2 + 3px; y: 6px + 3 * parent.rh + 6px;
+            width: parent.cw / 2 - 6px; height: parent.rh - 12px;
+            path: parent.b + "Pharmonicshiftfirst"; label: "pre/post"; text-scale: 0.6;
+        }
+        Caption { x: parent.gx + 2 * parent.cw + 3px; y: 6px + 4 * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px; label: "adapt. harm."; }
+        Selector { x: parent.gx + 2 * parent.cw + 3px; y: 6px + 5 * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px; show-label: false; path: parent.b + "Padaptiveharmonics"; }
+        for p[i] in ["power", "basefreq", "par"]: HSlider {
+            x: parent.gx + 2 * parent.cw + 3px; y: 6px + (6 + i) * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px;
+            path: parent.b + "Padaptiveharmonics" + p; text-height: 0.5;
+        }
+        Button {
+            x: parent.gx + 2 * parent.cw + 3px; y: 6px + 9 * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px;
+            label: "clear all"; text-scale: 0.55; tooltip: "clear all harmonics";
+            clicked => { Zyn.action(root.base + "clear"); }
+        }
+        // Column 4
+        Caption { x: parent.gx + 3 * parent.cw + 3px; y: 6px + 3px; width: parent.cw - 6px; height: parent.rh - 6px; label: "modulation"; }
+        Selector { x: parent.gx + 3 * parent.cw + 3px; y: 6px + parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px; show-label: false; path: parent.b + "Pmodulation"; }
+        for p[i] in ["par1", "par2", "par3"]: HSlider {
+            x: parent.gx + 3 * parent.cw + 3px; y: 6px + (2 + i) * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px;
+            path: parent.b + "Pmodulation" + p; text-height: 0.5;
+        }
+        Caption { x: parent.gx + 3 * parent.cw + 3px; y: 6px + 6 * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px; label: "spectrum adj."; }
+        Selector { x: parent.gx + 3 * parent.cw + 3px; y: 6px + 7 * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px; show-label: false; path: parent.b + "Psatype"; }
+        HSlider { x: parent.gx + 3 * parent.cw + 3px; y: 6px + 8 * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px; path: parent.b + "Psapar"; text-height: 0.5; }
+        Button {
+            x: parent.gx + 3 * parent.cw + 3px; y: 6px + 9 * parent.rh + 3px; width: parent.cw - 6px; height: parent.rh - 6px;
+            label: "to sine"; text-scale: 0.55; tooltip: "convert full waveform to sinusoidal components";
+            clicked => { Zyn.action(root.base + "convert2sine"); }
+        }
+    }
+
+    HarmonicEdit {
+        x: 0; y: 0.53 * H; width: W; height: 0.42 * H;
+        base: root.base; offset: 32 * root.page;
+    }
+    // The scroll bar: four pages of 32 harmonics.
+    Rectangle {
+        x: 0; y: 0.95 * H; width: W; height: 0.05 * H;
+        background: Theme.scroll-inactive;
+        Rectangle {
+            x: root.page * (parent.width - self.width) / 3; y: 0;
+            width: parent.width / 10; height: parent.height;
+            background: Theme.scroll-active;
+        }
+        TouchArea {
+            moved => { root.page = max(0, min(3, round(3 * self.mouse-x / parent.width - 0.5 * 3 / 10))); }
+            clicked => { root.page = max(0, min(3, floor(4 * self.mouse-x / parent.width))); }
+            scroll-event(ev) => {
+                root.page = max(0, min(3, root.page + (ev.delta-y > 0 ? -1 : 1)));
+                accept
+            }
+        }
+    }
+}

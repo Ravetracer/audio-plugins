@@ -29,6 +29,8 @@ pub struct Shared {
     pending: Mutex<Option<Vec<u8>>>,
     /// Bank select and program change (MiddleWare's part of them).
     pub programs: Programs,
+    /// The editor's messages (`crate::link`).
+    pub link: crate::link::Link,
     /// Counts the masters put in place, so the audio thread can tell a new
     /// one (whose slot values are its project's, not a MIDI move) from the
     /// one it played last. Written under the master's lock.
@@ -117,6 +119,19 @@ impl Shared {
         }
     }
 
+    /// Editor thread: a new default master in place of the running one
+    /// (`reset_master`, MiddleWare's `loadMaster(NULL)`).
+    pub fn reset(&self) {
+        let Some(rate) = lock(&self.master).as_ref().map(|m| m.synth.samplerate) else { return };
+        let new = build_master(rate, None).expect("a default master always builds");
+        let old = {
+            let mut g = lock(&self.master);
+            self.generation.fetch_add(1, Ordering::Relaxed);
+            g.replace(new)
+        };
+        drop(old);
+    }
+
     /// Main thread: the current project as XML text (`getalldata`).
     pub fn save(&self) -> Vec<u8> {
         if let Some(m) = lock(&self.master).as_deref_mut() {
@@ -129,6 +144,12 @@ impl Shared {
             .expect("a default master always builds")
             .get_all_data()
             .into_bytes()
+    }
+
+    /// Editor thread: `f` on the master, which pauses the audio thread for
+    /// as long (Zyn's `doReadOnlyOp`); `None` without a master.
+    pub fn with_master<R>(&self, f: impl FnOnce(&mut Master) -> R) -> Option<R> {
+        lock(&self.master).as_deref_mut().map(f)
     }
 
     /// Which master is in place; read it while holding the master.

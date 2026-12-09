@@ -22,11 +22,18 @@
 //! (Zyn would reset it). The banks come from the environment
 //! (`HOME`'s Zyn configuration).
 //!
+//!   ferrozyn-selftest plugin.clap --gui seconds [project.xmz] [--state out]
+//!
+//! Opens the editor for `seconds` in an X11 window while the plugin plays
+//! (see `gui.rs`); for a private Xvfb display.
+//!
 //!   ferrozyn-selftest plugin.clap --slots project.xmz
 //!
 //! Automation slots: binds slot 1 to CC 74 in the project, and requires a
 //! CC 74 to move the slot parameter and ask the host to rescan, while a
 //! loaded project alone asks for nothing.
+
+mod gui;
 
 use std::ffi::{CStr, CString, c_void};
 use std::io::Write;
@@ -442,6 +449,12 @@ fn slots_test(factory: &clap_plugin_factory, project: &str) {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if args.len() >= 4 && args[2] == "--gui" {
+        let entry = load_entry(&args[1]);
+        gui::gui_test(factory_of(entry), &args[3..]);
+        unsafe { (entry.deinit.unwrap())() };
+        return;
+    }
     if args.len() >= 4 && args[2] == "--slots" {
         let entry = load_entry(&args[1]);
         slots_test(factory_of(entry), &args[3]);

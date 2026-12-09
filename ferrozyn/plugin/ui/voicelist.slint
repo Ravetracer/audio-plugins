@@ -1,0 +1,102 @@
+// The ADD voice list (`ZynAddVoiceList`): one row per voice with its
+// enable, anti-aliasing, a small waveform and the four most used sliders.
+
+import { Theme } from "theme.slint";
+import { Zyn, View } from "zyn.slint";
+import { Toggle, HSlider } from "widgets.slint";
+import { OscPlot } from "oscil.slint";
+
+// A `TextBox` column caption.
+component Caption inherits Rectangle {
+    in property <string> label;
+    Text {
+        width: parent.width; height: parent.height;
+        text: root.label.to-uppercase();
+        color: Theme.text; font-weight: 700;
+        font-size: max(6px, parent.height * 0.5);
+        horizontal-alignment: center; vertical-alignment: center;
+    }
+}
+
+// `ZynAddVoiceListItem`: weights 0.05 0.05 0.05 0.2 0.2 0.3 0.15, each
+// cell inset by 1/128 of the row on both sides.
+component VoiceRow inherits Rectangle {
+    in property <string> base;      // ".../VoicePar#N/"
+    in property <string> global;    // ".../GlobalPar/"
+    in property <int> num;
+    property <length> hp: root.width / 128;
+    Toggle {
+        x: root.hp; width: root.width * 0.05 - 2 * root.hp; height: root.height;
+        path: root.base + "Enabled";
+        label: root.num + 1;
+        text-scale: 0.6;
+    }
+    Toggle {
+        x: root.width * 0.05 + root.hp; width: root.width * 0.05 - 2 * root.hp; height: root.height;
+        path: root.base + "PAAEnabled";
+        label: "AA";
+        text-scale: 0.6;
+    }
+    OscPlot {
+        x: root.width * 0.10 + root.hp; width: root.width * 0.05 - 2 * root.hp; height: root.height;
+        base: root.base + "OscilSmp/";
+        what: Zyn.ival(root.base + "Type", Zyn.serial) != 0 ? 4 : 1;
+        grid: false;
+    }
+    HSlider {
+        x: root.width * 0.15 + root.hp; width: root.width * 0.2 - 2 * root.hp; height: root.height;
+        path: root.base + "PVolume";
+        value-label: true;
+        text-height: 0.45;
+    }
+    HSlider {
+        x: root.width * 0.35 + root.hp; width: root.width * 0.2 - 2 * root.hp; height: root.height;
+        path: root.base + "PPanning";
+        value-label: true;
+        centered: true;
+        text-height: 0.45;
+    }
+    HSlider {
+        x: root.width * 0.55 + root.hp; width: root.width * 0.3 - 2 * root.hp; height: root.height;
+        path: root.base + "PDetune";
+        label: Zyn.detune-text(root.base, root.global, Zyn.serial);
+        centered: true;
+        text-height: 0.45;
+    }
+    HSlider {
+        x: root.width * 0.85 + root.hp; width: root.width * 0.15 - 2 * root.hp; height: root.height;
+        path: root.base + "FreqLfo/Pintensity";
+        value-label: true;
+        text-height: 0.45;
+    }
+}
+
+export component VoiceListPage inherits Rectangle {
+    in property <string> base;      // the ADnoteParameters, ".../ADpars/"
+    property <float> gap: 0.04;
+    property <float> step: (1 - 9 * gap) / 9;
+    property <length> rw: root.width * 0.98;
+    property <length> rx: root.width * 0.01;
+    background: @linear-gradient(180deg, Theme.inner-grad1 0%, Theme.inner-grad2 100%);
+    border-width: 1px;
+    border-color: #000000;
+    // the captions: weights 0.05 0.05 0.2 0.2 0.3 0.2 (one column fewer
+    // than the rows, as in Zest)
+    for c[i] in [
+        { label: "volume", x: 0.10, w: 0.2 },
+        { label: "panning", x: 0.30, w: 0.2 },
+        { label: "detune", x: 0.50, w: 0.3 },
+        { label: "vib-depth", x: 0.80, w: 0.2 },
+    ]: Caption {
+        x: root.rx + root.rw * c.x; y: 0; width: root.rw * c.w; height: root.height * root.step;
+        label: c.label;
+    }
+    for v in 8: VoiceRow {
+        x: root.rx; width: root.rw;
+        y: root.height * (v + 1) * (root.step + root.gap);
+        height: root.height * root.step;
+        base: root.base + "VoicePar" + v + "/";
+        global: root.base + "GlobalPar/";
+        num: v;
+    }
+}

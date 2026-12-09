@@ -1,0 +1,120 @@
+// The resonance screen (`ZynResonance`): the 256 points to draw on over
+// 80 % of the height, `ZynResOptions` in a row under them.
+
+import { Theme } from "theme.slint";
+import { Zyn, View, LfoView } from "zyn.slint";
+import { Button, Toggle, Knob } from "widgets.slint";
+
+// `VisResonance` with its `DataViewAlt`: press and drag to draw.
+component ResPlot inherits Rectangle {
+    in property <string> base;      // ".../Reson/"
+    property <length> pad: 12px;
+    property <length> bw: root.width - 2 * pad;
+    property <length> bh: root.height - 2 * pad;
+    property <LfoView> v: Zyn.res-view(root.base, bw / 1px, bh / 1px, Zyn.serial);
+    background: Theme.visual-background;
+    Rectangle {
+        x: root.pad; y: root.pad; width: root.bw; height: root.bh;
+        border-width: 1px; border-radius: 2px; border-color: Theme.grid-line;
+    }
+    Rectangle {
+        x: root.pad; y: root.pad; width: root.bw; height: root.bh / 2; clip: true;
+        Path {
+            x: 0; y: 0; width: root.bw; height: root.bh;
+            viewbox-width: root.bw / 1px; viewbox-height: root.bh / 1px;
+            commands: root.v.over;
+            fill: @linear-gradient(0deg, #103B4F00 50%, #103B4FFF 100%);
+        }
+    }
+    Rectangle {
+        x: root.pad; y: root.pad + root.bh / 2; width: root.bw; height: root.bh / 2; clip: true;
+        Path {
+            x: 0; y: - root.bh / 2; width: root.bw; height: root.bh;
+            viewbox-width: root.bw / 1px; viewbox-height: root.bh / 1px;
+            commands: root.v.under;
+            fill: @linear-gradient(180deg, #103B4F00 50%, #103B4FFF 100%);
+        }
+    }
+    Rectangle {
+        x: root.pad; y: root.pad + round(root.bh / 2 / 1px) * 1px; width: root.bw; height: 1px;
+        background: Theme.visual-dim;
+    }
+    Path {
+        x: root.pad; y: root.pad; width: root.bw; height: root.bh;
+        viewbox-width: root.bw / 1px; viewbox-height: root.bh / 1px;
+        commands: root.v.line;
+        stroke: Theme.visual-line;
+        stroke-width: 2px;
+    }
+    // Zest measures against the whole widget, not the padded box.
+    ta := TouchArea {
+        pointer-event(ev) => {
+            if (ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left) {
+                Zyn.res-draw(root.base, self.mouse-x / root.width, 1 - 2 * self.mouse-y / root.height, true);
+            }
+        }
+        moved => {
+            if (self.pressed) {
+                Zyn.res-draw(root.base, self.mouse-x / root.width, 1 - 2 * self.mouse-y / root.height, false);
+            }
+        }
+    }
+}
+
+// A `TriggerButton` in the options row.
+component Trigger inherits Button {
+    in property <string> path;
+    text-scale: 0.5;
+    in property <int> arg: -1;
+    clicked => {
+        if (root.arg < 0) { Zyn.action(root.path); } else { Zyn.set-int(root.path, root.arg); }
+    }
+}
+
+export component ResonancePage inherits Rectangle {
+    in property <string> base;      // ".../Reson/"
+    property <length> ph: root.height * 0.8;
+    property <length> oh: root.height - ph;
+    // `ParModuleRow`: thirteen equal cells; buttons keep the height of the
+    // smallest, centred in the upper 70 %.
+    property <length> cw: root.width / 13;
+    property <length> bt-h: oh * 0.7 * 0.3;
+    property <length> bt-y: ph + oh * 0.7 / 2 - bt-h / 2;
+    ResPlot {
+        x: 0; y: 0; width: root.width; height: root.ph;
+        base: root.base;
+    }
+    Rectangle {
+        x: 0; y: root.ph; width: root.width; height: root.oh;
+        background: @linear-gradient(180deg, Theme.inner-grad1 0%, Theme.inner-grad2 100%);
+        border-width: 1px; border-color: #000000;
+    }
+    Toggle {
+        x: root.cw * 0 + 3px; y: root.bt-y; width: root.cw - 6px; height: root.bt-h;
+        path: root.base + "Penabled"; label: "enable"; text-scale: 0.5;
+    }
+    for k[i] in ["PmaxdB", "Pcenterfreq", "Poctavesfreq"]: Knob {
+        x: root.cw * (i + 1); y: root.ph; width: root.cw; height: root.oh;
+        path: root.base + k;
+        label: ["max", "c.f.", "oct."][i];
+    }
+    Trigger {
+        x: root.cw * 4 + 3px; y: root.bt-y; width: root.cw - 6px; height: root.bt-h;
+        path: root.base + "interpolatepeaks"; arg: 0; label: "interp";
+        tooltip: "Interpolate between sparsely added points";
+    }
+    Toggle {
+        x: root.cw * 5 + 3px; y: root.bt-y; width: root.cw - 6px; height: root.bt-h;
+        path: root.base + "Pprotectthefundamental"; text-scale: 0.5;
+    }
+    for t[i] in [
+        { label: "zero", path: "zero", arg: -1, tip: "reset frequency response" },
+        { label: "smooth", path: "smooth", arg: -1, tip: "smooth out frequency response" },
+        { label: "random 1", path: "randomize", arg: 0, tip: "create slow changing random response" },
+        { label: "random 2", path: "randomize", arg: 1, tip: "create random response" },
+        { label: "random 3", path: "randomize", arg: 2, tip: "create fast changing random response" },
+    ]: Trigger {
+        x: root.cw * (i + 8) + 3px; y: root.bt-y; width: root.cw - 6px; height: root.bt-h;
+        path: root.base + t.path; arg: t.arg; label: t.label; tooltip: t.tip;
+    }
+}

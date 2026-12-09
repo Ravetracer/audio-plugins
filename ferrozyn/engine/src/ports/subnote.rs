@@ -9,7 +9,8 @@
 //!
 //! Left out because Zyn does not mark them as parameters: `PVolume` (the
 //! old 0..127 view of `Volume`, no `rProp(parameter)`), and the actions
-//! `clear:`, `detunevalue:` and `response:`.
+//! `detunevalue:` and `response:`. `clear:` is kept as an internal port
+//! for the editor.
 
 use crate::globals::MAX_SUB_HARMONICS;
 use crate::params::envelope_params::EnvelopeParams;
@@ -225,6 +226,18 @@ static PORTS: &[Entry<SUBnoteParameters>] = &[
         doc = "Magnitude scale"),
     array!("Phmag", Phmag, "[127 0 0 ...]", "Harmonic magnitudes"),
     array!("Phrelbw", Phrelbw, "[64 ...]", "Relative bandwidth"),
+    // `clear:`: the editor's button. Not a parameter, so internal; Zyn's
+    // port does not stamp either.
+    Entry::Param {
+        meta: port_meta!("clear", Kind::I, internal = true,
+            doc = "Reset all harmonics to equal bandwidth/zero amplitude"),
+        get: |_| Value::I(0),
+        set: |o, _, _| {
+            o.Phmag = [0; MAX_SUB_HARMONICS];
+            o.Phrelbw = [64; MAX_SUB_HARMONICS];
+            o.Phmag[0] = 127;
+        },
+    },
     zyn!(changed, "Pbwscale", Pbwscale, short = "stretch", default = "64", doc = "Bandwidth scaling with frequency"),
     p_child!(SUBnoteParameters, "AmpEnvelope", EnvelopeParams, |o| o.AmpEnvelope),
     p_child!(SUBnoteParameters, "FreqEnvelope", EnvelopeParams, |o| o.FreqEnvelope),
@@ -261,6 +274,9 @@ static PORTS: &[Entry<SUBnoteParameters>] = &[
 ];
 
 impl HasPorts for SUBnoteParameters {
+    fn presets(&mut self) -> Option<&mut dyn crate::misc::preset_extractor::Presets> {
+        Some(self)
+    }
     fn ports() -> &'static [Entry<Self>] {
         PORTS
     }

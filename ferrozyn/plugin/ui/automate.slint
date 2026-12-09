@@ -1,0 +1,209 @@
+// The macro learn screen (`ZynAutomation`): the sixteen automation slots
+// on the left, the active slot's MIDI binding and its four parameters on
+// the right.
+
+import { Theme } from "theme.slint";
+import { Zyn, View } from "zyn.slint";
+import { Button, Knob, HSlider } from "widgets.slint";
+import { TextField } from "browser.slint";
+
+// `ClearBox`: a square box with a cross, left in its cell.
+component ClearBox inherits Rectangle {
+    in property <string> tooltip;
+    callback clicked();
+    property <length> s: min(root.width, root.height) * 0.8;
+    Rectangle {
+        x: 0; y: (root.height - root.s) / 2; width: root.s; height: root.s;
+        background: @linear-gradient(180deg, Theme.button-grad1 0%, Theme.button-grad2 100%);
+        border-width: 1px; border-color: #000000; border-radius: 2px;
+        Path {
+            x: parent.width * 0.2; y: parent.height * 0.2;
+            width: parent.width * 0.6; height: parent.height * 0.6;
+            viewbox-width: 1; viewbox-height: 1;
+            stroke: #BBBBBB; stroke-width: 1px;
+            MoveTo { x: 0; y: 0; } LineTo { x: 1; y: 1; }
+            MoveTo { x: 1; y: 0; } LineTo { x: 0; y: 1; }
+        }
+        TouchArea {
+            clicked => { root.clicked(); }
+            changed has-hover => { if (self.has-hover && root.tooltip != "") { View.status = root.tooltip; } }
+        }
+    }
+}
+
+// `ArrowBox`: a triangle, green on the active slot.
+component ArrowBox inherits Rectangle {
+    in property <bool> on;
+    callback clicked();
+    property <length> s: min(root.width, root.height) * 0.5;
+    Path {
+        x: (root.width - root.s) / 2; y: (root.height - root.s) / 2;
+        width: root.s; height: root.s;
+        viewbox-width: 1; viewbox-height: 1;
+        fill: root.on ? #55FF55 : #BBBBBB;
+        MoveTo { x: 0; y: 0; } LineTo { x: 1; y: 0.5; } LineTo { x: 0; y: 1; } Close { }
+    }
+    TouchArea { clicked => { root.clicked(); } }
+}
+
+// `ZynAutomationSlot`: clear, the name over the value, the arrow.
+component Slot inherits Rectangle {
+    in property <int> index;
+    property <string> base: "/automate/slot" + index + "/";
+    ClearBox {
+        x: 0; width: root.width * 0.1; height: root.height;
+        tooltip: "clear automation slot";
+        clicked => { Zyn.action(root.base + "clear"); }
+    }
+    TextField {
+        x: root.width * 0.1; width: root.width * 0.8; y: 0; height: root.height * 0.9;
+        path: root.base + "name"; scale: 0.6;
+    }
+    HSlider {
+        x: root.width * 0.1; width: root.width * 0.8; y: root.height * 0.9; height: root.height * 0.1;
+        path: root.base + "value"; label: "";
+    }
+    ArrowBox {
+        x: root.width * 0.9; width: root.width * 0.1; height: root.height;
+        on: View.slot == root.index;
+        clicked => {
+            Zyn.set-int("/automate/active-slot", root.index);
+            View.slot = root.index;
+        }
+    }
+}
+
+// `ZynAutomationPlot`: out = offset + input * gain over input -1..1,
+// clipped to 0..1, with the slot's value as a dot.
+component Plot inherits Rectangle {
+    in property <float> gain;
+    in property <float> offset;
+    in property <float> input;
+    background: #222222;
+    property <float> ym: offset - gain;
+    property <float> yp: offset + gain;
+    property <float> xm: gain == 0 ? 0 : (0 - offset) / gain;
+    property <float> xp: gain == 0 ? 0 : (1 - offset) / gain;
+    property <float> out: offset + input * gain;
+    Rectangle { x: 0; y: root.height / 2; width: root.width; height: 1px; background: #777777; }
+    Rectangle { x: root.width / 2; y: 0; width: 1px; height: root.height; background: #777777; }
+    Rectangle { border-width: 1px; border-color: #AAAAAA; }
+    // `recalc`: the end points, each clipped at 0 or 1 by a flat run.
+    property <float> w: root.width / 1px;
+    property <float> h: root.height / 1px;
+    property <float> y0: root.ym < 0 ? 1 : root.ym > 1 ? 0 : 1 - root.ym;
+    property <float> x1: root.ym < 0 ? (root.xm + 1) / 2 : root.ym > 1 ? (root.xp + 1) / 2 : 0;
+    property <float> x2: root.yp < 0 ? (root.xm + 1) / 2 : root.yp > 1 ? (root.xp + 1) / 2 : 1;
+    property <float> y3: root.yp < 0 ? 1 : root.yp > 1 ? 0 : 1 - root.yp;
+    Path {
+        width: root.width; height: root.height;
+        viewbox-width: root.w; viewbox-height: root.h;
+        stroke: #AAAAAA; stroke-width: 2px;
+        commands: "M 0 " + root.y0 * root.h + " L " + root.x1 * root.w + " " + root.y0 * root.h
+            + " L " + root.x2 * root.w + " " + root.y3 * root.h + " L " + root.w + " " + root.y3 * root.h;
+    }
+    if root.out > 0 && root.out < 1: Rectangle {
+        x: (root.input + 1) / 2 * root.width - 5px; y: (1 - root.out) * root.height - 5px;
+        width: 10px; height: 10px; border-radius: 5px;
+        border-width: 1px; border-color: #000000;
+    }
+}
+
+// `ZynAutomationParam`: the bound path, its range against the plot, gain,
+// offset and clear. Lightened while the binding is not in use.
+component Param inherits Rectangle {
+    in property <string> base;
+    in property <string> slot-base;
+    property <string> path: Zyn.sval(base + "path", Zyn.serial);
+    property <bool> on: Zyn.bval(base + "active", Zyn.serial);
+    property <[string]> axis: Zyn.axis(path);
+    property <float> value: Zyn.fval(slot-base + "value", Zyn.serial);
+    property <float> gain: Zyn.fval(base + "mapping/gain", Zyn.serial) / 100;
+    property <float> offset: Zyn.fval(base + "mapping/offset", Zyn.serial) / 100 + 0.5;
+    background: root.on ? transparent : #FFFFFF32;
+    Text {
+        x: 0; y: 0; width: root.width; height: root.height * 0.1;
+        text: root.path == "" ? "UNCONNECTED" : root.path.to-uppercase();
+        color: Theme.text; font-weight: 700; font-size: max(6px, root.height * 0.1 * 0.8);
+        horizontal-alignment: center; vertical-alignment: center; overflow: elide;
+    }
+    // `PlotLabelY`
+    for l[i] in root.axis: Text {
+        x: 0; width: root.width * 0.1 - 4px;
+        y: root.height * 0.1 + root.height * 0.45 * (0.17 + 0.33 * i) - self.height / 2;
+        height: root.height * 0.1;
+        text: l; color: Theme.text; font-weight: 700; font-size: max(6px, root.height * 0.09);
+        horizontal-alignment: right; vertical-alignment: center;
+    }
+    Plot {
+        x: root.width * 0.1; y: root.height * 0.1; width: root.width * 0.9 - 2px; height: root.height * 0.45;
+        gain: root.gain; offset: root.offset; input: 2 * root.value - 1;
+    }
+    property <length> cw: root.width / 3;
+    property <length> ry: root.height * 0.55;
+    property <length> rh: root.height * 0.35;
+    Knob { x: 0; y: root.ry; width: root.cw; height: root.rh; path: root.base + "mapping/gain"; label: "gain"; }
+    Knob { x: root.cw; y: root.ry; width: root.cw; height: root.rh; path: root.base + "mapping/offset"; label: "offset"; }
+    ClearBox {
+        x: 2 * root.cw + (root.cw - root.rh * 0.7 * 0.8) / 2; y: root.ry;
+        width: root.rh * 0.7; height: root.rh * 0.7;
+        tooltip: "remove this parameter from the slot";
+        clicked => { Zyn.action(root.base + "clear"); }
+    }
+    Text {
+        x: 2 * root.cw; y: root.ry + root.rh * 0.7; width: root.cw; height: root.rh * 0.3;
+        text: "CLEAR"; color: Theme.text; font-weight: 700; font-size: max(6px, root.rh * 0.3 * 0.8);
+        horizontal-alignment: center; vertical-alignment: center;
+    }
+}
+
+export component AutomateScreen inherits Rectangle {
+    // `/automate/active-slot` moves the view (a new slot learned).
+    property <int> active: Zyn.ival("/automate/active-slot", Zyn.serial);
+    changed active => { if (root.active >= 0 && root.active < 16) { View.slot = root.active; } }
+    init => { if (root.active >= 0 && root.active < 16) { View.slot = root.active; } }
+
+    property <length> lw: root.width * 0.3;
+    property <length> rh: root.height / 16;
+    for i in 16: Slot {
+        x: 3px; y: i * root.rh + 1px; width: root.lw - 6px; height: root.rh - 2px;
+        index: i;
+    }
+
+    property <length> dx: root.lw;
+    property <length> dw: root.width - root.lw;
+    property <string> sbase: "/automate/slot" + View.slot + "/";
+    Button {
+        x: root.dx; y: 2px; width: root.dw * 0.2; height: root.height * 0.05 - 2px;
+        label: "normal learn"; value: !View.learn-macro; text-scale: 0.6;
+        tooltip: "learn parameters to unused slot";
+        clicked => { View.learn-macro = false; }
+    }
+    Button {
+        x: root.dx + root.dw * 0.2 + 4px; y: 2px; width: root.dw * 0.18; height: root.height * 0.05 - 2px;
+        label: "macro learn"; value: View.learn-macro; text-scale: 0.6;
+        tooltip: "learn parameters to the active slot";
+        clicked => { View.learn-macro = true; }
+    }
+    // `ZynAutomationMidiChan`
+    property <int> cc: Zyn.ival(sbase + "midi-cc", Zyn.serial);
+    property <int> queue: Zyn.ival(sbase + "learning", Zyn.serial);
+    Text {
+        x: root.dx; y: root.height * 0.05; width: root.dw; height: root.height * 0.05;
+        text: (root.cc >= 0 && root.queue < 0 ? "MIDI CC " + root.cc
+            : root.cc < 0 && root.queue >= 0 ? "Learning Queue " + root.queue
+            : root.cc >= 0 ? "MIDI CC " + root.cc + " - Relearning Queue " + root.queue
+            : "Unbound").to-uppercase();
+        color: Theme.text; font-weight: 700; font-size: max(6px, root.height * 0.05 * 0.5);
+        horizontal-alignment: center; vertical-alignment: center;
+    }
+    property <length> gy: root.height * 0.1;
+    property <length> gw: (root.dw - 15px) / 2;
+    property <length> gh: (root.height * 0.9 - 15px) / 2;
+    for p in 4: Param {
+        x: root.dx + 5px + mod(p, 2) * (root.gw + 5px);
+        y: root.gy + 5px + floor(p / 2) * (root.gh + 5px);
+        width: root.gw; height: root.gh;
+        base: root.sbase + "param" + p + "/"; slot-base: root.sbase;
+    }
+}

@@ -1,0 +1,122 @@
+// The kits panel (`ZynKit`, `ZynKitTable`, `ZynKitRow`): the kit mode, drum
+// mode, and one row per kit item.
+
+import { Theme } from "theme.slint";
+import { Zyn, View } from "zyn.slint";
+import { Button, Toggle, Selector, HSlider, PowButton, TextLine } from "widgets.slint";
+import { KitKeyButton } from "part.slint";
+
+// The header cells (`TextBox` on `Theme::TitleBar`).
+component Head inherits Rectangle {
+    in property <string> label;
+    background: Theme.button-grad1;
+    Text {
+        text: root.label.to-uppercase();
+        color: Theme.text; font-weight: 700;
+        font-size: max(6px, root.height * 0.5);
+        horizontal-alignment: center; vertical-alignment: center;
+    }
+}
+
+// `FancyButton` in a kit row: the synth's enable and "edit", which enables
+// the synth if needed and shows it for this kit item.
+component KitEdit inherits Rectangle {
+    in property <string> path;
+    in property <string> target;
+    in property <int> kit;
+    property <bool> power: Zyn.bval(path, Zyn.serial);
+    border-radius: 3px; border-width: 1px; border-color: Theme.outline;
+    background: @linear-gradient(180deg, Theme.button-grad1 0%, Theme.button-grad2 100%);
+    Rectangle {
+        x: 3px; y: max(1px, round(root.height / 20 / 1px) * 1px);
+        width: root.width - 5px; height: 1px;
+        background: Theme.button-line-off;
+    }
+    Text {
+        x: root.height; width: root.width - root.height; height: root.height;
+        text: "EDIT"; color: Theme.text; font-weight: 700;
+        font-size: max(6px, root.height * 0.45);
+        horizontal-alignment: center; vertical-alignment: center;
+    }
+    TouchArea {
+        x: root.height; width: root.width - root.height;
+        clicked => {
+            if (!root.power) { Zyn.set-bool(root.path, true); }
+            View.kit = root.kit;
+            View.view = root.target;
+        }
+        changed has-hover => { if (self.has-hover) { View.status = Zyn.tip(root.path); } }
+    }
+    PowButton {
+        x: 0; y: 0; width: root.height * 0.8; height: root.height;
+        on: root.power;
+        clicked => { Zyn.set-bool(root.path, !root.power); }
+    }
+}
+
+export component KitScreen inherits Rectangle {
+    property <string> base: View.part-path;
+    // Kit columns (`ZynKitTable.weights`).
+    property <[float]> wx: [0, 0.05, 0.24, 0.39, 0.49, 0.64, 0.71, 0.78, 0.85];
+    property <[float]> ww: [0.05, 0.19, 0.15, 0.10, 0.15, 0.07, 0.07, 0.07, 0.15];
+    property <int> mode: Zyn.index(base + "Pkitmode", Zyn.serial);
+    property <length> top: root.height * 0.05;
+    property <length> gap: 2px;
+    property <length> rh: (root.height - root.top - root.gap - 16 * 2px) / 17;
+    property <length> ty: root.top + root.gap;
+
+    for t[i] in ["No Kits", "Multi-Kit", "Single-Kit"]: Button {
+        x: root.width * [0.002, 0.062, 0.138][i]; y: 0;
+        width: root.width * [0.058, 0.073, 0.082][i]; height: root.top;
+        label: t; text-scale: 0.55;
+        value: root.mode == i;
+        clicked => { Zyn.set-index(root.base + "Pkitmode", i); }
+    }
+    Toggle {
+        x: root.width * 0.905; y: 0; width: root.width * 0.093; height: root.top;
+        path: root.base + "Pdrummode"; label: "drum mode"; text-scale: 0.55;
+    }
+
+    // Header.
+    Rectangle {
+        y: root.ty; height: root.rh;
+        for l[i] in ["", "kit name", "min. key", "last note", "max. key", "add", "sub", "pad", "effect route"]: Head {
+            x: root.width * root.wx[i] + 1.5px; width: root.width * root.ww[i] - 3px;
+            label: l;
+        }
+    }
+
+    for r in 16: Rectangle {
+        property <string> kb: root.base + "kit" + r + "/";
+        property <bool> active: root.mode != 0 || r == 0;
+        y: root.ty + (r + 1) * (root.rh + 2px); height: root.rh;
+        Toggle {
+            x: root.width * root.wx[0] + 1.5px; width: root.width * root.ww[0] - 3px;
+            path: parent.kb + "Penabled"; label: r + 1; text-scale: 0.55;
+        }
+        TextLine {
+            x: root.width * root.wx[1] + 1.5px; width: root.width * root.ww[1] - 3px;
+            path: parent.kb + "Pname"; text-scale: 0.5;
+        }
+        HSlider {
+            x: root.width * root.wx[2] + 1.5px; width: root.width * root.ww[2] - 3px;
+            path: parent.kb + "Pminkey"; key-label: true; text-height: 0.5; active: parent.active;
+        }
+        KitKeyButton {
+            x: root.width * root.wx[3] + 1.5px; width: root.width * root.ww[3] - 3px;
+            base: parent.kb;
+        }
+        HSlider {
+            x: root.width * root.wx[4] + 1.5px; width: root.width * root.ww[4] - 3px;
+            path: parent.kb + "Pmaxkey"; key-label: true; text-height: 0.5; active: parent.active;
+        }
+        for s[i] in ["Padenabled", "Psubenabled", "Ppadenabled"]: KitEdit {
+            x: root.width * root.wx[5 + i] + 1.5px; width: root.width * root.ww[5 + i] - 3px;
+            path: parent.kb + s; target: ["add", "sub", "pad"][i]; kit: r;
+        }
+        Selector {
+            x: root.width * root.wx[8] + 1.5px; width: root.width * root.ww[8] - 3px;
+            path: parent.kb + "Psendtoparteffect"; show-label: false;
+        }
+    }
+}

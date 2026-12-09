@@ -21,6 +21,7 @@ use ferrozyn_engine::globals::SynthT;
 use ferrozyn_engine::misc::bank::{self, Bank};
 use ferrozyn_engine::misc::master::Master;
 use ferrozyn_engine::misc::part::Part;
+use ferrozyn_engine::params::pad_note_parameters::{PADnoteParameters, Sample};
 use ferrozyn_engine::util::PrngState;
 
 use crate::engine::{BUFFER_SIZE, OSCIL_SIZE};
@@ -41,9 +42,36 @@ pub enum Request {
         rate: u32,
         prng: PrngState,
     },
+    /// The browser's `/load_xiz`: an instrument file into a part.
+    File {
+        part: usize,
+        file: String,
+        rate: u32,
+        prng: PrngState,
+    },
     /// A finished load after the swap, holding the old part, to be freed
     /// off the audio thread.
     Dispose(Box<Loaded>),
+    /// The editor's "apply" (`padpars/prepare`): a copy of a kit item's
+    /// PADsynth parameters, without its samples, to build them from.
+    Pad {
+        part: usize,
+        kit: usize,
+        rate: u32,
+        prng: PrngState,
+        pars: Box<PADnoteParameters>,
+    },
+    /// The old samples after the swap, to be freed off the audio thread.
+    DisposePad(Box<PadDone>),
+}
+
+/// New PADsynth samples for one kit item, and the old ones on their way
+/// back.
+pub struct PadDone {
+    pub part: usize,
+    pub kit: usize,
+    pub rate: u32,
+    pub sample: Vec<Sample>,
 }
 
 /// A built part on its way to the audio thread, and the old one on its way
@@ -59,6 +87,10 @@ pub struct Loaded {
 pub struct Programs {
     tx: OnceLock<SyncSender<Request>>,
     loaded: Mutex<Option<Receiver<Box<Loaded>>>>,
+    pads: Mutex<Option<Receiver<Box<PadDone>>>>,
+    /// Files the editor wants loaded, per part, until the audio thread
+    /// queues them with its rate and generator.
+    files: Mutex<Vec<Option<String>>>,
 }
 
 impl Programs {
@@ -69,14 +101,19 @@ impl Programs {
         }
         let (tx, rx) = sync_channel::<Request>(QUEUE);
         let (done_tx, done_rx) = sync_channel::<Box<Loaded>>(QUEUE);
+        let (pad_tx, pad_rx) = sync_channel::<Box<PadDone>>(QUEUE);
         if self.tx.set(tx).is_ok() {
             *self
                 .loaded
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(done_rx);
+            *self
+                .pads
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(pad_rx);
             let spawned = std::thread::Builder::new()
                 .name("ferrozyn-loader".into())
-                .spawn(move || loader(&rx, &done_tx));
+                .spawn(move || loader(&rx, &done_tx, &pad_tx));
             if spawned.is_err() {
                 // Without the thread the requests are only dropped.
             }
@@ -108,10 +145,70 @@ impl Programs {
             }
             self.request(Request::Dispose(l));
         }
+        drop(guard);
+        let Ok(guard) = self.pads.try_lock() else {
+            return;
+        };
+        let Some(rx) = guard.as_ref() else {
+            return;
+        };
+        while let Ok(mut d) = rx.try_recv() {
+            // Running notes read the tables by index every block, so they
+            // carry on with the new ones, as in Zyn.
+            if d.rate == master.synth.samplerate
+                && let Some(pars) = master
+                    .part
+                    .get_mut(d.part)
+                    .and_then(|p| p.kit.get_mut(d.kit))
+                    .and_then(|k| k.padpars.as_deref_mut())
+            {
+                std::mem::swap(&mut pars.sample, &mut d.sample);
+            }
+            self.request(Request::DisposePad(d));
+        }
+    }
+
+    /// Editor thread: the file for the next `/partN/load_xiz`.
+    pub fn queue_file(&self, part: usize, file: String) {
+        let mut g = self.files.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        if g.len() <= part {
+            g.resize(part + 1, None);
+        }
+        g[part] = Some(file);
+    }
+
+    /// Audio thread: `/partN/load_xiz`, the file the editor queued.
+    pub fn load_file(&self, master: &Master, part: usize) {
+        let Ok(mut g) = self.files.try_lock() else {
+            return;
+        };
+        let Some(file) = g.get_mut(part).and_then(Option::take) else {
+            return;
+        };
+        drop(g);
+        let (rate, prng) = (master.synth.samplerate, master.prng);
+        self.request(Request::File { part, file, rate, prng });
+    }
+
+    /// Audio thread: `padpars/prepare` for a kit item: queues a copy of its
+    /// parameters for the loader.
+    pub fn prepare_pad(&self, master: &mut Master, part: usize, kit: usize) {
+        let rate = master.synth.samplerate;
+        let prng = master.prng;
+        let Some(pars) = master
+            .part
+            .get_mut(part)
+            .and_then(|p| p.kit.get_mut(kit))
+            .and_then(|k| k.padpars.as_deref_mut())
+        else {
+            return;
+        };
+        let pars = pars.clone_without_samples();
+        self.request(Request::Pad { part, kit, rate, prng, pars });
     }
 }
 
-fn loader(rx: &Receiver<Request>, done: &SyncSender<Box<Loaded>>) {
+fn loader(rx: &Receiver<Request>, done: &SyncSender<Box<Loaded>>, pads: &SyncSender<Box<PadDone>>) {
     let (roots, current) = bank_config();
     let mut bank = Bank::new(roots, &current);
     let mut synth: Option<SynthT> = None;
@@ -134,19 +231,17 @@ fn loader(rx: &Receiver<Request>, done: &SyncSender<Box<Loaded>>) {
                     bank.bank_select(i32::from(v));
                 }
                 Request::BankLsb(v) => bank.set_lsb(v),
+                Request::Program { part, .. } | Request::File { part, .. }
+                    if later_load(&batch[i + 1..], part) =>
+                {
+                    // MiddleWare loads only the latest request for a part.
+                }
                 Request::Program {
                     part,
                     program,
                     rate,
                     mut prng,
                 } => {
-                    // MiddleWare loads only the latest request for a part.
-                    let later = batch[i + 1..]
-                        .iter()
-                        .any(|q| matches!(q, Request::Program { part: p, .. } if *p == part));
-                    if later {
-                        continue;
-                    }
                     let Some((file, name)) = bank.program(i32::from(program)) else {
                         continue;
                     };
@@ -174,16 +269,61 @@ fn loader(rx: &Receiver<Request>, done: &SyncSender<Box<Loaded>>) {
                         return;
                     }
                 }
+                Request::File {
+                    part,
+                    file,
+                    rate,
+                    mut prng,
+                } => {
+                    if synth.as_ref().is_none_or(|s| s.samplerate != rate) {
+                        synth = Some(SynthT::new(rate, BUFFER_SIZE, OSCIL_SIZE));
+                    }
+                    let s = synth.as_ref().expect("set above");
+                    let new = Master::build_part(s, part, &file, &mut prng);
+                    // `load_xiz` keeps the instrument's own name.
+                    let name = new.Pname.clone();
+                    if done.send(Box::new(Loaded { part, rate, new, name })).is_err() {
+                        return;
+                    }
+                }
                 Request::Dispose(p) => drop(p),
+                Request::DisposePad(p) => drop(p),
+                Request::Pad {
+                    part,
+                    kit,
+                    rate,
+                    mut prng,
+                    mut pars,
+                } => {
+                    // Only the latest apply of a kit item counts.
+                    let later = batch[i + 1..].iter().any(
+                        |q| matches!(q, Request::Pad { part: p, kit: k, .. } if *p == part && *k == kit),
+                    );
+                    if later {
+                        continue;
+                    }
+                    ferrozyn_engine::util::with_prng(&mut prng, || pars.applyparameters());
+                    let sample = std::mem::take(&mut pars.sample);
+                    if pads.send(Box::new(PadDone { part, kit, rate, sample })).is_err() {
+                        return;
+                    }
+                }
             }
         }
     }
 }
 
+/// Whether a later request in the batch loads into `part` too.
+fn later_load(rest: &[Request], part: usize) -> bool {
+    rest.iter().any(|q| {
+        matches!(q, Request::Program { part: p, .. } | Request::File { part: p, .. } if *p == part)
+    })
+}
+
 /// Zyn's bank folders: its configuration file's, or its defaults, plus
 /// Ferrozyn's own. The current bank is the configuration's, or Zyn's
 /// default `./testbnk`.
-fn bank_config() -> (Vec<String>, String) {
+pub fn bank_config() -> (Vec<String>, String) {
     let home = std::env::var_os("HOME").map(PathBuf::from);
     let cfg = home
         .as_ref()

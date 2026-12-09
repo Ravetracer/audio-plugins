@@ -50,6 +50,11 @@ pub struct Master {
     /// instance and swapped in around every call that may draw from it.
     pub prng: PrngState,
 
+    /// The meters (`vu`, `vuoutpeakpartl/r`), updated every block.
+    pub vu: VuData,
+    pub vuoutpeakpartl: [f32; NUM_MIDI_PARTS],
+    pub vuoutpeakpartr: [f32; NUM_MIDI_PARTS],
+
     smoothing: Value_Smoothing_Filter,
     smoothing_part_l: Vec<Value_Smoothing_Filter>,
     smoothing_part_r: Vec<Value_Smoothing_Filter>,
@@ -63,6 +68,18 @@ pub struct Master {
     bufr: Vec<f32>,
     off: usize,
     smps: usize,
+}
+
+/// `vuData`: the output's peak, held peak and RMS of the last block.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct VuData {
+    pub outpeakl: f32,
+    pub outpeakr: f32,
+    pub maxoutpeakl: f32,
+    pub maxoutpeakr: f32,
+    pub rmspeakl: f32,
+    pub rmspeakr: f32,
+    pub clipped: bool,
 }
 
 /// The host's timeline, as `GetAudioOutSamples` takes it.
@@ -114,6 +131,9 @@ impl Master {
                 sysefxsend: [[0.0; NUM_SYS_EFX]; NUM_SYS_EFX],
                 shutup: false,
                 prng: PrngState::default(),
+                vu: VuData::default(),
+                vuoutpeakpartl: [1e-9; NUM_MIDI_PARTS],
+                vuoutpeakpartr: [1e-9; NUM_MIDI_PARTS],
                 smoothing,
                 smoothing_part_l: (0..NUM_MIDI_PARTS).map(smoothing_part).collect(),
                 smoothing_part_r: (0..NUM_MIDI_PARTS).map(smoothing_part).collect(),
@@ -130,6 +150,53 @@ impl Master {
         with_prng(&mut prng, || m.defaults());
         m.prng = prng;
         m
+    }
+
+    /// `vuUpdate`: the meters from the block just mixed (after the master
+    /// volume, before the shut-up fade).
+    fn vu_update(&mut self, outl: &[f32], outr: &[f32]) {
+        let vu = &mut self.vu;
+        vu.outpeakl = 1e-12;
+        vu.outpeakr = 1e-12;
+        for (l, r) in outl.iter().zip(outr) {
+            vu.outpeakl = vu.outpeakl.max(l.abs());
+            vu.outpeakr = vu.outpeakr.max(r.abs());
+        }
+        if vu.outpeakl > 1.0 || vu.outpeakr > 1.0 {
+            vu.clipped = true;
+        }
+        vu.maxoutpeakl = vu.maxoutpeakl.max(vu.outpeakl);
+        vu.maxoutpeakr = vu.maxoutpeakr.max(vu.outpeakr);
+
+        vu.rmspeakl = 1e-12;
+        vu.rmspeakr = 1e-12;
+        for (l, r) in outl.iter().zip(outr) {
+            vu.rmspeakl += l * l;
+            vu.rmspeakr += r * r;
+        }
+        vu.rmspeakl = (vu.rmspeakl / self.synth.buffersize_f).sqrt();
+        vu.rmspeakr = (vu.rmspeakr / self.synth.buffersize_f).sqrt();
+
+        for (npart, p) in self.part.iter().enumerate() {
+            let (mut l, mut r) = (1.0e-12_f32, 1.0e-12_f32);
+            if p.Penabled {
+                for i in 0..self.synth.buffersize {
+                    l = l.max(p.partoutl[i].abs());
+                    r = r.max(p.partoutr[i].abs());
+                }
+            }
+            self.vuoutpeakpartl[npart] = l;
+            self.vuoutpeakpartr[npart] = r;
+        }
+    }
+
+    /// `vuresetpeaks`.
+    pub fn vuresetpeaks(&mut self) {
+        self.vu.outpeakl = 1e-9;
+        self.vu.outpeakr = 1e-9;
+        self.vu.maxoutpeakl = 1e-9;
+        self.vu.maxoutpeakr = 1e-9;
+        self.vu.clipped = false;
     }
 
     pub fn defaults(&mut self) {
@@ -726,6 +793,7 @@ impl Master {
         for e in self.sysefx.iter_mut() {
             e.cleanup();
         }
+        self.vuresetpeaks();
         self.shutup = false;
     }
 
@@ -894,6 +962,8 @@ impl Master {
                 outr[i] *= vol;
             }
         }
+
+        self.vu_update(&outl[..bs], &outr[..bs]);
 
         // Shutup if it is asked (with fade-out)
         if self.shutup {

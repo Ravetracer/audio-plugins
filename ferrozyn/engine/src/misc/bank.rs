@@ -5,9 +5,12 @@
 //! [`Master::load_part`](crate::misc::master::Master::load_part)).
 //!
 //! Only what the plugin needs is here: scanning, loading a bank, the MIDI
-//! bank numbers and the slot lookup. Renaming, swapping, saving and
-//! clearing slots (the bank editor's file operations) are not ported, and
-//! neither is the search database.
+//! bank numbers, the slot lookup and the search database
+//! ([`BankDb`](crate::misc::bank_db::BankDb)). Renaming, swapping, saving
+//! and clearing slots (the bank editor's file operations) are not ported.
+//! Zyn scans the database on every `rescanforbanks`; here it is scanned
+//! only when asked ([`Bank::scan_db`]), so the program-change loader does
+//! not read every instrument.
 //!
 //! Folders are listed in the order the file system gives them, as
 //! `std::filesystem::directory_iterator` does; it decides where two files
@@ -15,6 +18,7 @@
 
 use std::path::Path;
 
+use crate::misc::bank_db::BankDb;
 use crate::xml::XmlWrapper;
 
 pub const BANK_SIZE: usize = 160;
@@ -54,6 +58,8 @@ pub struct Bank {
     pub bankfiletitle: String,
     pub bank_msb: u8,
     pub bank_lsb: u8,
+    /// The search database, its folders set by `rescanforbanks`.
+    pub db: BankDb,
 }
 
 impl Bank {
@@ -69,6 +75,7 @@ impl Bank {
             bankfiletitle: String::new(),
             bank_msb: 0,
             bank_lsb: 0,
+            db: BankDb::default(),
         };
         b.clearbank();
         b.bankfiletitle = b.dirname.clone();
@@ -163,6 +170,7 @@ impl Bank {
     /// `rescanforbanks`: every root's subfolders holding an instrument
     /// (or `.bankdir`), sorted by name, duplicate names numbered.
     pub fn rescanforbanks(&mut self) {
+        self.db.clear();
         self.banks.clear();
         let roots = self.roots.clone();
         for r in roots.iter().take(MAX_BANK_ROOT_DIRS as usize) {
@@ -173,6 +181,9 @@ impl Bank {
         // std::sort by name, as libstdc++ does it: banks of one name keep
         // its (unstable) order, which decides their numbers below.
         crate::util::cxx_sort(&mut self.banks, |a, b| a.name.as_bytes() < b.name.as_bytes());
+        for b in &self.banks {
+            self.db.add_bank_dir(&b.dir);
+        }
 
         // remove duplicate bank names
         let mut j = 0i64;
@@ -192,6 +203,29 @@ impl Bank {
             }
             j += 1;
         }
+    }
+
+    /// `db->scanBanks()`, which Zyn runs at the end of `rescanforbanks`.
+    pub fn scan_db(&mut self) {
+        self.db.scan_banks();
+    }
+
+    /// `search`: name and full path of every match.
+    pub fn search(&self, s: &str) -> Vec<(String, String)> {
+        self.db.search(s).into_iter().map(|e| (e.name, e.bank + &e.file)).collect()
+    }
+
+    /// `blist`: loads the bank and lists its first 128 slots, an empty one
+    /// as "Empty Preset", with the slot number.
+    pub fn blist(&mut self, dir: &str) -> Vec<(String, String)> {
+        self.loadbank(dir);
+        (0..128)
+            .map(|i| {
+                let name =
+                    if self.ins[i].filename.is_empty() { "Empty Preset".to_string() } else { self.ins[i].name.clone() };
+                (name, i.to_string())
+            })
+            .collect()
     }
 
     /// `setMsb`: CC 0 loads the bank of that number.

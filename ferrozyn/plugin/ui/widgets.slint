@@ -1,0 +1,728 @@
+// Zyn-Fusion's widgets (mruby-zest `qml/`), drawn as Zest draws them.
+// A widget bound to a parameter takes its port path in `path`.
+
+import { Theme } from "theme.slint";
+import { Zyn, View } from "zyn.slint";
+
+// Zest's `Text`: upper case, bold, half the box high.
+export component ZText inherits Rectangle {
+    in property <string> label;
+    in property <float> scale: 0.5;
+    in property <bool> left: false;
+    in property <color> text-color: Theme.text;
+    Text {
+        width: root.width;
+        height: root.height;
+        text: root.label.to-uppercase();
+        color: root.text-color;
+        font-weight: 700;
+        // Zest shrinks a label until it fits its box.
+        font-size: max(6px, min(root.height * root.scale,
+            root.width / max(1, root.label.character-count) / 0.62));
+        horizontal-alignment: root.left ? TextHorizontalAlignment.left : TextHorizontalAlignment.center;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+}
+
+// The dark well some widgets sit in (`Indent`).
+export component Indent inherits Rectangle {
+    border-radius: 3px;
+    background: Theme.visual-background;
+}
+
+// Zest's `Button` face: a grey gradient, teal when on, a line at the top.
+component ButtonFace inherits Rectangle {
+    in property <bool> on;
+    in property <string> label;
+    in property <float> text-scale: 0.75;
+    in property <bool> left-text: false;
+    border-radius: 2px;
+    border-width: 1px;
+    border-color: Theme.outline;
+    background: on ? Theme.button-active
+        : @linear-gradient(180deg, Theme.button-grad1 0%, Theme.button-grad2 100%);
+    Rectangle {
+        x: 1px;
+        y: max(1px, round(root.height / 32 / 1px) * 1px);
+        width: root.width - 3px;
+        height: 1px;
+        background: root.on ? Theme.button-line-on : Theme.button-line-off;
+    }
+    Text {
+        x: root.left-text ? 8px : 0px;
+        width: root.width - self.x;
+        text: root.label.to-uppercase();
+        color: root.on ? Theme.text-active : Theme.text;
+        font-weight: 700;
+        font-size: max(6px, root.height * root.text-scale);
+        horizontal-alignment: root.left-text ? left : center;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+}
+
+// `PowButton`: a square with the power symbol, teal when on.
+export component PowButton inherits Rectangle {
+    in property <bool> on;
+    callback clicked();
+    border-radius: 3px;
+    border-width: 1px;
+    border-color: Theme.outline;
+    background: on ? Theme.button-active
+        : @linear-gradient(180deg, Theme.button-grad1 0%, Theme.button-grad2 100%);
+    property <float> s: min(root.width, root.height) / 1px;
+    Path {
+        width: root.width; height: root.height;
+        viewbox-width: root.width / 1px; viewbox-height: root.height / 1px;
+        stroke: Theme.text;
+        stroke-width: max(1px, root.s * 0.07 * 1px);
+        property <float> cx: root.width / 2px;
+        property <float> cy: root.height / 2px;
+        property <float> r: root.s * 0.22;
+        MoveTo { x: parent.cx + parent.r * cos(-60deg); y: parent.cy + parent.r * sin(-60deg); }
+        ArcTo {
+            x: parent.cx + parent.r * cos(-120deg); y: parent.cy + parent.r * sin(-120deg);
+            radius-x: parent.r; radius-y: parent.r; sweep: true; large-arc: true;
+        }
+        MoveTo { x: parent.cx; y: parent.cy - parent.r * 1.25; }
+        LineTo { x: parent.cx; y: parent.cy - parent.r * 0.1; }
+    }
+    TouchArea { clicked => { root.clicked(); } }
+}
+
+// A plain button with a state of its own.
+export component Button inherits Rectangle {
+    in property <string> label;
+    in property <bool> value;
+    in property <float> text-scale: 0.75;
+    in property <bool> left-text: false;
+    in property <string> tooltip;
+    in property <bool> active: true;
+    callback clicked();
+    ButtonFace {
+        width: 100%;
+        height: 100%;
+        on: root.value;
+        label: root.label;
+        text-scale: root.text-scale;
+        left-text: root.left-text;
+    }
+    // Zest strikes an inactive widget through.
+    if !root.active: Path {
+        width: root.width; height: root.height;
+        viewbox-width: 1; viewbox-height: 1;
+        stroke: Theme.text; stroke-width: 1px;
+        MoveTo { x: 0; y: 0; } LineTo { x: 1; y: 1; }
+    }
+    TouchArea {
+        enabled: root.active;
+        clicked => { root.clicked(); }
+        changed has-hover => {
+            if (self.has-hover && root.tooltip != "") { View.status = root.tooltip; }
+        }
+    }
+}
+
+// A toggle bound to a `T`/`F` port (`ToggleButton`).
+export component Toggle inherits Rectangle {
+    in property <string> path;
+    in property <string> label: Zyn.label(path);
+    in property <float> text-scale: 0.75;
+    in property <bool> left-text: false;
+    property <bool> on: Zyn.bval(path, Zyn.serial);
+    ButtonFace {
+        width: 100%;
+        height: 100%;
+        on: root.on;
+        label: root.label;
+        text-scale: root.text-scale;
+        left-text: root.left-text;
+    }
+    property <bool> learning;
+    TouchArea {
+        pointer-event(ev) => {
+            if (ev.kind == PointerEventKind.down) {
+                root.learning = (View.learn || ev.modifiers.control) && root.path != "";
+                if (root.learning) { View.learn-press(root.path); }
+            }
+        }
+        clicked => { if (!root.learning) { Zyn.set-bool(root.path, !root.on); } }
+        changed has-hover => {
+            if (self.has-hover) { View.status = Zyn.tip(root.path); }
+        }
+    }
+}
+
+// A rotary knob bound to a port (`Knob` over `Valuator`). Drag up and
+// down (200 px for the whole range), the wheel, double-click for the
+// default. The label sits under it, as in Zest's `ParModule`.
+export component Knob inherits Rectangle {
+    in property <string> path;
+    in property <string> label: Zyn.label(path);
+    in property <bool> show-label: true;
+    in property <bool> active: true;
+    callback edited();
+
+    // Without a path the knob holds its own value (the footer's knobs).
+    in-out property <float> local: 0.5;
+    in property <string> tooltip;
+    property <length> knob-h: show-label ? root.height * 0.7 : root.height;
+    property <float> shown: path == "" ? local : Zyn.norm(path, Zyn.serial);
+    property <float> drag: 0;
+    property <float> value: touch.pressed ? drag : shown;
+
+    // Geometry as Zest's `Knob.draw`.
+    // Zest gives the knob a 0.9 : 1 box, centred in its cell.
+    property <float> w: root.width / 1px;
+    property <float> h: knob-h / 1px;
+    property <float> bh: min(h, w / 0.9);
+    property <float> m: 0.9 * bh;
+    property <float> cx: w / 2;
+    property <float> cy: (h - bh) / 2 + bh / 2 + bh * 0.293 / 4;
+    property <float> outer: 0.48 * m;
+    property <float> inner: 0.35 * m;
+    property <float> radius: 0.25 * m;
+    property <angle> a0: 135deg;
+    property <angle> a1: 135deg + 270deg * value;
+
+    // Ring background.
+    Path {
+        x: 0; y: 0;
+        width: root.width;
+        height: root.knob-h;
+        viewbox-width: root.w;
+        viewbox-height: root.h;
+        fill: Theme.knob-ring;
+        MoveTo { x: root.cx + root.outer * cos(root.a0); y: root.cy + root.outer * sin(root.a0); }
+        ArcTo {
+            x: root.cx + root.outer * cos(405deg); y: root.cy + root.outer * sin(405deg);
+            radius-x: root.outer; radius-y: root.outer; sweep: true; large-arc: true;
+        }
+        LineTo { x: root.cx + root.inner * cos(405deg); y: root.cy + root.inner * sin(405deg); }
+        ArcTo {
+            x: root.cx + root.inner * cos(root.a0); y: root.cy + root.inner * sin(root.a0);
+            radius-x: root.inner; radius-y: root.inner; sweep: false; large-arc: true;
+        }
+        Close { }
+    }
+    // Value arc.
+    if root.value > 0.001: Path {
+        x: 0; y: 0;
+        width: root.width;
+        height: root.knob-h;
+        viewbox-width: root.w;
+        viewbox-height: root.h;
+        fill: Theme.knob-value;
+        MoveTo { x: root.cx + root.outer * cos(root.a0); y: root.cy + root.outer * sin(root.a0); }
+        ArcTo {
+            x: root.cx + root.outer * cos(root.a1); y: root.cy + root.outer * sin(root.a1);
+            radius-x: root.outer; radius-y: root.outer; sweep: true; large-arc: root.value > 2/3;
+        }
+        LineTo { x: root.cx + root.inner * cos(root.a1); y: root.cy + root.inner * sin(root.a1); }
+        ArcTo {
+            x: root.cx + root.inner * cos(root.a0); y: root.cy + root.inner * sin(root.a0);
+            radius-x: root.inner; radius-y: root.inner; sweep: false; large-arc: root.value > 2/3;
+        }
+        Close { }
+    }
+    // The cap.
+    Rectangle {
+        x: (root.cx - root.radius) * 1px;
+        y: (root.cy - root.radius) * 1px;
+        width: 2 * root.radius * 1px;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: @linear-gradient(180deg, Theme.knob-grad1 0%, Theme.knob-grad2 100%);
+        border-width: 1px;
+        border-color: Theme.outline;
+    }
+    // The pointer.
+    Path {
+        x: 0; y: 0;
+        width: root.width;
+        height: root.knob-h;
+        viewbox-width: root.w;
+        viewbox-height: root.h;
+        stroke: Theme.knob-dash;
+        stroke-width: max(1px, 0.2 * root.radius * 1px);
+        MoveTo { x: root.cx; y: root.cy; }
+        LineTo {
+            x: root.cx + root.radius * cos(root.a1);
+            y: root.cy + root.radius * sin(root.a1);
+        }
+    }
+    if !root.active: Path {
+        x: 0; y: 0;
+        width: root.width;
+        height: root.knob-h;
+        viewbox-width: 1;
+        viewbox-height: 1;
+        stroke: Theme.text;
+        stroke-width: 1px;
+        MoveTo { x: 0; y: 0; }
+        LineTo { x: 1; y: 1; }
+    }
+    if root.show-label: ZText {
+        x: 0;
+        y: root.knob-h;
+        width: root.width;
+        height: root.height - root.knob-h;
+        label: root.label;
+        scale: 0.8;
+    }
+
+    function put(x: float) {
+        if (root.path == "") { root.local = x; } else { Zyn.set-norm(root.path, x); }
+        root.edited();
+    }
+    property <length> press-y;
+    property <float> press-value;
+    property <bool> left-drag;
+    touch := TouchArea {
+        enabled: root.active;
+        height: root.knob-h;
+        pointer-event(ev) => {
+            if (ev.kind == PointerEventKind.down) {
+                if ((View.learn || ev.modifiers.control) && root.path != "") { View.learn-press(root.path); }
+                root.left-drag = ev.button == PointerEventButton.left;
+                if (ev.button == PointerEventButton.middle) {
+                    // Zest's middle click: the centre, 64 of 127.
+                    root.put(64.01 / 127);
+                }
+            }
+        }
+        double-clicked => {
+            if (root.path != "") { Zyn.reset(root.path); root.edited(); }
+        }
+        changed pressed => {
+            if (self.pressed) {
+                root.drag = root.shown;
+                root.press-y = self.mouse-y;
+                root.press-value = root.shown;
+            }
+        }
+        moved => {
+            if (self.pressed && root.left-drag) {
+                root.drag = max(0, min(1, root.press-value
+                    - (View.fine ? 0.05 : 1) * (self.mouse-y - root.press-y) / 200px));
+                root.put(root.drag);
+                if (root.path != "") {
+                    View.status = Zyn.text(root.path, Zyn.serial) + "   " + root.label;
+                }
+            }
+        }
+        scroll-event(ev) => {
+            root.put(max(0, min(1, root.shown + (View.fine ? 0.2 : 1) * ev.delta-y / 50px / 20)));
+            accept
+        }
+        changed has-hover => {
+            if (self.has-hover) {
+                View.status = root.path == "" ? root.tooltip
+                    : Zyn.text(root.path, Zyn.serial) + "   " + Zyn.tip(root.path);
+            }
+        }
+    }
+}
+
+// An option list bound to an enumerated port (`Selector`).
+export component Selector inherits Rectangle {
+    in property <string> path;
+    in property <string> label: Zyn.label(path);
+    in property <bool> show-label: true;
+    in property <[string]> options: Zyn.options(path);
+    // With `by-value`, the options are the values `value-offset`,
+    // `value-offset + 1`, ... instead of the port's own (Zest's `opt_vals`).
+    in property <bool> by-value: false;
+    in property <int> value-offset: 0;
+    property <int> selected: by-value ? Zyn.ival(path, Zyn.serial) - value-offset : Zyn.index(path, Zyn.serial);
+    function put(i: int) {
+        if (root.by-value) { Zyn.set-int(root.path, i + root.value-offset); } else { Zyn.set-index(root.path, i); }
+    }
+    // The box's place in the cell when there is a label, in parts of
+    // the height.
+    in property <float> box-y: 0.175;
+    in property <float> box-h: 0.35;
+    // Inactive: struck through (still usable, as in Zest).
+    in property <bool> active: true;
+    property <length> box-height: show-label ? root.height * root.box-h : root.height;
+    callback edited();
+
+    face := Rectangle {
+        x: 2px;
+        width: root.width - 4px;
+        y: root.show-label ? root.height * root.box-y : 0;
+        height: root.box-height;
+        border-radius: 2px;
+        border-width: 1px;
+        border-color: Theme.outline;
+        background: @linear-gradient(180deg, Theme.button-grad1 0%, Theme.button-grad2 100%);
+        Rectangle {
+            x: 2px;
+            y: max(1px, self.height * 0 + parent.height / 20);
+            width: parent.width - 3px;
+            height: max(1px, parent.height / 20);
+            background: Theme.button-line-off;
+        }
+        Text {
+            x: 4px;
+            width: parent.width - parent.height - 4px;
+            text: root.selected >= 0 && root.selected < root.options.length
+                ? root.options[root.selected].to-uppercase() : "";
+            color: Theme.text;
+            font-weight: 700;
+            font-size: max(6px, parent.height * 0.55);
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        if root.options.length != 1: Path {
+            x: parent.width - parent.height;
+            width: parent.height;
+            height: parent.height;
+            viewbox-width: 1;
+            viewbox-height: 1;
+            fill: Theme.text;
+            MoveTo { x: 0.25; y: 0.3; }
+            LineTo { x: 0.5; y: 0.7; }
+            LineTo { x: 0.75; y: 0.3; }
+            Close { }
+        }
+        TouchArea {
+            clicked => { popup.show(); }
+            changed has-hover => {
+                if (self.has-hover) { View.status = Zyn.tip(root.path); }
+            }
+            scroll-event(ev) => {
+                if (ev.delta-y > 0 && root.selected > 0) {
+                    root.put(root.selected - 1);
+                    root.edited();
+                } else if (ev.delta-y < 0 && root.selected < root.options.length - 1) {
+                    root.put(root.selected + 1);
+                    root.edited();
+                }
+                accept
+            }
+        }
+    }
+    if !root.active: Path {
+        x: face.x; y: face.y; width: face.width; height: face.height;
+        viewbox-width: face.width / 1px; viewbox-height: face.height / 1px;
+        stroke: Theme.text; stroke-width: 1px;
+        MoveTo { x: 0; y: 0; }
+        LineTo { x: face.width / 1px; y: face.height / 1px; }
+    }
+    if root.show-label: ZText {
+        x: 0;
+        width: root.width;
+        y: root.height * 0.7;
+        height: root.height * 0.3;
+        label: root.label;
+        scale: 0.8;
+    }
+
+    // Zest's `DropDown`: the list over the selector, in columns when long.
+    property <int> rows: min(root.options.length, 16);
+    property <int> cols: (root.options.length + 15) / 16;
+    property <length> row-h: 20px;
+    property <length> col-w: max(root.width, 110px);
+    popup := PopupWindow {
+        x: 0;
+        y: face.y + root.box-height;
+        width: root.col-w * root.cols;
+        height: root.row-h * root.rows;
+        Rectangle {
+            background: Theme.general-background;
+            border-width: 1px;
+            border-color: Theme.outline;
+        }
+        for opt[i] in root.options: Rectangle {
+            x: floor(i / 16) * root.col-w;
+            y: mod(i, 16) * root.row-h;
+            width: root.col-w;
+            height: root.row-h;
+            background: i == root.selected ? Theme.button-active
+                : ta.has-hover ? Theme.button-inactive : transparent;
+            Text {
+                x: 6px;
+                text: opt;
+                color: Theme.text;
+                font-size: 12px;
+                vertical-alignment: center;
+            }
+            ta := TouchArea {
+                clicked => {
+                    root.put(i);
+                    root.edited();
+                }
+            }
+        }
+    }
+}
+
+// Zest's `NumEntry`: [-  value  +]. Click the ends to step, drag or
+// wheel in the middle.
+export component NumEntry inherits Rectangle {
+    in property <string> path;
+    in property <float> step: 1;
+    in property <int> offset: 0;     // shown = value + offset
+    // Zest prints some integer ports as floats ("5.0"): the stage counts
+    // and the sustain point, which reach it through their linear scale.
+    in property <bool> decimal: false;
+    in property <bool> float-value: false;
+    in property <bool> active: true;
+    property <float> value: float-value ? Zyn.fval(path, Zyn.serial) : Zyn.ival(path, Zyn.serial);
+    function put(v: float) {
+        if (root.float-value) { Zyn.set-float(root.path, v); } else { Zyn.set-int(root.path, round(v)); }
+    }
+    border-width: 1px;
+    border-color: Theme.outline;
+    background: @linear-gradient(180deg, Theme.button-grad1 0%, Theme.button-grad2 100%);
+    Rectangle { x: root.width * 0.2; width: 1px; background: Theme.outline; }
+    Rectangle { x: root.width * 0.8; width: 1px; background: Theme.outline; }
+    for t[i] in ["-", "+"]: Text {
+        x: i == 0 ? 0 : root.width * 0.8;
+        width: root.width * 0.2;
+        height: root.height;
+        text: t;
+        color: Theme.text;
+        font-weight: 700;
+        font-size: max(6px, root.height * 0.8);
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    Text {
+        x: root.width * 0.2;
+        width: root.width * 0.6;
+        height: root.height;
+        text: root.float-value ? (round(root.value * 10) / 10) + (mod(round(root.value * 10), 10) == 0 ? ".0" : "")
+            : (root.value + root.offset) + (root.decimal ? ".0" : "");
+        color: Theme.text;
+        font-weight: 700;
+        font-size: max(6px, root.height * 0.7);
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    if !root.active: Path {
+        width: root.width; height: root.height;
+        viewbox-width: 1; viewbox-height: 1;
+        stroke: Theme.text; stroke-width: 1px;
+        MoveTo { x: 0; y: 0; } LineTo { x: 1; y: 1; }
+    }
+    property <length> press-y;
+    property <float> press-value;
+    TouchArea {
+        enabled: root.active;
+        clicked => {
+            if (self.mouse-x < root.width * 0.2) { root.put(root.value - root.step); }
+            else if (self.mouse-x > root.width * 0.8) { root.put(root.value + root.step); }
+        }
+        changed pressed => {
+            if (self.pressed) {
+                root.press-y = self.mouse-y;
+                root.press-value = root.value;
+            }
+        }
+        moved => {
+            if (self.pressed && self.mouse-x > root.width * 0.2 && self.mouse-x < root.width * 0.8) {
+                root.put(root.press-value - root.step * round((self.mouse-y - root.press-y) / 8px));
+            }
+        }
+        scroll-event(ev) => {
+            root.put(root.value + (ev.delta-y > 0 ? root.step : -root.step));
+            accept
+        }
+        changed has-hover => {
+            if (self.has-hover && root.path != "") { View.status = Zyn.tip(root.path); }
+        }
+    }
+}
+
+// Zest's `HSlider`: a bar filled to the value, the label over it.
+export component HSlider inherits Rectangle {
+    in property <string> path;
+    in property <string> label: Zyn.label(path);
+    in property <float> text-height: 0.8;
+    in property <bool> centered: false;
+    in property <bool> value-label: false;
+    // `HSliderKeySelect`: the value as a note name, "C-1 (0)".
+    in property <bool> key-label: false;
+    // Inactive: struck through (still editable, as in Zest).
+    in property <bool> active: true;
+    property <float> pad: 1 / 64;
+    property <float> shown: Zyn.norm(path, Zyn.serial);
+    property <float> drag;
+    property <float> value: ta.pressed ? drag : shown;
+    property <length> iw: root.width * (1 - 2 * pad);
+    Rectangle {
+        x: root.width * root.pad; y: root.height * root.pad;
+        width: root.iw; height: root.height * (1 - 2 * root.pad);
+        background: Theme.slider-background;
+        border-width: 1px;
+        border-color: Theme.outline;
+    }
+    if !root.centered: Rectangle {
+        x: root.width * root.pad; y: root.height * root.pad;
+        width: root.iw * root.value; height: root.height * (1 - 2 * root.pad);
+        background: Theme.slider-active;
+    }
+    if root.centered: Rectangle {
+        x: root.value < 0.5 ? root.width * 0.5 - root.iw * (0.5 - root.value) : root.width * 0.49;
+        y: root.height * root.pad;
+        width: max(root.iw * 0.01, root.iw * abs(root.value - 0.5));
+        height: root.height * (1 - 2 * root.pad);
+        background: Theme.slider-active;
+    }
+    Rectangle {
+        x: root.width * root.pad + root.iw * root.value - 1px;
+        y: root.height * root.pad;
+        width: 2px; height: root.height * (1 - 4 * root.pad);
+        background: Theme.slider-stroke;
+    }
+    Text {
+        width: root.width; height: root.height;
+        property <int> key: Zyn.ival(root.path, Zyn.serial);
+        text: root.key-label
+            ? ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"][mod(self.key, 12)]
+                + (floor(self.key / 12) - 1) + " (" + self.key + ")"
+            : root.value-label ? Zyn.text(root.path, Zyn.serial) : root.label.to-uppercase();
+        color: Theme.text.with-alpha(0.8);
+        font-weight: 700;
+        font-size: max(6px, root.height * root.text-height);
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    if !root.active: Path {
+        width: root.width; height: root.height;
+        viewbox-width: root.width / 1px; viewbox-height: root.height / 1px;
+        stroke: Theme.slider-stroke; stroke-width: 1px;
+        MoveTo { x: root.width * root.pad / 1px; y: root.height * root.pad / 1px; }
+        LineTo { x: root.width * (1 - 2 * root.pad) / 1px; y: root.height * (1 - 2 * root.pad) / 1px; }
+    }
+    property <length> press-x;
+    property <float> press-value;
+    ta := TouchArea {
+        pointer-event(ev) => {
+            if (ev.kind == PointerEventKind.down && (View.learn || ev.modifiers.control) && root.path != "") {
+                View.learn-press(root.path);
+            }
+        }
+        changed pressed => {
+            if (self.pressed) {
+                root.press-x = self.mouse-x;
+                root.press-value = root.shown;
+                root.drag = root.shown;
+            }
+        }
+        moved => {
+            if (self.pressed) {
+                root.drag = max(0, min(1, root.press-value
+                    + (View.fine ? 0.05 : 1) * (self.mouse-x - root.press-x) / root.width));
+                Zyn.set-norm(root.path, root.drag);
+                View.status = Zyn.text(root.path, Zyn.serial) + "   " + root.label;
+            }
+        }
+        double-clicked => { Zyn.reset(root.path); }
+        scroll-event(ev) => {
+            Zyn.set-norm(root.path, max(0, min(1, root.shown + (View.fine ? 0.2 : 1) * ev.delta-y / 50px / 20)));
+            accept
+        }
+        changed has-hover => {
+            if (self.has-hover) {
+                View.status = Zyn.text(root.path, Zyn.serial) + "   " + Zyn.tip(root.path);
+            }
+        }
+    }
+}
+
+// A module box (`ParModule`): a title bar over a gradient panel. Its
+// controls go in a row; each takes its label under it.
+export component ParModule inherits Rectangle {
+    in property <string> title;
+    in property <length> pad: 4px;
+    Rectangle {
+        y: 0;
+        height: root.height * 0.2;
+        background: Theme.module-title;
+        ZText {
+            x: 4px;
+            width: parent.width - 8px;
+            label: root.title;
+            left: true;
+            scale: 0.6;
+        }
+    }
+    Rectangle {
+        y: root.height * 0.2;
+        height: root.height * 0.8;
+        background: @linear-gradient(180deg, Theme.module-grad1 0%, Theme.module-grad2 100%);
+    }
+    HorizontalLayout {
+        x: 0;
+        width: root.width;
+        y: root.height * 0.2;
+        height: root.height * 0.8;
+        padding: root.pad;
+        spacing: root.pad;
+        alignment: space-around;
+        @children
+    }
+}
+
+// A group box with a title row (`Group`), its contents laid out by the user.
+export component Group inherits Rectangle {
+    in property <string> title;
+    in property <length> title-h: 18px;
+    Rectangle {
+        height: root.title-h;
+        y: 0;
+        background: Theme.module-title;
+        ZText {
+            x: 4px;
+            width: parent.width - 8px;
+            label: root.title;
+            left: true;
+            scale: 0.65;
+        }
+    }
+    Rectangle {
+        y: root.title-h;
+        height: root.height - root.title-h;
+        background: @linear-gradient(180deg, Theme.module-grad1 0%, Theme.module-grad2 100%);
+    }
+    Rectangle {
+        y: root.title-h;
+        height: root.height - root.title-h;
+        @children
+    }
+}
+
+// `TextLine`: a line of text bound to a string port, edited in place
+// ("..." when empty). Zest sends every key; this sends on each edit too.
+export component TextLine inherits Rectangle {
+    in property <string> path;
+    in property <float> text-scale: 0.6;
+    property <string> value: Zyn.sval(path, Zyn.serial);
+    background: Theme.general-background;
+    if !ti.has-focus: Text {
+        x: 8px; width: root.width - 10px; height: root.height;
+        text: root.value == "" ? "..." : root.value.to-uppercase();
+        color: Theme.text; font-weight: 700;
+        font-size: max(6px, root.height * root.text-scale);
+        vertical-alignment: center; overflow: elide;
+    }
+    TouchArea {
+        clicked => { ti.text = root.value; ti.focus(); }
+        changed has-hover => { if (self.has-hover) { View.status = Zyn.tip(root.path); } }
+    }
+    ti := TextInput {
+        x: 8px; width: root.width - 10px; height: root.height;
+        visible: self.has-focus;
+        color: Theme.text; font-weight: 700;
+        font-size: max(6px, root.height * root.text-scale);
+        vertical-alignment: center;
+        single-line: true;
+        edited => { Zyn.set-str(root.path, self.text); }
+        accepted => { self.clear-focus(); }
+    }
+}

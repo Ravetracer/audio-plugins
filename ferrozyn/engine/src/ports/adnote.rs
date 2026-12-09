@@ -17,7 +17,8 @@
 //! it stamps the `ADnoteParameters`, and only when the value changes.
 //!
 //! `PVolume` and `PFMVolume` (the old 0..127 views of the volumes) are not
-//! parameters in Zyn's schema and are left out, as are the read-only
+//! parameters in Zyn's schema; the voice's `PVolume` is kept as an internal
+//! port for the editor's voice list, the rest is left out, as are the read-only
 //! `detunevalue`, `FMdetunevalue` and `unisonFrequencySpreadCents`.
 
 use crate::globals::NUM_VOICES;
@@ -114,6 +115,9 @@ static AD_PORTS: &[Entry<ADnoteParameters>] = &[
 ];
 
 impl HasPorts for ADnoteParameters {
+    fn presets(&mut self) -> Option<&mut dyn crate::misc::preset_extractor::Presets> {
+        Some(self)
+    }
     fn ports() -> &'static [Entry<Self>] {
         AD_PORTS
     }
@@ -233,6 +237,16 @@ static VOICE_PORTS: &[Entry<ADnoteVoiceParam>] = &[
                 o.volume = f;
             }
         },
+    },
+    // `PVolume::i`: the 0..127 view of `volume`, for the voice list. Not a
+    // parameter in Zyn's schema, so internal.
+    Entry::Param {
+        meta: port_meta!("PVolume", Kind::I, internal = true, short = "vol.", scale = "linear", min = 0,
+            max = 127, doc = "Volume"),
+        #[allow(clippy::cast_possible_truncation)]
+        get: |o: &V| Value::I((127.0 * (1.0 + o.volume / 60.0)).round() as i32),
+        #[allow(clippy::cast_precision_loss)]
+        set: |o: &mut V, v, _| o.volume = -60.0 * (1.0 - v.as_i() as f32 / 127.0),
     },
     p_toggle!(V, PVolumeminus, short = "inv.", default = "false", doc = "Signal Inverter"),
     p_toggle!(V, PAAEnabled, short = "enable", default = "false", doc = "AntiAliasing Enable"),

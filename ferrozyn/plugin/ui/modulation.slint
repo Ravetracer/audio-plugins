@@ -1,0 +1,177 @@
+// The ADD voice's modulation screen (`ZynOscilMod`): the modulator's
+// envelope and general settings on the left, its mode, the unison and the
+// two oscillators on the right.
+
+import { Theme } from "theme.slint";
+import { Zyn, View } from "zyn.slint";
+import { Knob, Selector, NumEntry, Toggle, ZText } from "widgets.slint";
+import { Group, Row, TabButton, RowNum, RowToggle, AmpEnv, FreqEnv } from "modules.slint";
+import { EnvEdit } from "vis.slint";
+import { OscPlot } from "oscil.slint";
+
+// `ZynAmpMod`.
+component AmpMod inherits Group {
+    in property <string> base;
+    title: "general";
+    copyable: false;
+    Row {
+        Knob { path: root.base + "FMvolume"; }
+        Knob { path: root.base + "PFMVolumeDamp"; }
+        Knob { path: root.base + "PFMVelocityScaleFunction"; }
+    }
+    Rectangle { }
+}
+
+// `ZynFreqMod`.
+component FreqMod inherits Group {
+    in property <string> base;
+    title: "general";
+    Row {
+        Knob { path: root.base + "PFMDetune"; }
+        RowNum { path: root.base + "FMoctave"; }
+        RowToggle { path: root.base + "PFMFixedFreq"; }
+    }
+    Row {
+        Selector { path: root.base + "PFMDetuneType"; box-y: 0.17; box-h: 0.39; }
+        Knob { path: root.base + "PFMCoarseDetune"; }
+    }
+}
+
+// "Normal", then the voices before this one.
+component VoiceChoice inherits Selector {
+    in property <string> first: "Normal";
+    in property <string> prefix: "Oscil ";
+    by-value: true;
+    value-offset: -1;
+    options: View.voice == 0 ? [root.first]
+        : View.voice == 1 ? [root.first, root.prefix + "1"]
+        : View.voice == 2 ? [root.first, root.prefix + "1", root.prefix + "2"]
+        : View.voice == 3 ? [root.first, root.prefix + "1", root.prefix + "2", root.prefix + "3"]
+        : View.voice == 4 ? [root.first, root.prefix + "1", root.prefix + "2", root.prefix + "3", root.prefix + "4"]
+        : View.voice == 5 ? [root.first, root.prefix + "1", root.prefix + "2", root.prefix + "3", root.prefix + "4", root.prefix + "5"]
+        : View.voice == 6 ? [root.first, root.prefix + "1", root.prefix + "2", root.prefix + "3", root.prefix + "4", root.prefix + "5", root.prefix + "6"]
+        : [root.first, root.prefix + "1", root.prefix + "2", root.prefix + "3", root.prefix + "4", root.prefix + "5", root.prefix + "6", root.prefix + "7"];
+}
+
+export component ModPage inherits Rectangle {
+    // The voice, `.../VoicePar<n>/`, and the ADD parameters above it.
+    in property <string> base;
+    in property <string> adpars;
+    property <length> W: root.width;
+    property <length> main-h: root.height * 0.95;
+    property <length> left-w: W * 0.6;
+    property <string> sub: View.subsubview == "frequency" ? "frequency" : "amplitude";
+    property <string> env: sub == "frequency" ? "FMFreqEnvelope/" : "FMAmpEnvelope/";
+
+    EnvEdit {
+        x: 0; y: 0; width: root.left-w; height: root.main-h * 0.6;
+        base: root.base + root.env; main: 0.8;
+    }
+    if root.sub == "amplitude": AmpMod {
+        x: 0; y: root.main-h * 0.6; width: root.left-w / 2; height: root.main-h * 0.4;
+        base: root.base;
+    }
+    if root.sub == "frequency": FreqMod {
+        x: 0; y: root.main-h * 0.6; width: root.left-w / 2; height: root.main-h * 0.4;
+        base: root.base;
+    }
+    if root.sub == "amplitude": AmpEnv {
+        x: root.left-w / 2; y: root.main-h * 0.6; width: root.left-w / 2; height: root.main-h * 0.4;
+        base: root.base + root.env;
+        toggle-path: root.base + "PFMAmpEnvelopeEnabled";
+    }
+    if root.sub == "frequency": FreqEnv {
+        x: root.left-w / 2; y: root.main-h * 0.6; width: root.left-w / 2; height: root.main-h * 0.4;
+        base: root.base + root.env;
+        toggle-path: root.base + "PFMFreqEnvelopeEnabled";
+    }
+
+    // The right side: mode (15 %), unison (20 %), the oscillators (65 %).
+    property <length> rx: root.left-w;
+    property <length> rw: W - root.left-w;
+    Rectangle {
+        x: root.rx; y: 0; width: root.rw; height: root.main-h * 0.15;
+        background: @linear-gradient(180deg, Theme.inner-grad1 0%, Theme.inner-grad2 100%);
+        border-width: 1px; border-color: #000000;
+        property <length> cw: (self.width - 20px) / 3;
+        Selector {
+            x: 10px; y: 10px; width: parent.cw; height: parent.height - 20px;
+            path: root.base + "PFMEnabled"; label: "mode"; box-y: 0; box-h: 0.6;
+        }
+        VoiceChoice {
+            x: 10px + parent.cw; y: 10px; width: parent.cw; height: parent.height - 20px;
+            path: root.base + "PFMVoice"; label: "voice"; box-y: 0; box-h: 0.6;
+            first: "Normal"; prefix: "Mod   ";
+        }
+        Toggle {
+            x: 10px + 2 * parent.cw + parent.cw * 0.2; y: 10px; width: parent.cw * 0.6; height: (parent.height - 20px) * 0.6;
+            path: root.base + "PsyncEnabled"; label: "sync"; text-scale: 0.6;
+        }
+        if View.voice == 0: Path {
+            x: 10px + 2 * parent.cw + parent.cw * 0.2; y: 10px; width: parent.cw * 0.6; height: (parent.height - 20px) * 0.6;
+            viewbox-width: 1; viewbox-height: 1;
+            stroke: Theme.text; stroke-width: 1px;
+            MoveTo { x: 0; y: 0; } LineTo { x: 1; y: 1; }
+        }
+    }
+    Group {
+        x: root.rx; y: root.main-h * 0.15; width: root.rw; height: root.main-h * 0.2;
+        title: "unison"; top-size: 0.2; copyable: false;
+        Row {
+            RowNum { path: root.base + "Unison_size"; small: true; }
+            Knob { path: root.base + "Unison_frequency_spread"; }
+            Knob { path: root.base + "Unison_stereo_spread"; }
+            Knob { path: root.base + "Unison_vibratto"; }
+            Knob { path: root.base + "Unison_vibratto_speed"; }
+            Knob { path: root.base + "Unison_phase_randomness"; }
+            Selector { path: root.base + "Unison_invert_phase"; }
+        }
+    }
+    property <length> oy: root.main-h * 0.35;
+    property <length> oh: root.main-h * 0.65;
+    property <int> ext: Zyn.ival(root.base + "Pextoscil", Zyn.serial);
+    property <int> extfm: Zyn.ival(root.base + "PextFMoscil", Zyn.serial);
+    property <string> osc-voice: root.ext >= 0 ? root.adpars + "VoicePar" + root.ext + "/" : root.base;
+    property <string> mod-voice: root.extfm >= 0 ? root.adpars + "VoicePar" + root.extfm + "/" : root.base;
+    Group {
+        x: root.rx; y: root.oy; width: root.rw / 2; height: root.oh * 0.4;
+        title: "vce osc"; top-size: 0.15; copyable: false;
+        Row {
+            VoiceChoice { path: root.base + "Pextoscil"; label: "ext."; box-y: 0.05; box-h: 0.45; }
+            Knob { path: root.base + "Poscilphase"; }
+        }
+        Row {
+            Rectangle { }
+            Selector { path: root.base + "Type"; box-y: 0.05; box-h: 0.45; }
+            Rectangle { }
+        }
+    }
+    OscPlot {
+        x: root.rx; y: root.oy + root.oh * 0.4; width: root.rw / 2; height: root.oh * 0.6;
+        base: root.osc-voice + "OscilSmp/"; pad: 0.0225;
+        what: Zyn.ival(root.osc-voice + "Type", Zyn.serial) != 0 ? 4 : 1;
+    }
+    Group {
+        x: root.rx + root.rw / 2; y: root.oy; width: root.rw / 2; height: root.oh * 0.4;
+        title: "mod osc"; top-size: 0.15; copyable: false;
+        Row {
+            VoiceChoice { path: root.base + "PextFMoscil"; label: "ext."; box-y: 0.05; box-h: 0.45; }
+            Knob { path: root.base + "PFMoscilphase"; }
+        }
+        Rectangle { }
+    }
+    OscPlot {
+        x: root.rx + root.rw / 2; y: root.oy + root.oh * 0.4; width: root.rw / 2; height: root.oh * 0.6;
+        base: root.mod-voice + "FMSmp/"; pad: 0.0225; what: 1;
+    }
+
+    for t[i] in [
+        { name: "amplitude", x: 0, w: 104 },
+        { name: "frequency", x: 104, w: 108 },
+    ]: TabButton {
+        x: t.x * 1px; y: root.main-h; width: t.w * 1px; height: root.height - root.main-h;
+        label: t.name;
+        value: root.sub == t.name;
+        clicked => { View.subsubview = t.name; }
+    }
+}

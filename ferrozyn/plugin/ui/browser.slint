@@ -1,0 +1,220 @@
+// The instrument browser (`ZynBank`, `SelColumn`, `SearchBox`,
+// `ZynPatchInfo`).
+
+import { Theme } from "theme.slint";
+import { Zyn, View, Browser } from "zyn.slint";
+import { Button } from "widgets.slint";
+import { TabButton } from "modules.slint";
+
+// `SelColumn`: a title and 24 rows, the rest reached by the scroll bar
+// (the right tenth) or the wheel. A click toggles a row.
+export component SelColumn inherits Rectangle {
+    in property <string> label;
+    in property <[string]> rows;
+    in property <int> selected: -1;
+    in property <bool> upcase: true;
+    callback picked(int);
+    in property <int> nrows: 24;
+    property <int> n: rows.length;
+    property <int> span: max(0, n - nrows);
+    property <float> scroll: 0;   // 0 = top
+    property <int> offset: round(scroll * span);
+    property <length> rh: root.height / (nrows + 1);
+    property <length> lw: root.width * 0.9;
+    changed rows => { root.scroll = 0; }
+    Rectangle {
+        x: 0; y: 0; width: root.lw; height: root.rh;
+        background: Theme.bank-odd;
+        Text {
+            text: root.label.to-uppercase(); color: Theme.text-mod;
+            font-size: max(6px, root.rh * 0.7);
+            horizontal-alignment: center; vertical-alignment: center;
+        }
+    }
+    for i in root.nrows: Rectangle {
+        property <int> idx: i + root.offset;
+        property <bool> on: idx == root.selected && idx < root.n;
+        x: 0; y: (i + 1) * root.rh; width: root.lw; height: root.rh;
+        background: on ? Theme.button-active : mod(i, 2) == 0 ? Theme.bank-even : Theme.bank-odd;
+        Text {
+            x: 8px; width: parent.width - 10px;
+            text: parent.idx >= root.n ? "" : root.upcase ? root.rows[parent.idx].to-uppercase() : root.rows[parent.idx];
+            color: Theme.text; font-weight: 700;
+            font-size: max(6px, root.rh * 0.55);
+            vertical-alignment: center; overflow: elide;
+        }
+        TouchArea {
+            clicked => { if (parent.idx < root.n) { root.picked(parent.idx); } }
+            scroll-event(e) => {
+                if (root.span > 0) {
+                    root.scroll = max(0, min(1, root.scroll - e.delta-y / 1px / 20 / root.span));
+                    return accept;
+                }
+                reject
+            }
+        }
+    }
+    // The scroll bar.
+    property <float> bar: root.n == 0 ? 1 : max(0.05, min(1, root.nrows / root.n));
+    Rectangle {
+        x: root.lw; y: 0; width: root.width - root.lw; height: root.height;
+        background: Theme.scroll-inactive;
+        Rectangle {
+            x: 1px; width: parent.width - 2px;
+            height: parent.height * root.bar;
+            y: (parent.height - self.height) * root.scroll;
+            background: Theme.scroll-active;
+        }
+        property <length> press-y;
+        property <float> press-scroll;
+        ta := TouchArea {
+            changed pressed => {
+                if (self.pressed) { parent.press-y = self.mouse-y; parent.press-scroll = root.scroll; }
+            }
+            moved => {
+                if (self.pressed && root.bar < 1) {
+                    root.scroll = max(0, min(1, parent.press-scroll
+                        + (self.mouse-y - parent.press-y) / (parent.height * (1 - root.bar))));
+                }
+            }
+        }
+    }
+}
+
+// `SearchBox`: every key searches.
+component SearchBox inherits Rectangle {
+    background: Theme.general-background;
+    if !ti.has-focus: Text {
+        x: 8px; width: root.width - 10px;
+        text: Browser.search == "" ? "SEARCH..." : Browser.search.to-uppercase();
+        color: Browser.search == "" ? Theme.background-text : Theme.text;
+        font-weight: 700; font-size: max(6px, root.height * 0.6);
+        vertical-alignment: center; overflow: elide;
+    }
+    TouchArea { clicked => { ti.text = Browser.search; ti.focus(); } }
+    ti := TextInput {
+        x: 8px; width: root.width - 10px; height: root.height;
+        visible: self.has-focus;
+        color: Theme.text; font-weight: 700; font-size: max(6px, root.height * 0.6);
+        vertical-alignment: center; single-line: true;
+        edited => { Browser.set-search(self.text); }
+        accepted => { self.clear-focus(); }
+    }
+}
+
+// `TextBox`: a centred caption.
+component Caption inherits Rectangle {
+    in property <string> label;
+    Text {
+        text: root.label.to-uppercase(); color: Theme.text; font-weight: 700;
+        font-size: max(6px, root.height * 0.55);
+        horizontal-alignment: center; vertical-alignment: center;
+    }
+}
+
+// `TextLine` / `TextEdit` on a string port; `scale` is the font height
+// against the box.
+export component TextField inherits Rectangle {
+    in property <string> path;
+    in property <float> scale;
+    in property <bool> multi: false;
+    in property <bool> upper: false;
+    property <string> value: Zyn.sval(path, Zyn.serial);
+    background: Theme.general-background;
+    if !ti.has-focus: Text {
+        x: 8px; y: 2px; width: root.width - 10px; height: root.height - 4px;
+        text: root.upper ? root.value.to-uppercase() : root.value;
+        color: Theme.text; font-weight: 700;
+        font-size: max(6px, root.height * root.scale);
+        vertical-alignment: root.multi ? top : center;
+        wrap: root.multi ? word-wrap : no-wrap; overflow: elide;
+    }
+    TouchArea {
+        clicked => { ti.text = root.value; ti.focus(); }
+        changed has-hover => { if (self.has-hover) { View.status = Zyn.tip(root.path); } }
+    }
+    ti := TextInput {
+        x: 8px; y: 2px; width: root.width - 10px; height: root.height - 4px;
+        visible: self.has-focus;
+        color: Theme.text; font-weight: 700;
+        font-size: max(6px, root.height * root.scale);
+        vertical-alignment: root.multi ? top : center;
+        single-line: !root.multi; wrap: root.multi ? word-wrap : no-wrap;
+        edited => { Zyn.set-str(root.path, self.text); }
+        accepted => { self.clear-focus(); }
+    }
+}
+
+export component BrowserScreen inherits Rectangle {
+    init => { Browser.shown(); }
+    property <length> hw: root.width / 2;
+    property <length> top: root.height * 0.05;
+    property <length> ch: root.height - root.top;
+    property <string> part: View.part-path;
+
+    SearchBox { x: 0; y: 0; width: root.hw; height: root.top; }
+    SelColumn {
+        x: 0; y: root.top; width: root.hw * 0.3; height: root.ch;
+        label: "bank"; rows: Browser.banks; selected: Browser.sel-bank;
+        picked(i) => { Browser.pick-bank(i); }
+    }
+    SelColumn {
+        x: root.hw * 0.3; y: root.top; width: root.hw * 0.3; height: root.ch;
+        label: "type"; rows: Browser.types; selected: Browser.sel-type;
+        picked(i) => { Browser.pick-type(i); }
+    }
+    SelColumn {
+        x: root.hw * 0.6; y: root.top; width: root.hw * 0.4; height: root.ch;
+        label: "tag"; rows: Browser.tags; selected: Browser.sel-tag;
+        picked(i) => { Browser.pick-tag(i); }
+    }
+
+    property <length> cw: root.hw / 4;
+    TabButton {
+        x: root.hw; y: 0; width: root.cw; height: root.top;
+        label: "read"; value: !Browser.write; bottom-highlight: true;
+        clicked => { Browser.set-write(false); }
+    }
+    TabButton {
+        x: root.hw + root.cw; y: 0; width: root.cw; height: root.top;
+        label: "write"; value: Browser.write; bottom-highlight: true;
+        clicked => { Browser.set-write(true); }
+    }
+    Button {
+        x: root.hw + 2 * root.cw + root.cw * 0.1; y: 1px; width: root.cw * 0.82; height: root.top - 2px;
+        label: Browser.write ? "execute" : "overwrite"; text-scale: 0.6;
+        tooltip: Browser.write ? "write mode (to write: select slot, then press execute)"
+            : "read mode (overwrite re-saves latest loaded patch)";
+        clicked => { Browser.execute(); }
+    }
+    Button {
+        x: root.hw + 3 * root.cw + root.cw * 0.22; y: 1px; width: root.cw * 0.56; height: root.top - 2px;
+        label: "rescan"; text-scale: 0.6;
+        clicked => { Browser.rescan(); }
+    }
+    SelColumn {
+        x: root.hw; y: root.top; width: root.hw / 2; height: root.ch;
+        label: Browser.scanning ? "scanning..." : "preset"; rows: Browser.rows; selected: Browser.sel-row;
+        picked(i) => { Browser.pick-row(i); }
+    }
+
+    // `ZynPatchInfo`: weights 1, 1, 1, 4, 1, 8.
+    property <length> ix: root.hw * 1.5;
+    property <length> iw: root.width - root.ix;
+    property <length> u: root.ch / 16;
+    Caption { x: root.ix; y: root.top; width: root.iw; height: root.u; label: "name"; }
+    TextField {
+        x: root.ix; y: root.top + root.u; width: root.iw; height: root.u;
+        path: root.part + "Pname"; scale: 0.8; upper: true;
+    }
+    Caption { x: root.ix; y: root.top + 2 * root.u; width: root.iw; height: root.u; label: "author"; }
+    TextField {
+        x: root.ix; y: root.top + 3 * root.u; width: root.iw; height: 4 * root.u;
+        path: root.part + "info.Pauthor"; scale: 0.25 * 0.9; multi: true;
+    }
+    Caption { x: root.ix; y: root.top + 7 * root.u; width: root.iw; height: root.u; label: "comments"; }
+    TextField {
+        x: root.ix; y: root.top + 8 * root.u; width: root.iw; height: 8 * root.u;
+        path: root.part + "info.Pcomments"; scale: 1 / 8 * 0.9; multi: true;
+    }
+}

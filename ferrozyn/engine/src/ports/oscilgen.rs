@@ -17,10 +17,12 @@
 //! `prepare:b`; [`OscilGen::port_magnitude`]/[`OscilGen::port_phase`] do
 //! it in place, with the same result in the generator's buffers).
 //!
-//! Left out because Zyn's schema does not list them as parameters: the
-//! actions (`prepare`, `convert2sine`, `use-as-base`), the read-only
-//! `waveform`, `spectrum`, `base-spectrum`, `base-waveform`, and the blob
-//! port `basefuncFFTfreqs` ([`OscilGen::port_basefunc_fft_freqs`]).
+//! The actions `convert2sine` and `use-as-base` are here as internal
+//! ports (out of the schema, as Zyn's schema leaves them out), with the
+//! editor's `clear`. Left out: `prepare`, the read-only `waveform`,
+//! `spectrum`, `base-spectrum`, `base-waveform` (the editor computes them
+//! on a copy of the generator), and the blob port `basefuncFFTfreqs`
+//! ([`OscilGen::port_basefunc_fft_freqs`]).
 //! PADsynth's "needPrepare" reply after an `oscilgen/` write is
 //! `PADnoteParameters`' business, not this table's.
 
@@ -224,9 +226,35 @@ static PORTS: &[Entry<OscilGen>] = &[
         get: |o, i| Value::I(o.Phmag[i] as i32),
         set: |o, i, v, _| o.port_magnitude(i, v.as_i() as u8),
     },
+    // The non-realtime actions, which Zyn's schema does not list. Here they
+    // run where the port is served; `clear` is the editor's "clear all"
+    // (Zest writes every harmonic, which would prepare 256 times).
+    Entry::Param {
+        meta: port_meta!("use-as-base", Kind::I, internal = true, doc = "Translates current waveform into base"),
+        get: |_| Value::I(0),
+        set: |o, _, _| o.useasbase(),
+    },
+    Entry::Param {
+        meta: port_meta!("convert2sine", Kind::I, internal = true, doc = "Translates waveform into FS"),
+        get: |_| Value::I(0),
+        set: |o, _, _| o.convert2sine(),
+    },
+    Entry::Param {
+        meta: port_meta!("clear", Kind::I, internal = true, doc = "Clears all harmonics"),
+        get: |_| Value::I(0),
+        set: |o, _, _| {
+            o.Phmag = [64; MAX_AD_HARMONICS];
+            o.Phphase = [64; MAX_AD_HARMONICS];
+            o.Phmag[0] = 127;
+            o.prepare();
+        },
+    },
 ];
 
 impl HasPorts for OscilGen {
+    fn presets(&mut self) -> Option<&mut dyn crate::misc::preset_extractor::Presets> {
+        Some(self)
+    }
     fn ports() -> &'static [Entry<Self>] {
         PORTS
     }

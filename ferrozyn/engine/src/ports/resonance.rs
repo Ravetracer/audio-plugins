@@ -46,9 +46,36 @@ static PORTS: &[Entry<Resonance>] = &[
     zyn!(PmaxdB, short = "max", default = "20", doc = "how many dB the signal may be amplified"),
     zyn!(Pcenterfreq, short = "c.freq", default = "64", doc = "Center frequency"),
     zyn!(Poctavesfreq, short = "oct", default = "64", doc = "The number of octaves..."),
+    // The actions (`rActioni`, `rAction`); the editor's buttons. Internal:
+    // they are not parameters.
+    Entry::Param {
+        meta: port_meta!("randomize", Kind::I, internal = true, min = 0, max = 2,
+            doc = "Randomize frequency response"),
+        get: |_| Value::I(0),
+        set: |o, v, _| o.randomize(v.as_i()),
+    },
+    Entry::Param {
+        meta: port_meta!("interpolatepeaks", Kind::I, internal = true, min = 0, max = 2,
+            doc = "Generate response from peak values"),
+        get: |_| Value::I(0),
+        set: |o, v, _| o.interpolatepeaks(v.as_i()),
+    },
+    Entry::Param {
+        meta: port_meta!("smooth", Kind::I, internal = true, doc = "Smooth out frequency response"),
+        get: |_| Value::I(0),
+        set: |o, _, _| o.smooth(),
+    },
+    Entry::Param {
+        meta: port_meta!("zero", Kind::I, internal = true, doc = "Reset frequency response"),
+        get: |_| Value::I(0),
+        set: |o, _, _| o.zero(),
+    },
 ];
 
 impl HasPorts for Resonance {
+    fn presets(&mut self) -> Option<&mut dyn crate::misc::preset_extractor::Presets> {
+        Some(self)
+    }
     fn ports() -> &'static [Entry<Self>] {
         PORTS
     }

@@ -1,0 +1,598 @@
+// The window's frame: header, sidebar and footer (Zest's `ZynHeader`,
+// `ZynSidebar`, `ZynFooter`), placed by the fractions Zest's layouts use.
+
+import { Theme } from "theme.slint";
+import { Zyn, View } from "zyn.slint";
+import { ZText, Indent, Button, Knob, Toggle, HSlider, NumEntry, PowButton } from "widgets.slint";
+
+// One of the 4 x n grid buttons for parts, kits and voices (`KitButton`).
+// Left click selects, middle or right click toggles the item.
+component KitButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> selected;
+    in property <bool> enabled;
+    callback select();
+    callback toggle();
+    property <length> px: round(root.width * 0.05 / 1px) * 1px;
+    property <length> py: round(root.height * 0.05 / 1px) * 1px;
+    Rectangle {
+        x: root.px;
+        y: root.py;
+        width: root.width - 2 * root.px;
+        height: root.height - 2 * root.py;
+        background: root.selected ? Theme.button-active : Theme.button-inactive;
+        border-width: root.enabled ? 1px : 0px;
+        border-color: Theme.button-active;
+        if root.enabled: Rectangle {
+            x: 1px;
+            y: 1px;
+            width: parent.width - 2px;
+            height: parent.height - 2px;
+            border-width: 1px;
+            border-color: Theme.visual-background;
+        }
+    }
+    Text {
+        text: root.label;
+        color: root.enabled ? Theme.text-active : #B9CADE;
+        font-weight: 700;
+        font-size: max(6px, round(root.height * 0.65 / 1px) * 1px);
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    TouchArea {
+        pointer-event(ev) => {
+            if (ev.kind == PointerEventKind.down) {
+                if (ev.button == PointerEventButton.left) {
+                    root.select();
+                } else {
+                    root.toggle();
+                }
+            }
+        }
+        changed has-hover => {
+            if (self.has-hover) { View.status = "use middle or right mouse to toggle"; }
+        }
+    }
+}
+
+// `KitButtons`: 16 parts, 16 kit items or 8 voices.
+component KitButtons inherits Indent {
+    in property <string> kind; // part, kit, voice
+    in property <int> rows: 4;
+    for i in rows * 4: KitButton {
+        x: 2px + mod(i, 4) * (root.width - 4px) / 4;
+        y: 2px + floor(i / 4) * (root.height - 4px) / root.rows;
+        width: (root.width - 4px) / 4;
+        height: (root.height - 4px) / root.rows;
+        label: i + 1;
+        property <string> path: root.kind == "part" ? "/part" + i + "/Penabled"
+            : root.kind == "kit" ? View.part-path + "kit" + i + "/Penabled"
+            : View.kit-path + "adpars/VoicePar" + i + "/Enabled";
+        enabled: Zyn.bval(path, Zyn.serial);
+        selected: root.kind == "part" ? View.part == i
+            : root.kind == "kit" ? View.kit == i : View.voice == i;
+        select => {
+            if (root.kind == "part") { View.part = i; }
+            else if (root.kind == "kit") { View.kit = i; }
+            else { View.voice = i; View.view = "add"; }
+        }
+        toggle => { Zyn.set-bool(path, !self.enabled); }
+    }
+}
+
+// `SidebarButton`.
+component SidebarButton inherits Rectangle {
+    in property <string> label;
+    in property <string> target;
+    in property <string> tooltip;
+    property <bool> on: View.view == target;
+    border-radius: 3px;
+    border-width: 1px;
+    border-color: Theme.outline;
+    background: on ? Theme.button-active
+        : @linear-gradient(180deg, Theme.button-grad1 0%, Theme.button-grad2 100%);
+    Rectangle {
+        x: 1px;
+        y: max(1px, round(root.height / 32 / 1px) * 1px);
+        width: root.width - 3px;
+        height: 1px;
+        background: root.on ? Theme.button-line-on : Theme.button-line-off;
+    }
+    Text {
+        text: root.label.to-uppercase();
+        color: root.on ? Theme.text-active : Theme.text;
+        font-weight: 700;
+        font-size: max(6px, root.height * 0.55);
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    TouchArea {
+        clicked => { View.view = root.target; }
+        changed has-hover => {
+            if (self.has-hover) { View.status = root.tooltip; }
+        }
+    }
+}
+
+// `FancyButton`: a sidebar button with the synth's power switch
+// (`PowButton`) at its left end.
+component FancyButton inherits Rectangle {
+    in property <string> label;
+    in property <string> target;
+    in property <string> path;
+    property <bool> on: View.view == target;
+    property <bool> power: Zyn.bval(path, Zyn.serial);
+    border-radius: 3px;
+    border-width: 1px;
+    border-color: Theme.outline;
+    background: on ? Theme.button-active
+        : @linear-gradient(180deg, Theme.button-grad1 0%, Theme.button-grad2 100%);
+    Rectangle {
+        x: 3px;
+        y: max(1px, round(root.height / 20 / 1px) * 1px);
+        width: root.width - 5px;
+        height: 1px;
+        background: root.on ? Theme.button-line-on : Theme.button-line-off;
+    }
+    Text {
+        x: root.height;
+        width: root.width - root.height;
+        height: root.height;
+        text: root.label.to-uppercase();
+        color: root.on ? Theme.text-active : Theme.text;
+        font-weight: 700;
+        font-size: max(6px, root.height * 0.55);
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    TouchArea {
+        x: root.height;
+        width: root.width - root.height;
+        clicked => {
+            if (root.power) { View.view = root.target; }
+        }
+        changed has-hover => {
+            if (self.has-hover) { View.status = Zyn.tip(root.path); }
+        }
+    }
+    PowButton {
+        x: 0; y: 0;
+        width: root.height;
+        height: root.height;
+        on: root.power;
+        clicked => { Zyn.set-bool(root.path, !root.power); }
+    }
+}
+
+export component Sidebar inherits Rectangle {
+    // Positions from `ZynSidebar.layout`, as fractions of the sidebar.
+    property <length> W: root.width;
+    property <length> H: root.height;
+    SidebarButton { x: 0.1 * W; y: 0 * H;     width: 0.8 * W; height: 0.045 * H;
+        label: "part settings"; target: "part"; tooltip: "show part settings panel"; }
+    KitButtons    { x: 0.1 * W; y: 0.05 * H;  width: 0.8 * W; height: 0.19 * H; kind: "part"; }
+    SidebarButton { x: 0.1 * W; y: 0.248 * H; width: 0.8 * W; height: 0.045 * H;
+        label: "browser"; target: "banks"; tooltip: "show instruments browser panel"; }
+    SidebarButton { x: 0.1 * W; y: 0.3 * H;   width: 0.8 * W; height: 0.045 * H;
+        label: "mixer"; target: "mixer"; tooltip: "show mixer settings panel"; }
+    SidebarButton { x: 0.1 * W; y: 0.35 * H;  width: 0.8 * W; height: 0.045 * H;
+        label: "kits"; target: "kits"; tooltip: "show kits panel"; }
+    KitButtons    { x: 0.1 * W; y: 0.405 * H; width: 0.8 * W; height: 0.187 * H; kind: "kit"; }
+    SidebarButton { x: 0.1 * W; y: 0.6 * H;   width: 0.8 * W; height: 0.045 * H;
+        label: "macro learn"; target: "automate"; tooltip: "show macro learn panel"; }
+    SidebarButton { x: 0.1 * W; y: 0.65 * H;  width: 0.8 * W; height: 0.045 * H;
+        label: "effects"; target: "effects"; tooltip: "show the effects panel"; }
+    FancyButton   { x: 0.1 * W; y: 0.7 * H;   width: 0.8 * W; height: 0.045 * H;
+        label: "add"; target: "add"; path: View.kit-path + "Padenabled"; }
+    KitButtons    { x: 0.1 * W; y: 0.76 * H;  width: 0.8 * W; height: 0.10 * H; kind: "voice"; rows: 2; }
+    FancyButton   { x: 0.1 * W; y: 0.88 * H;  width: 0.8 * W; height: 0.045 * H;
+        label: "sub"; target: "sub"; path: View.kit-path + "Psubenabled"; }
+    FancyButton   { x: 0.1 * W; y: 0.94 * H;  width: 0.8 * W; height: 0.045 * H;
+        label: "pad"; target: "pad"; path: View.kit-path + "Ppadenabled"; }
+}
+
+// `VuMeter`: the master's RMS, left and right, -40 dB to 0 dB over 80 %
+// of the height, yellow from -10 dB, red at 0 dB.
+component VuMeter inherits Indent {
+    in property <float> left;
+    in property <float> right;
+    pure function cv(x: float) -> float {
+        x <= 0.00001 ? 0 : max(0, (-40 - 20 * log(x, 10)) / -40)
+    }
+    property <length> pad: 3px;
+    property <length> ih: root.height - 2 * pad;
+    property <length> vw: max(1px, round(root.width * 0.2 / 1px) * 1px);
+    property <float> y-lim: 0.8 * root.cv(0.316);
+    property <float> r-lim: 0.8;
+    for v[i] in [0.8 * root.cv(root.left), 0.8 * root.cv(root.right)]: Rectangle {
+        x: i == 0 ? root.pad : root.width * 0.8 - root.pad;
+        width: root.vw;
+        // blue up to -10 dB, then yellow, then red
+        Rectangle {
+            y: (1 - min(v, root.y-lim)) * root.ih;
+            height: min(v, root.y-lim) * (root.height - root.pad);
+            background: Theme.visual-line;
+        }
+        if v > root.y-lim: Rectangle {
+            y: (1 - min(v, root.r-lim)) * root.ih;
+            height: (min(v, root.r-lim) - root.y-lim) * (root.height - root.pad);
+            background: #FFCC00;
+        }
+        if v > root.r-lim: Rectangle {
+            y: (1 - v) * root.ih;
+            height: (v - root.r-lim) * (root.height - root.pad);
+            background: #FF0000;
+        }
+    }
+}
+
+// Zest's `Menu`: a selector-like button that offers actions.
+component Menu inherits Rectangle {
+    in property <string> label;
+    in property <[string]> options;
+    callback chosen(int);
+    border-radius: 2px;
+    border-width: 1px;
+    border-color: Theme.outline;
+    background: @linear-gradient(180deg, Theme.button-grad1 0%, Theme.button-grad2 100%);
+    Text {
+        x: 4px; width: root.width * 0.6; height: root.height;
+        text: root.label.to-uppercase();
+        color: Theme.text; font-weight: 700;
+        font-size: max(6px, root.height * 0.65);
+        vertical-alignment: center;
+    }
+    Path {
+        x: root.width - root.height; width: root.height; height: root.height;
+        viewbox-width: 1; viewbox-height: 1; fill: Theme.text;
+        MoveTo { x: 0.25; y: 0.3; } LineTo { x: 0.5; y: 0.7; } LineTo { x: 0.75; y: 0.3; } Close { }
+    }
+    TouchArea { clicked => { popup.show(); } }
+    popup := PopupWindow {
+        x: 0; y: root.height;
+        width: 160px; height: 20px * root.options.length;
+        Rectangle { background: Theme.general-background; border-width: 1px; border-color: Theme.outline; }
+        for opt[i] in root.options: Rectangle {
+            y: i * 20px; height: 20px;
+            background: ta.has-hover ? Theme.button-inactive : transparent;
+            Text { x: 6px; text: opt; color: Theme.text; font-size: 12px; vertical-alignment: center; }
+            ta := TouchArea { clicked => { root.chosen(i); } }
+        }
+    }
+}
+
+// Zest's `PanicButton`: a warning sign.
+component PanicButton inherits Rectangle {
+    callback clicked();
+    Rectangle {
+        x: root.width / 64; y: root.height / 64;
+        width: root.width * 62 / 64; height: root.height * 62 / 64;
+        border-width: 1px; border-color: Theme.outline;
+        background: @linear-gradient(180deg, Theme.button-grad1 0%, Theme.button-grad2 100%);
+    }
+    property <float> d: 0.4 * min(root.width, root.height) / 1px;
+    property <float> cx: root.width / 2px;
+    property <float> cy: 0.6 * root.height / 1px;
+    Path {
+        width: root.width; height: root.height;
+        viewbox-width: root.width / 1px; viewbox-height: root.height / 1px;
+        fill: #B9CADE;
+        MoveTo { x: root.cx; y: root.cy - root.d; }
+        LineTo { x: root.cx + root.d * cos(30deg); y: root.cy + root.d * sin(30deg); }
+        LineTo { x: root.cx - root.d * cos(30deg); y: root.cy + root.d * sin(30deg); }
+        Close { }
+    }
+    Text {
+        width: root.width; height: root.height;
+        text: "!"; color: #505050; font-weight: 700;
+        font-size: root.height * 0.75 * 0.75;
+        horizontal-alignment: center; vertical-alignment: center;
+        y: root.height * 0.08;
+    }
+    TouchArea {
+        clicked => { root.clicked(); }
+        changed has-hover => { if (self.has-hover) { View.status = "panic: all notes off"; } }
+    }
+}
+
+// `ZynLogo`.
+component Logo inherits Rectangle {
+    // Drawn in the header's pixels: the box is at (16, 14), 83 x 37.
+    Path {
+        width: 100%; height: 100%;
+        viewbox-width: 83; viewbox-height: 37;
+        fill: #50C3C7;
+        MoveTo { x: 2; y: 2; } LineTo { x: 36; y: 5; } LineTo { x: 26; y: 18; } Close { }
+    }
+    Path {
+        width: 100%; height: 100%;
+        viewbox-width: 83; viewbox-height: 37;
+        fill: #57C1A6;
+        MoveTo { x: 12; y: 16; } LineTo { x: 2; y: 30; } LineTo { x: 36; y: 33; } Close { }
+    }
+    Text {
+        x: 42px * root.width / 83px; y: 0;
+        width: root.width - self.x; height: root.height;
+        text: "ZYN"; color: #50C3C7; font-weight: 700;
+        font-size: root.height * 0.55; letter-spacing: 1px;
+        vertical-alignment: center;
+    }
+    // `onMousePress`: the about view, then the settings.
+    TouchArea {
+        clicked => { View.view = View.view == "about" ? "settings" : "about"; }
+    }
+}
+
+export component Header inherits Rectangle {
+    in property <float> peak-l;
+    in property <float> peak-r;
+    callback file-menu(int);
+    property <length> W: root.width;
+    property <length> H: root.height;
+    Logo { x: 16px; y: 14px; width: 83px; height: 37px; }
+
+    // `MainMenu`: file, midi, transport, learn in a 2 x 2 grid.
+    Rectangle {
+        x: 0.1 * W; y: 0.15 * H; width: 0.112 * W; height: 0.7 * H;
+        property <float> pad: 1 / 32;
+        property <float> pad2: 0.5 - 2 * pad;
+        Menu {
+            x: parent.width * parent.pad; y: parent.height * parent.pad;
+            width: parent.width * parent.pad2; height: parent.height * parent.pad2;
+            label: "file";
+            options: ["load instrument", "save instrument", "load master", "save master",
+                "load microtonal", "save microtonal", "load midi bindings", "save midi bindings",
+                "clear master", "clear instrument", "setup record"];
+            chosen(i) => { root.file-menu(i); }
+        }
+        Button {
+            x: parent.width * (0.5 + parent.pad); y: parent.height * parent.pad;
+            width: parent.width * parent.pad2; height: parent.height * parent.pad2;
+            label: "midi"; text-scale: 0.6;
+            tooltip: "use ctrl to enable midi learn";
+        }
+        // `Record`: stop, pause, play (the HDD recorder; not available).
+        Rectangle {
+            x: parent.width * parent.pad; y: parent.height * (0.5 + parent.pad);
+            width: parent.width * parent.pad2; height: parent.height * parent.pad2;
+            for sym[i] in ["stop", "pause", "play"]: Rectangle {
+                x: i * parent.width / 3; width: parent.width / 3;
+                border-width: 1px; border-color: Theme.outline;
+                background: @linear-gradient(180deg, Theme.button-grad1 0%, Theme.button-grad2 100%);
+                Path {
+                    width: parent.width; height: parent.height;
+                    viewbox-width: 1; viewbox-height: 1;
+                    viewbox-x: (1 - parent.height / parent.width) / -2 * parent.width / parent.height;
+                    fill: Theme.text;
+                    MoveTo { x: i == 2 ? 0.3 : 0.25; y: 0.25; }
+                    LineTo { x: i == 0 ? 0.75 : i == 1 ? 0.4 : 0.75; y: i == 2 ? 0.5 : 0.25; }
+                    LineTo { x: i == 0 ? 0.75 : i == 1 ? 0.4 : 0.3; y: 0.75; }
+                    LineTo { x: i == 2 ? 0.3 : 0.25; y: 0.75; }
+                    Close { }
+                    MoveTo { x: i == 1 ? 0.6 : 0; y: 0.25; }
+                    LineTo { x: i == 1 ? 0.75 : 0; y: 0.25; }
+                    LineTo { x: i == 1 ? 0.75 : 0; y: 0.75; }
+                    LineTo { x: i == 1 ? 0.6 : 0; y: 0.75; }
+                    Close { }
+                }
+            }
+        }
+        Button {
+            x: parent.width * (0.5 + parent.pad); y: parent.height * (0.5 + parent.pad);
+            width: parent.width * parent.pad2; height: parent.height * parent.pad2;
+            label: "learn"; text-scale: 0.6;
+            value: View.learn;
+            tooltip: "just click on a widget while in learning mode to start mapping";
+            clicked => { View.learn = !View.learn; }
+        }
+    }
+
+    // The log (`LogWidget`, two lines).
+    Indent {
+        x: 0.22 * W; y: 0.15 * H; width: 0.52 * W; height: 0.7 * H;
+        Rectangle {
+            x: 2px; y: 2px; width: parent.width - 4px; height: parent.height - 4px;
+            Rectangle { y: parent.height * 0.5 - 1px; height: 2px; background: #133A4C; }
+            Text {
+                x: 0; width: parent.width;
+                y: 0; height: parent.height / 2;
+                text: (View.status == "" ? "console log" : View.status).to-uppercase();
+                color: #3ac5ec; font-weight: 700;
+                font-size: parent.height / 2 * 0.8;
+                horizontal-alignment: left;
+                vertical-alignment: center; overflow: elide;
+            }
+            Text {
+                x: 0; width: parent.width;
+                y: parent.height / 2; height: parent.height / 2;
+                text: View.warning.to-uppercase();
+                color: #ea152c; font-weight: 700;
+                font-size: parent.height / 2 * 0.8;
+                horizontal-alignment: left;
+                vertical-alignment: center; overflow: elide;
+            }
+        }
+    }
+
+    // `ZynHeaderParams`.
+    Rectangle {
+        x: 0.745 * W; y: 0.15 * H; width: 0.16 * W; height: 0.7 * H;
+        property <float> pw: 1 / 256;
+        property <float> pw2: 0.5 - 2 * pw;
+        property <float> ph: 1 / 32;
+        property <float> ph2: 0.5 - 2 * ph;
+        Button {
+            x: parent.width * parent.pw; y: parent.height * parent.ph;
+            width: parent.width * parent.pw2; height: parent.height * parent.ph2;
+            label: "fine"; text-scale: 0.6;
+            value: View.fine;
+            tooltip: "fine mode: knobs and sliders move in small steps";
+            clicked => { View.fine = !View.fine; }
+        }
+        HSlider {
+            x: parent.width * (0.5 + parent.pw); y: parent.height * parent.ph;
+            width: parent.width * parent.pw2; height: parent.height * parent.ph2;
+            path: "/Volume"; label: "volume"; text-height: 0.6;
+        }
+        NumEntry {
+            x: parent.width * (parent.pw + 0.1); y: parent.height * (0.5 + parent.ph);
+            width: parent.width * (parent.pw2 - 0.2); height: parent.height * parent.ph2;
+            path: "/tempo"; float-value: true;
+        }
+        HSlider {
+            x: parent.width * (0.5 + parent.pw); y: parent.height * (0.5 + parent.ph);
+            width: parent.width * parent.pw2; height: parent.height * parent.ph2;
+            path: "/Pkeyshift"; label: "key shift"; text-height: 0.6;
+        }
+    }
+    VuMeter {
+        x: 0.91 * W; y: 0.15 * H; width: 0.015 * W; height: 0.7 * H;
+        left: root.peak-l;
+        right: root.peak-r;
+    }
+    PanicButton {
+        x: 0.93 * W; y: 0.15 * H; width: 0.04 * W; height: 0.7 * H;
+        clicked => { Zyn.action("/Panic"); }
+    }
+}
+
+// `Keyboard`: Zest's 88 keys (52 white, from A0), on the part's channel.
+component Keyboard inherits Rectangle {
+    in property <float> velocity: 89;
+    in property <int> octave: 0;
+    property <int> whites: 52;
+    property <length> kw: root.width / whites;
+    property <length> fp: 1.5px;
+    // A, B, C, D, E, F, G from A0 = 21.
+    property <[int]> white-note: [0, 2, 3, 5, 7, 8, 10];
+    property <[bool]> has-black: [true, false, true, true, false, true, true];
+    property <int> chan: Zyn.ival(View.part-path + "Prcvchn", Zyn.serial);
+    background: Theme.key-background;
+    for i in whites: Rectangle {
+        property <int> note: 21 + 12 * root.octave + 12 * floor(i / 7) + root.white-note[mod(i, 7)];
+        x: i * root.kw + root.fp / 2;
+        y: root.fp;
+        width: root.kw - root.fp;
+        height: root.height - root.fp * 1.5;
+        border-width: 1px;
+        border-color: Theme.key-white-accent;
+        background: wt.pressed ? Theme.key-enable
+            : @linear-gradient(180deg, Theme.key-white-grad1 0%, Theme.key-white-grad2 100%);
+        wt := TouchArea {
+            changed pressed => {
+                Zyn.note(root.chan, parent.note, self.pressed ? round(root.velocity) : 0);
+            }
+        }
+    }
+    for i in whites - 1: Rectangle {
+        property <int> note: 21 + 12 * root.octave + 12 * floor(i / 7) + root.white-note[mod(i, 7)] + 1;
+        visible: root.has-black[mod(i, 7)];
+        x: (i + 1 - 0.65 / 2) * root.kw + root.fp / 2;
+        y: 0;
+        width: 0.65 * root.kw - root.fp;
+        height: root.height * 0.7 - root.fp;
+        background: bt.pressed ? Theme.key-enable : Theme.key-black;
+        Rectangle {
+            y: parent.height - 1.5px; height: 1.5px;
+            x: 0.75px; width: parent.width - 1.5px;
+            background: Theme.key-black-accent;
+        }
+        bt := TouchArea {
+            enabled: parent.visible;
+            changed pressed => {
+                Zyn.note(root.chan, parent.note, self.pressed ? round(root.velocity) : 0);
+            }
+        }
+    }
+}
+
+// `ModWheel`: a vertical wheel in a well, sends CC 1 on channel 1.
+component ModWheel inherits Rectangle {
+    in-out property <float> value: 0;
+    Rectangle {
+        y: (1 - root.value) * (root.height - self.height);
+        height: root.height * 0.25;
+        border-radius: 2px;
+        background: @linear-gradient(180deg, #5a5a5a 0%, #2e2e2e 100%);
+        Rectangle { y: parent.height / 2 - 1px; height: 2px; background: Theme.button-active; }
+    }
+    property <length> press-y;
+    property <float> press-value;
+    TouchArea {
+        changed pressed => {
+            if (self.pressed) { root.press-y = self.mouse-y; root.press-value = root.value; }
+        }
+        moved => {
+            if (self.pressed) {
+                root.value = max(0, min(1, root.press-value - (self.mouse-y - root.press-y) / root.height));
+                Zyn.controller(0, 1, round(root.value * 127));
+            }
+        }
+        changed has-hover => { if (self.has-hover) { View.status = "modulation wheel"; } }
+    }
+}
+
+export component Footer inherits Rectangle {
+    property <length> W: root.width;
+    property <length> H: root.height;
+    property <[int]> cc-numbers: [1, 7, 10, 11, 64, 65, 71, 74, 75, 76, 77, 78];
+    property <int> cc-index: 0;
+    Indent {
+        x: 0.01 * W; y: 0.15 * H; width: 0.017 * W; height: 0.7 * H;
+        ModWheel {
+            x: parent.width * 0.1; y: parent.height * 0.1;
+            width: parent.width * 0.8; height: parent.height * 0.8;
+        }
+    }
+    keys := Keyboard {
+        x: 0.032 * W; y: 0.1 * H; width: 0.536 * W; height: 0.8 * H;
+        velocity: vel.local * 127;
+        octave: floor(4 * (oct.local - 0.5));
+    }
+    // The controls row (`ParModuleRow`).
+    Rectangle {
+        x: 0.6 * W; y: 0.05 * H; width: 0.4 * W; height: 0.9 * H;
+        HorizontalLayout {
+            padding-left: 8px; padding-right: 4px;
+            spacing: 4px;
+            vel := Knob { label: "velocity"; local: 0.7; tooltip: "velocity of virtual keyboard notes"; }
+            Knob { label: "vrnd"; local: 0.2; tooltip: "velocity randomness of virtual keyboard notes"; }
+            oct := Knob { label: "octave"; local: 0.5; tooltip: "by-octave keyboard key shift"; }
+            Knob {
+                label: "c.val"; local: 0; tooltip: "midi CC control";
+                edited => { Zyn.controller(0, root.cc-numbers[root.cc-index], round(self.local * 127)); }
+            }
+            Rectangle {
+                horizontal-stretch: 1.5;
+                Rectangle {
+                    y: parent.height * 0.25; height: parent.height * 0.25;
+                    border-radius: 2px; border-width: 1px; border-color: Theme.outline;
+                    background: @linear-gradient(180deg, Theme.button-grad1 0%, Theme.button-grad2 100%);
+                    Text {
+                        x: 3px; width: parent.width - parent.height - 3px;
+                        text: ["01: Mod.Wheel", "07: Volume", "10: Panning", "11: Expression",
+                            "64: Sustain", "65: Portamento", "71: Filter Q", "74: Filter Freq.",
+                            "75: Bandwidth", "76: FM Gain", "77: Res. c. freq", "78: Res. bw."][root.cc-index].to-uppercase();
+                        color: Theme.text; font-size: parent.height * 0.6; vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    Path {
+                        x: parent.width - parent.height; width: parent.height; height: parent.height;
+                        viewbox-width: 1; viewbox-height: 1; fill: Theme.text;
+                        MoveTo { x: 0.25; y: 0.3; } LineTo { x: 0.5; y: 0.7; } LineTo { x: 0.75; y: 0.3; } Close { }
+                    }
+                    TouchArea {
+                        scroll-event(ev) => {
+                            root.cc-index = mod(root.cc-index + (ev.delta-y < 0 ? 1 : 11), 12);
+                            accept
+                        }
+                        clicked => { root.cc-index = mod(root.cc-index + 1, 12); }
+                        changed has-hover => { if (self.has-hover) { View.status = "midi CC selector"; } }
+                    }
+                }
+                ZText { y: parent.height * 0.625; height: parent.height * 0.375; label: "midi cc"; }
+            }
+        }
+    }
+}

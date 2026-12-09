@@ -91,6 +91,20 @@ static PORTS: &[Entry<Microtonal>] = &[
             }
         },
     },
+    // `octavesize:` and the lines of `tunings` (read only here; the
+    // editor shows them). Not parameters, so internal.
+    Entry::Param {
+        meta: port_meta!("octavesize", Kind::I, internal = true, doc = "Get octave size"),
+        get: |o| Value::I(i32::from(o.getoctavesize())),
+        set: |_, _, _| {},
+    },
+    Entry::Array {
+        meta: port_meta!("tuningline", Kind::S, internal = true, doc = "One line of the user editable tunings"),
+        count: crate::misc::microtonal::MAX_OCTAVE_SIZE,
+        #[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)]
+        get: |o, i| Value::S(o.tuningtoline(i as i32).unwrap_or_default()),
+        set: |_, _, _, _| {},
+    },
 ];
 
 impl HasPorts for Microtonal {

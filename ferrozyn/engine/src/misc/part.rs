@@ -266,6 +266,11 @@ pub struct Part {
 }
 
 impl Part {
+    /// The last note played (`lastnote`), -1 before the first.
+    pub fn last_note(&self) -> i32 {
+        self.lastnote
+    }
+
     pub fn new(synth: &SynthT) -> Self {
         let bs = synth.buffersize;
         let mut kit: Vec<Kit> = (0..NUM_KIT_ITEMS).map(|_| Kit::new()).collect();

@@ -94,6 +94,9 @@ pub struct Meta {
     pub default: Option<&'static str>,
     /// `rOptions(...)`: (value, name)
     pub options: &'static [(i32, &'static str)],
+    /// `rProp(internal)` or not a parameter at all (`Envmode:`,
+    /// `addPoint:i`): left out of the schema, as Zyn leaves it out.
+    pub internal: bool,
 }
 
 impl Meta {
@@ -110,6 +113,7 @@ impl Meta {
             logmin: None,
             default: None,
             options: &[],
+            internal: false,
         }
     }
 
@@ -264,13 +268,21 @@ pub enum Entry<T: 'static> {
 pub trait HasPorts: Sized + 'static {
     fn ports() -> &'static [Entry<Self>];
 
+    /// The object as a clipboard object, for a class with a `self` port
+    /// that `PresetExtractor` knows (`rSelf` + `rPaste`).
+    fn presets(&mut self) -> Option<&mut dyn crate::misc::preset_extractor::Presets> {
+        None
+    }
+
     /// Calls `f` with the full path and metadata of every parameter below
     /// `prefix`, in table order. Indexed children are written as
     /// `name[0,N-1]`, as Zyn's schema writes them.
     fn walk(prefix: &str, f: &mut dyn FnMut(&str, &Meta)) {
         for e in Self::ports() {
             match e {
-                Entry::Param { meta, .. } => f(&format!("{prefix}/{}", meta.name), meta),
+                Entry::Param { meta, .. } if !meta.internal => f(&format!("{prefix}/{}", meta.name), meta),
+                Entry::Param { .. } => {}
+                Entry::Array { meta, .. } if meta.internal => {}
                 Entry::Array { meta, count, .. } => match member_array(meta.name) {
                     Some((child, member)) => f(&format!("{prefix}/{child}[0,{}]/{member}", count - 1), meta),
                     None => f(&format!("{prefix}/{}[0,{}]", meta.name, count - 1), meta),
@@ -299,6 +311,9 @@ pub trait Node {
     fn set_path(&mut self, path: &str, v: Value, ctx: &Ctx) -> bool;
     /// The metadata of the parameter at `path`.
     fn meta_path(&self, path: &str) -> Option<Meta>;
+    /// The object at `path` (no slashes around it, empty for this one), if
+    /// it has a clipboard type.
+    fn presets_at(&mut self, path: &str) -> Option<&mut dyn crate::misc::preset_extractor::Presets>;
 }
 
 /// Splits `name12/rest` against an entry; returns the index and the rest.
@@ -397,6 +412,24 @@ pub(crate) fn split(path: &str) -> (&str, &str) {
 }
 
 impl<T: HasPorts> Node for T {
+    fn presets_at(&mut self, path: &str) -> Option<&mut dyn crate::misc::preset_extractor::Presets> {
+        if path.is_empty() {
+            return self.presets();
+        }
+        let (seg, rest) = split(path);
+        for e in T::ports() {
+            match e {
+                Entry::Child { name, count, get_mut, .. } | Entry::ChildThen { name, count, get_mut, .. } => {
+                    if let Some((i, rest)) = match_child(seg, rest, name, *count) {
+                        return get_mut(self, i)?.presets_at(rest);
+                    }
+                }
+                _ => {}
+            }
+        }
+        None
+    }
+
     fn get_path(&self, path: &str) -> Option<Value> {
         let (seg, rest) = split(path);
         for e in T::ports() {
@@ -572,6 +605,7 @@ macro_rules! port_meta {
     (@val default $v:expr) => { Some($v) };
     (@val doc $v:expr) => { $v };
     (@val options $v:expr) => { $v };
+    (@val internal $v:expr) => { $v };
 }
 
 /// `rParamZyn(field, ...)`: an integer 0..127 field, clamped, stamped.

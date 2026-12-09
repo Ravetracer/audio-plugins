@@ -1,0 +1,441 @@
+// Zest's module boxes (`Group`, `ParModuleRow`, `Col`, `TabButton`) and
+// the parameter groups the synth screens share: amplitude, frequency and
+// filter generals, the three envelopes, the LFO.
+
+import { Theme } from "theme.slint";
+import { Zyn, View } from "zyn.slint";
+import { ZText, Button, Toggle, Knob, Selector, NumEntry, PowButton } from "widgets.slint";
+
+// `Group`: black frame, a title bar a tenth of the height with the title in
+// Zest's mod colour, C and P buttons, the panel under it. The contents are
+// stacked rows inside an 8 px margin.
+export component Group inherits Rectangle {
+    in property <string> title;
+    in property <bool> copyable: true;
+    // The object C and P copy and paste (Zest's `extern`); nothing if empty.
+    in property <string> extern: "";
+    in property <float> top-size: 0.1;
+    in property <length> pad: 8px;
+    // The port a power button in the title bar switches (`toggleable`).
+    in property <string> toggle-path: "";
+    // A press on the group itself, not on one of its widgets.
+    callback clicked();
+    property <length> th: root.height * top-size;
+    background: #000000;
+    // Under everything else, so the title bar's buttons get their presses.
+    TouchArea {
+        x: 0; y: 0; width: root.width; height: root.height;
+        changed pressed => { if (self.pressed) { root.clicked(); } }
+    }
+    Rectangle {
+        x: 0; y: 0; width: root.width; height: root.th;
+        background: Theme.module-grad2;
+    }
+    Text {
+        x: 14px; y: 0; width: root.width * 0.6; height: root.th;
+        text: root.title.to-uppercase();
+        color: Theme.text-mod;
+        font-weight: 700;
+        font-size: max(6px, root.th * 0.8 * 0.8);
+        vertical-alignment: center;
+    }
+    if root.toggle-path != "": PowButton {
+        x: root.width - (root.copyable ? 3 : 1) * root.th - 3px; y: 1px;
+        width: root.th - 2px; height: root.th - 2px;
+        on: Zyn.bval(root.toggle-path, Zyn.serial);
+        clicked => { Zyn.set-bool(root.toggle-path, !self.on); }
+    }
+    if root.copyable: Button {
+        x: root.width - 2 * root.th - 2px; y: 1px; width: root.th - 2px; height: root.th - 2px;
+        label: "c"; text-scale: 0.7; tooltip: "copy";
+        clicked => { if (root.extern != "") { Zyn.copy(root.extern, -1); } }
+    }
+    if root.copyable: Button {
+        x: root.width - root.th - 1px; y: 1px; width: root.th - 2px; height: root.th - 2px;
+        label: "p"; text-scale: 0.7; tooltip: "paste";
+        clicked => { if (root.extern != "") { Zyn.paste(root.extern, -1); } }
+    }
+    Rectangle {
+        x: 1px; y: root.th; width: root.width - 2px; height: root.height - root.th - 1px;
+        background: @linear-gradient(180deg, Theme.module-grad1 0%, Theme.module-grad2 100%);
+    }
+    VerticalLayout {
+        x: root.pad; y: root.th + root.pad;
+        width: root.width - 2 * root.pad; height: root.height - root.th - 2 * root.pad;
+        @children
+    }
+}
+
+// `ParModuleRow`: equal cells; each widget keeps its label in the lower
+// 30 % (the widgets here draw their own).
+export component Row inherits HorizontalLayout {
+    spacing: 0;
+}
+
+// `Col`: buttons stacked in the upper 70 % of a row cell (the part the
+// row gives its widgets), 5 px apart.
+export component Col inherits Rectangle {
+    in property <float> fill: 0.7;
+    VerticalLayout {
+        x: 0; y: 0; width: root.width; height: root.height * root.fill;
+        spacing: 5px;
+        padding-left: 4px; padding-right: 4px;
+        @children
+    }
+}
+
+// `TabButton`.
+export component TabButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> value;
+    in property <bool> bottom-highlight: false;
+    callback clicked();
+    background: value ? #00818E
+        : @linear-gradient(180deg, Theme.button-grad1 0%, Theme.button-grad2 100%);
+    border-width: 1px;
+    border-color: #000000;
+    Rectangle {
+        x: 0; width: root.width;
+        y: root.bottom-highlight ? root.height * 7 / 8 : 0;
+        height: root.height / 8;
+        background: root.value ? #52FAFE : #325A6E;
+    }
+    Text {
+        x: 0; y: 0; width: root.width; height: root.height;
+        text: root.label.to-uppercase();
+        color: root.value ? #52FAFE : Theme.text;
+        font-weight: 700;
+        font-size: max(6px, min(root.height * 0.5, root.width / max(1, root.label.character-count) / 0.7));
+        horizontal-alignment: center; vertical-alignment: center;
+    }
+    TouchArea { clicked => { root.clicked(); } }
+}
+
+// A `NumEntry` straight in a row cell, with its label under it.
+export component RowNum inherits Rectangle {
+    in property <string> path;
+    in property <string> label: Zyn.label(path);
+    in property <int> offset: 0;
+    in property <bool> small: false;
+    in property <bool> decimal: false;
+    // The box in parts of the cell's height.
+    in property <float> box-y: small ? 0.25 : 0.12;
+    in property <float> box-h: small ? 0.2 : 0.48;
+    NumEntry {
+        x: 4px; y: parent.height * root.box-y;
+        width: parent.width - 8px; height: parent.height * root.box-h;
+        path: root.path; offset: root.offset; decimal: root.decimal;
+    }
+    ZText {
+        x: 0; y: parent.height * 0.7; width: parent.width; height: parent.height * 0.3;
+        label: root.label; scale: 0.8;
+    }
+}
+
+// A toggle straight in a row cell, `big` (the label fills it) or small.
+export component RowToggle inherits Rectangle {
+    in property <string> path;
+    in property <string> label: Zyn.label(path);
+    in property <bool> big: false;
+    in property <float> text-scale: big ? 0.6 : 0.55;
+    Toggle {
+        x: 4px; width: parent.width - 8px;
+        y: parent.height * (root.big ? 0.06 : 0.18);
+        height: parent.height * (root.big ? 0.54 : 0.28);
+        path: root.path; label: root.label; text-scale: root.text-scale;
+    }
+}
+
+// A label-only cell (Zest's empty `Text` in a row).
+export component Spacer inherits Rectangle { }
+
+// The rocker toggle (`ToggleButton` with `rocker: true`, "lin/log").
+export component Rocker inherits Rectangle {
+    in property <string> path;
+    in property <string> left;
+    in property <string> right;
+    property <bool> on: Zyn.bval(path, Zyn.serial);
+    Rectangle {
+        x: 2px; y: root.height * 0.1; width: root.width - 4px; height: root.height * 0.45;
+        border-radius: 2px; border-width: 1px; border-color: #000000;
+        background: @linear-gradient(180deg, Theme.button-grad1 0%, Theme.button-grad2 100%);
+        Rectangle {
+            x: root.on ? 0 : parent.width / 2; y: 0;
+            width: parent.width / 2; height: parent.height;
+            border-radius: 2px;
+            background: Theme.button-active;
+        }
+        for t[i] in [root.left, root.right]: Text {
+            x: i * parent.width / 2; y: 0; width: parent.width / 2; height: parent.height;
+            text: t.to-uppercase();
+            color: (i == 0) == root.on ? Theme.text-active : Theme.text;
+            font-weight: 700; font-size: max(6px, min(parent.height * 0.6, parent.width / 2));
+            horizontal-alignment: center; vertical-alignment: center;
+        }
+        TouchArea { clicked => { Zyn.set-bool(root.path, !root.on); } }
+    }
+}
+
+export component AmpGeneral inherits Group {
+    in property <string> base;
+    in property <bool> sub: false;   // SUB and PAD have no random grouping
+    title: "general";
+    copyable: false;
+    Row {
+        Knob { path: root.base + "Volume"; }
+        Knob { path: root.base + "PAmpVelocityScaleFunction"; }
+        Knob { path: root.base + "PPanning"; }
+        Knob { path: root.base + "PPunchStretch"; }
+    }
+    Row {
+        Knob { path: root.base + "PPunchStrength"; }
+        Knob { path: root.base + "PPunchTime"; }
+        Col {
+            Toggle { path: root.base + "PStereo"; label: "stereo"; }
+            if !root.sub: Toggle { path: root.base + "Hrandgrouping"; label: "rnd grp"; }
+        }
+    }
+}
+
+export component AmpEnv inherits Group {
+    in property <string> base;
+    extern: root.base;
+    title: "envelope";
+    Row {
+        Knob { path: root.base + "A_dt"; }
+        Knob { path: root.base + "D_dt"; }
+        Knob { path: root.base + "PS_val"; }
+        Knob { path: root.base + "R_dt"; }
+    }
+    Row {
+        Knob { path: root.base + "Penvstretch"; }
+        Rocker { path: root.base + "Plinearenvelope"; left: "lin"; right: "log"; }
+        Col {
+            Toggle { path: root.base + "Pforcedrelease"; label: "frcr"; }
+            Toggle { path: root.base + "Prepeating"; label: "repeat"; }
+        }
+    }
+}
+
+export component FreqEnv inherits Group {
+    in property <string> base;
+    extern: root.base;
+    title: "envelope";
+    Row {
+        Knob { path: root.base + "A_dt"; }
+        Knob { path: root.base + "R_dt"; }
+        Col { Toggle { path: root.base + "Pforcedrelease"; label: "frcr"; text-scale: 0.5; } }
+    }
+    Row {
+        Knob { path: root.base + "PA_val"; }
+        Knob { path: root.base + "PR_val"; }
+        Knob { path: root.base + "Penvstretch"; }
+    }
+}
+
+export component FilterEnv inherits Group {
+    in property <string> base;
+    extern: root.base;
+    title: "envelope";
+    Row {
+        Knob { path: root.base + "A_dt"; }
+        Knob { path: root.base + "D_dt"; }
+        Knob { path: root.base + "R_dt"; }
+        Col {
+            Toggle { path: root.base + "Pforcedrelease"; label: "frcr"; }
+            Toggle { path: root.base + "Prepeating"; label: "repeat"; }
+        }
+    }
+    Row {
+        Knob { path: root.base + "PA_val"; }
+        Knob { path: root.base + "PD_val"; }
+        Knob { path: root.base + "PR_val"; }
+        Knob { path: root.base + "Penvstretch"; }
+    }
+}
+
+// `ZynLFO`.
+export component Lfo inherits Group {
+    in property <string> base;
+    extern: root.base;
+    title: "lfo";
+    HorizontalLayout {
+        VerticalLayout {
+            horizontal-stretch: 0.72;
+            Row {
+                Knob { path: root.base + "freq"; active: Zyn.ival(root.base + "numerator", Zyn.serial) == 0; }
+                Knob { path: root.base + "Pintensity"; }
+                Knob { path: root.base + "Pcutoff"; }
+                Knob { path: root.base + "Pstartphase"; }
+                Knob { path: root.base + "Pstretch"; }
+            }
+            Row {
+                Knob { path: root.base + "delay"; }
+                Knob { path: root.base + "fadein"; }
+                Knob { path: root.base + "fadeout"; }
+                Knob { path: root.base + "Prandomness"; }
+                Knob { path: root.base + "Pfreqrand"; }
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 0.28;
+            spacing: 5px;
+            padding-top: 2px;
+            Selector { path: root.base + "PLFOtype"; show-label: false; height: 22px; }
+            Toggle { path: root.base + "Pcontinous"; label: "sync"; height: 22px; }
+            Rectangle { height: 22px; }
+            NumEntry { path: root.base + "numerator"; height: 22px; }
+            NumEntry { path: root.base + "denominator"; height: 22px; decimal: true; }
+            Rectangle { }
+        }
+    }
+}
+
+export component FreqGeneral inherits Group {
+    in property <string> base;
+    title: "general";
+    copyable: false;
+    Row {
+        Knob { path: root.base + "PDetune"; }
+        RowNum { path: root.base + "octave"; }
+        Knob { path: root.base + "PBandwidth"; }
+    }
+    Row {
+        Selector { path: root.base + "PDetuneType"; box-y: 0.17; box-h: 0.39; }
+        Knob { path: root.base + "PCoarseDetune"; }
+    }
+}
+
+// `ZynFreqGeneralVoice`.
+export component FreqVoiceGeneral inherits Group {
+    in property <string> base;
+    title: "general";
+    Row {
+        Knob { path: root.base + "PDetune"; }
+        RowNum { path: root.base + "octave"; }
+        Knob { path: root.base + "PfixedfreqET"; }
+    }
+    Row {
+        Selector { path: root.base + "PDetuneType"; box-y: 0.17; box-h: 0.3; }
+        Knob { path: root.base + "coarsedetune"; }
+        RowToggle { path: root.base + "Pfixedfreq"; }
+    }
+}
+
+// `ZynAmpVoiceGeneral`.
+export component AmpVoiceGeneral inherits Group {
+    in property <string> base;
+    title: "general";
+    copyable: false;
+    Row {
+        Knob { path: root.base + "volume"; }
+        Knob { path: root.base + "PAmpVelocityScaleFunction"; }
+        Rectangle {
+            // `BypassButton` over "F. Ctl Bypass", 0.6 : 0.4.
+            property <length> h: self.height * 0.7;
+            Toggle {
+                x: (parent.width - self.width) / 2; y: 0;
+                width: min(parent.width - 8px, 62px); height: parent.h * 0.6 - 3px;
+                path: root.base + "Pfilterbypass"; label: ""; 
+                Text {
+                    width: parent.width; height: parent.height;
+                    text: "BYPASS\nGL FILTER";
+                    color: Zyn.bval(root.base + "Pfilterbypass", Zyn.serial) ? Theme.text-active : Theme.text;
+                    font-weight: 700; font-size: max(6px, parent.height * 0.3);
+                    horizontal-alignment: center; vertical-alignment: center;
+                }
+            }
+            Toggle {
+                x: 4px; y: parent.h * 0.6; width: parent.width - 8px; height: parent.h * 0.4;
+                path: root.base + "PfilterFcCtlBypass"; label: "f. ctl bypass"; text-scale: 0.65;
+            }
+        }
+    }
+    Row {
+        Knob { path: root.base + "PPanning"; }
+        Knob { path: root.base + "PDelay"; }
+        RowToggle { path: root.base + "Presonance"; label: "reson"; big: true; }
+    }
+}
+
+// `ZynAnalogFilter` ("general" of the filter tab). `sense` is where the
+// velocity sensing knobs are, relative to the filter.
+export component FilterGeneral inherits Group {
+    in property <string> base;
+    extern: root.base;
+    in property <string> sense-a: "";
+    in property <string> sense-b: "";
+    // The bottom row's boxes, in parts of the row's height.
+    in property <float> box-y: 0.2;
+    in property <float> box-h: 0.18;
+    title: "general";
+    property <int> cat: Zyn.ival(base + "Pcategory", Zyn.serial);
+    Row {
+        Knob { path: root.base + "basefreq"; }
+        Knob { path: root.base + "baseq"; }
+        Knob { path: root.base + "freqtracking"; }
+        if root.sense-a != "": Knob { path: root.sense-a; }
+        if root.sense-b != "": Knob { path: root.sense-b; }
+        Knob { path: root.base + "Phpf"; active: root.cat == 4; }
+    }
+    Row {
+        Rectangle {
+            NumEntry {
+                x: 2px; y: parent.height * root.box-y; height: parent.height * root.box-h;
+                width: parent.width - 4px;
+                path: root.base + "Pstages"; offset: 1; decimal: true;
+            }
+            ZText { y: parent.height * 0.7; height: parent.height * 0.3; label: "stages"; scale: 0.8; }
+        }
+        Selector { path: root.base + "Pcategory"; box-y: root.box-y; box-h: root.box-h; }
+        if root.cat != 1: Selector {
+            box-y: root.box-y; box-h: root.box-h;
+            path: root.cat == 2 ? root.base + "type-svf"
+                : root.cat == 3 ? root.base + "type-moog"
+                : root.cat == 4 ? root.base + "type-comb" : root.base + "Ptype";
+        }
+        if root.cat == 1: Rectangle { }
+        Knob { path: root.base + "gain"; }
+        Knob { path: root.base + "Plpf"; active: root.cat == 4; }
+    }
+}
+
+// `ZynPadAmp`.
+export component PadAmpGeneral inherits Group {
+    in property <string> base;
+    title: "general";
+    copyable: false;
+    Row {
+        Knob { path: root.base + "PVolume"; }
+        Knob { path: root.base + "PAmpVelocityScaleFunction"; }
+        Knob { path: root.base + "PPanning"; }
+        Knob { path: root.base + "Fadein_adjustment"; }
+    }
+    Row {
+        Knob { path: root.base + "PPunchStretch"; }
+        Knob { path: root.base + "PPunchStrength"; }
+        Knob { path: root.base + "PPunchTime"; }
+        Col {
+            Toggle { path: root.base + "PStereo"; label: "stereo"; text-scale: 0.55; }
+            // Zest's "rnd grp" here is a button bound to nothing.
+            Button { label: "rnd grp"; text-scale: 0.55; }
+        }
+    }
+}
+
+// `ZynPadFreq`.
+export component PadFreqGeneral inherits Group {
+    in property <string> base;
+    title: "general";
+    Row {
+        Knob { path: root.base + "PDetune"; }
+        RowNum { path: root.base + "octave"; box-y: 0.2; box-h: 0.32; }
+        Knob { path: root.base + "Pbandwidth"; }
+    }
+    Row {
+        RowToggle { path: root.base + "Pfixedfreq"; big: true; }
+        Knob { path: root.base + "PfixedfreqET"; }
+        Selector { path: root.base + "PDetuneType"; box-y: 0.2; box-h: 0.32; }
+        RowNum { path: root.base + "PCoarseDetune"; box-y: 0.2; box-h: 0.32; }
+    }
+}

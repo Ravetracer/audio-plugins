@@ -1,0 +1,232 @@
+// The about view (`ZynAbout`, a `TextScroll`) and the settings view
+// (`ZynSettings`), both opened from the logo.
+
+import { Theme } from "theme.slint";
+import { Zyn, View } from "zyn.slint";
+import { Button } from "widgets.slint";
+
+// `ZynAbout`'s text, with the last lines naming this port.
+export component AboutScreen inherits Rectangle {
+    property <[string]> lines: [
+        "ZynAddSubFX is a powerful open source software synthesizer",
+        "Zyn-Fusion is the completely rewritten interface for ZynAddSubFX's 3.0.0 Release",
+        "",
+        "Maintainer (2009-2019):",
+        "    Mark McCurry",
+        "",
+        "Maintainer (2002-2010):",
+        "    Nasca Octavian Paul",
+        "",
+        "3.0.0 UI & Icon Design:",
+        "    Budislav Stepanov",
+        "",
+        "Contributors:",
+        "    Hans Petter Selasky (BSD Compat)",
+        "    Christopher Oliver (Unison + presets fix, mousewheel support,",
+        "                        SUBnote overtones, unison enhancements, ...)",
+        "    Gerald Folcher (legato, mono notes memory)",
+        "    Lars Luthman (zombie fix,jack midi, LASH support)",
+        "    Daniel Clemente (with a workaround of X11 repeated key bug)",
+        "    Emmanuel Saracco (fix for JACK output)",
+        "    Achim Settelmeier (QUERTZ keyboard layout for virtual keyboard)",
+        "    Jérémie Andréi (AZERTY keyboard layout, Array index fix, OSS failsafe)",
+        "    Alexis Ballier (const char* <-> string mismatch, NULLMidi prototype fix)",
+        "    Tobias Doerffel (static-instance variables fix, missing include fix)",
+        "    James Morris (Memory leaks in FLTK GUI)",
+        "    Alan Calvert (Portions of New IO)",
+        "    Stephen Parry (DSSI rebuild)",
+        "    Ryan Billing (APhaser)",
+        "    Hans Petter Selasky (OSS Midi, FreeBSD support, Bank UI bug fix)",
+        "    Damien Goutte-Gattat (Bank select midi support)",
+        "    Lieven Moors (Spike/Circle waveform)",
+        "    Olaf Schulz (MIDI Aftertouch support)",
+        "    Jonathan Liles (NSM & NTK support)",
+        "    Johannes Lorenz (Effect Documentation, PID Files, Testing Extrodanare)",
+        "    Ilario Glasgo (Italian Doc Translation)",
+        "    Filipe Coelho (Globals Cleanup, LV2/VST Support)",
+        "    Andre Sklenar (UI Pixmaps)",
+        "    Harald Hvaal (General Code Modernization)",
+        "    Olivier Jolly (DSSI Bank Load Fix)",
+        "    Daniel Sheeler (Legato Aftertouch Fixes)",
+        "",
+        "This is Ferrozyn " + Zyn.version + ", ZynAddSubFX 3.0.7 and Zyn-Fusion ported to Rust",
+        "For more information please see http://zynaddsubfx.sourceforge.net/",
+        "and https://github.com/Ravetracer/audio-plugins",
+    ];
+    // `TextScroll`: a fixed line height, the bar on the left.
+    property <length> lh: 17.5px;
+    property <int> shown: floor((root.height - 8px) / root.lh);
+    property <int> extra: max(0, root.lines.length - root.shown);
+    property <float> scroll: 0;
+    property <int> first: round(root.scroll * root.extra);
+    property <length> bw: 18px;
+    background: #212121;
+    border-width: 1px; border-color: #000000;
+    Rectangle {
+        x: 2px; y: 1px; width: root.bw; height: root.height - 2px;
+        Rectangle {
+            width: parent.width;
+            height: root.extra == 0 ? parent.height : parent.height * root.shown / root.lines.length;
+            y: (parent.height - self.height) * root.scroll;
+            background: #606060;
+        }
+    }
+    Rectangle {
+        x: root.bw + 12px; y: 1px; width: root.width - root.bw - 14px; height: root.height - 2px;
+        clip: true;
+        for l[i] in root.lines: Text {
+            x: 0; y: 6px + (i - root.first) * root.lh; height: root.lh;
+            visible: i >= root.first && i < root.first + root.shown;
+            text: l; color: Theme.text; font-weight: 700; font-size: 13px;
+            vertical-alignment: center;
+        }
+    }
+    property <length> press-y;
+    property <float> press-scroll;
+    TouchArea {
+        scroll-event(e) => {
+            if (root.extra > 0) {
+                root.scroll = max(0, min(1, root.scroll - (e.delta-y > 0 ? 1 : -1) / root.extra));
+            }
+            accept
+        }
+        changed pressed => {
+            if (self.pressed) { root.press-y = self.mouse-y; root.press-scroll = root.scroll; }
+        }
+        moved => {
+            if (self.pressed && root.extra > 0 && self.mouse-x < root.bw + 4px) {
+                root.scroll = max(0, min(1, root.press-scroll
+                    + (self.mouse-y - root.press-y) / (root.height * root.extra / root.lines.length)));
+            }
+        }
+    }
+}
+
+// `Forms` row: the caption, then the control centred under it.
+component FormLabel inherits Text {
+    color: Theme.text; font-weight: 700; font-size: 15px;
+    vertical-alignment: center; overflow: elide;
+}
+
+component FormText inherits Rectangle {
+    in property <string> label;
+    background: Theme.general-background;
+    Text {
+        x: 8px; width: parent.width - 10px;
+        text: root.label; color: Theme.text; font-weight: 700; font-size: root.height * 0.6;
+        vertical-alignment: center;
+    }
+}
+
+// A column box with the module gradient (`ZynSettings`'s roots).
+component RootBox inherits Rectangle {
+    in property <string> label;
+    background: @linear-gradient(180deg, Theme.module-grad1 0%, Theme.module-grad2 100%);
+    border-width: 1px; border-color: #000000;
+    Text {
+        x: 0; y: 0; width: root.width; height: root.height * 0.9;
+        text: root.label.to-uppercase(); color: Theme.text; font-weight: 700;
+        font-size: max(6px, root.width * 0.11);
+        horizontal-alignment: center; vertical-alignment: center;
+    }
+    property <length> by: root.height * 0.9;
+    property <length> bh: root.height * 0.1;
+    Button { x: root.width * 0.03; y: root.by; width: root.width * 0.62; height: root.bh - 4px; label: "prioritize"; }
+    Button { x: root.width * 0.69; y: root.by; width: root.width * 0.15; height: root.bh - 4px; label: "+"; }
+    Button { x: root.width * 0.84; y: root.by; width: root.width * 0.15; height: root.bh - 4px; label: "-"; }
+}
+
+// `ZynSettings`: the global settings form and the bank and preset roots.
+// The sample rate, oscillator and buffer sizes are captions in Zest too.
+// The toggles hold the editor's own copy of Zyn's config: swap stereo,
+// the output compressor and ignoring program changes only ever acted in
+// Zyn's standalone program, and are not used by the plugin.
+export component SettingsScreen inherits Rectangle {
+    property <length> cw: (root.width - 40px) / 3;
+    property <length> u: root.height * 0.1115;
+    property <length> l0: root.height * 0.1366;
+    property <length> lh: 22px;
+    property <length> ch: root.height * 0.055;
+    Rectangle {
+        x: 10px; y: 0; width: root.cw; height: root.height;
+        background: @linear-gradient(180deg, Theme.module-grad1 0%, Theme.module-grad2 100%);
+        border-width: 1px; border-color: #000000;
+        Text {
+            x: 0; y: root.height * 0.03; width: parent.width; height: root.height * 0.07;
+            text: "GLOBAL SETTINGS"; color: Theme.text; font-weight: 700; font-size: 20px;
+            horizontal-alignment: center; vertical-alignment: center;
+        }
+        for t[i] in ["Sample Rate:", "Swap left and right channels", "Apply compressor to audio output",
+                "Oscil Size:", "Buffer Size:", "Level of gzip compression for save files",
+                "Include disabled parts in save", "Ignore MIDI Program Change Events"]: FormLabel {
+            x: 10px; y: root.l0 + i * root.u - root.lh / 2; width: parent.width - 10px; height: root.lh;
+            text: t.to-uppercase();
+        }
+        for t[i] in ["48 kHz", "", "", "256 samples", "128 samples"]: FormText {
+            visible: t != "";
+            x: parent.width * 0.25; width: parent.width * 0.72; height: root.ch;
+            y: root.l0 + i * root.u + root.height * 0.057 - root.ch / 2;
+            label: t;
+        }
+        Button {
+            x: (parent.width - self.width) / 2; width: parent.width * 0.44; height: root.ch;
+            y: root.l0 + 1 * root.u + root.height * 0.057 - root.ch / 2;
+            label: "swap stereo"; value: View.cfg-swap; text-scale: 0.68;
+            tooltip: "Swap Stereo:";
+            clicked => { View.cfg-swap = !View.cfg-swap; }
+        }
+        Button {
+            x: (parent.width - self.width) / 2; width: parent.width * 0.64; height: root.ch;
+            y: root.l0 + 2 * root.u + root.height * 0.057 - root.ch / 2;
+            label: "audio compressor"; value: View.cfg-compressor; text-scale: 0.68;
+            tooltip: "Enable Output Compressor:";
+            clicked => { View.cfg-compressor = !View.cfg-compressor; }
+        }
+        // `NumEntry` on `cfg.GzipCompression` (0..9).
+        Rectangle {
+            x: (parent.width - self.width) / 2; width: parent.width * 0.25; height: root.ch;
+            y: root.l0 + 5 * root.u + root.height * 0.057 - root.ch / 2;
+            background: #000000;
+            property <length> bw: self.width * 0.2;
+            Rectangle {
+                x: 1px; y: 1px; width: parent.bw - 2px; height: parent.height - 2px;
+                background: Theme.button-grad1;
+                Text { text: "-"; color: Theme.text; font-weight: 700; font-size: root.ch * 0.6; }
+                TouchArea { clicked => { View.cfg-gzip = max(0, View.cfg-gzip - 1); } }
+            }
+            Rectangle {
+                x: parent.bw + 1px; y: 1px; width: parent.width - 2 * parent.bw - 2px; height: parent.height - 2px;
+                background: Theme.general-background;
+                Text { text: View.cfg-gzip + ".0"; color: Theme.text; font-weight: 700; font-size: root.ch * 0.6; }
+                TouchArea {
+                    scroll-event(e) => {
+                        View.cfg-gzip = max(0, min(9, View.cfg-gzip + (e.delta-y > 0 ? 1 : -1)));
+                        accept
+                    }
+                }
+            }
+            Rectangle {
+                x: parent.width - parent.bw + 1px; y: 1px; width: parent.bw - 2px; height: parent.height - 2px;
+                background: Theme.button-grad1;
+                Text { text: "+"; color: Theme.text; font-weight: 700; font-size: root.ch * 0.6; }
+                TouchArea { clicked => { View.cfg-gzip = min(9, View.cfg-gzip + 1); } }
+            }
+        }
+        Button {
+            x: (parent.width - self.width) / 2; width: parent.width * 0.48; height: root.ch;
+            y: root.l0 + 6 * root.u + root.height * 0.057 - root.ch / 2;
+            label: "xml full save"; value: View.cfg-full-xml; text-scale: 0.68;
+            tooltip: "Include disabled parts in save:";
+            clicked => { View.cfg-full-xml = !View.cfg-full-xml; }
+        }
+        Button {
+            x: (parent.width - self.width) / 2; width: parent.width * 0.44; height: root.ch;
+            y: root.l0 + 7 * root.u + root.height * 0.057 - root.ch / 2;
+            label: "midi pgm chg"; value: View.cfg-ignore-pgm; text-scale: 0.68;
+            tooltip: "Ignore MIDI Program Change:";
+            clicked => { View.cfg-ignore-pgm = !View.cfg-ignore-pgm; }
+        }
+    }
+    RootBox { x: 20px + root.cw; y: 0; width: root.cw; height: root.height; label: "bank root"; }
+    RootBox { x: 30px + 2 * root.cw; y: 0; width: root.cw; height: root.height; label: "preset roots"; }
+}

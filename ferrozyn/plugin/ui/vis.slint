@@ -1,0 +1,247 @@
+// The synth screens' visualisations: the envelope editor (`ZynEnvEdit`
+// with Zest's `Envelope`).
+
+import { Theme } from "theme.slint";
+import { Zyn, View, EnvView, LfoView, FilterView } from "zyn.slint";
+import { ZText, Button, NumEntry } from "widgets.slint";
+
+// `Envelope`: the points over a dark box, 12 px in from its edges. Press
+// near a point to select it, drag to move it.
+export component EnvPlot inherits Rectangle {
+    in property <string> base;
+    in-out property <int> selected: -1;
+    property <length> pad: 12px;
+    property <length> bw: root.width - 2 * pad;
+    property <length> bh: root.height - 2 * pad;
+    out property <EnvView> v: Zyn.env-view(root.base, bw / 1px, bh / 1px, Zyn.serial);
+    background: Theme.visual-background;
+
+    Rectangle {
+        x: root.pad; y: root.pad; width: root.bw; height: root.bh;
+        border-width: 1px; border-radius: 2px; border-color: Theme.grid-line;
+    }
+    // Zest's two highlights: under the line above the zero line, over it
+    // below, each fading out towards the middle.
+    Rectangle {
+        x: root.pad; y: root.pad; width: root.bw; height: root.bh / 2; clip: true;
+        Path {
+            x: 0; y: 0; width: root.bw; height: root.bh;
+            viewbox-width: root.bw / 1px; viewbox-height: root.bh / 1px;
+            commands: root.v.over;
+            fill: @linear-gradient(0deg, #103B4F00 50%, #103B4FFF 100%);
+        }
+    }
+    Rectangle {
+        x: root.pad; y: root.pad + root.bh / 2; width: root.bw; height: root.bh / 2; clip: true;
+        Path {
+            x: 0; y: - root.bh / 2; width: root.bw; height: root.bh;
+            viewbox-width: root.bw / 1px; viewbox-height: root.bh / 1px;
+            commands: root.v.under;
+            fill: @linear-gradient(180deg, #103B4F00 50%, #103B4FFF 100%);
+        }
+    }
+    Rectangle {
+        x: root.pad; y: root.pad + round(root.bh / 2 / 1px) * 1px; width: root.bw; height: 1px;
+        background: Theme.visual-dim;
+    }
+    if root.v.sustain-x >= 0: Rectangle {
+        x: root.pad + root.v.sustain-x * 1px; y: root.pad; width: 1px; height: root.bh;
+        background: Theme.sustain-point;
+    }
+    Path {
+        x: root.pad; y: root.pad; width: root.bw; height: root.bh;
+        viewbox-width: root.bw / 1px; viewbox-height: root.bh / 1px;
+        commands: root.v.line;
+        stroke: Theme.visual-bright;
+        stroke-width: 2px;
+    }
+    for p[i] in root.v.points: Rectangle {
+        x: root.pad + round(p.x - 3) * 1px; y: root.pad + round(p.y - 3) * 1px;
+        width: 7px; height: 7px;
+        background: Theme.envelope-point;
+        border-width: 1px;
+        border-color: i == root.selected ? Theme.visual-select : Theme.visual-bright;
+    }
+    property <length> prev-x;
+    property <length> prev-y;
+    TouchArea {
+        changed pressed => {
+            if (self.pressed) {
+                root.selected = Zyn.env-press(root.base, root.bw / 1px, root.bh / 1px,
+                    (self.mouse-x - root.pad) / 1px, (self.mouse-y - root.pad) / 1px);
+                root.prev-x = self.mouse-x;
+                root.prev-y = self.mouse-y;
+            } else {
+                Zyn.env-release();
+            }
+        }
+        moved => {
+            Zyn.env-drag(root.bw / 1px, root.bh / 1px,
+                (self.mouse-x - root.prev-x) / 1px, (self.mouse-y - root.prev-y) / 1px);
+            root.prev-x = self.mouse-x;
+            root.prev-y = self.mouse-y;
+        }
+    }
+}
+
+// `ZynEnvEdit`: the plot, and a column with free mode, add and delete
+// point, the sustain point and the total time.
+export component EnvEdit inherits Rectangle {
+    in property <string> base;
+    // The plot's share of the width (Zest's `main_width`).
+    in property <float> main: 0.9;
+    property <bool> free: Zyn.bval(base + "Pfreemode", Zyn.serial);
+    property <length> col-x: root.width * root.main + 3px;
+    property <length> col-w: root.width - self.col-x - 3px;
+    property <length> pitch: min(root.height / 8.8, root.col-w * 0.3);
+    property <length> bh: round(root.pitch * 0.74 / 1px) * 1px;
+    plot := EnvPlot {
+        x: 0; y: 0; width: root.width * root.main; height: root.height;
+        base: root.base;
+    }
+    Button {
+        x: root.col-x; y: 7px; width: root.col-w; height: root.bh;
+        label: "free"; value: root.free; tooltip: Zyn.tip(root.base + "Pfreemode");
+        clicked => { Zyn.set-bool(root.base + "Pfreemode", !root.free); }
+    }
+    Button {
+        x: root.col-x; y: 7px + root.pitch; width: root.col-w; height: root.bh;
+        label: "add"; active: root.free && plot.selected >= 0; tooltip: "add a point after the selected one";
+        clicked => { Zyn.set-int(root.base + "addPoint", plot.selected); }
+    }
+    Button {
+        x: root.col-x; y: 7px + 2 * root.pitch; width: root.col-w; height: root.bh;
+        label: "delete"; active: root.free && plot.selected >= 0; tooltip: "delete the selected point";
+        clicked => { Zyn.set-int(root.base + "delPoint", plot.selected); }
+    }
+    ZText {
+        x: root.col-x; y: 7px + 3 * root.pitch; width: root.col-w; height: root.bh;
+        label: "sustain pt"; scale: 0.75;
+    }
+    NumEntry {
+        x: root.col-x; y: 7px + 4 * root.pitch; width: root.col-w; height: root.bh;
+        path: root.base + "Penvsustain"; active: root.free; decimal: true;
+    }
+    ZText {
+        x: root.col-x; y: 7px + 5 * root.pitch; width: root.col-w; height: root.bh;
+        label: plot.v.total.to-uppercase(); scale: 0.75;
+    }
+}
+
+// `LfoVis`: the delay, then a period of the shape, over a grid of the
+// depth and the period. Drag in the delay to change it; elsewhere up and
+// down for the depth, sideways for the rate.
+export component LfoPlot inherits Rectangle {
+    in property <string> base;
+    property <length> pad: 10px;
+    property <length> bw: root.width - 2 * pad;
+    property <length> bh: root.height - 2 * pad;
+    property <LfoView> v: Zyn.lfo-view(root.base, bw / 1px, bh / 1px, Zyn.serial);
+    background: Theme.visual-background;
+    Rectangle {
+        x: root.width * 0.2; y: 0; width: root.width * 0.8; height: root.height;
+        background: #91151514;
+    }
+    Path {
+        x: root.pad; y: root.pad; width: root.bw; height: root.bh;
+        viewbox-width: root.bw / 1px; viewbox-height: root.bh / 1px;
+        commands: root.v.grid;
+        stroke: #114575C8; stroke-width: 1px;
+    }
+    Path {
+        x: root.pad; y: root.pad; width: root.bw; height: root.bh;
+        viewbox-width: root.bw / 1px; viewbox-height: root.bh / 1px;
+        commands: root.v.grid-strong;
+        stroke: #114575F0; stroke-width: 2px;
+    }
+    Rectangle {
+        x: root.pad; y: root.pad; width: root.bw; height: root.bh / 2; clip: true;
+        Path {
+            x: 0; y: 0; width: root.bw; height: root.bh;
+            viewbox-width: root.bw / 1px; viewbox-height: root.bh / 1px;
+            commands: root.v.over;
+            fill: @linear-gradient(0deg, #103B4F00 50%, #103B4FFF 100%);
+        }
+    }
+    Rectangle {
+        x: root.pad; y: root.pad + root.bh / 2; width: root.bw; height: root.bh / 2; clip: true;
+        Path {
+            x: 0; y: - root.bh / 2; width: root.bw; height: root.bh;
+            viewbox-width: root.bw / 1px; viewbox-height: root.bh / 1px;
+            commands: root.v.under;
+            fill: @linear-gradient(180deg, #103B4F00 50%, #103B4FFF 100%);
+        }
+    }
+    Rectangle {
+        x: root.pad; y: root.pad + round(root.bh / 2 / 1px) * 1px; width: root.bw; height: 1px;
+        background: Theme.visual-dim;
+    }
+    Rectangle {
+        x: root.pad + root.v.split-x * 1px; y: root.pad; width: 1px; height: root.bh;
+        background: Theme.visual-dim;
+    }
+    Path {
+        x: root.pad; y: root.pad; width: root.bw; height: root.bh;
+        viewbox-width: root.bw / 1px; viewbox-height: root.bh / 1px;
+        commands: root.v.line;
+        stroke: Theme.visual-bright;
+        stroke-width: 2px;
+    }
+    for p in root.v.markers: Rectangle {
+        x: root.pad + round(p.x - 3) * 1px; y: root.pad + round(p.y - 3) * 1px;
+        width: 7px; height: 7px;
+        background: #000000;
+        border-width: 1px; border-color: Theme.visual-bright;
+    }
+    property <bool> delay;
+    property <length> prev-x;
+    property <length> prev-y;
+    TouchArea {
+        changed pressed => {
+            if (self.pressed) {
+                root.delay = self.mouse-x < 0.2 * root.width;
+                root.prev-x = self.mouse-x;
+                root.prev-y = self.mouse-y;
+            }
+        }
+        moved => {
+            Zyn.lfo-drag(root.base, root.delay,
+                (self.mouse-x - root.prev-x) / 1px, (self.mouse-y - root.prev-y) / 1px);
+            root.prev-x = self.mouse-x;
+            root.prev-y = self.mouse-y;
+        }
+    }
+}
+
+// `VisFilter`: the response from 50 Hz to 30 kHz, +-80 dB.
+// With `sub`, SUBsynth's harmonic response instead (`VisSubHarmonics`,
+// 400 Hz to 20 kHz), drawn the same way.
+export component FilterPlot inherits Rectangle {
+    in property <string> base;
+    in property <bool> sub: false;
+    property <length> pad: 5px;
+    property <length> bw: root.width - 2 * pad;
+    property <length> bh: root.height - 2 * pad;
+    property <FilterView> v: root.sub ? Zyn.sub-view(root.base, bw / 1px, bh / 1px, Zyn.serial)
+        : Zyn.filter-view(root.base, bw / 1px, bh / 1px, Zyn.serial);
+    background: Theme.visual-background;
+    Path {
+        x: root.pad; y: root.pad; width: root.bw; height: root.bh;
+        viewbox-width: root.bw / 1px; viewbox-height: root.bh / 1px;
+        commands: root.v.grid;
+        stroke: Theme.grid-line; stroke-width: 1px;
+    }
+    Path {
+        x: root.pad; y: root.pad; width: root.bw; height: root.bh;
+        viewbox-width: root.bw / 1px; viewbox-height: root.bh / 1px;
+        commands: root.v.fill;
+        fill: @linear-gradient(0deg, #0a4d7000 0%, #0a4d70C8 100%);
+    }
+    Path {
+        x: root.pad; y: root.pad; width: root.bw; height: root.bh;
+        viewbox-width: root.bw / 1px; viewbox-height: root.bh / 1px;
+        commands: root.v.line;
+        stroke: Theme.visual-line;
+        stroke-width: 2px;
+    }
+}

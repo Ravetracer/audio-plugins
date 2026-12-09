@@ -124,6 +124,23 @@ fn poly_type(p: &Part) -> i32 {
 }
 
 static PART_PORTS: &[Entry<Part>] = &[
+    // The kit items' `captureMin:` / `captureMax:` read the part's last
+    // note (`Kit::parent` in C++), so they are served here, before the kit
+    // child, as `kit#/captureMin`.
+    Entry::Array {
+        meta: port_meta!("kit#16/captureMin", Kind::I, internal = true, doc = "Capture minimum valid note"),
+        count: NUM_KIT_ITEMS,
+        get: |_, _| Value::I(0),
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        set: |o: &mut Part, i, _, _| o.kit[i].Pminkey = o.last_note() as u8,
+    },
+    Entry::Array {
+        meta: port_meta!("kit#16/captureMax", Kind::I, internal = true, doc = "Capture maximum valid note"),
+        count: NUM_KIT_ITEMS,
+        get: |_, _| Value::I(0),
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        set: |o: &mut Part, i, _, _| o.kit[i].Pmaxkey = o.last_note() as u8,
+    },
     p_child_n!(Part, "kit", Kit, NUM_KIT_ITEMS, |o, i| o.kit[i]),
     p_child_n!(Part, "partefx", EffectMgr, NUM_PART_EFX, |o, i| o.partefx[i]),
     p_child!(Part, "ctl", Controller, |o| o.ctl),
@@ -198,6 +215,20 @@ static PART_PORTS: &[Entry<Part>] = &[
     },
     zyn!(Part, Pminkey, short = "min", default = "0", doc = "Min Used Key"),
     zyn!(Part, Pmaxkey, short = "max", default = "127", doc = "Max Used Key"),
+    // `captureMin:` / `captureMax:`: the last note played becomes the key
+    // limit (-1, none yet, wraps as in the C++'s unsigned char).
+    Entry::Param {
+        meta: port_meta!("captureMin", Kind::I, internal = true, doc = "Capture minimum valid note"),
+        get: |_| Value::I(0),
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        set: |o: &mut Part, _, _| o.Pminkey = o.last_note() as u8,
+    },
+    Entry::Param {
+        meta: port_meta!("captureMax", Kind::I, internal = true, doc = "Capture maximum valid note"),
+        get: |_| Value::I(0),
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        set: |o: &mut Part, _, _| o.Pmaxkey = o.last_note() as u8,
+    },
     // Shown as -64..63 around the stored 0..127.
     Entry::Param {
         meta: port_meta!("Pkeyshift", Kind::I, short = "shift", unit = "semitones", scale = "linear", min = -64,

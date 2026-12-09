@@ -1,0 +1,115 @@
+// The FILE menu's file selector (`FileSelector`): over the whole window,
+// laid out from Zest's 1181 x 659 mockup.
+
+import { Theme } from "theme.slint";
+import { Files } from "zyn.slint";
+import { SelColumn } from "browser.slint";
+
+// `draw_button` / `draw_text`: an outline and centred text in #56C0A5.
+component Outlined inherits Rectangle {
+    in property <string> label;
+    in property <float> text-scale: 0.8;
+    callback clicked();
+    callback right-clicked();
+    Rectangle { border-width: 1px; border-color: #56C0A5; }
+    Text {
+        text: root.label.to-uppercase(); color: #56C0A5; font-weight: 700;
+        font-size: max(6px, root.height * root.text-scale * 0.75);
+        horizontal-alignment: center; vertical-alignment: center;
+    }
+    TouchArea {
+        pointer-event(ev) => {
+            if (ev.kind == PointerEventKind.down && ev.button == PointerEventButton.right) { root.right-clicked(); }
+        }
+        clicked => { root.clicked(); }
+    }
+}
+
+export component FileSelector inherits Rectangle {
+    property <float> fx: root.width / 1181px;
+    property <float> fy: root.height / 659px;
+    background: #000000DC;
+    // A press outside the widgets cancels (`onMousePress`).
+    TouchArea { clicked => { Files.cancel(); } }
+    property <length> xpad: 280px * fx;
+    property <length> top-w: (813px - 280px) * fx;
+    property <length> top-h: 34px * fy;
+    property <length> x2: root.xpad + root.top-w + 20px * fx;
+    Text {
+        x: root.xpad; y: 10px * fy; width: root.top-w; height: root.top-h;
+        text: Files.title.to-uppercase(); color: #56C0A5; font-weight: 700;
+        font-size: max(6px, root.top-h * 0.6);
+        horizontal-alignment: center; vertical-alignment: center;
+    }
+    // The path line: typing edits it (`onKey`).
+    Rectangle {
+        x: root.xpad; y: 45px * fy; width: root.top-w; height: root.top-h;
+        background: Theme.general-background;
+        border-width: 1px; border-color: #56C0A5;
+        line := TextInput {
+            x: 6px; width: parent.width - 12px;
+            text: Files.path; color: Theme.text; font-weight: 700;
+            font-size: max(6px, root.top-h * 0.5);
+            vertical-alignment: center; single-line: true;
+            edited => { Files.edit(self.text); }
+            accepted => { Files.enter(); }
+            key-pressed(ev) => {
+                if (ev.text == Key.Escape) { Files.cancel(); return accept; }
+                reject
+            }
+        }
+    }
+    init => { line.focus(); line.set-selection-offsets(999999, 999999); }
+    Outlined {
+        x: root.x2; y: 45px * fy; width: root.width - root.xpad - root.x2; height: root.top-h;
+        label: "enter"; clicked => { Files.enter(); }
+    }
+    property <length> ff-y: 85px * fy;
+    property <length> ff-h: (573px - 85px) * fy;
+    property <length> ff-w: root.width * 0.5 - 10px * fx - root.xpad;
+    Rectangle {
+        x: root.xpad; y: root.ff-y; width: root.ff-w; height: root.ff-h;
+        background: Theme.general-background;
+        SelColumn {
+            label: "Folder"; rows: Files.dirs; upcase: false; nrows: 20;
+            picked(i) => { Files.pick-dir(i); }
+        }
+    }
+    Rectangle {
+        x: root.width * 0.5 + 10px * fx; y: root.ff-y; width: root.ff-w; height: root.ff-h;
+        background: Theme.general-background;
+        SelColumn {
+            label: "Files"; rows: Files.files; upcase: false; nrows: 20;
+            picked(i) => { Files.pick-file(i); }
+        }
+    }
+    // `favs` (a menu of folders) and "add favorite"; a right click on the
+    // latter asks first and then clears them.
+    property <length> fv-y: 594px * fy;
+    property <length> fv-h: (628px - 594px) * fy;
+    Outlined {
+        x: root.xpad; y: root.fv-y; width: root.width * 0.2; height: root.fv-h;
+        label: "favorites";
+        clicked => { if (Files.favorites.length > 0) { favs.show(); } }
+    }
+    favs := PopupWindow {
+        x: root.xpad; y: root.fv-y - 20px * Files.favorites.length;
+        width: root.width * 0.4; height: 20px * Files.favorites.length;
+        Rectangle { background: Theme.general-background; border-width: 1px; border-color: #56C0A5; }
+        for f[i] in Files.favorites: Rectangle {
+            y: i * 20px; height: 20px;
+            background: ta.has-hover ? Theme.button-inactive : transparent;
+            Text { x: 6px; text: f; color: Theme.text; font-size: 12px; vertical-alignment: center; }
+            ta := TouchArea { clicked => { Files.pick-favorite(i); } }
+        }
+    }
+    property <bool> confirm: false;
+    Outlined {
+        x: 2 * root.xpad; y: root.fv-y; width: root.width * 0.2; height: root.fv-h;
+        label: root.confirm ? "clear favs?" : "add favorite";
+        clicked => { Files.add-favorite(); root.confirm = false; }
+        right-clicked => {
+            if (root.confirm) { Files.clear-favorites(); root.confirm = false; } else { root.confirm = true; }
+        }
+    }
+}

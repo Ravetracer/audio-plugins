@@ -1,0 +1,204 @@
+// The editor's line to the engine: Zyn's port paths, answered by the
+// plugin (`plugin/src/editor`). Every read takes `Zyn.serial` so that its
+// binding is evaluated again when the engine's values change.
+
+// The envelope editor's plot, in pixels of its box.
+export struct EnvPoint { x: float, y: float }
+export struct EnvView {
+    line: string,
+    over: string,
+    under: string,
+    points: [EnvPoint],
+    sustain-x: float,
+    total: string,
+    free: bool,
+}
+
+// The LFO plot and the filter response, as paths in pixels of their box.
+export struct LfoView {
+    line: string,
+    over: string,
+    under: string,
+    grid: string,
+    grid-strong: string,
+    markers: [EnvPoint],
+    split-x: float,
+}
+export struct FilterView { line: string, fill: string, grid: string }
+
+// An effect (or an empty box, kind -1) in an effect group: its type, its
+// slot, and its row and height in units.
+export struct FxSlot { kind: int, index: int, y: int, h: int }
+
+export global Zyn {
+    in-out property <int> serial;
+    // The plugin's version, for the about view.
+    in property <string> version;
+    // The mixer's meters: master left/right, then each part's (`/vu-meter`).
+    in-out property <[float]> vu;
+
+    // Reads.
+    pure callback norm(string, int) -> float;   // widget position 0..1
+    pure callback ival(string, int) -> int;
+    pure callback fval(string, int) -> float;
+    pure callback bval(string, int) -> bool;
+    pure callback sval(string, int) -> string;
+    pure callback text(string, int) -> string;  // value as shown, with unit
+    pure callback index(string, int) -> int;    // option position
+
+    // Metadata.
+    pure callback label(string) -> string;
+    pure callback tip(string) -> string;
+    pure callback options(string) -> [string];
+
+    // Writes.
+    callback set-norm(string, float);
+    callback set-int(string, int);
+    callback set-float(string, float);
+    callback set-bool(string, bool);
+    callback set-str(string, string);
+    callback set-index(string, int);
+    callback reset(string);
+    callback action(string);
+    callback note(int, int, int);               // channel, note, velocity
+    callback controller(int, int, int);         // channel, controller, value
+
+    // The envelope editor: the plot of `base` in a w x h box; a press at
+    // (x, y) picks the nearest point and starts a drag, moves by (dx, dy).
+    pure callback env-view(string, float, float, int) -> EnvView;
+    callback env-press(string, float, float, float, float) -> int;
+    callback env-drag(float, float, float, float);
+    callback env-release();
+    // The LFO plot of `base`, and a drag on it (of the delay, or of the
+    // depth and the rate); the filter response of `base`.
+    pure callback lfo-view(string, float, float, int) -> LfoView;
+    callback lfo-drag(string, bool, float, float);
+    pure callback filter-view(string, float, float, int) -> FilterView;
+    // SUBsynth's harmonic response (`VisSubHarmonics`), 400 Hz to 20 kHz.
+    pure callback sub-view(string, float, float, int) -> FilterView;
+    // An oscillator's plot as a path in a w x h box: 0 base waveform,
+    // 1 waveform, 2 base spectrum, 3 spectrum.
+    pure callback oscil-plot(string, int, float, float, int) -> string;
+    // A voice's fine detune in cents, as Zest's `ZynDetuneHSlider` shows it
+    // (`detunevalue`): voice base, global base.
+    pure callback detune-text(string, string, int) -> string;
+    // `count` text lines: the values of `prefix0`, `prefix1`, ... ("x" for
+    // an unmapped key, -1).
+    pure callback lines(string, int, int) -> [string];
+    // The same lines joined by newlines (the tunings' and mapping's text).
+    pure callback lines-text(string, int, int) -> string;
+    // Writes `/microtonal/tunings` or `/microtonal/mapping` (true: tunings).
+    callback set-microtonal(bool, string);
+    // `/presets/copy` and `/presets/paste`: the object at the path (Zest's
+    // `extern`), one voice of it with an index from 0, the whole with -1.
+    callback copy(string, int);
+    callback paste(string, int);
+    // A parameter's range as `PlotLabelY` shows it: max, middle, min.
+    pure callback axis(string) -> [string];
+    // Effects: the group's placement (prefix, slots, rows, offset), its
+    // height in units, the equaliser's response and the distortion curve.
+    pure callback fx-layout(string, int, int, int, int) -> [FxSlot];
+    pure callback fx-total(string, int, int) -> int;
+    pure callback eq-view(string, float, float, int) -> FilterView;
+    pure callback dist-curve(string, float, float, int) -> string;
+    // PADsynth (base: ".../padpars/"): the spectrum's bars at the overtone
+    // positions, the harmonic profile (line, band, band edges as an
+    // LfoView's line, over and grid), and whether the samples are stale.
+    pure callback pad-harmonics(string, float, float, int) -> string;
+    pure callback pad-profile(string, float, float, int) -> LfoView;
+    pure callback pad-dirty(string, int) -> bool;
+    // The resonance points (`VisResonance`), as an LfoView's line and
+    // highlights; drawing on it: base, x 0..1, y -1..1, pressed (not moved).
+    pure callback res-view(string, float, float, int) -> LfoView;
+    callback res-draw(string, float, float, bool);
+}
+
+// What the window shows (Zest's `view_pos`).
+export global View {
+    in-out property <int> part: 0;
+    in-out property <int> kit: 0;
+    in-out property <int> voice: 0;
+    // part, banks, mixer, kits, automate, effects, add, sub, pad, about
+    in-out property <string> view: "add";
+    // The synth screens' tabs (Zest's `subview`, `subsubview`, `vis`).
+    // ADD: global, voice, oscil, modosc, modulate, vce_list, resonance
+    in-out property <string> subview: "global";
+    // amplitude, frequency, filter
+    in-out property <string> subsubview: "amplitude";
+    // envelope, lfo, filter, oscilloscope
+    in-out property <string> vis: "envelope";
+    // The last tooltip or value, for the header's log line.
+    in-out property <string> status: "";
+    // Zest's fine mode: drags and wheels move a twentieth as far.
+    in-out property <bool> fine: false;
+    // Learn mode (`learn_mode`, the LEARN button; Ctrl held does the same
+    // for one press): a pressed valuator or toggle is bound to a slot.
+    in-out property <bool> learn: false;
+    // The macro learn screen's mode: bind into the active slot instead of
+    // a free one (`Automations.mode == :macro`).
+    in-out property <bool> learn-macro: false;
+    // `ZynSettings`: the editor's copy of Zyn's config. `cfg.GzipCompression`
+    // and `cfg.SaveFullXml` apply to the FILE menu's saves; the others did
+    // something only in Zyn's standalone program.
+    in-out property <bool> cfg-swap: false;
+    in-out property <bool> cfg-compressor: false;
+    in-out property <int> cfg-gzip: 3;
+    in-out property <bool> cfg-full-xml: false;
+    in-out property <bool> cfg-ignore-pgm: false;
+    // The slot the macro learn screen shows (`get_view_pos(:slot)`).
+    in-out property <int> slot: 0;
+    // `Remote#automate`.
+    public function learn-press(path: string) {
+        Zyn.set-str(learn-macro ? "/automate/learn-binding-same-slot" : "/automate/learn-binding-new-slot", path);
+        status = "Learning " + path;
+    }
+    // The log's second line (warnings).
+    in-out property <string> warning: "";
+
+    out property <string> part-path: "/part" + part + "/";
+    out property <string> kit-path: part-path + "kit" + kit + "/";
+}
+
+// The instrument browser (`ZynBank`); the lists live in Rust
+// (`editor/browser.rs`), which writes them back after every pick.
+export global Browser {
+    in-out property <[string]> banks;
+    in-out property <[string]> types;
+    in-out property <[string]> tags;
+    in-out property <[string]> rows;
+    in-out property <int> sel-bank: -1;
+    in-out property <int> sel-type: -1;
+    in-out property <int> sel-tag: -1;
+    in-out property <int> sel-row: -1;
+    in-out property <bool> write;
+    in-out property <bool> scanning;
+    in-out property <string> search;
+    callback shown();
+    callback pick-bank(int);
+    callback pick-type(int);
+    callback pick-tag(int);
+    callback pick-row(int);
+    callback set-search(string);
+    callback set-write(bool);
+    callback execute();
+    callback rescan();
+}
+
+// The FILE menu's file selector (`FileSelector`).
+export global Files {
+    in-out property <bool> open: false;
+    in-out property <string> title;
+    in-out property <string> path;
+    in-out property <[string]> dirs;
+    in-out property <[string]> files;
+    in-out property <[string]> favorites;
+    callback menu(int);
+    callback pick-dir(int);
+    callback pick-file(int);
+    callback edit(string);
+    callback enter();
+    callback cancel();
+    callback add-favorite();
+    callback pick-favorite(int);
+    callback clear-favorites();
+}

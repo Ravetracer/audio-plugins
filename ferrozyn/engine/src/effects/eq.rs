@@ -117,6 +117,14 @@ impl EQ {
         e
     }
 
+    /// `changepar` of parameter `bp` (0..5: type, frequency, gain, Q,
+    /// stages) of band `band`, as the `filter#8/` ports write it.
+    pub fn set_band(&mut self, band: usize, bp: i32, value: u8) {
+        if let Some(b) = self.filter.get_mut(band) {
+            b.changepar(bp, value);
+        }
+    }
+
     /// Band `i` (the `filter#8/` ports).
     pub(crate) fn band(&self, i: usize) -> &Band {
         &self.filter[i]

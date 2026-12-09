@@ -1,0 +1,277 @@
+// Part settings (`ZynPart`): the sixteen parts, the instrument,
+// controller and portamento settings of the part shown, and the scale
+// (`ZynScale`, the master's microtonal settings).
+
+import { Theme } from "theme.slint";
+import { Zyn, View, Files } from "zyn.slint";
+import { ZText, Button, Toggle, Knob, Selector, NumEntry } from "widgets.slint";
+import { Group, Row, Col, Spacer, RowToggle, RowNum, Rocker } from "modules.slint";
+
+// The part list: an enable toggle and the name (a `LabelButton` that shows
+// the part) per row.
+component PartList inherits Rectangle {
+    property <length> rh: root.height / 16;
+    for i in 16: Rectangle {
+        y: i * root.rh; height: root.rh;
+        Toggle {
+            x: 1px; y: 1px; width: parent.width * 0.2 - 2px; height: parent.height - 2px;
+            path: "/part" + i + "/Penabled"; label: i + 1; text-scale: 0.5;
+        }
+        Button {
+            x: parent.width * 0.2 + 1px; y: 1px; width: parent.width * 0.8 - 2px; height: parent.height - 2px;
+            label: Zyn.sval("/part" + i + "/Pname", Zyn.serial);
+            left-text: true; text-scale: 0.45;
+            clicked => { View.part = i; }
+        }
+    }
+}
+
+// `ZynKitKeyButton`: capture the minimum key, reset the range, capture the
+// maximum key.
+export component KitKeyButton inherits Rectangle {
+    in property <string> base;
+    border-width: 1px; border-color: #000000;
+    background: @linear-gradient(180deg, Theme.button-grad1 0%, Theme.button-grad2 100%);
+    for t[i] in ["Mn", "R", "Mx"]: Text {
+        x: i * root.width / 3; width: root.width / 3; height: root.height;
+        text: t; color: Theme.text; font-size: max(6px, root.height * 0.45);
+        horizontal-alignment: center; vertical-alignment: center;
+    }
+    Rectangle { x: root.width / 3; width: 1px; background: #000000; }
+    Rectangle { x: root.width * 2 / 3; width: 1px; background: #000000; }
+    ta := TouchArea {
+        clicked => {
+            if (self.mouse-x < root.width / 3) { Zyn.action(root.base + "captureMin"); }
+            else if (self.mouse-x < root.width * 2 / 3) {
+                Zyn.set-int(root.base + "Pminkey", 0);
+                Zyn.set-int(root.base + "Pmaxkey", 127);
+            } else { Zyn.action(root.base + "captureMax"); }
+        }
+        moved => {
+            View.status = self.mouse-x < root.width / 3 ? "Capture minimum key"
+                : self.mouse-x < root.width * 2 / 3 ? "Reset key range" : "Capture maximum key";
+        }
+    }
+}
+
+// `ZynInstrumentSettings`.
+component InstrumentSettings inherits Group {
+    in property <string> base;
+    title: "instrument settings";
+    copyable: false;
+    VerticalLayout {
+        Row {
+            vertical-stretch: 0.4;
+            Knob { path: root.base + "Volume"; label: "volume"; }
+            Knob { path: root.base + "Ppanning"; }
+            Knob { path: root.base + "Pminkey"; label: "min key"; }
+            Knob { path: root.base + "Pmaxkey"; label: "max key"; }
+        }
+        Row {
+            vertical-stretch: 0.4;
+            Knob { path: root.base + "Pvelsns"; label: "vel sense"; }
+            Knob { path: root.base + "Pveloffs"; label: "vel offset"; }
+            Knob { path: root.base + "Pkeyshift"; label: "key shift"; }
+            Rectangle {
+                KitKeyButton {
+                    x: (parent.width - self.width) / 2; y: parent.height * 0.12;
+                    width: min(parent.width - 4px, parent.height * 0.5 * 3); height: self.width / 3;
+                    base: root.base;
+                }
+            }
+        }
+        Row {
+            vertical-stretch: 0.2;
+            Selector { path: root.base + "Prcvchn"; show-label: false; }
+            Selector { path: root.base + "polyType"; show-label: false; }
+            Rectangle { ZText { x: 0; y: 0; width: parent.width; height: parent.height; label: "voice limit"; scale: 0.5; } }
+            Rectangle {
+                NumEntry { x: 2px; width: parent.width - 4px; path: root.base + "Pvoicelimit"; }
+            }
+        }
+    }
+}
+
+// `ZynControllers`.
+component Controllers inherits Group {
+    in property <string> base;   // ".../ctl/"
+    title: "controllers";
+    copyable: false;
+    Row {
+        Knob { path: root.base + "modwheel.depth"; }
+        Knob { path: root.base + "filtercutoff.depth"; }
+        Knob { path: root.base + "filterq.depth"; }
+        Knob { path: root.base + "bandwidth.depth"; }
+        Knob { path: root.base + "pitchwheel.bendrange"; }
+        Knob { path: root.base + "panning.depth"; }
+    }
+    Row {
+        for c in [["modwheel.exponential", "bandwidth.exponential"], ["expression.receive", "volume.receive"],
+            ["fmamp.receive", "sustain.receive"]]: Rectangle {
+            Toggle {
+                x: 2px; y: 0; width: parent.width - 4px; height: parent.height * 0.45;
+                path: root.base + c[0]; text-scale: 0.6;
+            }
+            Toggle {
+                x: 2px; y: parent.height * 0.52; width: parent.width - 4px; height: parent.height * 0.45;
+                path: root.base + c[1]; text-scale: 0.6;
+            }
+        }
+    }
+}
+
+// `ZynPortamento`.
+component Portamento inherits Group {
+    in property <string> base;   // ".../ctl/"
+    title: "portamento";
+    copyable: false;
+    Row {
+        RowToggle { path: root.base + "portamento.receive"; big: true; text-scale: 0.45; }
+        RowToggle { path: root.base + "portamento.automode"; label: "auto"; big: true; text-scale: 0.45; }
+        RowToggle { path: root.base + "portamento.portamento"; label: "enable"; big: true; text-scale: 0.45; }
+        Knob { path: root.base + "portamento.time"; }
+        Knob { path: root.base + "portamento.updowntimestretch"; }
+    }
+    Row {
+        Rocker { path: root.base + "portamento.pitchthreshtype"; left: ">"; right: "<"; }
+        RowNum { path: root.base + "portamento.pitchthresh"; box-y: 0.1; box-h: 0.42; decimal: true; }
+        RowToggle { path: root.base + "portamento.proportional"; label: "prop."; big: true; text-scale: 0.45; }
+        Knob { path: root.base + "portamento.propRate"; }
+        Knob { path: root.base + "portamento.propDepth"; }
+    }
+}
+
+// A `TextEdit` (here read only): the lines, small, in a dark box.
+// `TextEdit` on `/microtonal/tunings` or `mapping`: the lines as the
+// engine has them; a click edits them as text, every keystroke written.
+component EditLines inherits Rectangle {
+    in property <[string]> lines;
+    in property <string> text;
+    in property <bool> tunings;
+    background: #232C36;
+    if !ti.has-focus: VerticalLayout {
+        padding: 6px; spacing: 0;
+        alignment: start;
+        for l in root.lines: Text {
+            text: l; color: Theme.text; font-size: 10px; height: 14px;
+        }
+    }
+    TouchArea {
+        clicked => { ti.text = root.text; ti.focus(); }
+    }
+    ti := TextInput {
+        x: 6px; y: 6px; width: root.width - 12px; height: root.height - 12px;
+        visible: self.has-focus;
+        single-line: false; wrap: no-wrap;
+        color: Theme.text; font-size: 10px;
+        edited => { Zyn.set-microtonal(root.tunings, self.text); }
+        key-pressed(ev) => {
+            if (ev.text == Key.Escape) { self.clear-focus(); return accept; }
+            reject
+        }
+    }
+}
+
+// `ZynScale`.
+component Scale inherits Rectangle {
+    property <string> base: "/microtonal/";
+    property <length> h0: root.height * 0.2;
+    property <length> h1: root.height * 0.1;
+    property <length> h2: root.height - h0 - h1;
+    Group {
+        x: 0; y: 0; width: root.width; height: root.h0;
+        title: "scale settings"; top-size: 0.2; copyable: false;
+        Row {
+            Rectangle {
+                Toggle {
+                    x: 6px; y: parent.height * 0.1; width: parent.width - 12px; height: parent.height * 0.36;
+                    path: root.base + "Penabled"; text-scale: 0.6;
+                }
+            }
+            Rectangle {
+                ZText { y: 0; height: parent.height * 0.6; label: Zyn.ival(root.base + "octavesize", Zyn.serial); scale: 0.55; }
+                ZText { y: parent.height * 0.6; height: parent.height * 0.4; label: "per/oct"; scale: 0.8; }
+            }
+            Knob { path: root.base + "PAfreq"; }
+            Knob { path: root.base + "PAnote"; }
+            Knob { path: root.base + "Pinvertupdowncenter"; }
+        }
+    }
+    Rectangle {
+        x: 0; y: root.h0; width: root.width; height: root.h1;
+        background: @linear-gradient(180deg, Theme.inner-grad1 0%, Theme.inner-grad2 100%);
+        border-width: 1px; border-color: #000000;
+        for f[i] in ["Pname", "Pcomment"]: Rectangle {
+            x: 0; y: 4px + i * (parent.height - 8px) / 2; width: parent.width * 0.9; height: (parent.height - 8px) / 2;
+            ZText { x: 0; width: parent.width * 0.3; label: i == 0 ? "name:" : "comment:"; scale: 0.5; }
+            Rectangle {
+                x: parent.width * 0.3 + 4px; y: 2px; width: parent.width * 0.7 - 8px; height: parent.height - 4px;
+                background: #232C36;
+                Text {
+                    x: 6px; width: parent.width - 8px;
+                    text: Zyn.sval(root.base + f, Zyn.serial).to-uppercase();
+                    color: Theme.text; font-weight: 700; font-size: max(6px, parent.height * 0.55);
+                    vertical-alignment: center; overflow: elide;
+                }
+            }
+        }
+        Knob {
+            x: parent.width * 0.9; y: 2px; width: parent.width * 0.1; height: parent.height - 4px;
+            path: root.base + "Pscaleshift";
+        }
+    }
+    property <length> gh: root.h2 * 0.9;
+    property <int> octavesize: Zyn.ival(root.base + "octavesize", Zyn.serial);
+    property <int> mapsize: Zyn.ival(root.base + "Pmapsize", Zyn.serial);
+    Group {
+        x: 0; y: root.h0 + root.h1; width: root.width / 2; height: root.gh;
+        title: "tunings"; copyable: false; top-size: 0.09;
+        EditLines {
+            lines: Zyn.lines(root.base + "tuningline", root.octavesize, Zyn.serial);
+            text: Zyn.lines-text(root.base + "tuningline", root.octavesize, Zyn.serial);
+            tunings: true;
+        }
+    }
+    Group {
+        x: root.width / 2; y: root.h0 + root.h1; width: root.width / 2; height: root.gh;
+        title: "key mapping"; copyable: false; top-size: 0.09;
+        EditLines {
+            lines: Zyn.lines(root.base + "Pmapping", root.mapsize, Zyn.serial);
+            text: Zyn.lines-text(root.base + "Pmapping", root.mapsize, Zyn.serial);
+            tunings: false;
+        }
+    }
+    property <length> bw: root.width / 3;
+    for b[i] in ["import .scl", "import .kbm", "retune"]: Button {
+        property <float> w: i == 2 ? 0.55 : 0.82;
+        x: i * root.bw + root.bw * (1 - self.w) / 2; y: root.h0 + root.h1 + root.gh + (root.h2 - root.gh) * 0.16;
+        width: root.bw * self.w; height: (root.h2 - root.gh) * 0.68;
+        label: b; text-scale: 0.6;
+        tooltip: i == 0 ? "load microtonal scale" : i == 1 ? "load keyboard mapping" : "";
+        // "retune" is inactive in Zest too.
+        active: i != 2;
+        clicked => { Files.menu(11 + i); }
+    }
+}
+
+export component PartScreen inherits Rectangle {
+    property <string> base: View.part-path;
+    PartList {
+        x: 0; y: 0; width: root.width * 0.2; height: root.height;
+    }
+    InstrumentSettings {
+        x: root.width * 0.2; y: 0; width: root.width * 0.4; height: root.height * 0.4;
+        base: root.base;
+    }
+    Controllers {
+        x: root.width * 0.2; y: root.height * 0.4; width: root.width * 0.4; height: root.height * 0.3;
+        base: root.base + "ctl/";
+    }
+    Portamento {
+        x: root.width * 0.2; y: root.height * 0.7; width: root.width * 0.4; height: root.height * 0.3;
+        base: root.base + "ctl/";
+    }
+    Scale {
+        x: root.width * 0.6; y: 0; width: root.width * 0.4; height: root.height;
+    }
+}

@@ -1,0 +1,261 @@
+// The PADsynth screen (`ZynPadSynth`): harmonic structure, oscillator,
+// envelopes & LFOs and resonance tabs, "apply" (MiddleWare's `prepare`:
+// the wavetables are only rebuilt on request).
+
+import { Theme } from "theme.slint";
+import { Zyn, View, LfoView } from "zyn.slint";
+import { Button, Toggle, Selector, NumEntry, HSlider, ZText } from "widgets.slint";
+import { Group, TabButton } from "modules.slint";
+import { OscPlot, OscilPage } from "oscil.slint";
+import { ResonancePage } from "resonance.slint";
+import { AddPage } from "add.slint";
+
+// A `TextBox` caption.
+component Caption inherits Rectangle {
+    in property <string> label;
+    in property <float> scale: 0.6;
+    Text {
+        width: parent.width; height: parent.height;
+        text: root.label.to-uppercase();
+        color: Theme.text; font-weight: 700;
+        font-size: max(6px, parent.height * root.scale);
+        horizontal-alignment: center; vertical-alignment: center;
+    }
+}
+
+// `HarmonicView` with `type: :pad`: the spectrum's bars at the overtone
+// positions.
+component PadHarmonicView inherits Rectangle {
+    in property <string> base;
+    property <length> px: root.width / 32;
+    property <length> py: root.height / 32;
+    property <length> bw: root.width - 2 * px;
+    property <length> bh: root.height - 2 * py;
+    background: Theme.visual-background;
+    Path {
+        x: root.px; y: root.py; width: root.bw; height: root.bh;
+        viewbox-width: root.bw / 1px; viewbox-height: root.bh / 1px;
+        commands: Zyn.pad-harmonics(root.base, root.bw / 1px, root.bh / 1px, Zyn.serial);
+        stroke: Theme.harmonic; stroke-width: 1px;
+    }
+}
+
+// `VisHarmonic` on `harmonic_profile`.
+component ProfilePlot inherits Rectangle {
+    in property <string> base;
+    property <LfoView> v: Zyn.pad-profile(root.base, root.width / 1px, root.height / 1px, Zyn.serial);
+    property <length> pad: root.height / 32;
+    background: Theme.visual-background;
+    Rectangle {
+        x: root.width / 32; y: root.pad; width: root.width * 30 / 32; height: root.height - 2 * root.pad;
+        border-width: 1px; border-color: Theme.grid-line;
+    }
+    Path {
+        width: root.width; height: root.height;
+        viewbox-width: root.width / 1px; viewbox-height: root.height / 1px;
+        commands: root.v.over;
+        fill: @linear-gradient(0deg, #103B4F00 0%, #103B4FFF 100%);
+    }
+    Path {
+        width: root.width; height: root.height;
+        viewbox-width: root.width / 1px; viewbox-height: root.height / 1px;
+        commands: root.v.line;
+        stroke: Theme.visual-line; stroke-width: 2px;
+    }
+    Path {
+        width: root.width; height: root.height;
+        viewbox-width: root.width / 1px; viewbox-height: root.height / 1px;
+        commands: root.v.grid;
+        stroke: Theme.harmonic; stroke-width: 1px;
+    }
+}
+
+// `ZynPadOvertone`: a 4 x 3 grid in a framed box.
+component Overtone inherits Rectangle {
+    in property <string> base;
+    property <length> gx: 4px;
+    property <length> cw: (root.width - 8px) / 3;
+    property <length> ch: (root.height - 8px) / 4;
+    background: @linear-gradient(180deg, Theme.inner-grad1 0%, Theme.inner-grad2 100%);
+    border-width: 1px; border-color: #000000;
+    for c[i] in [
+        { k: 0, r: 0, c: 0, p: "", l: "overtone pos." },
+        { k: 1, r: 0, c: 1, p: "Pbandwidth", l: "" },
+        { k: 1, r: 0, c: 2, p: "Phrpos.par3", l: "" },
+        { k: 2, r: 1, c: 0, p: "Phrpos.type", l: "" },
+        { k: 0, r: 2, c: 0, p: "", l: "spectral mode" },
+        { k: 0, r: 2, c: 1, p: "", l: "bw. scale" },
+        { k: 1, r: 2, c: 2, p: "Phrpos.par1", l: "" },
+        { k: 2, r: 3, c: 0, p: "Pmode", l: "" },
+        { k: 2, r: 3, c: 1, p: "Pbwscale", l: "" },
+        { k: 1, r: 3, c: 2, p: "Phrpos.par2", l: "" },
+    ]: Rectangle {
+        x: root.gx + c.c * root.cw + 3px; y: 4px + c.r * root.ch + 1px;
+        width: root.cw - 6px; height: root.ch - 2px;
+        if c.k == 0: Caption { label: c.l; scale: 0.6; }
+        if c.k == 1: HSlider {
+            y: parent.height * 0.1; height: parent.height * 0.8;
+            path: root.base + c.p; text-height: 0.55;
+        }
+        if c.k == 2: Selector { path: root.base + c.p; show-label: false; }
+    }
+}
+
+// `ZynPadProfile`: an 8 x 2 grid.
+component Profile inherits Rectangle {
+    in property <string> base;
+    property <length> cw: root.width / 2;
+    property <length> ch: root.height / 8;
+    for c[i] in [
+        { k: 0, r: 0, c: 0, p: "", l: "base type" },
+        { k: 1, r: 0, c: 1, p: "Php.modulator.par1", l: "" },
+        { k: 2, r: 1, c: 0, p: "Php.base.type", l: "" },
+        { k: 1, r: 1, c: 1, p: "Php.modulator.freq", l: "" },
+        { k: 2, r: 2, c: 0, p: "Php.onehalf", l: "" },
+        { k: 1, r: 2, c: 1, p: "Php.width", l: "" },
+        { k: 3, r: 3, c: 0, p: "Php.autoscale", l: "autoscale" },
+        { k: 1, r: 3, c: 1, p: "Php.base.par1", l: "" },
+        { k: 0, r: 4, c: 0, p: "", l: "amp. mlt." },
+        { k: 1, r: 4, c: 1, p: "Php.freqmult", l: "" },
+        { k: 2, r: 5, c: 0, p: "Php.amp.type", l: "" },
+        { k: 0, r: 6, c: 0, p: "", l: "amp. mode" },
+        { k: 1, r: 6, c: 1, p: "Php.amp.par1", l: "" },
+        { k: 2, r: 7, c: 0, p: "Php.amp.mode", l: "" },
+        { k: 1, r: 7, c: 1, p: "Php.amp.par2", l: "" },
+    ]: Rectangle {
+        x: c.c * root.cw + 2px; y: c.r * root.ch + 2px;
+        width: root.cw - 4px; height: root.ch - 4px;
+        if c.k == 0: Caption { label: c.l; scale: 0.5; }
+        if c.k == 1: HSlider { path: root.base + c.p; text-height: 0.45; }
+        if c.k == 2: Selector { path: root.base + c.p; show-label: false; }
+        if c.k == 3: Toggle { path: root.base + c.p; label: c.l; text-scale: 0.5; }
+    }
+}
+
+// `ZynPadHarmonics`: three bands, 17 / 50 / 33 %.
+component PadHarmonics inherits Rectangle {
+    in property <string> base;
+    property <length> h0: root.height * 0.17;
+    property <length> h1: root.height * 0.50;
+    property <length> h2: root.height - h0 - h1;
+    PadHarmonicView {
+        x: 0; y: 0; width: root.width * 0.6; height: root.h0;
+        base: root.base;
+    }
+    Overtone {
+        x: root.width * 0.6; y: 0; width: root.width * 0.4; height: root.h0;
+        base: root.base;
+    }
+    ProfilePlot {
+        x: 0; y: root.h0; width: root.width * 0.7; height: root.h1;
+        base: root.base;
+    }
+    Group {
+        x: root.width * 0.7; y: root.h0; width: root.width * 0.3; height: root.h1;
+        title: "harmonic profile"; top-size: 0.09; copyable: false; pad: 10px;
+        Profile { base: root.base; }
+    }
+    OscPlot {
+        x: 0; y: root.h0 + root.h1; width: root.width * 0.7; height: root.h2;
+        base: root.base + "oscilgen/"; what: 1;
+    }
+    Group {
+        x: root.width * 0.7; y: root.h0 + root.h1; width: root.width * 0.3; height: root.h2;
+        title: "harmonic content"; top-size: 0.15; copyable: false;
+        Rectangle {
+            property <length> cw: self.width / 3;
+            property <length> rh: self.height * 0.5;
+            for p[i] in ["Pquality.basenote", "Pquality.smpoct"]: Rectangle {
+                x: i * parent.cw + 2px; y: 0; width: parent.cw - 4px; height: parent.rh;
+                Selector { y: 0; height: parent.height * 0.6; path: root.base + p; show-label: false; }
+                ZText { y: parent.height * 0.62; height: parent.height * 0.38; label: Zyn.label(root.base + p); scale: 0.8; }
+            }
+            Rectangle {
+                x: 2 * parent.cw + 2px; y: 0; width: parent.cw - 4px; height: parent.rh;
+                NumEntry { y: 0; height: parent.height * 0.6; path: root.base + "Pquality.oct"; decimal: true; }
+                ZText { y: parent.height * 0.62; height: parent.height * 0.38; label: "octaves"; scale: 0.8; }
+            }
+            Selector {
+                x: 2px; y: parent.rh + parent.rh * 0.05; width: parent.width - 4px; height: parent.rh * 0.4;
+                path: root.base + "Pquality.samplesize"; show-label: false;
+            }
+            ZText {
+                y: parent.rh * 1.55; height: parent.rh * 0.35; label: "sample size"; scale: 0.5;
+            }
+        }
+    }
+}
+
+export component PadScreen inherits Rectangle {
+    property <string> base: View.kit-path + "padpars/";
+    property <length> head-h: root.height * 0.05;
+    property <string> page: View.subview == "harmonics" || View.subview == "global_pad"
+        || View.subview == "resonance" ? View.subview : "oscil";
+    property <bool> dirty: Zyn.pad-dirty(root.base, Zyn.serial);
+    // What the header's C and P take (`ZynPadSynth#change_view`).
+    property <string> cp-extern: root.page == "oscil" ? root.base + "oscilgen/"
+        : root.page == "resonance" ? root.base + "resonance/" : root.base;
+    // Zest's header widths at 1181 px, scaled with the window.
+    property <float> s: root.width / 1051px;
+    for t[i] in [
+        { name: "harmonic structure", id: "harmonics", x: 0, w: 213 },
+        { name: "oscillator", id: "oscil", x: 213, w: 113 },
+        { name: "envelopes & lfos", id: "global_pad", x: 326, w: 176 },
+        { name: "resonance", id: "resonance", x: 502, w: 113 },
+    ]: TabButton {
+        x: t.x * 1px * root.s; y: 0; width: t.w * 1px * root.s; height: root.head-h;
+        label: t.name;
+        value: root.page == t.id && !(t.id == "global_pad" && View.vis == "oscilloscope");
+        bottom-highlight: true;
+        clicked => {
+            View.subview = t.id;
+            if (t.id == "global_pad") { View.vis = "envelope"; }
+        }
+    }
+    // `ApplyButton`: lit while the samples are stale.
+    Button {
+        x: 773px * root.s; y: 0; width: 72px * root.s; height: root.head-h;
+        label: "   apply"; text-scale: 0.45;
+        value: root.dirty;
+        tooltip: "rebuild the PADsynth wavetables";
+        clicked => { Zyn.action(root.base + "prepare"); }
+        Rectangle {
+            x: parent.height * 0.3; y: parent.height * 0.2;
+            width: parent.height * 0.6; height: parent.height * 0.6;
+            border-radius: self.width / 2; border-width: 2px;
+            border-color: root.dirty ? Theme.text-active : Theme.slider-active;
+        }
+    }
+    Button {
+        x: 848px * root.s; y: 0; width: 147px * root.s; height: root.head-h;
+        label: "oscilloscope"; text-scale: 0.6;
+        value: View.vis == "oscilloscope";
+        clicked => { View.subview = "global_pad"; View.vis = "oscilloscope"; }
+    }
+    Button {
+        x: 998.5px * root.s; y: 0; width: 25px * root.s; height: root.head-h;
+        label: "c"; tooltip: "copy";
+        clicked => { Zyn.copy(root.cp-extern, -1); }
+    }
+    Button {
+        x: 1024.5px * root.s; y: 0; width: 25px * root.s; height: root.head-h;
+        label: "p"; tooltip: "paste";
+        clicked => { Zyn.paste(root.cp-extern, -1); }
+    }
+    if root.page == "harmonics": PadHarmonics {
+        x: 0; y: root.head-h; width: root.width; height: root.height - root.head-h;
+        base: root.base;
+    }
+    if root.page == "oscil": OscilPage {
+        x: 0; y: root.head-h; width: root.width; height: root.height - root.head-h;
+        base: root.base + "oscilgen/";
+    }
+    if root.page == "global_pad": AddPage {
+        x: 0; y: root.head-h; width: root.width; height: root.height - root.head-h;
+        base: root.base; pad: true;
+    }
+    if root.page == "resonance": ResonancePage {
+        x: 0; y: root.head-h; width: root.width; height: root.height - root.head-h;
+        base: root.base + "resonance/";
+    }
+}

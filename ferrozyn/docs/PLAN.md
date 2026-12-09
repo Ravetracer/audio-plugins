@@ -227,3 +227,94 @@ except for the work that belongs to the editor; phase 5 is next.
   of every block is checked anyway (sub_note stride x3, pad_note notes
   halved, effects_a/b decimation x2); every case was kept. Regenerate a
   suite with its `tools/reference/build-dump-*.sh`.
+
+### Phase 5 (editor), as of 2026-12-08
+
+The editor recreates Zyn-Fusion's (Zest's) screens in Slint
+(`plugin/ui/*.slint`, Rust glue in `plugin/src/editor/`), compared
+screen by screen against screenshots of the real Zyn-Fusion
+(`build-ws/zest-ref/`, gitignored). Screenshots of ours:
+`tools/editor-shot.sh out.png -- <xdotool steps>` on a private Xvfb (build
+with `FERROZYN_FEATURES=clap,vst3,backend-gl`; wgpu renders black there).
+
+- The editor talks to the engine through rtrb rings (`plugin/src/link.rs`):
+  gets, sets, actions, notes; a model (`editor/model.rs`) caches values by
+  path and re-reads what is on screen. Plots Zyn computes in MiddleWare are
+  computed in the editor from its own copies of the parameters: OscilGen
+  (`editor/oscil.rs`), the PAD profile and overtone positions
+  (`editor/pad.rs`), filter and SUB responses, LFO and envelope shapes
+  (`editor/curves.rs`, `editor/envelope.rs`).
+- Ports Zyn has but does not mark as parameters were added as `internal`
+  (not walked, not in the schema test): envelope `Envmode`, `addPoint`,
+  `delPoint`, `Penvpoints`; OscilGen `use-as-base`, `convert2sine`,
+  `clear`; Resonance `randomize`, `interpolatepeaks`, `smooth`, `zero`;
+  SUB `clear`; the ADD voice's `PVolume`; microtonal `octavesize` and
+  `tuningline#`; part `captureMin`/`captureMax` and the kit items'
+  (`kit#/captureMin`, served by the part, which has the last note).
+- The master computes Zyn's meters (`vuUpdate`); the audio thread hands
+  the master and part peaks to the editor through the link (`/vu-meter`).
+- The browser (`editor/browser.rs`) is MiddleWare's bank side: `BankDb`
+  is ported (`engine/src/misc/bank_db.rs`), scanned on a worker the first
+  time the browser opens. Two differences: Zyn's `processXiz` never reads
+  an instrument's metadata (it tests `loadXMLfile`'s 0 as failure), so its
+  type/author/`#pad` searches find nothing; they work here. Zyn's cache
+  file `~/.zynaddsubfx-bank-cache.xml` is not read or written. `load_xiz`
+  queues the file in `Programs` and the audio thread requests the load
+  (`/partN/load_xiz`); save to slot and "overwrite" hold the master while
+  the part serialises. "Overwrite" saves only to the file this browser
+  loaded into the part (Zyn writes a date-named file into the working
+  folder otherwise).
+- PADsynth "apply" (`padpars/prepare`): the audio thread clones the
+  parameters without their samples (from its pool), the loader thread
+  builds the tables, the audio thread swaps them in and hands the old ones
+  back to be freed. Running notes read the tables by index and carry on.
+  The editor lights "apply" after any write that `marks_samples_stale`.
+- Done: the window chrome (header, sidebar, footer, keyboard), ADD (global,
+  voice, oscillator, mod-osc, modulation, voice list, resonance), SUB
+  (harmonic, global, bandwidth), PAD (harmonic structure, oscillator,
+  envelopes & LFOs, resonance, apply), part settings (scale shown read
+  only), kits, mixer (with meters), browser (read and write), effects
+  (system with the send grid, insertion, part; all ten effect types, the
+  EQ response and distortion curve computed in `editor/effects.rs`).
+  One difference: the phaser strikes the knobs `Panalog` disables from
+  the start; Zest strikes them only after "analog" is toggled.
+- Also done: macro learn (`automate.slint`: the sixteen slots, the active
+  slot's MIDI binding and its four bindings with gain/offset plots; LEARN
+  or Ctrl held binds the next knob, slider or toggle pressed, into a free
+  slot or, in "macro learn" mode, the active one), the about view and the
+  settings (the logo opens them in turn, as in Zest), and the FILE menu
+  with Zest's file selector (`filesel.slint`, `editor/files.rs`): load and
+  save instrument, master, microtonal (`.xsz`) and MIDI bindings
+  (`.xlz`), clear master, clear instrument; on the part screen the
+  `.scl`/`.kbm` imports and the editable tunings and key mapping (each
+  keystroke goes through `texttotunings`/`texttomapping` with the master
+  held, as the text is longer than the link carries; parse errors show
+  Zyn's alert text on the header's second line).
+- Differences in these: Zest's MIDI learn view is not built; Zest itself
+  never opens it (the MIDI button has no action, the valuators' right-click
+  menu returns early) and it lists the deprecated mapper, which is not
+  ported. "Clear instrument" resets the part's instrument
+  (`defaultsinstrument`, as the FLTK interface did); Zyn's `/partN/clear`
+  is a stub, so in Zyn it only switches the view. "Setup record" only
+  says the recorder is not available. The settings are the editor's own
+  for the session (the plugin reads no `~/.zynaddsubfx_config.cfg`):
+  the gzip level and "XML full save" apply to the FILE menu's saves, swap
+  stereo, the compressor and "ignore program change" acted only in Zyn's
+  standalone program. Favourites last for the session.
+- Copy/paste (the C and P buttons): `engine/src/misc/preset_extractor.rs`
+  is Zyn's `PresetExtractor`. The object at a group's `extern` is found
+  through the port tree (`Node::presets_at`, the classes with an `rSelf`
+  port), written into a branch named after its preset type, and pasted
+  only into an object of the same type (all LFOs share "Plfo"; one ADD
+  voice is "Padsynthn"). Envelopes and LFOs paste through their own
+  `paste` (the envelope's `Prepeating` stays, as in Zyn); the other
+  classes take defaults and read the XML in place, so running notes keep
+  their objects. The buttons take what Zest's do: envelope, LFO and filter
+  groups, the SUB "general" groups (the whole SUBsynth), every effect,
+  and the ADD/SUB/PAD headers (the oscillator or resonance shown, one
+  voice on the voice and modulation pages, else the whole synth). A paste
+  into a PADsynth lights "apply". The clipboard lives as long as the
+  editor window (Zyn's is per MiddleWare); the formant filter's vowel
+  copy (an array copy of `FilterParams`) waits for the formant view.
+- Open: the oscilloscope view, the formant and comb filter views, an
+  editor smoke test in the self-test.

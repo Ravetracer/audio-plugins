@@ -313,6 +313,9 @@ static PORTS: &[Entry<PADnoteParameters>] = &[
 ];
 
 impl HasPorts for PADnoteParameters {
+    fn presets(&mut self) -> Option<&mut dyn crate::misc::preset_extractor::Presets> {
+        Some(self)
+    }
     fn ports() -> &'static [Entry<Self>] {
         PORTS
     }

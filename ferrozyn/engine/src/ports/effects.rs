@@ -538,6 +538,9 @@ static EFFECT_MGR_PORTS: &[Entry<EffectMgr>] = &[
 ];
 
 impl HasPorts for EffectMgr {
+    fn presets(&mut self) -> Option<&mut dyn crate::misc::preset_extractor::Presets> {
+        Some(self)
+    }
     fn ports() -> &'static [Entry<Self>] {
         EFFECT_MGR_PORTS
     }

@@ -128,6 +128,7 @@ impl Default for Sample {
     }
 }
 
+#[derive(Clone)]
 pub struct PADnoteParameters {
     /// One of [`pad_mode`].
     pub Pmode: u8,
@@ -735,6 +736,17 @@ impl PADnoteParameters {
                 }
             }
         }
+    }
+
+    /// A copy of everything but the samples, to compute them from on
+    /// another thread (MiddleWare's `preparePadSynth`).
+    #[must_use]
+    pub fn clone_without_samples(&mut self) -> Box<Self> {
+        let samples = std::mem::take(&mut self.sample);
+        let mut copy = Box::new(self.clone());
+        self.sample = samples;
+        copy.sample = (0..PAD_MAX_SAMPLES).map(|_| Sample::default()).collect();
+        copy
     }
 
     /// Applies the parameters, i.e. computes all the samples.

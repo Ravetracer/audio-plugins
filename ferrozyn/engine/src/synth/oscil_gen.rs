@@ -161,6 +161,7 @@ fn freqs2smps_const(fft: &mut FftWrapper, freqs: &[FftT], smps: &mut [f32], scra
 // ---- buffers ---------------------------------------------------------------
 
 /// `OscilGenBuffers`: everything `prepare` and `get` compute.
+#[derive(Clone)]
 pub struct OscilGenBuffers {
     oscilsize: usize,
     fft: FftWrapper,
@@ -316,6 +317,7 @@ pub type BaseFunc = fn(f32, f32) -> f32;
 pub type FilterFunc = fn(u32, f32, f32) -> f32;
 
 /// `OscilGen`: the oscillator's parameters, plus its own buffers.
+#[derive(Clone)]
 pub struct OscilGen {
     /// Harmonic magnitudes and phases (MIDI values); index 0 is the first
     /// harmonic.

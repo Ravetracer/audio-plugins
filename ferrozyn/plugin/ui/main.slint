@@ -1,0 +1,89 @@
+// Ferrozyn's editor: Zyn-Fusion's main window (Zest's `MainWindow`).
+
+import "fonts/Roboto-Regular.ttf";
+import "fonts/Roboto-Bold.ttf";
+
+import { Theme } from "theme.slint";
+import { Zyn, View, Browser, Files } from "zyn.slint";
+import { FileSelector } from "filesel.slint";
+import { Header, Sidebar, Footer } from "chrome.slint";
+import { AddScreen } from "add.slint";
+import { SubScreen } from "sub.slint";
+import { PadScreen } from "pad.slint";
+import { PartScreen } from "part.slint";
+import { KitScreen } from "kit.slint";
+import { MixerScreen } from "mixer.slint";
+import { BrowserScreen } from "browser.slint";
+import { EffectsScreen } from "effects.slint";
+import { AutomateScreen } from "automate.slint";
+import { AboutScreen, SettingsScreen } from "about.slint";
+
+export { Zyn, View, Browser, Files }
+
+export component AppWindow inherits Window {
+    preferred-width: 1181px;
+    preferred-height: 659px;
+    default-font-family: "Roboto";
+    title: "Ferrozyn";
+
+    in property <float> peak-l;
+    in property <float> peak-r;
+    callback tick();
+
+    property <length> W: root.width;
+    property <length> H: root.height;
+
+    Rectangle {
+        background: @linear-gradient(180deg, Theme.window-grad1 0%, Theme.window-grad2 100%);
+    }
+
+    Header {
+        x: 0; y: 0; width: W; height: 0.1 * H;
+        peak-l: root.peak-l;
+        peak-r: root.peak-r;
+        file-menu(i) => { Files.menu(i); }
+    }
+    Sidebar { x: 0; y: 0.1 * H; width: 0.1025 * W; height: 0.8025 * H; }
+    Footer { x: 0; y: 0.9 * H; width: W; height: 0.1 * H; }
+
+    // `main_widget`: the view.
+    Rectangle {
+        x: 0.102 * W; y: 0.1 * H; width: 0.89 * W; height: 0.8 * H;
+        if View.view == "add": AddScreen {
+            x: 0; y: 0; width: parent.width; height: parent.height;
+        }
+        if View.view == "sub": SubScreen {
+            x: 0; y: 0; width: parent.width; height: parent.height;
+        }
+        if View.view == "effects": EffectsScreen {
+            x: 0; y: 0; width: parent.width; height: parent.height;
+        }
+        if View.view == "banks": BrowserScreen {
+            x: 0; y: 0; width: parent.width; height: parent.height;
+        }
+        if View.view == "mixer": MixerScreen {
+            x: 0; y: 0; width: parent.width; height: parent.height;
+        }
+        if View.view == "kits": KitScreen {
+            x: 0; y: 0; width: parent.width; height: parent.height;
+        }
+        if View.view == "part": PartScreen {
+            x: 0; y: 0; width: parent.width; height: parent.height;
+        }
+        if View.view == "automate": AutomateScreen {
+            x: 0; y: 0; width: parent.width; height: parent.height;
+        }
+        if View.view == "about": AboutScreen {
+            x: 0; y: 0; width: parent.width; height: parent.height;
+        }
+        if View.view == "settings": SettingsScreen {
+            x: 0; y: 0; width: parent.width; height: parent.height;
+        }
+        if View.view == "pad": PadScreen {
+            x: 0; y: 0; width: parent.width; height: parent.height;
+        }
+    }
+
+    // Over everything else.
+    if Files.open: FileSelector { x: 0; y: 0; width: W; height: H; }
+}

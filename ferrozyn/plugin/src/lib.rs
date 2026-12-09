@@ -5,7 +5,9 @@
 //! change load instruments from Zyn's banks, the host sees sixteen
 //! automation slots, and the state is the whole project as Zyn's XML.
 
+mod editor;
 mod engine;
+mod link;
 mod midi;
 mod programs;
 mod rtalloc;
@@ -172,8 +174,11 @@ impl PluginLogic for Ferrozyn {
             return ProcessStatus::Continue;
         };
 
-        // Parts the loader has finished (program change) go in first.
+        // Parts the loader has finished (program change) go in first, then
+        // the editor's edits.
         params.shared.programs.apply(master);
+        params.shared.link.service(master, &params.shared.programs);
+        params.shared.link.blocks.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 
         // AURA splits the host block at parameter events, so a change lands
         // at its own frame.
@@ -198,7 +203,13 @@ impl PluginLogic for Ferrozyn {
         }
         render(master, state, buffer, done, n, host.as_ref());
         report_slots(state, params, master, context);
+        meter(&params.shared.link, buffer);
+        params.shared.link.meter_vu(master);
         ProcessStatus::Continue
+    }
+
+    fn editor(params: Arc<Self::Params>) -> Option<Box<dyn Editor>> {
+        editor::create(&params)
     }
 
     fn save_state_with_context(params: &Self::Params, _context: StateContext) -> Vec<u8> {
@@ -239,6 +250,30 @@ fn report_slots(
     }
     if moved {
         context.request_param_rescan();
+    }
+}
+
+/// The output's RMS for the editor's meter.
+fn meter(link: &link::Link, buffer: &mut AudioBuffer<'_, f32>) {
+    fn peak(x: &[f32]) -> f32 {
+        if x.is_empty() {
+            return 0.0;
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let n = x.len() as f32;
+        (x.iter().map(|v| v * v).sum::<f32>() / n).sqrt()
+    }
+    match buffer.num_outputs() {
+        0 => {}
+        1 => {
+            let p = peak(buffer.output(0));
+            link.meter(p, p);
+        }
+        _ => {
+            let l = peak(buffer.output(0));
+            let r = peak(buffer.output(1));
+            link.meter(l, r);
+        }
     }
 }
 
