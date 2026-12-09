@@ -410,8 +410,10 @@ mod tests {
         assert_eq!(search_path("/foo/bar/blam/testa"), "/foo/bar/blam/");
         assert_eq!(search_path("/foo/bar/"), "/foo/bar/");
         assert_eq!(search_path("abc"), "");
-        let mut f = Files::default();
-        f.open = Some(Selector { entry: Entry::SaveMaster, path: "/foo/bar/x".into(), dirs: vec!["..".into()], files: vec![] });
+        let mut f = Files {
+            open: Some(Selector { entry: Entry::SaveMaster, path: "/foo/bar/x".into(), dirs: vec!["..".into()], files: vec![] }),
+            ..Default::default()
+        };
         // A folder that cannot be read lists nothing, not even "..".
         let up = |f: &mut Files| {
             f.open.as_mut().unwrap().dirs = vec!["..".into()];

@@ -325,3 +325,23 @@ fn render(
 aura::export!(Ferrozyn);
 #[cfg(feature = "vst3")]
 aura::export_vst3!(Ferrozyn);
+
+/// The VST3 module entry points on macOS. AURA 0.16.1 exports them as
+/// `BundleEntry`/`BundleExit`, but the VST3 SDK's module loader, which
+/// most hosts use, looks up `bundleEntry`/`bundleExit` and refuses a bundle
+/// without them. Nothing is set up per bundle, so both only report success,
+/// as AURA's do.
+#[cfg(all(feature = "vst3", target_os = "macos"))]
+mod macos_vst3_entry {
+    #[allow(non_snake_case)]
+    #[unsafe(no_mangle)]
+    pub extern "C" fn bundleEntry(_bundle_ref: *mut core::ffi::c_void) -> bool {
+        true
+    }
+
+    #[allow(non_snake_case)]
+    #[unsafe(no_mangle)]
+    pub extern "C" fn bundleExit() -> bool {
+        true
+    }
+}

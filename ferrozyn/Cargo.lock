@@ -1037,7 +1037,7 @@ dependencies = [
 
 [[package]]
 name = "ferrozyn"
-version = "0.1.0"
+version = "0.9.0"
 dependencies = [
  "ferrozyn-engine",
  "flate2",
@@ -1053,7 +1053,7 @@ dependencies = [
 
 [[package]]
 name = "ferrozyn-engine"
-version = "0.1.0"
+version = "0.9.0"
 dependencies = [
  "flate2",
  "quick-xml 0.37.5",
@@ -1063,14 +1063,14 @@ dependencies = [
 
 [[package]]
 name = "ferrozyn-render"
-version = "0.1.0"
+version = "0.9.0"
 dependencies = [
  "ferrozyn-engine",
 ]
 
 [[package]]
 name = "ferrozyn-selftest"
-version = "0.1.0"
+version = "0.9.0"
 dependencies = [
  "clap-sys",
  "ferrozyn-engine",

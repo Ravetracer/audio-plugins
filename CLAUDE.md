@@ -50,7 +50,7 @@ audio-plugins/
 ├── substrike/        Substrike — a kick drum designer, NOT built on shared/
 ├── shapeau/          Shapeau — a multiband drawing rack, see *Shapeau* below
 ├── resident/         ReSIDent — a C64 emulator for C64 MIDI programs, GPL, see *ReSIDent* below
-└── ferrozyn/         Ferrozyn — ZynAddSubFX in Rust, GPL, in development, see *Ferrozyn* below
+└── ferrozyn/         Ferrozyn — ZynAddSubFX in Rust, GPL, see *Ferrozyn* below
 ```
 
 ## The plugins
@@ -63,7 +63,7 @@ audio-plugins/
 | 4 | **Substrike** | `substrike/` | 1.3.0 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a layered kick drum designer for every style; standalone like Aurum, see *Substrike* below |
 | 5 | **Shapeau** | `shapeau/` | 0.6.0 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a multiband drawing rack: a reorderable chain of shape-driven effects per band, beat-synced or triggered by MIDI or a sidechain hit, with the audio drawn behind the shape; see *Shapeau* below |
 | 6 | **ReSIDent** | `resident/` | 1.2.0 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a Commodore 64 running the original C64 MIDI programs, played from the DAW through an emulated MIDI cartridge, with up to eight SIDs on reSIDfp or the light SIDLite engine; GPL, standalone, see *ReSIDent* below |
-| 7 | **Ferrozyn** | `ferrozyn/` | in development | Linux, Windows | CLAP, VST3 | ZynAddSubFX 3.0.7 ported to Rust on AURA, sound- and preset-compatible; no editor yet, not released; GPL, Rust, see *Ferrozyn* below |
+| 7 | **Ferrozyn** | `ferrozyn/` | 0.9.0 | Linux, Windows, macOS | CLAP, VST3 | ZynAddSubFX 3.0.7 ported to Rust on AURA with the Zyn-Fusion editor, sound- and preset-compatible, ships Zyn's banks; GPL, Rust, see *Ferrozyn* below |
 
 Naming follows the plugin, not a pattern: the CMake project, the installed
 artifact and the display name are CamelCase (`SaeureKiste`), the folder is
@@ -802,15 +802,25 @@ not find it yet. `docs/PLAN.md` is the source of truth (design, phases).
   (with rtosc and the instrument bank), mruby-zest-build, zyn-fusion-build,
   aura. `tools/build-reference.sh` builds the original C++ engine headless
   into `build-reference/`, the reference the port is compared against.
-- **Status (2026-12-07):** engine and plugin done (phases 0-4), the Slint
-  editor (phase 5) and the release (phase 6) are next. No `CMakeLists.txt`,
-  so `release.sh` skips it; it needs its own release step when the time
-  comes. `LICENSE` + `COPYING` (GPL-3 text) in the folder, as ReSIDent.
+- **Status (2026-12-09):** 0.9.0, phases 0-5 done (engine, plugin, the
+  Slint editor), phase 6 (release) prepared. The version is
+  `[workspace.package]` in `ferrozyn/Cargo.toml`. No `CMakeLists.txt`, so
+  the root `release.sh` skips it: its release step is
+  `ferrozyn/devbox.sh tools/release.sh` (`dist/Ferrozyn-<version>.zip`,
+  both platforms, stripped, Zyn's instrument banks beside the plugin and
+  in each VST3's `Contents/Resources/banks`). Manual
+  (`tools/make-manual.sh`, run it before `release.sh`), screenshots
+  (`tools/make-screenshots.sh`) and demos (`tools/make-demos.sh`) are its
+  own, through the shared `manual.py`. `LICENSE` + `COPYING` (GPL-3 text)
+  in the folder, as ReSIDent. The banks are Zyn's (GPL-2.0-or-later, the
+  user decided on 2026-12-09 to ship them); `tools/banks-README.txt` goes
+  into every copy.
 - **Tests:** `cargo test --release --workspace` (the engine against
   fixtures written by the C++ dump programs in `tools/reference/`),
   `tools/plugin-selftest.sh` (the `.clap` through a minimal host, bit for
   bit against the engine; slots, programs, the audio thread's memory
-  pool), all inside `ferrozyn/devbox.sh`. `tools/bundle.sh [--windows]`
+  pool, the editor on Xvfb), `tools/windows-selftest.sh` (the same for
+  the Windows build under wine), all inside `ferrozyn/devbox.sh`. `tools/bundle.sh [--windows]`
   makes the `.clap` and `.vst3` bundles; `tools/build-vst3-validator.sh`
   builds Steinberg's validator (46 of 47; AURA lacks
   `IProcessContextRequirements`).
@@ -972,7 +982,11 @@ only the GitHub workflows use it.
 Every plugin builds for macOS, each through its own workflow on GitHub's
 macOS runners (`.github/workflows/<name>-macos.yml`): ReSIDent (1.1.0, see
 *ReSIDent*), SäureKiste (0.18.0), RumpelKiste (0.4.0), Shapeau (0.6.0), Aurum
-(0.5.0) and Substrike (1.3.0). Nothing macOS can be built or run on the
+(0.5.0), Substrike (1.3.0) and Ferrozyn (0.9.0; Rust, so no Cairo and no
+clap-wrapper: cargo for both Apple targets, lipo, bundles laid out by the
+workflow; not run yet -- AURA 0.16.1 exports the macOS VST3 entry points
+with the wrong case, so Ferrozyn exports `bundleEntry`/`bundleExit`
+itself). Nothing macOS can be built or run on the
 development machine. Each workflow attaches `<Name>-<version>-macOS.zip` to
 the plugin's release when one tagged `<name>-v*` is published.
 

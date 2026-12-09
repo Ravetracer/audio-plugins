@@ -64,8 +64,9 @@ nothing from here may be copied into an MIT plugin of this repository.
 
 ## Status
 
-Phases 0-3 (engine) largely done as of 2026-12-07; phase 4 (plugin) done
-except for the work that belongs to the editor; phase 5 is next.
+Phases 0-5 done (engine 2026-12-07, plugin 2026-12-07, editor
+2026-12-09); phase 6, the release of 0.9.0, is prepared (see below) and
+waits for its GitHub release.
 
 - Ported and checked module by module against the C++ build (tests under
   `engine/tests/`): DSP filters, OscilGen, Resonance, Envelope, LFO,
@@ -314,8 +315,8 @@ with `FERROZYN_FEATURES=clap,vst3,backend-gl`; wgpu renders black there).
   and the ADD/SUB/PAD headers (the oscillator or resonance shown, one
   voice on the voice and modulation pages, else the whole synth). A paste
   into a PADsynth lights "apply". The clipboard lives as long as the
-  editor window (Zyn's is per MiddleWare); the formant filter's vowel
-  copy (an array copy of `FilterParams`) waits for the formant view.
+  editor window (Zyn's is per MiddleWare). The formant view's vowel
+  copy/paste is a no-op, as in Zyn (see below).
 - The oscilloscope (ADD, SUB, PAD): Zyn's `WatchManager`
   (`engine/src/misc/watch.rs`, fixed tables, no allocation) in the master;
   the notes' `noteout` watch points feed it through `NoteCtx::watch`, it
@@ -345,3 +346,61 @@ with `FERROZYN_FEATURES=clap,vst3,backend-gl`; wgpu renders black there).
   `gui.destroy` returned (the host segfaulted at exit in about one run in
   five), and the EGL context was destroyed while still current, so every
   open left the driver's state behind (with llvmpipe, 32 threads).
+
+### Phase 6 (release), as of 2026-12-09
+
+Version 0.9.0 (`[workspace.package]` in `Cargo.toml`), the first public
+release; "0.9" because no DAW has played it yet. The user decided
+(2026-12-09) to ship Zyn's instrument banks with the plugin.
+
+- `tools/release.sh` (in the devbox) builds both platforms and writes
+  `../dist/Ferrozyn-<version>.zip`: `linux/` and `windows/`, each with
+  `Ferrozyn/Ferrozyn.clap` + `banks/` and `Ferrozyn.vst3` with the banks
+  in `Contents/Resources/banks/`; the binaries stripped (the release
+  profile keeps line tables, 225-268 MB unstripped, 37/56 MB stripped);
+  LICENSE, COPYING, README, the manual, INSTALL.txt, BUILD-INFO.txt,
+  THIRD-PARTY.txt (the crates compiled in, with their licences, from
+  `cargo tree`) and Zyn's AUTHORS.txt. Every copy of the banks gets
+  `tools/banks-README.txt` (source, revision, GPL-2.0-or-later); the
+  banks have no licence file of their own and are distributed with Zyn
+  under its licence. 67 MB. The root `release.sh` still skips Ferrozyn
+  (no CMakeLists.txt); this is its release step. Nothing is deleted:
+  replaced output goes to `dist/.retired/`.
+- The shipped layout was checked: the stripped CLAP (Linux, and Windows
+  under wine) and the Windows VST3 binary find their bundled banks with
+  an empty home and load an instrument on bank select + program change;
+  clap-validator on the stripped CLAP: 35 passed, 0 failed.
+- `tools/windows-selftest.sh`: the self-test's five projects through the
+  cross-built `.clap` and `ferrozyn-selftest.exe` under wine, equal to
+  `ferrozyn-render.exe` byte for byte, the pool check, the slots. Windows
+  and Linux renders differ by rounding (-74 to -115 dB; mingw's libm).
+  The Windows editor cannot be checked here (no GPU path under wine).
+- Manual: `docs/manual.md`, built by `tools/make-manual.sh` through the
+  shared `manual.py`/`manual.css` into `../dist/manuals/` (13 pages).
+  Generated: the host parameters from `plugin/src/lib.rs`
+  (`{{PARAMETER_SUMMARY}}`) and the bank table from the bank folder
+  (`{{PRESET_LIBRARY}}`, engines via `tools/classify-xiz.py`): 1318
+  instruments in 32 banks. Screenshots: `tools/make-screenshots.sh` into
+  `docs/images/` (GL build on a private Xvfb, the banks offered through a
+  scratch `XDG_DATA_HOME`, 8-bit PNGs, 0.8 MB).
+- Demos: `tools/make-demos.sh` renders ten bank instruments playing
+  phrases (chords, keys, lead, bass) with `ferrozyn-render` into
+  `../dist/demos/Ferrozyn/`, one gain to -16 LUFS under -1 dBTP, 256 kbps
+  MP3, with a README.
+- macOS: `.github/workflows/ferrozyn-macos.yml` (macos-15): Rust for both
+  Apple targets, lipo, `.clap` and `.vst3` bundles with the banks in
+  `Contents/Resources/banks`, ad hoc signing, the workspace tests and the
+  self-test projects through the bundle's binary, the bundled banks
+  through a program change, the x86_64 half under Rosetta, and
+  `Ferrozyn-<version>-macOS.zip` (attached to a published `ferrozyn-v*`
+  release). It fetches ZynAddSubFX and its instruments at the pinned
+  revisions. Not run yet; `cargo clippy --target aarch64-apple-darwin` is
+  clean here. AURA 0.16.1 exports the macOS VST3 entry points as
+  `BundleEntry`/`BundleExit`, while the VST3 SDK's loader requires
+  `bundleEntry`/`bundleExit`; the plugin exports the lower-case pair
+  itself (`plugin/src/lib.rs`), and the workflow checks the exports.
+- The devbox image gained python3-markdown, wkhtmltopdf, poppler-utils,
+  ffmpeg and lame (manual and demos).
+- Open: the GitHub release `ferrozyn-v0.9.0` (zip + manual PDF), the first
+  macOS run, and playing it in DAWs.
+

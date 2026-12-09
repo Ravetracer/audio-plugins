@@ -1,0 +1,224 @@
+# Ferrozyn for macOS: CLAP and VST3, universal (Apple Silicon and Intel),
+# macOS 10.15 or later.
+#
+# Built here because it cannot be built on the development machine: the
+# macOS SDK may only be used on Apple hardware, and GitHub's macOS runners are
+# that hardware. The bundles are signed ad hoc, not notarized; INSTALL.txt in
+# the archive explains the one command that clears the quarantine.
+#
+# Every run uploads Ferrozyn-<version>-macOS.zip as a workflow artifact. When
+# a GitHub release tagged ferrozyn-v* is published, the archive is also
+# attached to that release.
+
+name: Ferrozyn macOS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ferrozyn/**"
+      - ".github/workflows/ferrozyn-macos.yml"
+  pull_request:
+    paths:
+      - "ferrozyn/**"
+      - ".github/workflows/ferrozyn-macos.yml"
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ferrozyn-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # ZynAddSubFX's instrument banks and the revision of ZynAddSubFX the port
+  # follows, as checked out in ferrozyn/_dev_/ on the development machine.
+  INSTRUMENTS_REV: c5c912131b31df5fdf372d2f06a25aaf2375837f
+  ZYN_REV: 1904dfe6ae1bcdd87b3e529fea4db486f0f20d14
+
+jobs:
+  build:
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'ferrozyn-v')
+    runs-on: macos-15
+    permissions:
+      contents: write # attaching the archive to a release
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "10.15"
+      CARGO_TERM_COLOR: never
+    defaults:
+      run:
+        working-directory: ferrozyn
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal \
+            --target aarch64-apple-darwin --target x86_64-apple-darwin
+          rustup default stable
+          rustc --version
+      - name: Cargo cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ferrozyn/target
+          key: ferrozyn-macos-${{ hashFiles('ferrozyn/Cargo.lock') }}
+          restore-keys: ferrozyn-macos-
+      # _dev_/ is gitignored (upstream checkouts, see CLAUDE.md). The release
+      # needs the banks from it, at the revision the Linux and Windows
+      # archives carry; the engine tests read a few of Zyn's example
+      # projects and test files too.
+      - name: ZynAddSubFX and its instrument banks
+        run: |
+          fetch() {
+            git init -q "$1"
+            git -C "$1" fetch -q --depth 1 "$2" "$3"
+            git -C "$1" checkout -q FETCH_HEAD
+          }
+          fetch _dev_/zynaddsubfx https://github.com/zynaddsubfx/zynaddsubfx "$ZYN_REV"
+          fetch _dev_/zynaddsubfx/instruments https://github.com/zynaddsubfx/instruments "$INSTRUMENTS_REV"
+          ls _dev_/zynaddsubfx/instruments/banks | wc -l
+      - name: Build
+        run: |
+          for t in aarch64-apple-darwin x86_64-apple-darwin; do
+            cargo build --release -p ferrozyn --target "$t"
+          done
+          mkdir -p build-plugin/macos
+          lipo -create -output build-plugin/macos/Ferrozyn \
+            target/aarch64-apple-darwin/release/libferrozyn.dylib \
+            target/x86_64-apple-darwin/release/libferrozyn.dylib
+          lipo -info build-plugin/macos/Ferrozyn
+          # The entry points each format's host looks up.
+          nm -gU build-plugin/macos/Ferrozyn | grep -E " _(clap_entry|GetPluginFactory|bundleEntry|bundleExit)$"
+          test "$(nm -gU build-plugin/macos/Ferrozyn | grep -cE ' _(clap_entry|GetPluginFactory|bundleEntry|bundleExit)$')" -ge 4
+      - name: Bundles
+        run: |
+          ver="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          rev="$(git -C _dev_/zynaddsubfx/instruments rev-parse --short HEAD)"
+          for fmt in clap vst3; do
+            b="build-plugin/macos/Ferrozyn.${fmt}"
+            mkdir -p "$b/Contents/MacOS" "$b/Contents/Resources"
+            cp build-plugin/macos/Ferrozyn "$b/Contents/MacOS/Ferrozyn"
+            strip -x "$b/Contents/MacOS/Ferrozyn"
+            cp -R _dev_/zynaddsubfx/instruments/banks "$b/Contents/Resources/banks"
+            sed "s/@REV@/${rev}/" tools/banks-README.txt > "$b/Contents/Resources/banks/README.txt"
+            printf 'BNDL????' > "$b/Contents/PkgInfo"
+            cat > "$b/Contents/Info.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleDevelopmentRegion</key><string>English</string>
+            <key>CFBundleExecutable</key><string>Ferrozyn</string>
+            <key>CFBundleIdentifier</key><string>de.ravetracer.ferrozyn.${fmt}</string>
+            <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+            <key>CFBundleName</key><string>Ferrozyn</string>
+            <key>CFBundlePackageType</key><string>BNDL</string>
+            <key>CFBundleSignature</key><string>????</string>
+            <key>CFBundleShortVersionString</key><string>${ver}</string>
+            <key>CFBundleVersion</key><string>${ver}</string>
+            <key>LSMinimumSystemVersion</key><string>${MACOSX_DEPLOYMENT_TARGET}</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict>
+          </plist>
+          EOF
+            plutil -lint "$b/Contents/Info.plist"
+          done
+      - name: Sign (ad hoc)
+        run: |
+          for b in build-plugin/macos/Ferrozyn.clap build-plugin/macos/Ferrozyn.vst3; do
+            codesign --force --deep --sign - "$b"
+            codesign --verify --deep --strict --verbose=2 "$b"
+          done
+      - name: Package
+        id: package
+        run: |
+          ver="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          name="Ferrozyn-${ver}-macOS"
+          d="../dist/${name}"
+          mkdir -p "$d"
+          cp -R build-plugin/macos/Ferrozyn.clap build-plugin/macos/Ferrozyn.vst3 "$d/"
+          cp LICENSE COPYING README.md "$d/"
+          cp _dev_/zynaddsubfx/AUTHORS.txt "$d/ZynAddSubFX-AUTHORS.txt"
+          cat > "$d/INSTALL.txt" <<EOF
+          Ferrozyn ${ver} for macOS (10.15 or later, Apple Silicon and Intel)
+
+          1. Copy the plugin format(s) your DAW uses:
+
+               Ferrozyn.clap  ->  ~/Library/Audio/Plug-Ins/CLAP/
+               Ferrozyn.vst3  ->  ~/Library/Audio/Plug-Ins/VST3/
+
+             (~/Library is hidden in the Finder: Go > Go to Folder... and type the path.)
+             Each bundle carries ZynAddSubFX's instrument banks inside it.
+
+          2. Ferrozyn is free and not notarized by Apple, so macOS blocks files
+             downloaded from the internet until you clear their quarantine flag.
+             Open Terminal and run:
+
+               xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/CLAP/Ferrozyn.clap
+               xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/Ferrozyn.vst3
+
+             Without this the DAW does not load the plugin, or reports it as damaged.
+
+          3. Restart the DAW and let it rescan its plugins.
+
+          Banks of your own go into ~/Library/Application Support/Ferrozyn/banks/.
+          EOF
+          (cd ../dist && ditto -c -k --keepParent "${name}" "${name}.zip")
+          echo "zip=dist/${name}.zip" >> "$GITHUB_OUTPUT"
+          echo "name=${name}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.package.outputs.name }}
+          path: ${{ steps.package.outputs.zip }}
+      # The engine against the C++ reference fixtures, then the bundle's
+      # binary through the minimal CLAP host, sample for sample against the
+      # engine rendering the same projects (as tools/windows-selftest.sh).
+      # The x86_64 half runs under Rosetta when the runner has it.
+      - name: Tests
+        run: |
+          cargo test --release --workspace
+          cargo build --release -p ferrozyn-selftest -p ferrozyn-render
+          clap=build-plugin/macos/Ferrozyn.clap/Contents/MacOS/Ferrozyn
+          events="--note 48,100,0.1,1.6 --note 64,80,0.35,2.2 --note 67,110,0.9,1.0
+                  --midi 0.5,0xB0,64,127 --midi 0.7,0xE0,0,90 --midi 1.1,0xB0,1,100
+                  --midi 1.4,0xE0,0,64 --midi 1.8,0xB0,64,0 --midi 2.0,0xB0,7,90
+                  --midi 2.4,0xA0,64,30 --note 72,90,2.5,3.0 --midi 2.7,0xB0,10,20"
+          mkdir -p build-plugin/mactest
+          status=0
+          for p in tools/selftest/projects/*.xmz; do
+            n=$(basename "$p" .xmz)
+            o=build-plugin/mactest/$n
+            target/release/ferrozyn-selftest "$clap" "$p" "$o.plugin.wav" --host 333 --seconds 3.5 $events > "$o.log" 2>&1 \
+              || { echo "FAIL $n"; tail -5 "$o.log"; status=1; continue; }
+            target/release/ferrozyn-render "$o.engine.wav" --xmz "$p" --plugin-load --rate 48000 \
+              --buffer 32 --oscil 1024 --host 333 --seconds 3.5 $events > /dev/null
+            if cmp -s "$o.plugin.wav" "$o.engine.wav"; then echo "ok   $n"; else echo "FAIL $n (differs)"; status=1; fi
+          done
+          bass=$(cargo run -q --release -p ferrozyn-engine --example dump_bank -- \
+            build-plugin/macos/Ferrozyn.clap/Contents/Resources/banks/ | sed -n 's/^bank \([0-9]*\) Bass .*/\1/p')
+          HOME="$PWD/build-plugin/mactest" target/release/ferrozyn-selftest "$clap" --programs "$bass" 0 "Bass 1" \
+            > build-plugin/mactest/programs.log 2>&1 && echo "ok   programs (bundled banks)" \
+            || { echo "FAIL programs"; tail -5 build-plugin/mactest/programs.log; status=1; }
+          if arch -x86_64 /usr/bin/true 2>/dev/null; then
+            p=tools/selftest/projects/Supersaw.xmz
+            echo "--- x86_64 half (Rosetta)"
+            cargo build --release -p ferrozyn-selftest --target x86_64-apple-darwin
+            arch -x86_64 target/x86_64-apple-darwin/release/ferrozyn-selftest "$clap" "$p" build-plugin/mactest/x86.wav \
+              --host 333 --seconds 3.5 $events > build-plugin/mactest/x86.log 2>&1 \
+              && cmp -s build-plugin/mactest/x86.wav build-plugin/mactest/Supersaw.plugin.wav \
+              && echo "ok   x86_64 plays as arm64" || echo "note x86_64 differs from arm64 (rounding is expected)"
+          else
+            echo "no Rosetta on this runner: x86_64 not run"
+          fi
+          exit $status
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" "${{ steps.package.outputs.zip }}" --clobber

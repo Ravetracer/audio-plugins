@@ -35,7 +35,6 @@ fn gui_ext(p: *const clap_plugin) -> &'static clap_plugin_gui {
 /// Plays silence through the plugin in blocks of 256 at 48 kHz, in real
 /// time, until `stop`.
 fn audio_thread(p: SendPtr, stop: Arc<AtomicBool>) {
-    let p = p;
     let block = 256usize;
     let mut left = vec![0.0f32; block];
     let mut right = vec![0.0f32; block];

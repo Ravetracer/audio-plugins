@@ -19,7 +19,7 @@ Vibe coded with Claude.
 | **[Substrike](substrike/)** | 1.3.0 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a layered kick drum designer for every style, from ambient to hardcore: eight synthesised layers (body, click, noise, resonator, and bus lanes for rumble) with per-lane outputs, effect chains with reverb, delays and drive, a transient guard, a modulation matrix with LFOs, envelopes and macros, 117 factory presets with a browser, breakpoint curves and an editor with hit export by drag and drop; built on its own code rather than `shared/` |
 | **[Shapeau](shapeau/)** | 0.6.0 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a multiband drawing rack: a chain of effects (volume, filter, drive, crush, time, width, pan) in any order, each driven by a shape drawn per frequency band, locked to the beat or restarted by a MIDI note or a hit in the sidechain, with the audio and the sidechain drawn behind the shape as it plays |
 | **[ReSIDent](resident/)** (formerly SidMidi) | 1.2.0 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a Commodore 64 that runs the original C64 MIDI programs (Cynthcart, Station64, SID-Wizard, SID Synth …): DAW notes go in through an emulated MIDI cartridge, up to eight SID chips (6581/8580 revisions, on reSIDfp or a light engine for slower computers) play out, the C64's screen and keyboard are in the window; GPL, unlike the rest of the repository |
-| **[Ferrozyn](ferrozyn/)** | in development | Linux, Windows | CLAP, VST3 | ZynAddSubFX 3.0.7 ported to Rust, sound and presets compatible with the original (`.xiz` instruments, `.xmz` projects, banks, program change, the sixteen automation slots); no editor and no release yet; GPL |
+| **[Ferrozyn](ferrozyn/)** | 0.9.0 | Linux, Windows, macOS | CLAP, VST3 | ZynAddSubFX 3.0.7 ported to Rust with the Zyn-Fusion interface: sound and presets compatible with the original (`.xiz` instruments, `.xmz` projects, banks, program change, the sixteen automation slots), with ZynAddSubFX's instrument bank of about 1300 instruments; GPL |
 
 ## Build
 
@@ -70,7 +70,7 @@ audio-plugins/
 ├── substrike/        Substrike
 ├── shapeau/          Shapeau
 ├── resident/         ReSIDent (GPL-2.0-or-later)
-├── ferrozyn/         Ferrozyn (GPL-3.0-or-later, Rust, in development)
+├── ferrozyn/         Ferrozyn (GPL-3.0-or-later, Rust)
 ├── release.sh         builds every plugin and packs the archives
 ├── setup-winbuild.sh  one-time Windows cross-build setup
 ├── devbox.sh          the build container; devbox/Dockerfile is its image

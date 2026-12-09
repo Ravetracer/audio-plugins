@@ -436,23 +436,6 @@ fn bandpass(freq: f32, fs: f32, bw: f32, gain: f32, stages: f32) -> ([f32; 3], [
     (b, a)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// A 1 kHz low pass is flat below its cutoff and falls above it.
-    #[test]
-    fn lp2_response_falls() {
-        let mut order = 0;
-        let cf = AnalogFilter::computeCoeff(2, 1000.0, 1.0, 0, 1.0, 48000.0, &mut order);
-        assert_eq!(order, 2);
-        let a = [0.0, cf.d[1], cf.d[2]];
-        // Zest's angle is half the usual one: 100 Hz on its axis is 50 Hz.
-        assert!((magnitude(&cf.c, &a, 100.0 / 48000.0, 1) - 1.0).abs() < 0.01);
-        assert!(magnitude(&cf.c, &a, 20000.0 / 48000.0, 1) < 0.05);
-    }
-}
-
 /// Zest's `VisResonance` (a `DataViewAlt` over its grid): the 256 points as
 /// -1..1 around the middle, with the two highlights.
 pub fn resonance(m: &mut Model, base: &str, w: f32, h: f32) -> Lfo {
@@ -544,4 +527,21 @@ pub fn scope(data: &[f32], w: f32, h: f32) -> String {
         })
         .collect();
     path_of(&pts)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A 1 kHz low pass is flat below its cutoff and falls above it.
+    #[test]
+    fn lp2_response_falls() {
+        let mut order = 0;
+        let cf = AnalogFilter::computeCoeff(2, 1000.0, 1.0, 0, 1.0, 48000.0, &mut order);
+        assert_eq!(order, 2);
+        let a = [0.0, cf.d[1], cf.d[2]];
+        // Zest's angle is half the usual one: 100 Hz on its axis is 50 Hz.
+        assert!((magnitude(&cf.c, &a, 100.0 / 48000.0, 1) - 1.0).abs() < 0.01);
+        assert!(magnitude(&cf.c, &a, 20000.0 / 48000.0, 1) < 0.05);
+    }
 }
