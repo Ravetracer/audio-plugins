@@ -394,8 +394,14 @@ release; "0.9" because no DAW has played it yet. The user decided
   through a program change, the x86_64 half under Rosetta, and
   `Ferrozyn-<version>-macOS.zip` (attached to a published `ferrozyn-v*`
   release). It fetches ZynAddSubFX and its instruments at the pinned
-  revisions. Not run yet; `cargo clippy --target aarch64-apple-darwin` is
-  clean here. AURA 0.16.1 exports the macOS VST3 entry points as
+  revisions. First run (2026-12-10): build, bundles and package fine;
+  the engine fixture test `effects_a` failed on arm64 with reverb cases at
+  -71 to -98 dB against a -100 dB limit. The fixtures come from the C++
+  build on glibc, and Apple's libm rounds differently (as mingw's does on
+  Windows), which the reverb's feedback amplifies. The fixture tests now
+  run informationally there (`--no-fail-fast`, listed in the run summary);
+  the plugin tests (bundle vs engine bit-exact, bundled banks) gate the
+  job. AURA 0.16.1 exports the macOS VST3 entry points as
   `BundleEntry`/`BundleExit`, while the VST3 SDK's loader requires
   `bundleEntry`/`bundleExit`; the plugin exports the lower-case pair
   itself (`plugin/src/lib.rs`), and the workflow checks the exports.
