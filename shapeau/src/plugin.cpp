@@ -289,7 +289,9 @@ private:
    }
 
    void handleEvent(const clap_event_header_t *ev) {
-      if (!ev)
+      // Events from another namespace carry their own meaning for the type
+      // number; a parameter change is only ours in the core namespace.
+      if (!ev || ev->space_id != CLAP_CORE_EVENT_SPACE_ID)
          return;
       switch (ev->type) {
       case CLAP_EVENT_PARAM_VALUE: {

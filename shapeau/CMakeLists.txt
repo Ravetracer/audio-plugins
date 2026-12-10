@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 # macOS: std::filesystem needs 10.15. Set before project(), ignored elsewhere.
 set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "Minimum macOS version")
-project(Shapeau VERSION 0.6.0 LANGUAGES CXX)
+project(Shapeau VERSION 0.6.1 LANGUAGES CXX)
 if(APPLE)
    # The window's Cocoa view (src/gui/cocoaview.mm).
    enable_language(OBJCXX)

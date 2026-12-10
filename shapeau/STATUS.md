@@ -1,6 +1,6 @@
 # Shapeau — status
 
-Version 0.6.0. Linux, Windows and macOS, CLAP and VST3, an Audio Unit on
+Version 0.6.1. Linux, Windows and macOS, CLAP and VST3, an Audio Unit on
 macOS, and a WCLAP for browser hosts (openDAW). 83 parameters, 10 factory
 presets.
 
@@ -13,6 +13,14 @@ nothing has been listened to -- the user tests on another machine.
 `docs/PLAN.md` is the plan: four phases towards the shape-based effects rack it
 is modelled on. Phase 1 was 0.3.0; 0.4.0 pulls the triggers forward from
 phase 3.
+
+## 0.6.1 -- event namespace
+
+- **Parameter events are only taken from the core namespace.** An event
+  with the `CLAP_EVENT_PARAM_VALUE` type number but another `space_id`
+  changed parameters; found by clap-validator 0.4.3
+  (`param-set-wrong-namespace`). The self-test sends one and checks that
+  nothing moves.
 
 ## 0.6.0 -- macOS
 

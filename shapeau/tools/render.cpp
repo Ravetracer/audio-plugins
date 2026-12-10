@@ -1258,6 +1258,26 @@ bool exercisePlugin(const std::string &path) {
       check(waiting > 0.4f && ducked < 0.25f * waiting,
             "and a kick in the sidechain buffer ducks it set to Audio");
       std::printf("      before the kick %.3f, after it %.3f\n", waiting, ducked);
+      {
+         // The same event type in another namespace is not a parameter change.
+         double was = -1.0, now = -2.0;
+         params->get_value(p.plugin, shapeau::kParamVolTrigger, &was);
+         clap_event_param_value_t v{};
+         v.header.size = sizeof(v);
+         v.header.type = CLAP_EVENT_PARAM_VALUE;
+         v.header.space_id = 0xb33f;
+         v.param_id = shapeau::kParamVolTrigger;
+         v.note_id = -1;
+         v.port_index = -1;
+         v.channel = -1;
+         v.key = -1;
+         v.value = shapeau::kTrigMidi;
+         events.add(v);
+         params->flush(p.plugin, &inEvents, &outEvents);
+         events.clear();
+         params->get_value(p.plugin, shapeau::kParamVolTrigger, &now);
+         check(was == now, "a parameter event from another namespace is ignored");
+      }
       proc.audio_inputs = &inBuf;
       proc.audio_inputs_count = 1;
    } else {
