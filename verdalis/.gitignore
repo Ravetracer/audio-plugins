@@ -2,7 +2,11 @@
 # free-audio -- not ours to redistribute, and ~23 MB of it. Everyone checks it
 # out themselves; see the "CLAP SDK" section of CLAUDE.md for the clone
 # commands. Never commit this tree.
-/CLAP/
+#
+# Since the merge into audio-plugins, CLAP and winbuild here are symlinks to the
+# repository root's (../CLAP, ../winbuild), which both collections share. No
+# trailing slash, so the patterns match the links as well as real folders.
+/CLAP
 
 # Build output from any plugin subfolder.
 */build*/
@@ -15,7 +19,7 @@
 # The cross-build toolchain: a meson venv and the pixman/Cairo built from
 # upstream source for mingw. Third-party, large, and reproducible at any time
 # with ./setup-winbuild.sh.
-/winbuild/
+/winbuild
 
 # The macOS counterpart, made by shared/cmake/build-macos-cairo.sh on a Mac or
 # in the GitHub workflow.
@@ -43,8 +47,3 @@ _designs/website-copy.md
 # Demo tracks. Music rendered with or referenced by the suite, kept locally for
 # listening tests. Large, and not ours to redistribute.
 /DemoTracks/
-
-# Website: build output, rendered demos (large, regenerable) and caches
-/dist-website/
-/website/demos/
-/website/.cache/

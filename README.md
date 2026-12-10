@@ -74,6 +74,8 @@ audio-plugins/
 ├── release.sh         builds every plugin and packs the archives
 ├── setup-winbuild.sh  one-time Windows cross-build setup
 ├── devbox.sh          the build container; devbox/Dockerfile is its image
+├── verdalis/          the Verdalis suite (its own README and build)
+├── website/           the website
 └── CLAP/              CLAP SDK checkouts — gitignored, fetched locally
 ```
 
@@ -85,16 +87,24 @@ mingw-w64 against a Cairo built once by `./setup-winbuild.sh`, and the Windows
 self-tests run under wine -- both work inside `devbox.sh`. The Windows builds
 have been tested under wine only.
 
-## Relationship to Verdalis
+## Verdalis
 
-This is a separate project from the
-[Verdalis](https://github.com/Ravetracer/Verdalis) suite, with its own
-repository and its own rules. Verdalis models natural sound phenomena from first
-principles and never ships a sample; nothing here is bound by that.
+The [Verdalis](verdalis/) suite -- eleven instruments that synthesise the
+weather, nature and production effects, with nothing sampled -- lives in
+[`verdalis/`](verdalis/), with its own README, build, rules and releases (tagged
+`verdalis-v<version>`). It was a repository of its own,
+[Ravetracer/Verdalis](https://github.com/Ravetracer/Verdalis), until version
+0.32.0; its full history was merged in here.
 
 The two share ancestry in one place: this repository's `shared/` began as a copy
 of Verdalis's, renamed from the `verdalis` namespace to `plugincore`. They are
 independent copies now and will drift apart.
+
+## Website
+
+[`website/`](website/) is the source of
+[verdalis.ravetracer.de](https://verdalis.ravetracer.de/), which presents every
+plugin in this repository; see its README.
 
 ## Licence
 

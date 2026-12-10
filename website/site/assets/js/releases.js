@@ -1,9 +1,12 @@
 // Resolves download links to the latest GitHub release at page load, so the
 // site never has to change when a new version is published.
 //
-// Verdalis: the newest release of Ravetracer/Verdalis (one suite archive per
-// platform). Other plugins: Ravetracer/audio-plugins publishes one release per
-// plugin, tagged "<name>-v<version>", so the newest release with that prefix.
+// Everything is released from Ravetracer/audio-plugins, one release per plugin
+// tagged "<name>-v<version>", so a plugin's newest release is the newest with
+// its prefix. Verdalis is released there as one suite, tagged
+// "verdalis-v<version>" (one suite archive per platform). Its releases up to
+// 0.32.0 were made in the former Ravetracer/Verdalis repository, which is
+// asked instead as long as audio-plugins has no verdalis-v release.
 //
 // The GitHub API allows 60 unauthenticated requests per hour and visitor, so
 // answers are cached in localStorage for 30 minutes. When the API cannot be
@@ -12,8 +15,9 @@ import { store } from './util.js';
 
 const API = 'https://api.github.com/repos/';
 const TTL = 30 * 60 * 1000;
-export const SUITE_REPO = 'Ravetracer/Verdalis';
+export const SUITE_REPO = 'Ravetracer/Verdalis'; // former home of the suite's releases
 export const PLUGIN_REPO = 'Ravetracer/audio-plugins';
+export const SUITE_TAG = 'verdalis-v';
 
 const inflight = new Map();
 
@@ -57,11 +61,20 @@ const cmpVersion = (a, b) => {
 const find = (assets, re) => assets.find(a => re.test(a.name)) || null;
 
 /** The download set: { version, date, page, linux, windows, mac, web, manual } – each a {url,size,name} or null. */
+const pluginReleases = () => cached(`${PLUGIN_REPO}/releases?per_page=100`, rs => rs.map(slim));
+
+/** The newest published, non-pre-release release tagged <tag><version>, or null. */
+function newest(list, tag) {
+  const mine = list.filter(r => !r.draft && !r.pre && r.tag.startsWith(tag));
+  mine.sort((x, y) => cmpVersion(y.tag.slice(tag.length), x.tag.slice(tag.length)));
+  return mine[0] || null;
+}
+
 export async function suiteRelease() {
-  const r = await cached(`${SUITE_REPO}/releases/latest`, slim);
+  const r = newest(await pluginReleases(), SUITE_TAG) || await cached(`${SUITE_REPO}/releases/latest`, slim);
   const a = r.assets;
   return {
-    version: r.tag.replace(/^v/, ''), date: r.date, page: r.url,
+    version: r.tag.replace(/^(verdalis-)?v/, ''), date: r.date, page: r.url,
     linux: find(a, /linux.*\.zip$/i),
     windows: find(a, /windows.*\.zip$/i),
     mac: find(a, /macos.*\.zip$/i),
@@ -71,11 +84,9 @@ export async function suiteRelease() {
 }
 
 export async function pluginRelease({ tag, asset }) {
-  const list = await cached(`${PLUGIN_REPO}/releases?per_page=100`, rs => rs.map(slim));
-  const mine = list.filter(r => !r.draft && !r.pre && r.tag.startsWith(tag));
-  if (!mine.length) throw new Error(`no release tagged ${tag}*`);
-  mine.sort((x, y) => cmpVersion(y.tag.slice(tag.length), x.tag.slice(tag.length)));
-  const r = mine[0], a = r.assets;
+  const r = newest(await pluginReleases(), tag);
+  if (!r) throw new Error(`no release tagged ${tag}*`);
+  const a = r.assets;
   // One archive per system (<Name>-<version>-Linux.zip, -Windows.zip), or
   // Linux and Windows in one: <Name>-<version>.zip
   const both = find(a, new RegExp(`^${asset}-[\\d.]+\\.zip$`, 'i'));

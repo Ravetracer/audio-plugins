@@ -5,28 +5,53 @@ shared theme: each one is whatever it needs to be. A TB-303 model, a utility, an
 effect, an experiment — the only things they have in common are the foundation
 they are built on and the way they are laid out.
 
-This directory is the root. All work on any plugin starts here, and every new
-plugin gets its own subfolder alongside the existing ones.
+This directory is the root of **every** Ravetracer plugin and of the website.
+All work on any plugin starts here, and every new plugin gets its own subfolder
+alongside the existing ones (or under `verdalis/`, if it joins that suite).
 
 ```
 https://github.com/Ravetracer/audio-plugins
 ```
 
-## What this is not
+## Verdalis lives here too, in `verdalis/`
 
-This is **not** the [Verdalis](https://github.com/Ravetracer/Verdalis) suite, and
-the two are separate projects with separate repositories. Verdalis is nine
-plugins modelling natural sound phenomena from first principles, bound by a rule
-that nothing is sampled and everything is synthesised. That rule does not apply
-here. A plugin in this repository may model a machine, wrap a table, or do
-whatever the job needs.
+The [Verdalis](https://github.com/Ravetracer/Verdalis) suite -- eleven plugins
+modelling natural sound phenomena from first principles, bound by a rule that
+nothing is sampled -- was a repository of its own until 2026-12-10, when it was
+merged in here with its whole history rewritten under `verdalis/` (`git log`
+and `git blame` on `verdalis/<plugin>` reach back through all of it). Its tags
+`v0.30.0`-`v0.32.0` became `verdalis-v0.30.0`-`verdalis-v0.32.0`. The old
+GitHub repository still holds the releases up to 0.32.0; everything after is
+released from here.
 
-**The shared library is the one thing the two projects have in common.** This
-repository's `shared/` began as a copy of Verdalis's, renamed from the
-`verdalis` namespace to `plugincore`. The two are now independent copies that
-will drift apart. There is no submodule, no symlink and no build-time
-dependency between the repositories — see *The shared library* below for what
-that means when a bug is found in one of them.
+**It is still a suite of its own, with its own rules**, and they do not apply to
+the plugins at this level, nor this file's rules to it:
+`verdalis/CLAUDE.md` is the source of truth for anything under `verdalis/`. It
+keeps its own `shared/` (namespace `verdalis`), its own `release.sh` (one suite
+archive, not one per plugin) and `publish-release.sh`, its own `README.md`,
+`LICENSE` and `_designs/`. What it shares with the rest of the repository:
+
+- `CLAP/` and `winbuild/`: `verdalis/CLAP` and `verdalis/winbuild` are symlinks
+  to the root's, so one checkout of the SDKs and one Windows Cairo serve both.
+  The clap-wrapper there carries all three patches (see *CLAP SDK*).
+- `devbox.sh`: the container mounts the whole repository, Verdalis included.
+- `website/` and `.github/workflows/` (its macOS build is
+  `verdalis-macos.yml`, tag prefix `verdalis-v`).
+
+**The shared libraries are still two.** This repository's `shared/` began as a
+copy of Verdalis's, renamed from the `verdalis` namespace to `plugincore`. The
+two are independent copies that will drift apart -- no build-time dependency
+between them -- see *The shared library* below for what that means when a bug is
+found in one of them.
+
+## The website
+
+`website/` is the static site for verdalis.ravetracer.de: every plugin in this
+repository, Verdalis included. `node website/tools/build.mjs` builds it into
+`dist-website/` (gitignored), which is what gets uploaded. Download links and
+the news feed are read live from this repository's GitHub releases, so a new
+release needs no rebuild; a new plugin, new screenshots or new demos do.
+`website/README.md` has the details.
 
 ## Layout
 
@@ -39,11 +64,18 @@ audio-plugins/
 ├── release.sh         builds every plugin and packs the archives
 ├── setup-winbuild.sh  one-time Windows cross-build setup
 ├── devbox.sh          runs a command in the build container (devbox/Dockerfile)
+├── .github/workflows/ one macOS workflow per plugin, plus verdalis-macos.yml
 ├── shared/            the PluginCore library every plugin is built on
 ├── CLAP/              CLAP SDK checkouts       — GITIGNORED, see below
 ├── winbuild/          meson venv + Windows Cairo — GITIGNORED
+├── wasmbuild/         Cairo for WebAssembly    — GITIGNORED
 ├── dist/              release archives         — GITIGNORED
 ├── Documents/         reference books and presets — GITIGNORED, see below
+├── 3rdparty/          JUCE, clap-juce-extensions, paulxstretch — GITIGNORED,
+│                      local checkouts, not used by any build here
+├── website/           the website, see *The website*
+├── dist-website/      the built website       — GITIGNORED
+├── verdalis/          the Verdalis suite, see *Verdalis lives here too*
 ├── saeure-kiste/     SaeureKiste — a TB-303 model
 ├── rumpel-kiste/     RumpelKiste — a TR-909 model
 ├── aurum/            Aurum — an algorithmic reverb, NOT built on shared/
@@ -966,6 +998,7 @@ To recreate the tree:
 mkdir -p CLAP && cd CLAP
 git clone https://github.com/free-audio/clap.git                  # required
 git clone https://github.com/free-audio/clap-helpers.git
+git clone https://github.com/free-audio/clap-host.git
 git clone https://github.com/free-audio/clap-validator.git
 git clone https://github.com/free-audio/clap-info.git
 git clone https://github.com/free-audio/clap-wrapper.git          # VST3 only
@@ -985,8 +1018,14 @@ clap-validator 0.4.1 deadlocks in its `preset-discovery-crawl` and
 holds a lock that its `flush_preset()` takes again. It hangs at zero CPU,
 forever. Exclude the two with `-x "preset-discovery-(crawl|load)"`.
 
-`clap-wrapper` needs one patch to build against VST3 3.8; it is kept in
-`shared/patches/` because `CLAP/` is gitignored and a fresh clone would lose it.
+`clap-wrapper` needs three patches, kept in `shared/patches/` because `CLAP/`
+is gitignored and a fresh clone would lose them: one to build against VST3 3.8
+at all, the AUv2 main-bus fix (macOS only), and the Linux run-loop timer
+use-after-free that crashed REAPER when a plugin window was closed and opened
+again (from Verdalis; only `#if LIN` code). Apply all three to the checkout:
+it is the one `verdalis/` builds against too, through the `verdalis/CLAP`
+symlink. Verdalis' own copies of two of them stay in `verdalis/shared/patches/`
+for its workflow.
 
 The macOS builds (ReSIDent, SäureKiste) also need Apple's AudioUnitSDK beside
 them (`git clone --branch AudioUnitSDK-1.1.0 https://github.com/apple/AudioUnitSDK.git`);
@@ -1098,7 +1137,7 @@ What it takes, and what a new plugin here has to repeat:
 - `CLAP/clap-wrapper` and `CLAP/vst3sdk` checked out, with
   `shared/patches/clap-wrapper-vst3-sdk-3.8.patch` applied to the wrapper.
 - The Windows and VST3 CMake blocks **copied from a Verdalis plugin**, not
-  written fresh. `../Verdalis/rainyday/CMakeLists.txt` is the reference.
+  written fresh. `verdalis/rainyday/CMakeLists.txt` is the reference.
   Written from scratch they will build and still be wrong in ways nothing
   catches: `--exclude-all-symbols` missing so the DLL exports its whole
   interior, the trailing `-Bdynamic` missing after a `--whole-archive` group,

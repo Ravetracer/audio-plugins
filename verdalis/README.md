@@ -150,14 +150,18 @@ Every trigger comes out slightly different, which is the reason it exists.
 Requires a C++17 compiler, CMake ≥ 3.16, and the CLAP headers (see below).
 Linux is the primary target; Windows builds are produced by cross-compiling
 with mingw-w64. macOS builds (universal, Apple Silicon and Intel) are made by a
-GitHub workflow on Apple's hardware, `.github/workflows/macos.yml`; on a Mac,
+GitHub workflow on Apple's hardware, `.github/workflows/verdalis-macos.yml` in
+the repository root; on a Mac,
 run `shared/cmake/build-macos-cairo.sh macbuild/cairo-macos` once, check out
 Apple's [AudioUnitSDK](https://github.com/apple/AudioUnitSDK) into `CLAP/` for
 the Audio Unit, and configure a plugin as below.
 
+Verdalis is the `verdalis/` folder of the
+[audio-plugins](https://github.com/Ravetracer/audio-plugins) repository:
+
 ```sh
-git clone https://github.com/Ravetracer/Verdalis.git
-cd Verdalis
+git clone https://github.com/Ravetracer/audio-plugins.git
+cd audio-plugins/verdalis
 ```
 
 Then build a single plugin:
@@ -176,7 +180,7 @@ Or build the whole suite and pack the release archive:
 That produces one `.zip`: every plugin, in both formats, for Linux and Windows
 together. It is self-contained — the plugins, their presets, every manual as a
 PDF, and install instructions for both platforms. Beside it go one `.zip` per
-platform, which are what the [GitHub releases](https://github.com/Ravetracer/Verdalis/releases)
+platform, which are what the [GitHub releases](https://github.com/Ravetracer/audio-plugins/releases?q=verdalis-v&expanded=true)
 carry. Pass `--tarball` to get a `.tar.gz` alongside each.
 
 ## Documentation
@@ -213,7 +217,9 @@ cd vst3sdk && git submodule update --init base pluginterfaces public.sdk && cd .
 ```
 
 The first repository is all that is required to build a CLAP. `CLAP/` is
-gitignored. If you keep the CLAP SDK elsewhere, point CMake at it with
+gitignored. (In a checkout of the whole repository the SDKs can live in its
+root `CLAP/` instead, shared with the other plugins: `ln -s ../CLAP CLAP`
+here makes the build find them.) If you keep the CLAP SDK elsewhere, point CMake at it with
 `-DCLAP_INCLUDE_DIR=/path/to/clap/include`.
 
 The VST3 and the Audio Unit are produced by the [clap-wrapper](https://github.com/free-audio/clap-wrapper),
@@ -226,7 +232,7 @@ VST is a trademark of Steinberg Media Technologies GmbH.
 
 ## Installing
 
-Prebuilt plugins are on the [releases page](https://github.com/Ravetracer/Verdalis/releases):
+Prebuilt plugins are on the [releases page](https://github.com/Ravetracer/audio-plugins/releases?q=verdalis-v&expanded=true) (up to 0.32.0 on the [old one](https://github.com/Ravetracer/Verdalis/releases)):
 one archive for Linux and one for Windows, each with every plugin as CLAP and
 VST3, the presets, the manuals and an `INSTALL.txt`, and one for macOS with
 every plugin as CLAP, VST3 and Audio Unit. The macOS plugins are signed ad hoc,

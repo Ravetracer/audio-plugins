@@ -1,6 +1,7 @@
 # Verdalis website
 
-The static website for the Verdalis suite and the other Ravetracer plugins:
+The static website for the Verdalis suite and the other Ravetracer plugins,
+all of which live in this repository (Verdalis in `verdalis/`):
 plain HTML, CSS and JavaScript, no backend, no database, no external requests
 except one to the GitHub API for the download links.
 
@@ -18,9 +19,11 @@ supports HTTP Range requests, which seeking in a FLAC needs.
 No download link is built into the page. `site/assets/js/releases.js` asks
 GitHub for the newest release when a visitor opens a page:
 
-- **Verdalis**: `Ravetracer/Verdalis` `releases/latest`, picking the
+- **Verdalis**: the newest `Ravetracer/audio-plugins` release tagged
+  `verdalis-v<version>` (made by `verdalis/publish-release.sh`), picking the
   `-linux-x86_64.zip`, `-windows-x86_64.zip`, `-macos-universal.zip` and (once
-  there is one) `.wclap.tar.gz` assets.
+  there is one) `.wclap.tar.gz` assets. Until the first such release, the
+  former `Ravetracer/Verdalis` repository's `releases/latest` (0.32.0).
 - **Other plugins**: `Ravetracer/audio-plugins` publishes one release per
   plugin, tagged `<name>-v<version>`. The page takes the highest version with the
   plugin's tag prefix (`release.tag` in `content/plugins.json`) and its
@@ -38,8 +41,9 @@ suite release carries a `.wclap.tar.gz`.
 
 `/feed.atom` and `/feed.rss` are made live by `site/feed.php` (PHP 8.0+, curl
 or `allow_url_fopen`), which `.htaccess` maps both addresses to: every
-published release of `Ravetracer/Verdalis` and of the plugins in
-`Ravetracer/audio-plugins`, newest first, at most 60. A plugin's first release
+published release of the plugins in `Ravetracer/audio-plugins` and of the
+Verdalis suite (`verdalis-v*` there, plus the former `Ravetracer/Verdalis`
+repository's releases up to 0.32.0), newest first, at most 60. A plugin's first release
 is titled "New: ...", every later one is an update; the text is the release
 note up to its Download section. So a new release needs no rebuild here either.
 
@@ -94,8 +98,8 @@ At most ten per plugin, FLAC, 48 kHz / 16 bit, one linear gain towards
 preset stays quiet.
 
 ```sh
-website/tools/render-verdalis-demos.py [slug ...]    # all plugins built in <plugin>/build
-website/tools/render-ap-demos.sh                     # see the script's header
+website/tools/render-verdalis-demos.py [slug ...]    # all built in verdalis/<plugin>/build
+website/tools/render-ap-demos.sh . <build-dir>       # see the script's header
 node website/tools/build.mjs
 ```
 
@@ -121,7 +125,7 @@ old slugs.
 
 ```sh
 website/tools/capture-verdalis-screenshots.sh [folder ...]
-website/tools/capture-ap-screenshots.sh <audio-plugins-dir> <build-dir>
+website/tools/capture-ap-screenshots.sh . <build-dir>   # "." = the repository root
 ```
 
 Both open the real windows on a private Xvfb display. The Verdalis script loads

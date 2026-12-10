@@ -12,34 +12,40 @@
 # multiple attempts"), and the suite archive needs all eleven in one run. One
 # runner for the whole build takes 20-25 minutes and either runs or does not.
 #
-# The plugins are found the way release.sh finds them (every folder with a
-# CMakeLists.txt but shared/), so a new plugin joins by existing. Each goes
+# The suite lives in verdalis/ of the audio-plugins repository; every step
+# runs there. The plugins are found the way verdalis/release.sh finds them
+# (every folder with a CMakeLists.txt but shared/), so a new plugin joins by
+# existing. Each goes
 # through shared/tools/macos-build-plugin.sh: build, self-test on arm64 and
 # under Rosetta, sign ad hoc, auval. A failing plugin does not stop the others,
 # so one run reports every failure; the job fails at the end if any did, and
 # then packs nothing.
 #
 # A successful run uploads verdalis-suite-<version>-macos-universal.zip as a
-# workflow artifact. When a GitHub release tagged v* is published
-# (publish-release.sh), it is also attached to that release, beside the Linux
-# and Windows archives.
+# workflow artifact. When a GitHub release tagged verdalis-v* is published
+# (verdalis/publish-release.sh), it is also attached to that release, beside
+# the Linux and Windows archives.
 
-name: macOS
+name: Verdalis macOS
 
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - "**/*.md"
-      - "_designs/**"
-      - "**/docs/**"
-      - "**/tools/analysis/**"
+    paths:
+      - "verdalis/**"
+      - "!verdalis/**/*.md"
+      - "!verdalis/_designs/**"
+      - "!verdalis/**/docs/**"
+      - "!verdalis/**/tools/analysis/**"
+      - ".github/workflows/verdalis-macos.yml"
   pull_request:
-    paths-ignore:
-      - "**/*.md"
-      - "_designs/**"
-      - "**/docs/**"
-      - "**/tools/analysis/**"
+    paths:
+      - "verdalis/**"
+      - "!verdalis/**/*.md"
+      - "!verdalis/_designs/**"
+      - "!verdalis/**/docs/**"
+      - "!verdalis/**/tools/analysis/**"
+      - ".github/workflows/verdalis-macos.yml"
   release:
     types: [published]
   workflow_dispatch:
@@ -48,15 +54,19 @@ permissions:
   contents: read
 
 concurrency:
-  group: macos-${{ github.ref }}
+  group: verdalis-macos-${{ github.ref }}
   cancel-in-progress: true
 
 env:
   MACOSX_DEPLOYMENT_TARGET: "10.15"
 
+defaults:
+  run:
+    working-directory: verdalis
+
 jobs:
   suite:
-    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v')
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'verdalis-v')
     runs-on: macos-15
     timeout-minutes: 90
     permissions:
@@ -89,9 +99,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
-            macbuild/cairo-macos/include
-            macbuild/cairo-macos/lib
-          key: cairo-macos-${{ env.MACOSX_DEPLOYMENT_TARGET }}-${{ hashFiles('shared/cmake/build-macos-cairo.sh') }}
+            verdalis/macbuild/cairo-macos/include
+            verdalis/macbuild/cairo-macos/lib
+          key: cairo-macos-${{ env.MACOSX_DEPLOYMENT_TARGET }}-${{ hashFiles('verdalis/shared/cmake/build-macos-cairo.sh') }}
 
       - name: Cairo
         if: steps.cairo.outputs.cache-hit != 'true'
@@ -102,8 +112,8 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: |
-            macbuild/cairo-macos/include
-            macbuild/cairo-macos/lib
+            verdalis/macbuild/cairo-macos/include
+            verdalis/macbuild/cairo-macos/lib
           key: ${{ steps.cairo.outputs.cache-primary-key }}
 
       - name: Plugins
@@ -149,7 +159,7 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = release ]; then
             ver="${{ github.event.release.tag_name }}"
-            ver="${ver#v}"
+            ver="${ver#verdalis-v}"
           else
             ver="dev-$(git rev-parse --short HEAD)"
           fi
@@ -221,7 +231,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.package.outputs.name }}
-          path: ${{ steps.package.outputs.zip }}
+          path: verdalis/${{ steps.package.outputs.zip }}
 
       - name: Attach to the release
         if: github.event_name == 'release'

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Builds the static Verdalis website into ../dist-website (the Verdalis root's
- * dist-website/), ready to upload as it is.
+ * Builds the static Verdalis website into ../dist-website (the repository
+ * root's dist-website/), ready to upload as it is.
  *
  * Inputs (all in website/):
  *   site/                 the page itself: index.html, assets/, .htaccess
@@ -42,9 +42,10 @@ import { cpus, tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SUITE = path.dirname(WEB);
+const ROOT = path.dirname(WEB);
+const SUITE = path.join(ROOT, 'verdalis');
 const args = Object.fromEntries(process.argv.slice(2).map(a => { const [k, v] = a.replace(/^--/, '').split('='); return [k, v ?? true]; }));
-const OUT = path.resolve(args.out || path.join(SUITE, 'dist-website'));
+const OUT = path.resolve(args.out || path.join(ROOT, 'dist-website'));
 const CACHE = path.join(WEB, '.cache');
 const JOBS = Math.max(1, Number(args.jobs) || Math.min(8, cpus().length));
 const PEAK_BUCKETS = 2000, PEAK_RATE = 8000;
@@ -232,7 +233,7 @@ async function main() {
     const dir = path.join(WEB, 'demos', p.slug);
     const manifestFile = path.join(dir, 'manifest.json');
     const manifest = existsSync(manifestFile) ? JSON.parse(await readFile(manifestFile, 'utf8')) : [];
-    if (!manifest.length) warn(`${p.slug}: no demos (${path.relative(SUITE, manifestFile)} missing or empty)`);
+    if (!manifest.length) warn(`${p.slug}: no demos (${path.relative(ROOT, manifestFile)} missing or empty)`);
     const entries = manifest.slice(0, 10).map(m => ({ ...m, abs: path.join(dir, m.file) }));
     if (p.spotlight) entries.push({ ...p.spotlight, abs: path.join(WEB, 'demos', p.spotlight.file), spotlight: true });
     for (const [i, m] of entries.entries()) {

@@ -31,7 +31,10 @@ ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 error_reporting(E_ALL);
 
+// 'suite' is the former Verdalis repository, which holds the suite's releases up
+// to 0.32.0; later ones are in audio-plugins, tagged SUITE_TAG<version>.
 const REPOS = ['suite' => 'Ravetracer/Verdalis', 'plugins' => 'Ravetracer/audio-plugins'];
+const SUITE_TAG = 'verdalis-v';
 const DATA_DIR = __DIR__ . '/feed-data';
 const FRESH_SECONDS = 1800;
 const RETRY_SECONDS = 300;
@@ -361,6 +364,9 @@ function entries(array $releases, array $config): array
         }
         if ($best !== null) {
             $list[] = ['r' => $r, 'p' => $best[0], 'version' => substr($r['tag'], strlen($best[1]))];
+        } elseif (str_starts_with($r['tag'], SUITE_TAG)) {
+            // The Verdalis suite, released here since the repositories were merged
+            $list[] = ['r' => $r, 'p' => null, 'version' => substr($r['tag'], strlen(SUITE_TAG))];
         }
     }
     foreach ($releases['suite'] as $r) {

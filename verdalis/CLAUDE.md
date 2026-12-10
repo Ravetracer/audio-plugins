@@ -9,26 +9,31 @@ statistics — so no two instances ever produce the same output.
 This directory is the root of the suite. All work on any Verdalis plugin starts
 here, and every new plugin gets its own subfolder alongside the existing ones.
 
+**Since 2026-12-10 it is the `verdalis/` folder of the `audio-plugins`
+repository**, beside the other Ravetracer plugins and the website (see the
+root `../CLAUDE.md`, *Verdalis lives here too*). Everything in this file holds
+for `verdalis/` as before; paths here are relative to it unless they start at
+the repository root.
+
 ## Layout
 
 ```
-Verdalis/
-├── README.md          the GitHub front page, with the suite logo
+audio-plugins/verdalis/
+├── README.md          the suite's front page, with the suite logo
 ├── CLAUDE.md          this file
 ├── LICENSE            MIT, suite-wide
 ├── .gitignore
 ├── release.sh         builds every plugin and packs the suite archive
 ├── publish-release.sh tags a built release and publishes it on GitHub
 ├── setup-winbuild.sh  one-time Windows cross-build setup
-├── .github/workflows/ macos.yml -- the macOS build; see *The macOS builds*
 ├── _designs/          brand assets (logo, emblem; SVG + PNG) — committed,
 │                      the README renders the logo from here
-├── CLAP/              CLAP SDK checkouts       — GITIGNORED, see below
-├── winbuild/          meson venv + Windows Cairo — GITIGNORED, see below
+├── CLAP -> ../CLAP    CLAP SDK checkouts, the repository root's — symlink,
+│                      GITIGNORED, see below
+├── winbuild -> ../winbuild   meson venv + Windows Cairo, the root's — symlink,
+│                      GITIGNORED, see below
 ├── macbuild/          macOS Cairo (on a Mac or in CI only) — GITIGNORED
 ├── dist/              release archives         — GITIGNORED
-├── website/           the static website (verdalis.ravetracer.de); see
-│                      website/README.md -- builds into dist-website/ (GITIGNORED)
 ├── rainyday/          RainyDay — synthesised rain
 ├── thunderclap/       ThunderClap — synthesised thunder
 ├── ...                one folder per plugin; see the roadmap below
@@ -36,11 +41,20 @@ Verdalis/
                        scene, built from their folders above
 ```
 
-**The suite is one git repository**, the whole of `Verdalis/`:
+Outside this folder, in the repository root: `.github/workflows/verdalis-macos.yml`
+(the macOS build; see *The macOS builds*) and `website/` (the static website,
+verdalis.ravetracer.de; see `website/README.md` -- builds into the root's
+`dist-website/`, GITIGNORED).
+
+**The suite is part of one git repository**, `audio-plugins`:
 
 ```
-https://github.com/Ravetracer/Verdalis
+https://github.com/Ravetracer/audio-plugins
 ```
+
+It was the whole of its own repository, `https://github.com/Ravetracer/Verdalis`,
+until 2026-12-10, when that history was merged into `audio-plugins` rewritten
+under `verdalis/`. The old repository still holds the releases up to 0.32.0.
 
 The plugins were originally separate repositories (`Ravetracer/RainyDay` and
 `Ravetracer/ThunderClap`). They were merged into this monorepo with their
@@ -48,10 +62,10 @@ histories rewritten under `rainyday/` and `thunderclap/`, so `git log` and
 `git blame` reach back through all of it — RainyDay's 46 commits of DSP fitting
 work included.
 
-Commit at suite level. There are no per-plugin remotes any more.
+Commit at repository level. There are no per-plugin remotes any more.
 
 Both former repositories have since been deleted, so **this repository is the
-only copy of that history** — including the DSP fitting work, where the commit
+only copy of that history** (besides the old Verdalis repository on GitHub) — including the DSP fitting work, where the commit
 messages are often the only record of what a coefficient was fitted against. It
 is not a working copy of something published elsewhere. Keep at least one clone
 or mirror off this machine.
@@ -257,7 +271,12 @@ themselves.
 Each plugin's `CMakeLists.txt` resolves the headers through
 `${CMAKE_CURRENT_SOURCE_DIR}/../CLAP/clap/include`, so with `CLAP/` sitting
 beside the plugins the suite is self-contained and builds need no extra
-configuration. Only `clap/` is required to build; the rest are development and
+configuration. Here `CLAP` and `winbuild` are symlinks to the repository root's
+`../CLAP` and `../winbuild`, which the other plugins use too: one SDK checkout,
+one Windows Cairo (`./setup-winbuild.sh` here and `../setup-winbuild.sh` are the
+same script and write to the same place). On a fresh clone, make the links with
+`ln -s ../CLAP CLAP && ln -s ../winbuild winbuild`, or check out here instead;
+the GitHub workflow simply clones into `verdalis/CLAP`. Only `clap/` is required to build; the rest are development and
 validation tools.
 
 To recreate the tree:
@@ -289,7 +308,8 @@ Reference versions currently in use: `clap` 1.2.10, `clap-wrapper` v0.16.0,
 gitignored and a fresh clone would lose them: one to build against VST3 3.8 at
 all, and one fixing a use-after-free in its Linux run-loop timers that crashed
 REAPER whenever a plugin window was closed and opened again. Apply both before
-building a VST3.
+building a VST3. The shared checkout also carries the root's AUv2 main-bus
+patch (macOS only); all three are in the root's `shared/patches/`.
 
 If the checkout lives anywhere else, point CMake at it explicitly with
 `-DCLAP_INCLUDE_DIR=/path/to/clap/include`.
@@ -332,7 +352,7 @@ out and its own `INSTALL.txt` and `BUILD-INFO.txt` describing only what is in it
 
 ```sh
 ./release.sh 0.31.0                  # build, from a clean, pushed commit
-./publish-release.sh 0.31.0          # tag v0.31.0, push it, create the release
+./publish-release.sh 0.31.0          # tag verdalis-v0.31.0, push it, create the release
 ./publish-release.sh 0.31.0 --draft  # or as a draft, to review on GitHub first
 ```
 
@@ -340,8 +360,16 @@ The release gets the two per-platform archives; GitHub adds the source code
 zip and tarball for the tag itself. Publishing it starts the macOS workflow,
 which attaches the third, `-macos-universal.zip` (see *The macOS builds*); a
 `--draft` gets it only once it is published. The notes are generated: the plugin versions
-from the archive's `BUILD-INFO.txt`, and the commit subjects since the previous
-`v*` tag (`--notes-file` replaces them).
+from the archive's `BUILD-INFO.txt`, and the subjects of the commits that
+touched `verdalis/` since the previous `verdalis-v*` tag (`--notes-file`
+replaces them).
+
+The release is made in `Ravetracer/audio-plugins`, tagged `verdalis-v<version>`
+beside the other plugins' `<name>-v<version>` releases; the website finds the
+newest by that prefix (and falls back to the old `Ravetracer/Verdalis`
+repository's latest, 0.32.0, until there is one). `BUILD-INFO.txt`'s
+uncommitted-changes mark and `publish-release.sh`'s clean-tree check cover the
+whole repository, not just `verdalis/`.
 
 The binaries are built locally, not in CI -- they need the gitignored `CLAP/`
 checkouts, the patched clap-wrapper and the cross-built Windows Cairo. So
@@ -587,8 +615,9 @@ machine without a compiler.
 **Every plugin builds for macOS as a CLAP, a VST3 and an Audio Unit (AUv2),
 universal (arm64 + x86_64), macOS 10.15 or later** -- but never on this
 machine: the macOS SDK may only be used on Apple hardware. They are made by
-`.github/workflows/macos.yml` on GitHub's macOS runners, ported from the
-ReSIDent and SäureKiste workflows in `Ravetracer/audio-plugins`.
+the repository root's `.github/workflows/verdalis-macos.yml` on GitHub's macOS
+runners (every step runs in `verdalis/`), ported from the ReSIDent and
+SäureKiste workflows beside it.
 
 The workflow finds the plugins the way `release.sh` does, so a new plugin joins
 by existing. **It is one job for the whole suite**, every plugin in turn through
@@ -601,7 +630,7 @@ cancelled in every run for want of one, and the archive needs all eleven in
 one run -- so one runner, 20-25 minutes. Then the same job packs
 `verdalis-suite-<version>-macos-universal.zip` (`macos/` with every plugin's
 three bundles, README, LICENSE, `LICENSE-SkyHowl`, INSTALL.txt, BUILD-INFO.txt).
-Every run uploads it as an artifact; a published `v*` release
+Every run uploads it as an artifact; a published `verdalis-v*` release
 (`publish-release.sh`) gets it attached beside the Linux and Windows archives.
 It is not in `release.sh`'s combined suite archive, which is built here.
 
@@ -910,7 +939,7 @@ against all of them — see the verification recipe under *Working notes*.
 
 ## Conventions for a new plugin
 
-1. New folder directly under `Verdalis/`, lowercase, single word if possible
+1. New folder directly under `verdalis/`, lowercase, single word if possible
    (`rainyday`, `thunderclap`).
 2. Copy the skeleton above from the closest existing plugin.
 3. Naming: folder and preset extension lowercase (`.rainyday`); CMake project,

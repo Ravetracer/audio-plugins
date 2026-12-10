@@ -29,8 +29,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-SUITE = Path(__file__).resolve().parents[2]
-OUT = SUITE / "website" / "demos"
+ROOT = Path(__file__).resolve().parents[2]
+SUITE = ROOT / "verdalis"
+OUT = ROOT / "website" / "demos"
 SEED = 7
 RATE = 48000
 TARGET_LUFS = -16.0

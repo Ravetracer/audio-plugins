@@ -3,21 +3,27 @@
 # Publishes a suite release built by release.sh as a GitHub release.
 #
 #   ./release.sh 0.31.0                        build first
-#   ./publish-release.sh 0.31.0                tag v0.31.0, push the tag, create
-#                                              the release
+#   ./publish-release.sh 0.31.0                tag verdalis-v0.31.0, push the tag,
+#                                              create the release
 #   ./publish-release.sh 0.31.0 --draft        the same, as a draft to review
 #   ./publish-release.sh 0.31.0 --prerelease   marked as a pre-release
 #   ./publish-release.sh 0.31.0 --notes-file notes.md
 #                                              these notes instead of the
 #                                              generated ones
 #
+# The suite is released from Ravetracer/audio-plugins, whose verdalis/ folder it
+# is, tagged verdalis-v<version> beside the per-plugin releases there. Its
+# releases up to 0.32.0 (tagged v<version>) are in the former
+# Ravetracer/Verdalis repository.
+#
 # The release carries the two per-platform archives release.sh writes,
 # verdalis-suite-<version>-linux-x86_64.zip and -windows-x86_64.zip, each
 # holding every plugin as CLAP and VST3. GitHub adds the source code archives
 # for the tag by itself. The macOS archive cannot be built here: publishing the
-# release starts .github/workflows/macos.yml, which builds it on GitHub's macOS
-# runners and attaches verdalis-suite-<version>-macos-universal.zip to the
-# release a few minutes later (to a draft only once it is published).
+# release starts the repository's .github/workflows/verdalis-macos.yml, which
+# builds it on GitHub's macOS runners and attaches
+# verdalis-suite-<version>-macos-universal.zip to the release a few minutes
+# later (to a draft only once it is published).
 #
 # The binaries are built locally, not in CI: they need the gitignored CLAP SDK,
 # the patched clap-wrapper and the cross-built Windows Cairo. So this script
@@ -50,7 +56,8 @@ done
 
 die() { echo "!!  $*" >&2; exit 1; }
 
-tag="v${version}"
+repo="Ravetracer/audio-plugins"
+tag="verdalis-v${version}"
 base="verdalis-suite-${version}"
 dist="${here}/dist"
 
@@ -82,7 +89,7 @@ for os in linux windows; do
 done
 
 # ------------------------------------------------------------------ the tag
-if gh release view "$tag" --repo Ravetracer/Verdalis >/dev/null 2>&1; then
+if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
    die "release ${tag} already exists on GitHub -- replace files with: gh release upload ${tag} <files> --clobber"
 fi
 if git -C "$here" rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
@@ -104,7 +111,7 @@ if [ -n "$notes_file" ]; then
    cp "$notes_file" "$notes"
 else
    info="$(unzip -p "${assets[0]}" "${base}-linux-x86_64/BUILD-INFO.txt")"
-   prev="$(git -C "$here" describe --tags --abbrev=0 --match 'v*' "${tag}^" 2>/dev/null || true)"
+   prev="$(git -C "$here" describe --tags --abbrev=0 --match 'verdalis-v*' "${tag}^" 2>/dev/null || true)"
    {
       echo "Every Verdalis plugin as CLAP and VST3 (and Audio Unit on macOS), in one archive per platform."
       echo "Install instructions are in \`INSTALL.txt\` inside the archive; the PDF manuals are in \`manuals/\`."
@@ -124,9 +131,10 @@ else
       echo "## Changes"
       echo
       if [ -n "$prev" ]; then
-         git -C "$here" log --no-merges --format='- %s' "${prev}..${tag}"
+         # Only what touched the suite: the repository holds the other plugins too
+         git -C "$here" log --no-merges --format='- %s' "${prev}..${tag}" -- .
          echo
-         echo "**Full changelog:** https://github.com/Ravetracer/Verdalis/compare/${prev}...${tag}"
+         echo "**Full changelog:** https://github.com/${repo}/compare/${prev}...${tag}"
       else
          echo "First release published on GitHub."
       fi
@@ -134,7 +142,7 @@ else
 fi
 
 # ------------------------------------------------------------------ publish
-args=("$tag" "${assets[@]}" --repo Ravetracer/Verdalis --verify-tag
+args=("$tag" "${assets[@]}" --repo "$repo" --verify-tag
       --title "Verdalis Suite ${version}" --notes-file "$notes")
 [ "$draft" = 1 ] && args+=(--draft)
 [ "$prerelease" = 1 ] && args+=(--prerelease)

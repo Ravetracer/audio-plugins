@@ -66,3 +66,13 @@ _designs/website-copy.md
 # cache for its build container); both reproducible at any time.
 */target/
 */.devbox-cache/
+
+# Website (website/, verdalis.ravetracer.de): build output, rendered demos
+# (large, regenerable) and caches.
+/dist-website/
+/website/demos/
+/website/.cache/
+
+# Third-party checkouts kept locally (JUCE, clap-juce-extensions, paulxstretch
+# with local commits on its modernize branch). Not used by any build here.
+/3rdparty/
