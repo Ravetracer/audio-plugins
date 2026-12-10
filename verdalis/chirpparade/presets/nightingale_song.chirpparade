@@ -1,0 +1,85 @@
+# ChirpParade preset
+format = 1
+name = Nightingale Song
+author = ChirpParade
+description = A nightingale does not repeat itself. Across 45 s of the reference it sings 254 syllables from 21 to 1296 ms, over 1644 to 5731 Hz, whose shapes differ from each other by a median pairwise distance of 5.22 -- so this preset runs Variation wide enough to cross the whole archetype set rather than settling on one. Phrases are short, one to sixteen syllables, with the syllables inside a phrase running together and real silence between them.
+
+# Syllable
+pitch = 3282
+sweep = 100
+contour = 0.5
+detail = 1
+length = 96
+skew = 0.5
+jitter = 0.12
+pulse_rate = 13.2
+pulse_depth = 0
+
+# Timbre
+species = Warbler
+voice = 0.3
+breath = 0.05
+tract = 4.9
+beak = 0.5
+formant = 0.55
+rasp = 0
+radiate = 0.35
+partials = 0.6
+
+# Phrase
+syllables = 8
+syllable_rate = 10
+rate_drift = 0.35
+legato = 0.85
+motif = 0
+variation = 0.85
+phrase_gap = 0.45
+repeats = 1
+
+# Flock
+shot_level = 0
+flock_level = -60
+flock_rate = 273
+birds = 5
+pitch_spread = 0.8
+voice_spread = 0.3
+answer = 0.35
+restless = 0.4
+max_voices = 24
+
+# Drum
+drum_level = -60
+drum_rate = 6
+strikes = 10
+strike_rate = 15
+drum_accel = 0.23
+knock = 1000
+ring = 13
+
+# Place
+distance = 0.15
+distance_spread = 0.4
+air = 0.5
+width = 0.6
+space_amount = 0.3
+space_size = 0.55
+space_damping = 0.6
+
+# Filter
+filter_type = Lowpass
+highpass = 20
+filter_cutoff = 20000
+filter_reso = 0.1
+filter_keytrack = 0
+
+# Envelope
+attack = 2
+decay = 400
+sustain = 1
+release = 600
+vel_to_level = 0.6
+vel_to_pitch = 0.2
+
+# Output
+gain = -1.8
+seed = 0
