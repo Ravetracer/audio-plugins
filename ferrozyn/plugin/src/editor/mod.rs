@@ -525,13 +525,26 @@ fn build(shared: Arc<crate::Shared>) -> AppWindow {
     // Effects.
     {
         let model = Rc::clone(&model);
-        z.on_fx_layout(move |prefix, max, nunits, offset, _| {
+        // The same model is handed back while the effect types stay the
+        // same: Slint rebuilds a repeater's widgets whenever its model is
+        // replaced, which would end a knob drag on every value it sets.
+        type Layouts = std::collections::HashMap<SharedString, (Vec<i32>, ModelRc<FxSlot>)>;
+        let cache: RefCell<Layouts> = RefCell::default();
+        z.on_fx_layout(move |prefix, max, _| {
             let types = effects::types(&mut model.borrow_mut(), &prefix, max);
-            let slots: Vec<FxSlot> = effects::layout(&types, nunits, offset)
+            let mut cache = cache.borrow_mut();
+            if let Some((t, m)) = cache.get(&prefix)
+                && *t == types
+            {
+                return m.clone();
+            }
+            let slots: Vec<FxSlot> = effects::layout(&types, effects::total(&types), 0)
                 .into_iter()
                 .map(|(kind, index, y, h)| FxSlot { kind, index, y, h })
                 .collect();
-            ModelRc::new(VecModel::from(slots))
+            let m = ModelRc::new(VecModel::from(slots));
+            cache.insert(prefix, (types, m.clone()));
+            m
         });
     }
     {
@@ -578,9 +591,18 @@ fn build(shared: Arc<crate::Shared>) -> AppWindow {
                 let col = |v: &[(String, String)]| -> ModelRc<SharedString> {
                     ModelRc::new(VecModel::from(v.iter().map(|r| SharedString::from(r.0.as_str())).collect::<Vec<_>>()))
                 };
+                // A column scrolls back to the top when its rows are
+                // replaced, so they are only replaced when they differ.
+                let same = |m: &ModelRc<SharedString>, v: &[(String, String)]| {
+                    m.row_count() == v.len() && v.iter().enumerate().all(|(i, r)| m.row_data(i).is_some_and(|s| s == r.0.as_str()))
+                };
                 let idx = |o: Option<usize>| o.and_then(|i| i32::try_from(i).ok()).unwrap_or(-1);
-                g.set_banks(col(&br.banks));
-                g.set_rows(col(&br.rows));
+                if !same(&g.get_banks(), &br.banks) {
+                    g.set_banks(col(&br.banks));
+                }
+                if !same(&g.get_rows(), &br.rows) {
+                    g.set_rows(col(&br.rows));
+                }
                 g.set_sel_bank(idx(br.sel_bank));
                 g.set_sel_type(idx(br.sel_type));
                 g.set_sel_tag(idx(br.sel_tag));
@@ -730,13 +752,22 @@ fn build(shared: Arc<crate::Shared>) -> AppWindow {
                 let strings = |v: &[String]| -> ModelRc<SharedString> {
                     ModelRc::new(VecModel::from(v.iter().map(SharedString::from).collect::<Vec<_>>()))
                 };
+                // As in the browser: a column scrolls back to the top when
+                // its rows are replaced, so only changed rows are.
+                let same = |m: &ModelRc<SharedString>, v: &[String]| {
+                    m.row_count() == v.len() && v.iter().enumerate().all(|(i, r)| m.row_data(i).is_some_and(|s| s == r.as_str()))
+                };
                 g.set_favorites(strings(&f.favorites));
                 match &f.open {
                     Some(sel) => {
                         g.set_title(sel.title().into());
                         g.set_path(sel.path.as_str().into());
-                        g.set_dirs(strings(&sel.dirs));
-                        g.set_files(strings(&sel.files));
+                        if !same(&g.get_dirs(), &sel.dirs) {
+                            g.set_dirs(strings(&sel.dirs));
+                        }
+                        if !same(&g.get_files(), &sel.files) {
+                            g.set_files(strings(&sel.files));
+                        }
                         g.set_open(true);
                     }
                     None => g.set_open(false),

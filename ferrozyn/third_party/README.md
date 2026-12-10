@@ -25,6 +25,18 @@ only.
   llvmpipe every editor open left a screen and 32 threads behind. The
   context is now released before it is destroyed.
 
-To update baseview: copy the new published source over the folder and
-apply the patches again (`patch -p1 -d third_party/baseview < ...`),
+## lx-aura-baseview 0.16.1 (MIT)
+
+AURA's bridge between baseview and Slint. Its source has CRLF line
+endings; keep them when editing, or a diff covers the whole file.
+
+- `lx-aura-baseview-0001-scroll-at-pointer.patch`: a wheel event was
+  handed to Slint at position (0, 0) instead of the pointer's, so Slint
+  delivered every scroll to whatever sits in the window's top left corner
+  and no knob, list or scroll area in the editor reacted to the wheel.
+  The event now carries the last cursor position, as presses and
+  releases already did.
+
+To update a crate: copy the new published source over its folder and
+apply its patches again (`patch -p1 -d third_party/<crate> < ...`),
 dropping any that upstream has made unnecessary.

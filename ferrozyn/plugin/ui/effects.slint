@@ -434,60 +434,76 @@ component Dummy inherits Rectangle {
     background: @linear-gradient(180deg, Theme.module-grad1 0%, Theme.module-grad2 100%);
 }
 
-// `ZynEffectGroup`: `nunits` rows of effects from `prefix0/` on, scrolled
-// by whole units.
+// `ZynEffectGroup`: the effects from `prefix0/` on, stacked by height
+// (`nunits` units fill the view) and scrolled smoothly by the wheel
+// anywhere over the group or by the bar. The slot list only changes when
+// an effect type does, so editing a value never rebuilds the widgets.
 component EffectGroup inherits Rectangle {
     in property <string> prefix;
     in property <int> slots;
     in property <int> nunits;
     property <int> total: Zyn.fx-total(prefix, slots, Zyn.serial);
-    property <int> range: max(0, total - nunits);
-    property <float> scroll: 0;
-    property <int> offset: floor(scroll * range);
     property <length> gw: root.width * 0.98;
     property <length> uh: root.height / root.nunits;
-    for s in Zyn.fx-layout(root.prefix, root.slots, root.nunits, root.offset, Zyn.serial): Rectangle {
-        property <string> b: root.prefix + s.index + "/";
-        x: 5px; y: s.y * root.uh + 3px; width: root.gw - 10px; height: s.h * root.uh - 6px;
-        if s.kind == -1: Dummy { width: parent.width; height: parent.height; }
-        if s.kind == 1: ReverbFx { width: parent.width; height: parent.height; base: parent.b; }
-        if s.kind == 2: EchoFx { width: parent.width; height: parent.height; base: parent.b; }
-        if s.kind == 3: ChorusFx { width: parent.width; height: parent.height; base: parent.b; }
-        if s.kind == 4: PhaserFx { width: parent.width; height: parent.height; base: parent.b; }
-        if s.kind == 5: AlienwahFx { width: parent.width; height: parent.height; base: parent.b; }
-        if s.kind == 6: DistortionFx { width: parent.width; height: parent.height; base: parent.b; }
-        if s.kind == 7: EqFx { width: parent.width; height: parent.height; base: parent.b; }
-        if s.kind == 8: DynFilterFx { width: parent.width; height: parent.height; base: parent.b; }
-        if s.kind == 9: SympatheticFx { width: parent.width; height: parent.height; base: parent.b; }
-        if s.kind == 10: ReverseFx { width: parent.width; height: parent.height; base: parent.b; }
+    property <length> content: max(root.height, root.total * root.uh);
+    property <length> span: root.content - root.height;
+    property <length> pos: 0;
+    property <length> off: max(0, min(root.span, root.pos));
+    // Half a unit per wheel notch (AURA reports a notch as 20 px).
+    function wheel(dy: length) {
+        root.pos = max(0, min(root.span, root.off - dy / 20px * root.uh / 2));
+    }
+    TouchArea {
+        width: root.gw; height: root.height;
+        scroll-event(e) => {
+            if (root.span > 0) { root.wheel(e.delta-y); return accept; }
+            reject
+        }
+    }
+    Rectangle {
+        width: root.gw; height: root.height;
+        clip: true;
+        for s in Zyn.fx-layout(root.prefix, root.slots, Zyn.serial): Rectangle {
+            property <string> b: root.prefix + s.index + "/";
+            x: 5px; y: s.y * root.uh + 3px - root.off; width: root.gw - 10px; height: s.h * root.uh - 6px;
+            if s.kind == -1: Dummy { width: parent.width; height: parent.height; }
+            if s.kind == 1: ReverbFx { width: parent.width; height: parent.height; base: parent.b; }
+            if s.kind == 2: EchoFx { width: parent.width; height: parent.height; base: parent.b; }
+            if s.kind == 3: ChorusFx { width: parent.width; height: parent.height; base: parent.b; }
+            if s.kind == 4: PhaserFx { width: parent.width; height: parent.height; base: parent.b; }
+            if s.kind == 5: AlienwahFx { width: parent.width; height: parent.height; base: parent.b; }
+            if s.kind == 6: DistortionFx { width: parent.width; height: parent.height; base: parent.b; }
+            if s.kind == 7: EqFx { width: parent.width; height: parent.height; base: parent.b; }
+            if s.kind == 8: DynFilterFx { width: parent.width; height: parent.height; base: parent.b; }
+            if s.kind == 9: SympatheticFx { width: parent.width; height: parent.height; base: parent.b; }
+            if s.kind == 10: ReverseFx { width: parent.width; height: parent.height; base: parent.b; }
+        }
     }
     // The scroll bar.
-    property <float> bar: root.total <= root.nunits ? 1 : root.nunits / root.total;
+    property <float> bar: root.height / root.content;
     property <length> press-y;
-    property <float> press-scroll;
+    property <length> press-pos;
     Rectangle {
         x: root.gw; width: root.width - root.gw; height: root.height;
         background: Theme.scroll-inactive;
         Rectangle {
             x: 1px; width: parent.width - 2px;
             height: max(10px, parent.height * root.bar);
-            y: (parent.height - self.height) * root.scroll;
+            y: root.span > 0 ? (parent.height - self.height) * (root.off / root.span) : 0;
             background: Theme.scroll-active;
         }
         TouchArea {
             changed pressed => {
-                if (self.pressed) { root.press-y = self.mouse-y; root.press-scroll = root.scroll; }
+                if (self.pressed) { root.press-y = self.mouse-y; root.press-pos = root.off; }
             }
             moved => {
-                if (self.pressed && root.range > 0) {
-                    root.scroll = max(0, min(1, root.press-scroll
-                        + (self.mouse-y - root.press-y) / (parent.height * (1 - root.bar))));
+                if (self.pressed && root.span > 0) {
+                    root.pos = max(0, min(root.span, root.press-pos
+                        + (self.mouse-y - root.press-y) * root.span / max(1px, parent.height * (1 - root.bar))));
                 }
             }
             scroll-event(e) => {
-                if (root.range > 0) {
-                    root.scroll = max(0, min(1, root.scroll - (e.delta-y > 0 ? 1 : -1) / root.range));
-                }
+                if (root.span > 0) { root.wheel(e.delta-y); }
                 accept
             }
         }

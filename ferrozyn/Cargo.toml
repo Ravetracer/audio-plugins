@@ -13,6 +13,7 @@ ferrozyn-engine = { path = "engine" }
 # Patched third-party crates; see third_party/README.md.
 [patch.crates-io]
 baseview = { path = "third_party/baseview" }
+lx-aura-baseview = { path = "third_party/lx-aura-baseview" }
 
 [profile.release]
 debug = 1

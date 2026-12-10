@@ -2431,8 +2431,6 @@ dependencies = [
 [[package]]
 name = "lx-aura-baseview"
 version = "0.16.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7a9cc6131537e27eda19118ad17f5df1e953f124762c1a184c6e9501be0439b5"
 dependencies = [
  "baseview",
  "copypasta",

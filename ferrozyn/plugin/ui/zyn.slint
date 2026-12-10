@@ -102,7 +102,7 @@ export global Zyn {
     pure callback axis(string) -> [string];
     // Effects: the group's placement (prefix, slots, rows, offset), its
     // height in units, the equaliser's response and the distortion curve.
-    pure callback fx-layout(string, int, int, int, int) -> [FxSlot];
+    pure callback fx-layout(string, int, int) -> [FxSlot];
     pure callback fx-total(string, int, int) -> int;
     pure callback eq-view(string, float, float, int) -> FilterView;
     pure callback dist-curve(string, float, float, int) -> string;

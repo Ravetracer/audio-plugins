@@ -1,0 +1,15 @@
+diff -ru a/src/slint_window.rs b/src/slint_window.rs
+--- a/src/slint_window.rs
++++ b/src/slint_window.rs
+@@ -1152,8 +1152,10 @@
+                             baseview::ScrollDelta::Lines { x, y } => (x * 20.0, y * 20.0),
+                             baseview::ScrollDelta::Pixels { x, y } => (x, y),
+                         };
++                        // Slint delivers a scroll to the item under
++                        // `position`, so it must be the pointer's.
+                         WindowEvent::PointerScrolled {
+-                            position: LogicalPosition::new(0.0, 0.0),
++                            position: *self.last_cursor_pos.borrow(),
+                             delta_x,
+                             delta_y,
+                         }
