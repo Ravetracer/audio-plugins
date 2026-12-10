@@ -19,8 +19,8 @@ backend-gl = ["lx-aura-editor/backend-femtovg-gl", "lx-aura/backend-gl"]
 
 [dependencies]
 ferrozyn-engine = { workspace = true }
-lx-aura = { version = "=0.16.1", default-features = false }
-lx-aura-editor = { version = "=0.16.1", default-features = false }
+lx-aura = { version = "=0.17.1", default-features = false }
+lx-aura-editor = { version = "=0.17.1", default-features = false }
 slint = { version = "=1.19.1", default-features = false, features = ["std", "raw-window-handle-06", "compat-1-2"] }
 rtrb = "0.4"
 log = "0.4"
@@ -28,7 +28,7 @@ flate2 = "1"
 rlsf = "0.2"
 
 [build-dependencies]
-lx-aura-build = "=0.16.1"
+lx-aura-build = "=0.17.1"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

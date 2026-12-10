@@ -138,7 +138,7 @@ cd "$dist"
 {
    echo "Ferrozyn ${version}"
    echo "built $(date -u '+%Y-%m-%d %H:%M UTC') from $(git -C "$here" rev-parse --short HEAD)$(git -C "$here" diff --quiet HEAD -- . || echo ' (with uncommitted changes)')"
-   echo "rust $(rustc --version | cut -d' ' -f2), AURA 0.16.1, Slint 1.19.1"
+   echo "rust $(rustc --version | cut -d' ' -f2), AURA 0.17.1, Slint 1.19.1"
    echo
    echo "linux/    x86_64, CLAP + VST3, editor on wgpu (Vulkan/GL)"
    echo "windows/  x86_64 (mingw-w64), CLAP + VST3, editor on wgpu (DX12/Vulkan)"

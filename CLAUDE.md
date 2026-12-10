@@ -794,8 +794,8 @@ not find it yet. `docs/PLAN.md` is the source of truth (design, phases).
 - **Its own build container**: `ferrozyn/devbox.sh` (image from
   `ferrozyn/devbox/Dockerfile`: rustup stable, the Windows GNU target,
   mingw, wine, the Slint/baseview/wgpu libraries with Mesa's software
-  Vulkan/GL so the editor renders under Xvfb, cargo-aura v0.16.1,
-  clap-validator from the fork AURA pins, gdb, and the libraries the C++ Zyn
+  Vulkan/GL so the editor renders under Xvfb, cargo-aura v0.17.1,
+  clap-validator 0.4.3 from lxndrbe's fork, gdb, and the libraries the C++ Zyn
   needs).
   The cargo registry persists in `ferrozyn/.devbox-cache/` (gitignored).
 - `ferrozyn/_dev_/` (gitignored) holds the upstream checkouts: zynaddsubfx
@@ -828,7 +828,19 @@ not find it yet. `docs/PLAN.md` is the source of truth (design, phases).
   of ours through `[patch.crates-io]`: baseview 0.4.2 (the window thread
   is joined on close; the EGL context is released before it is
   destroyed). The diffs are in `third_party/patches/`, the reasons in its
-  README; re-apply them when updating the crate.
+  README; re-apply them when updating the crate. AURA itself is 0.17.1
+  from its git tag through the same section (0.17.1 fixed wheel events
+  arriving at (0, 0) and is not on crates.io yet); drop those lines once
+  it is published.
+- **clap-validator for every plugin here**: lxndrbe's fork,
+  `CLAP/clap-validator-lx` (0.4.3, built in `ferrozyn/devbox.sh`), not
+  free-audio's 0.4.1 -- it does not hang on preset discovery, so no `-x`
+  is needed. Run on the 2026-11-19 builds (2026-12-10) it found: Shapeau
+  ignores the event namespace id (`param-set-wrong-namespace`); SäureKiste
+  loses an FX letter ('Slot 1 Frequency') in the state round trip with
+  no rescan; ReSIDent's binary state differs on save-load-save (its other
+  failures were only missing ROMs: give it `RESIDENT_ROM_DIR`). Ferrozyn,
+  Aurum, RumpelKiste and Substrike pass.
 - **The plugin's global allocator** (`plugin/src/rtalloc.rs`) serves the
   audio thread from a TLSF pool, as Zyn does. Anything new that runs on
   the audio thread must be inside `AudioScope`, and nothing in the
@@ -984,7 +996,7 @@ macOS runners (`.github/workflows/<name>-macos.yml`): ReSIDent (1.1.0, see
 *ReSIDent*), SäureKiste (0.18.0), RumpelKiste (0.4.0), Shapeau (0.6.0), Aurum
 (0.5.0), Substrike (1.3.0) and Ferrozyn (0.9.0; Rust, so no Cairo and no
 clap-wrapper: cargo for both Apple targets, lipo, bundles laid out by the
-workflow; not run yet -- AURA 0.16.1 exports the macOS VST3 entry points
+workflow -- AURA (up to 0.17.1) exports the macOS VST3 entry points
 with the wrong case, so Ferrozyn exports `bundleEntry`/`bundleExit`
 itself). Nothing macOS can be built or run on the
 development machine. Each workflow attaches `<Name>-<version>-macOS.zip` to

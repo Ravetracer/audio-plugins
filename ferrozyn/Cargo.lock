@@ -2415,9 +2415,8 @@ checksum = "9dd0f9e7de3649dcec348de51cbf611ab88688b97c0ce038f8c07b996b2a8e30"
 
 [[package]]
 name = "lx-aura"
-version = "0.16.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a81b5c6beb4251265d5007e126050c3ba3e3dae7a95edf69eaf3bc7d04c40a8a"
+version = "0.17.1"
+source = "git+https://github.com/LX-Audiolabs/aura?tag=v0.17.1#7cba4699ea3380c90bc7926ca6e3f51359a6c81c"
 dependencies = [
  "lx-aura-clap",
  "lx-aura-core",
@@ -2430,7 +2429,8 @@ dependencies = [
 
 [[package]]
 name = "lx-aura-baseview"
-version = "0.16.1"
+version = "0.17.1"
+source = "git+https://github.com/LX-Audiolabs/aura?tag=v0.17.1#7cba4699ea3380c90bc7926ca6e3f51359a6c81c"
 dependencies = [
  "baseview",
  "copypasta",
@@ -2444,18 +2444,16 @@ dependencies = [
 
 [[package]]
 name = "lx-aura-build"
-version = "0.16.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e872f7566bb6b023dcb73bda59a66f68853f04a8e35e423391733b750196565b"
+version = "0.17.1"
+source = "git+https://github.com/LX-Audiolabs/aura?tag=v0.17.1#7cba4699ea3380c90bc7926ca6e3f51359a6c81c"
 dependencies = [
  "slint-build",
 ]
 
 [[package]]
 name = "lx-aura-clap"
-version = "0.16.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "20bcfa401cde666fb379f846920dbf3616b0bd98c2eff05cd6c34bbf8aded805"
+version = "0.17.1"
+source = "git+https://github.com/LX-Audiolabs/aura?tag=v0.17.1#7cba4699ea3380c90bc7926ca6e3f51359a6c81c"
 dependencies = [
  "clap-sys",
  "lx-aura-core",
@@ -2464,9 +2462,8 @@ dependencies = [
 
 [[package]]
 name = "lx-aura-core"
-version = "0.16.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7cae246a6d80f27b30fc8f87d6262b6c14d7f668b8d1fb897627a43fba4c984b"
+version = "0.17.1"
+source = "git+https://github.com/LX-Audiolabs/aura?tag=v0.17.1#7cba4699ea3380c90bc7926ca6e3f51359a6c81c"
 dependencies = [
  "lx-aura-midi",
  "lx-aura-params",
@@ -2474,9 +2471,8 @@ dependencies = [
 
 [[package]]
 name = "lx-aura-derive"
-version = "0.16.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b11e828434b1cca0112231240d8e9a995a4178a91015dbaa2bb59dd0e33fbdd0"
+version = "0.17.1"
+source = "git+https://github.com/LX-Audiolabs/aura?tag=v0.17.1#7cba4699ea3380c90bc7926ca6e3f51359a6c81c"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2485,9 +2481,8 @@ dependencies = [
 
 [[package]]
 name = "lx-aura-editor"
-version = "0.16.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6a0c661c949a3298c0cac6bc3b9859f652ae455bd83f1fc2b24f224ced1b7d57"
+version = "0.17.1"
+source = "git+https://github.com/LX-Audiolabs/aura?tag=v0.17.1#7cba4699ea3380c90bc7926ca6e3f51359a6c81c"
 dependencies = [
  "baseview",
  "i-slint-common",
@@ -2502,9 +2497,8 @@ dependencies = [
 
 [[package]]
 name = "lx-aura-lv2"
-version = "0.16.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9bdbdef37bc9cfbdf4c2ce52b1676861f689e02cd1efdbacd30c3ab18694585c"
+version = "0.17.1"
+source = "git+https://github.com/LX-Audiolabs/aura?tag=v0.17.1#7cba4699ea3380c90bc7926ca6e3f51359a6c81c"
 dependencies = [
  "lv2-sys",
  "lx-aura-core",
@@ -2513,24 +2507,21 @@ dependencies = [
 
 [[package]]
 name = "lx-aura-midi"
-version = "0.16.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ac0c6f45f90dc599924ded7d28d0cf5c7649c10926e26d7c25320dc5310f9e4f"
+version = "0.17.1"
+source = "git+https://github.com/LX-Audiolabs/aura?tag=v0.17.1#7cba4699ea3380c90bc7926ca6e3f51359a6c81c"
 
 [[package]]
 name = "lx-aura-params"
-version = "0.16.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ee0e6a423c9b4645706421353a2ff2e432c26e2c2dafd77785c7996f391b8315"
+version = "0.17.1"
+source = "git+https://github.com/LX-Audiolabs/aura?tag=v0.17.1#7cba4699ea3380c90bc7926ca6e3f51359a6c81c"
 dependencies = [
  "bitflags 2.13.2",
 ]
 
 [[package]]
 name = "lx-aura-vst3"
-version = "0.16.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d8a5ddad1fc31fa1af3d10e4d25d428f706a573a8dadcc8cb4f5fe8fd6e3be0d"
+version = "0.17.1"
+source = "git+https://github.com/LX-Audiolabs/aura?tag=v0.17.1#7cba4699ea3380c90bc7926ca6e3f51359a6c81c"
 dependencies = [
  "lx-aura-core",
  "lx-aura-params",

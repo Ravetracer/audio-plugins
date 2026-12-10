@@ -13,7 +13,19 @@ ferrozyn-engine = { path = "engine" }
 # Patched third-party crates; see third_party/README.md.
 [patch.crates-io]
 baseview = { path = "third_party/baseview" }
-lx-aura-baseview = { path = "third_party/lx-aura-baseview" }
+# AURA 0.17.1 (wheel events at the pointer, hover exit) is tagged but not
+# yet on crates.io; drop these lines once it is.
+lx-aura = { git = "https://github.com/LX-Audiolabs/aura", tag = "v0.17.1" }
+lx-aura-baseview = { git = "https://github.com/LX-Audiolabs/aura", tag = "v0.17.1" }
+lx-aura-build = { git = "https://github.com/LX-Audiolabs/aura", tag = "v0.17.1" }
+lx-aura-clap = { git = "https://github.com/LX-Audiolabs/aura", tag = "v0.17.1" }
+lx-aura-core = { git = "https://github.com/LX-Audiolabs/aura", tag = "v0.17.1" }
+lx-aura-derive = { git = "https://github.com/LX-Audiolabs/aura", tag = "v0.17.1" }
+lx-aura-editor = { git = "https://github.com/LX-Audiolabs/aura", tag = "v0.17.1" }
+lx-aura-lv2 = { git = "https://github.com/LX-Audiolabs/aura", tag = "v0.17.1" }
+lx-aura-midi = { git = "https://github.com/LX-Audiolabs/aura", tag = "v0.17.1" }
+lx-aura-params = { git = "https://github.com/LX-Audiolabs/aura", tag = "v0.17.1" }
+lx-aura-vst3 = { git = "https://github.com/LX-Audiolabs/aura", tag = "v0.17.1" }
 
 [profile.release]
 debug = 1

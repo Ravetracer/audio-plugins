@@ -11,7 +11,7 @@ truth for the design and the phases.
 | ZynAddSubFX engine | github.com/zynaddsubfx/zynaddsubfx | GPL-2.0-or-later |
 | Zyn-Fusion UI (Zest) | github.com/mruby-zest/mruby-zest-build | LGPL-2.1 |
 | Zyn-Fusion build scripts | github.com/zynaddsubfx/zyn-fusion-build | WTFPL |
-| AURA | github.com/LX-Audiolabs/aura (v0.16.1) | GPL-3.0-or-later |
+| AURA | github.com/LX-Audiolabs/aura (v0.17.1) | GPL-3.0-or-later |
 
 Checkouts live in `_dev_/` (gitignored). The port is
 **GPL-3.0-or-later**: AURA is GPL-3, Zyn is GPL-2-or-later. Like ReSIDent,
@@ -138,7 +138,7 @@ waits for its GitHub release.
   Steinberg's validator (`tools/build-vst3-validator.sh [--windows]`,
   compiled from `CLAP/vst3sdk` without its cmake submodule): 46 of 47 on
   Linux and under wine. The one failure is `IProcessContextRequirements`,
-  which AURA 0.16.1's VST3 wrapper does not implement; hosts do not
+  which AURA's VST3 wrapper (0.17.1) does not implement; hosts do not
   require it. No VST3 host has loaded it yet.
 - Parameter address space (`engine/src/ports/`): Zyn's rtosc port tree as
   static tables per struct (`HasPorts`), paths and metadata as Zyn's
@@ -401,7 +401,7 @@ release; "0.9" because no DAW has played it yet. The user decided
   Windows), which the reverb's feedback amplifies. The fixture tests now
   run informationally there (`--no-fail-fast`, listed in the run summary);
   the plugin tests (bundle vs engine bit-exact, bundled banks) gate the
-  job. AURA 0.16.1 exports the macOS VST3 entry points as
+  job. AURA (up to 0.17.1) exports the macOS VST3 entry points as
   `BundleEntry`/`BundleExit`, while the VST3 SDK's loader requires
   `bundleEntry`/`bundleExit`; the plugin exports the lower-case pair
   itself (`plugin/src/lib.rs`), and the workflow checks the exports.

@@ -15,8 +15,8 @@
 #                                      the reference the port is compared against
 #   xvfb xdotool imagemagick           GUI tests and screenshots, private display
 #   sox python3-numpy python3-scipy    render comparison and analysis
-#   cargo-aura (AURA v0.16.1)          scaffold, build, install, run, preview
-#   clap-validator (lxndrbe fork)      the validator AURA pins
+#   cargo-aura (AURA v0.17.1)          scaffold, build, install, run, preview
+#   clap-validator (lxndrbe fork)      0.4.3, newer than the 0.4.2 AURA pins
 #   ruby rake bison libuv              Zyn-Fusion's own UI (zest), built from
 #                                      _dev_/mruby-zest-build as the visual
 #                                      reference for the editor
@@ -60,10 +60,10 @@ RUN curl -sSf https://sh.rustup.rs \
           --component rustfmt --component clippy \
           --target x86_64-pc-windows-gnu \
  && CARGO_HOME=/opt/rust/cargo cargo install --locked \
-      --git https://github.com/LX-Audiolabs/aura --tag v0.16.1 cargo-aura \
+      --git https://github.com/LX-Audiolabs/aura --tag v0.17.1 cargo-aura \
  && CARGO_HOME=/opt/rust/cargo cargo install --locked \
       --git https://github.com/lxndrbe/clap-validator \
-      --rev f806ebaa06c7179889778bfbd1ee98b92639715c clap-validator \
+      --rev 98b2d32795f4a6f5fa2e7aed39c1ccb9f72970e6 clap-validator \
  && rm -rf /opt/rust/cargo/registry /opt/rust/cargo/git \
  && chmod -R a+rX /opt/rust
 
