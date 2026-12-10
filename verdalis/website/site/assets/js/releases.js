@@ -76,11 +76,13 @@ export async function pluginRelease({ tag, asset }) {
   if (!mine.length) throw new Error(`no release tagged ${tag}*`);
   mine.sort((x, y) => cmpVersion(y.tag.slice(tag.length), x.tag.slice(tag.length)));
   const r = mine[0], a = r.assets;
-  // Linux and Windows share one archive: <Name>-<version>.zip
+  // One archive per system (<Name>-<version>-Linux.zip, -Windows.zip), or
+  // Linux and Windows in one: <Name>-<version>.zip
   const both = find(a, new RegExp(`^${asset}-[\\d.]+\\.zip$`, 'i'));
   return {
     version: r.tag.slice(tag.length), date: r.date, page: r.url,
-    linux: both, windows: both,
+    linux: find(a, new RegExp(`^${asset}-[\\d.]+-linux\\.zip$`, 'i')) || both,
+    windows: find(a, new RegExp(`^${asset}-[\\d.]+-windows\\.zip$`, 'i')) || both,
     mac: find(a, /macos.*\.zip$/i),
     web: find(a, /\.wclap\.tar\.gz$/i),
     manual: find(a, /manual\.pdf$/i),

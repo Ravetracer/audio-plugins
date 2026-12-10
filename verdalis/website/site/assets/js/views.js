@@ -89,6 +89,9 @@ function fillDownloads(root) {
         }
       }
       $('.install-web', box).hidden = !d.web;
+      // A plugin box's note says Linux and Windows share one archive.
+      const note = $('.dlbox-note', box);
+      if (rel && note && d.linux && d.windows && d.linux.url !== d.windows.url) note.hidden = true;
       if (d.manual && !$('.dl-manual', box)) {
         $('.dlbox-head > div', box).insertAdjacentHTML('beforeend',
           `<a class="dl-manual" href="${esc(d.manual.url)}" target="_blank" rel="noopener">${glyph('book')}<span>Manual (PDF)</span></a>`);
