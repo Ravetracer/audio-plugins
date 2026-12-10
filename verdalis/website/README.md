@@ -34,6 +34,22 @@ links to the release page. A platform button only appears when the release has
 a file for it, so a Verdalis WebCLAP button shows up by itself the day the
 suite release carries a `.wclap.tar.gz`.
 
+## News feeds
+
+`tools/feed.mjs` writes `feed.atom` and `feed.rss` at build time: every
+published release of `Ravetracer/Verdalis` and of the plugins in
+`Ravetracer/audio-plugins` (matched by their `release.tag` prefix and their
+aliases, so `sidmidi-v*` counts as ReSIDent), newest first, at most 60. A
+plugin's first release is titled "New: ...", every later one is an update. The
+text is the release note up to its Download section. Links point at the
+plugin's page (from `url` in `site/site.json`, or `--site-url=`) and the GitHub
+release.
+
+**Unlike the download buttons, the feeds need a rebuild and an upload after a
+release.** The GitHub answers are cached in `.cache/releases.json`, used when
+GitHub cannot be reached; `GITHUB_TOKEN` lifts the anonymous rate limit. The
+old WordPress `/feed/` redirects to `feed.atom`.
+
 ## Layout
 
 ```
@@ -48,13 +64,15 @@ website/
 ├── demos/<slug>/         FLAC demos + manifest.json   (gitignored, rendered)
 ├── tools/
 │   ├── build.mjs                 assembles dist-website/
+│   ├── feed.mjs                  the Atom and RSS feeds, from GitHub releases
 │   ├── serve.mjs                 local preview server
 │   ├── render-verdalis-demos.py  renders the Verdalis demos
 │   ├── render-ap-demos.sh        renders the audio-plugins demos
 │   ├── capture-verdalis-screenshots.sh   Verdalis windows, preset loaded
 │   └── capture-ap-screenshots.sh         audio-plugins windows (read-only on
 │                                         that repo, out-of-tree builds)
-└── .cache/               waveform peaks, keyed by audio MD5 (gitignored)
+└── .cache/               waveform peaks, keyed by audio MD5, and the last
+                          GitHub release list (gitignored)
 ```
 
 ## Demos

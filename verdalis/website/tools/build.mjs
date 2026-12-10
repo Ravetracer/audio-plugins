@@ -21,11 +21,14 @@
  *   data/catalog.json                           everything the page reads
  *   data/peaks/<md5>.json                       waveform data per demo
  *   data/covers/<slug>.svg|-card.svg|.png       generated cover art
+ *   feed.atom, feed.rss                         new plugins and updates, from
+ *                                               the GitHub releases (feed.mjs)
  *
  * Download links are NOT built in: the page asks GitHub for the latest release
- * when it loads (assets/js/releases.js), so a new release needs no rebuild.
+ * when it loads (assets/js/releases.js), so a new release needs no rebuild --
+ * except for the news feeds, which list the releases at build time.
  *
- * Usage: node tools/build.mjs [--out=DIR] [--jobs=N]
+ * Usage: node tools/build.mjs [--out=DIR] [--jobs=N] [--site-url=URL]
  * Needs Node 18+ and ffmpeg; google-chrome (optional) rasterises the covers
  * for lock-screen artwork.
  */
@@ -46,6 +49,7 @@ const JOBS = Math.max(1, Number(args.jobs) || Math.min(8, cpus().length));
 const PEAK_BUCKETS = 2000, PEAK_RATE = 8000;
 
 const { GLYPHS } = await import(pathToFileURL(path.join(WEB, 'site/assets/js/icons.js')));
+const { buildFeeds } = await import(pathToFileURL(path.join(WEB, 'tools/feed.mjs')));
 
 const log = (...m) => console.log(...m);
 const warn = (...m) => console.warn('\x1b[33mwarning:\x1b[0m', ...m);
@@ -267,6 +271,12 @@ async function main() {
   for (const p of plugins) for (const t of p.tracks) await copyFile(path.join(CACHE, 'peaks', `${t.id}.json`), path.join(OUT, t.peaks));
 
   await writeFile(path.join(OUT, 'data/catalog.json'), JSON.stringify({ version: 1, generated: new Date().toISOString(), groups: content.groups, plugins }));
+
+  // The news feeds, from the GitHub releases (see tools/feed.mjs).
+  const siteJson = JSON.parse(await readFile(path.join(WEB, 'site/site.json'), 'utf8'));
+  const siteUrl = String(args['site-url'] || siteJson.url).replace(/\/?$/, '/');
+  const feedEntries = await buildFeeds({ content, siteUrl, out: OUT, cacheDir: CACHE, warn });
+  log(`Feeds: ${feedEntries} entries (feed.atom, feed.rss)`);
 
   // Redirects from the old WordPress permalinks.
   const ht = path.join(OUT, '.htaccess');

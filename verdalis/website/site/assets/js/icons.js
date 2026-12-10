@@ -30,6 +30,8 @@ export const GLYPHS = {
   spline: ['M17 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0', 'M3 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0', 'M5 17A12 12 0 0 1 17 5'],
   chip: ['M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', 'M10 9h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z',
     'M15 2v2', 'M15 20v2', 'M2 15h2', 'M2 9h2', 'M20 15h2', 'M20 9h2', 'M9 2v2', 'M9 20v2'],
+  // Ferrozyn: a harmonic spectrum, the additive synth's own picture (drawn here).
+  harmonics: ['M3 21h18', 'M5 21V4', 'M9 21V9', 'M13 21v-8', 'M17 21v-5', 'M21 21v-3'],
   // Platform and UI glyphs
   linux: ['m4 17 6-6-6-6', 'M12 19h8'],
   windows: ['M3 3h8v8H3z', 'M13 3h8v8h-8z', 'M3 13h8v8H3z', 'M13 13h8v8h-8z'],

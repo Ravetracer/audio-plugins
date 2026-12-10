@@ -9,7 +9,9 @@ AddType text/javascript .js .mjs
 AddType image/svg+xml .svg
 AddType image/webp .webp
 AddType font/ttf .ttf
-AddCharset utf-8 .html .css .js .json .svg
+AddType application/atom+xml .atom
+AddType application/rss+xml .rss
+AddCharset utf-8 .html .css .js .json .svg .atom .rss
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
@@ -23,6 +25,8 @@ AddCharset utf-8 .html .css .js .json .svg
   RewriteRule ^non-verdalis/?$ /#/beyond [R=301,NE,L]
   RewriteRule ^download/ /#/download [R=301,NE,L]
   # @PLUGIN_REDIRECTS@
+  # The old blog feed -> the release feed, so its subscribers keep getting news.
+  RewriteRule ^feed(/.*)?$ /feed.atom [R=301,L]
   RewriteRule ^(uncategorized|category|feed|comments|wp-[a-z-]+)(/.*)?$ / [R=301,L]
 </IfModule>
 
@@ -31,7 +35,7 @@ AddCharset utf-8 .html .css .js .json .svg
   <FilesMatch "\.(flac|webp|png|svg|ttf)$">
     Header set Cache-Control "public, max-age=604800"
   </FilesMatch>
-  <FilesMatch "\.(html|js|css|json)$">
+  <FilesMatch "\.(html|js|css|json|atom|rss)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
   Header always set X-Content-Type-Options "nosniff"

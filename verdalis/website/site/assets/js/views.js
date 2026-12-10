@@ -27,7 +27,7 @@ const PLATFORMS = [
  * release page, then swaps in the direct file links once GitHub answers.
  * The WebCLAP button only appears when the release actually has one.
  */
-function downloadBlock(release, { title, note } = {}) {
+function downloadBlock(release, { title, note, formats } = {}) {
   const fallback = fallbackPage(release);
   return `<div class="dlbox" data-release="${esc(release ? JSON.stringify(release) : 'suite')}">
     <div class="dlbox-head">
@@ -40,7 +40,7 @@ function downloadBlock(release, { title, note } = {}) {
     <div class="platforms">
       ${PLATFORMS.map(pl => `<a class="platform" data-platform="${pl.key}" href="${esc(fallback)}" target="_blank" rel="noopener"${pl.key === 'web' ? ' hidden' : ''}>
         <span class="platform-ic">${glyph(pl.icon)}</span>
-        <span class="platform-text"><span class="platform-name">${pl.label}</span><span class="platform-sub">${pl.sub}</span></span>
+        <span class="platform-text"><span class="platform-name">${pl.label}</span><span class="platform-sub">${pl.key === 'mac' && formats ? formats.filter(f => f !== 'WebCLAP').join(' · ') : pl.sub}</span></span>
         <span class="platform-size"></span>
         ${icon('download', 'platform-dl')}
       </a>`).join('')}
@@ -234,7 +234,7 @@ export function renderPlugin(app, root, p, focusTrack) {
   const demos = p.tracks.filter(t => !t.spotlight);
   const spot = p.tracks.find(t => t.spotlight);
   const isSuite = p.group === 'verdalis';
-  const formats = isSuite ? ['CLAP', 'VST3', 'AU'] : ['CLAP', 'VST3', 'AU', ...(p.release ? ['WebCLAP'] : [])];
+  const formats = p.formats || (isSuite ? ['CLAP', 'VST3', 'AU'] : ['CLAP', 'VST3', 'AU', ...(p.release ? ['WebCLAP'] : [])]);
   const chips = [presetLine(p), ...formats, 'Linux', 'Windows', 'macOS', p.license === 'GPL' ? 'GPL' : 'MIT'].filter(Boolean);
   const hero = p.images[0];
 
@@ -292,7 +292,7 @@ export function renderPlugin(app, root, p, focusTrack) {
     <section class="get" id="get">
       ${isSuite
         ? downloadBlock(null, { title: `${p.name} is part of the Verdalis suite`, note: `One download installs all eleven Verdalis instruments, ${esc(p.name)} included.` })
-        : downloadBlock(p.release, { title: `Download ${p.name}`, note: 'Linux and Windows come in one archive together.' })}
+        : downloadBlock(p.release, { title: `Download ${p.name}`, note: 'Linux and Windows come in one archive together.', formats: p.formats })}
       ${p.source ? `<p class="source-link"><a href="${esc(p.source)}" target="_blank" rel="noopener">${glyph('github')} Source code on GitHub</a></p>` : ''}
       ${p.notice ? `<p class="notice">${esc(p.notice)}</p>` : ''}
     </section>

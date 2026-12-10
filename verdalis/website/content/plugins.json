@@ -8,7 +8,7 @@
     "other": {
       "title": "Beyond nature",
       "eyebrow": "More free plugins",
-      "text": "Machines, effects and experiments that don't belong in a forest: an acid bass box, a drum machine, a reverb, a kick designer, a drawing effects rack and a whole home computer."
+      "text": "Machines, effects and experiments that don't belong in a forest: an acid bass box, a drum machine, a reverb, a kick designer, a drawing effects rack, a whole home computer and a classic software synthesizer."
     }
   },
   "plugins": [
@@ -801,6 +801,84 @@
         "04-SID-Synth.flac": "SID Synth, loaded from its disk, playing a bright arpeggio.",
         "05-Station64-Bass.flac": "A bass line from Station64.",
         "06-Station64-Filter-Sweep.flac": "The same bass line with a resonant filter sweep automated from the DAW."
+      }
+    },
+    {
+      "slug": "ferrozyn",
+      "name": "Ferrozyn",
+      "wordmark": [
+        "Ferro",
+        "zyn"
+      ],
+      "group": "other",
+      "icon": "harmonics",
+      "accent": "#5BDBBA",
+      "tagline": "ZynAddSubFX, rebuilt in Rust.",
+      "card": "The classic ZynAddSubFX synth, as a modern plugin.",
+      "intro": "ZynAddSubFX is one of the great free synthesizers: three engines in one — additive, subtractive and the lush PADsynth — with sixteen parts, kits and a full effects section. Ferrozyn is a faithful port of it to Rust, with the Zyn-Fusion interface, that sounds like the original and opens its instruments and projects. The whole ZynAddSubFX instrument library comes with it, about 1300 sounds in 32 banks.",
+      "highlights": [
+        {
+          "title": "Three engines",
+          "text": "ADDsynth, SUBsynth and PADsynth, layered per part and per kit item."
+        },
+        {
+          "title": "Sounds like Zyn",
+          "text": "Checked note for note against the original engine; your .xiz and .xmz files load as they are."
+        },
+        {
+          "title": "The whole library",
+          "text": "About 1300 instruments in 32 banks, ready in the built-in browser."
+        }
+      ],
+      "images": [
+        {
+          "file": "images/ferrozyn-window.png",
+          "alt": "The Ferrozyn window: the ADDsynth global page with its amplitude, filter and frequency sections."
+        },
+        {
+          "file": "images/ferrozyn-oscillator.png",
+          "alt": "Ferrozyn's oscillator editor with the harmonic bars and the waveform."
+        },
+        {
+          "file": "images/ferrozyn-pad.png",
+          "alt": "The PADsynth page with its harmonic profile."
+        },
+        {
+          "file": "images/ferrozyn-effects.png",
+          "alt": "Ferrozyn's effects page with four system effects."
+        },
+        {
+          "file": "images/ferrozyn-browser.png",
+          "alt": "The instrument browser with banks, types and tags."
+        }
+      ],
+      "presets": 1318,
+      "presetNoun": "instruments",
+      "formats": [
+        "CLAP",
+        "VST3"
+      ],
+      "release": {
+        "tag": "ferrozyn-v",
+        "asset": "Ferrozyn"
+      },
+      "source": "https://github.com/Ravetracer/audio-plugins/tree/main/ferrozyn",
+      "license": "GPL",
+      "notice": "Ferrozyn is a port of ZynAddSubFX by Nasca Octavian Paul, Mark McCurry and the ZynAddSubFX contributors, and of the Zyn-Fusion interface. It is not affiliated with the ZynAddSubFX project. The instrument banks are theirs, under the GPL.",
+      "aliases": [
+        "ferrozyn"
+      ],
+      "demoText": {
+        "01-Synth-Pad-1.flac": "A wide PADsynth pad that slowly breathes, playing four chords.",
+        "02-Choir-Pad5.flac": "A choir pad from SUBsynth, made of filtered noise.",
+        "03-Strings-Pad1.flac": "Detuned string voices with a slow attack.",
+        "04-DX-Rhodes-1.flac": "An electric piano in the FM tradition, chords and a short melody.",
+        "05-Organ-3.flac": "An additive organ with drawbar-style harmonics.",
+        "06-Analog-Brass-1.flac": "Analogue-style brass with a filter envelope, playing a melody.",
+        "07-Solo-Synth-1.flac": "A monophonic lead with glide and its own effects.",
+        "08-Analogue-Bass.flac": "A classic subtractive bass line: saw and a resonant low-pass.",
+        "09-Wah-Bass.flac": "The same bass line through an envelope-driven wah filter.",
+        "10-Plucked-1.flac": "A plucked string, chords and a melody."
       }
     }
   ]
