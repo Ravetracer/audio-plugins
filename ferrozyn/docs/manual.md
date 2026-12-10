@@ -51,21 +51,30 @@ What there is:
 
 ### Installing
 
-The release archive has a `linux/` and a `windows/` folder, each with the
-CLAP and the VST3. They are the same plugin; install the format your host
-prefers, or both.
+There is one archive per system: `Ferrozyn-{{VERSION}}-Linux.zip`,
+`-Windows.zip` and `-macOS.zip`. Each holds the CLAP and the VST3. They are
+the same plugin; install the format your host prefers, or both.
 
-| | Linux | Windows |
+| | CLAP | VST3 |
 |---|---|---|
-| CLAP | `linux/Ferrozyn/` into `~/.clap/` | `windows\Ferrozyn\` into `C:\Program Files\Common Files\CLAP\` |
-| VST3 | `linux/Ferrozyn.vst3/` into `~/.vst3/` | `windows\Ferrozyn.vst3\` into `C:\Program Files\Common Files\VST3\` |
+| Linux | the `Ferrozyn` folder into `~/.clap/` | `Ferrozyn.vst3` into `~/.vst3/` |
+| Windows | the `Ferrozyn` folder into `C:\Program Files\Common Files\CLAP\` | `Ferrozyn.vst3` into `C:\Program Files\Common Files\VST3\` |
+| macOS | `Ferrozyn.clap` into `~/Library/Audio/Plug-Ins/CLAP/` | `Ferrozyn.vst3` into `~/Library/Audio/Plug-Ins/VST3/` |
 
 Copy each folder whole. The `banks` folder inside it (inside
-`Contents/Resources/` for the VST3) is the instrument bank, and the plugin
-looks for it beside itself.
+`Contents/Resources/` for the VST3 and for the macOS bundles) is the
+instrument bank, and the plugin looks for it beside itself.
+
+macOS: Ferrozyn is not notarized by Apple, so clear the quarantine flag once
+in Terminal, or the DAW will not load it:
+
+```
+xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/CLAP/Ferrozyn.clap
+xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/Ferrozyn.vst3
+```
 
 The editor draws with the graphics card (wgpu): it needs Vulkan or OpenGL on
-Linux, under X11, and DirectX 12 or Vulkan on Windows.
+Linux, under X11, DirectX 12 or Vulkan on Windows, and Metal on macOS.
 
 ### Playing the first sound
 

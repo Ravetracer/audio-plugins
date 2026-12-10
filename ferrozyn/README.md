@@ -50,12 +50,16 @@ other by rounding as well.
 
 ## Installing
 
-Unpack the archive and copy, for your system:
+Download the archive for your system (`Ferrozyn-<version>-Linux.zip`,
+`-Windows.zip` or `-macOS.zip`), unpack it and copy:
 
-| | Linux | Windows |
+| | CLAP | VST3 |
 |---|---|---|
-| CLAP | `linux/Ferrozyn/` into `~/.clap/` | `windows\Ferrozyn\` into `C:\Program Files\Common Files\CLAP\` |
-| VST3 | `linux/Ferrozyn.vst3/` into `~/.vst3/` | `windows\Ferrozyn.vst3\` into `C:\Program Files\Common Files\VST3\` |
+| Linux | the `Ferrozyn` folder into `~/.clap/` | `Ferrozyn.vst3` into `~/.vst3/` |
+| Windows | the `Ferrozyn` folder into `C:\Program Files\Common Files\CLAP\` | `Ferrozyn.vst3` into `C:\Program Files\Common Files\VST3\` |
+| macOS | `Ferrozyn.clap` into `~/Library/Audio/Plug-Ins/CLAP/` | `Ferrozyn.vst3` into `~/Library/Audio/Plug-Ins/VST3/` |
+
+On macOS, clear the quarantine flag afterwards (see `INSTALL.txt`).
 
 Keep each folder whole: the `banks` folder beside the plugin is where it
 finds its instruments. Banks of your own go into `~/.local/share/Ferrozyn/banks/`
@@ -92,7 +96,7 @@ Windows cross-compiler, wine, Xvfb, the libraries):
 ./devbox.sh cargo test --release --workspace
 ./devbox.sh tools/plugin-selftest.sh    # the plugin as a host sees it
 ./devbox.sh tools/windows-selftest.sh   # the same for Windows, under wine
-./devbox.sh tools/release.sh            # dist/Ferrozyn-<version>.zip
+./devbox.sh tools/release.sh            # dist/Ferrozyn-<version>-{Linux,Windows}.zip
 ```
 
 The comparisons with the original need the C++ ZynAddSubFX built from

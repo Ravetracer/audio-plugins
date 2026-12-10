@@ -806,8 +806,9 @@ not find it yet. `docs/PLAN.md` is the source of truth (design, phases).
   Slint editor), phase 6 (release) prepared. The version is
   `[workspace.package]` in `ferrozyn/Cargo.toml`. No `CMakeLists.txt`, so
   the root `release.sh` skips it: its release step is
-  `ferrozyn/devbox.sh tools/release.sh` (`dist/Ferrozyn-<version>.zip`,
-  both platforms, stripped, Zyn's instrument banks beside the plugin and
+  `ferrozyn/devbox.sh tools/release.sh` (`dist/Ferrozyn-<version>-Linux.zip`
+  and `-Windows.zip`, one per system as the user asked on 2026-12-10;
+  macOS comes from the workflow as `-macOS.zip`; stripped, Zyn's instrument banks beside the plugin and
   in each VST3's `Contents/Resources/banks`). Manual
   (`tools/make-manual.sh`, run it before `release.sh`), screenshots
   (`tools/make-screenshots.sh`) and demos (`tools/make-demos.sh`) are its

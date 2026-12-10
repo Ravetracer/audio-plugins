@@ -354,7 +354,8 @@ release; "0.9" because no DAW has played it yet. The user decided
 (2026-12-09) to ship Zyn's instrument banks with the plugin.
 
 - `tools/release.sh` (in the devbox) builds both platforms and writes
-  `../dist/Ferrozyn-<version>.zip`: `linux/` and `windows/`, each with
+  one archive per system, `../dist/Ferrozyn-<version>-Linux.zip` and
+  `-Windows.zip` (macOS from the workflow, `-macOS.zip`), each with
   `Ferrozyn/Ferrozyn.clap` + `banks/` and `Ferrozyn.vst3` with the banks
   in `Contents/Resources/banks/`; the binaries stripped (the release
   profile keeps line tables, 225-268 MB unstripped, 37/56 MB stripped);
