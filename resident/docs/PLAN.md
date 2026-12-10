@@ -572,6 +572,20 @@ with the old resampler put back, eleven checks fail. Every reSIDfp render
 changes by this (timing), so 0.8.0's bit-identity reference no longer
 applies.
 
+## Status (1.2.1, 2026-12-10)
+
+- A saved state is deterministic: reSIDfp copied its `State` struct out with
+  uninitialised padding, so two saves of the same machine differed in a few
+  bytes (clap-validator 0.4.3, `state-reproducibility-binary`). Patch 0006
+  zeroes it first. Audio and the restored state are unchanged.
+- The machine settings kept the SID tuning floats to four decimals (six for
+  the 6581 filter range), so every save and reload moved them slightly and a
+  chip restored from a project got a different range than it was saved with.
+  They are written with `%.9g` now, which reads back as the same float.
+- clap-validator's parameter and state tests need ROMs: without them the
+  machine does not run and parameters set through `process()` stay put. Run
+  it with `RESIDENT_ROM_DIR=_dev_/roms`; with that it passes.
+
 ## Status (1.2.0, 2026-11-19)
 
 **The WCLAP**: ReSIDent compiled to WebAssembly for browser hosts (openDAW

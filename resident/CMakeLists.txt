@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 # macOS: std::filesystem needs 10.15. Set before project(), ignored elsewhere.
 set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "Minimum macOS version")
-project(ReSIDent VERSION 1.2.0 LANGUAGES C CXX)
+project(ReSIDent VERSION 1.2.1 LANGUAGES C CXX)
 if (APPLE)
     enable_language(OBJCXX)
 endif()

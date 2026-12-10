@@ -35,6 +35,9 @@ namespace reSIDfp
 int State::saveState(SID &s, char* buffer, int size)
 {
     State state;
+    // ReSIDent: the struct is copied out whole, padding included, so it
+    // starts zeroed; otherwise every save carried a few bytes of stack.
+    std::memset(static_cast<void*>(&state), 0, sizeof(state));
 
     for (int i = 0; i < 3; i++)
     {

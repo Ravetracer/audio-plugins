@@ -512,7 +512,7 @@ int main(int argc, char** argv)
     {
         Buffer darkBuf = buf, origBuf = buf;
         darkBuf.at = origBuf.at = 0;
-        const std::string from = " 0.487179 ", to = " 0.100000 ";
+        const std::string from = " 0.487179488 ", to = " 0.100000000 "; // same length
         auto it = std::search(darkBuf.data.begin(), darkBuf.data.end(), from.begin(), from.end());
         check(it != darkBuf.data.end(), "the settings carry SID 1's filter range");
         if (it != darkBuf.data.end())

@@ -31,7 +31,9 @@ std::string MachineSettings::toText() const
     for (int i = 0; i < 8; ++i) {
         const auto& c = sids.chips[static_cast<size_t>(i)];
         char buf[256];
-        std::snprintf(buf, sizeof(buf), "sid%d = %04X %d %.4f %d %.4f %.4f %d %.6f %d\n", i + 1, c.address,
+        // %.9g gives back the same float on reading; fixed decimals rounded
+        // the tuning on every save, so a reopened project was a little off.
+        std::snprintf(buf, sizeof(buf), "sid%d = %04X %d %.9g %d %.9g %.9g %d %.9g %d\n", i + 1, c.address,
                       static_cast<int>(c.variant), c.tuning.filterCurve, static_cast<int>(c.tuning.combined),
                       c.tuning.dacLeakage, c.tuning.digiOffset, c.tuning.filterEnabled ? 1 : 0,
                       c.tuning.filterRange, c.tuning.oldCaps ? 1 : 0);

@@ -65,6 +65,12 @@ means unpacking the new release and applying them again.
   `residfp.cpp`'s wrappers call through without `try`; ReSIDent never
   passes the chip model, waveform or sampling values that throw. Native
   builds compile exactly as before. Against the tree with 0001-0004 applied.
+- `patches/0006-residfp-zeroed-state.patch` -- `State::saveState` filled
+  a `State` on the stack field by field and copied it out whole, so the
+  padding between its fields carried whatever the stack held and two saves
+  of the same chip differed byte for byte (clap-validator's
+  `state-reproducibility-binary`). The struct is zeroed first. Nothing
+  that is read back changes. Against the tree with 0001-0005 applied.
 
 ## Patches to SIDLite
 
