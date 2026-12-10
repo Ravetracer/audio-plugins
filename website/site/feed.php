@@ -31,8 +31,11 @@ ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 error_reporting(E_ALL);
 
-// 'suite' is the former Verdalis repository, which holds the suite's releases up
-// to 0.32.0; later ones are in audio-plugins, tagged SUITE_TAG<version>.
+// Every release is made in 'plugins'; the suite's are tagged SUITE_TAG<version>.
+// 'suite' is the former Verdalis repository, where the suite's releases up to
+// 0.32.0 were first published. Those were published again in 'plugins', and
+// are read from 'suite' only for their original dates and entry ids, so that
+// feed readers do not see them as new; their links go to 'plugins'.
 const REPOS = ['suite' => 'Ravetracer/Verdalis', 'plugins' => 'Ravetracer/audio-plugins'];
 const SUITE_TAG = 'verdalis-v';
 const DATA_DIR = __DIR__ . '/feed-data';
@@ -353,6 +356,12 @@ function entries(array $releases, array $config): array
 {
     $site = $config['siteUrl'];
     $list = [];
+    $suite = []; // suite version => its release in 'plugins'
+    foreach ($releases['plugins'] as $r) {
+        if (str_starts_with($r['tag'], SUITE_TAG)) {
+            $suite[substr($r['tag'], strlen(SUITE_TAG))] = $r;
+        }
+    }
     foreach ($releases['plugins'] as $r) {
         $best = null;
         foreach ($config['plugins'] as $p) {
@@ -364,13 +373,19 @@ function entries(array $releases, array $config): array
         }
         if ($best !== null) {
             $list[] = ['r' => $r, 'p' => $best[0], 'version' => substr($r['tag'], strlen($best[1]))];
-        } elseif (str_starts_with($r['tag'], SUITE_TAG)) {
-            // The Verdalis suite, released here since the repositories were merged
-            $list[] = ['r' => $r, 'p' => null, 'version' => substr($r['tag'], strlen(SUITE_TAG))];
         }
     }
     foreach ($releases['suite'] as $r) {
-        $list[] = ['r' => $r, 'p' => null, 'version' => (string) preg_replace('/^v/', '', $r['tag'])];
+        $version = (string) preg_replace('/^v/', '', $r['tag']);
+        if (isset($suite[$version])) {
+            // Published again in 'plugins': keep this one's date and id, link there
+            $r['link'] = $suite[$version]['url'];
+            unset($suite[$version]);
+        }
+        $list[] = ['r' => $r, 'p' => null, 'version' => $version];
+    }
+    foreach ($suite as $version => $r) {
+        $list[] = ['r' => $r, 'p' => null, 'version' => (string) $version];
     }
 
     $first = [];
@@ -391,8 +406,8 @@ function entries(array $releases, array $config): array
         $html = ($p ? '<p><em>' . h($p['tagline']) . "</em></p>\n" : '')
             . notesHtml($e['r']['body'])
             . "\n<p><a href=\"" . h($page) . '">' . h($p ? $p['name'] : 'Verdalis') . ' on the website</a> · <a href="'
-            . h($e['r']['url']) . '">release notes and downloads on GitHub</a></p>';
-        $out[] = ['id' => $e['r']['url'], 'title' => $title, 'link' => $page, 'release' => $e['r']['url'],
+            . h($e['r']['link'] ?? $e['r']['url']) . '">release notes and downloads on GitHub</a></p>';
+        $out[] = ['id' => $e['r']['url'], 'title' => $title, 'link' => $page, 'release' => $e['r']['link'] ?? $e['r']['url'],
                   'published' => $e['r']['published'], 'html' => $html, 'category' => $p ? $p['name'] : 'Verdalis'];
     }
     usort($out, static fn ($a, $b) => strcmp($b['published'], $a['published']));

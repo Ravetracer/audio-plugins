@@ -22,8 +22,9 @@ GitHub for the newest release when a visitor opens a page:
 - **Verdalis**: the newest `Ravetracer/audio-plugins` release tagged
   `verdalis-v<version>` (made by `verdalis/publish-release.sh`), picking the
   `-linux-x86_64.zip`, `-windows-x86_64.zip`, `-macos-universal.zip` and (once
-  there is one) `.wclap.tar.gz` assets. Until the first such release, the
-  former `Ravetracer/Verdalis` repository's `releases/latest` (0.32.0).
+  there is one) `.wclap.tar.gz` assets. Every download comes from
+  `Ravetracer/audio-plugins`; the suite's releases up to 0.32.0, first made in
+  the former `Ravetracer/Verdalis` repository, were published there again.
 - **Other plugins**: `Ravetracer/audio-plugins` publishes one release per
   plugin, tagged `<name>-v<version>`. The page takes the highest version with the
   plugin's tag prefix (`release.tag` in `content/plugins.json`) and its
@@ -41,9 +42,12 @@ suite release carries a `.wclap.tar.gz`.
 
 `/feed.atom` and `/feed.rss` are made live by `site/feed.php` (PHP 8.0+, curl
 or `allow_url_fopen`), which `.htaccess` maps both addresses to: every
-published release of the plugins in `Ravetracer/audio-plugins` and of the
-Verdalis suite (`verdalis-v*` there, plus the former `Ravetracer/Verdalis`
-repository's releases up to 0.32.0), newest first, at most 60. A plugin's first release
+published release in `Ravetracer/audio-plugins` (the plugins' and the
+Verdalis suite's, `verdalis-v*`), newest first, at most 60. The suite's
+releases up to 0.32.0 are also read from the former `Ravetracer/Verdalis`
+repository, only for their original dates and entry ids, so that re-publishing
+them in audio-plugins did not show them to feed readers as new; their links go
+to audio-plugins. A plugin's first release
 is titled "New: ...", every later one is an update; the text is the release
 note up to its Download section. So a new release needs no rebuild here either.
 

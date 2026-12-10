@@ -14,6 +14,7 @@
   "plugins": [
     {
       "slug": "rainyday",
+      "source": "https://github.com/Ravetracer/audio-plugins/tree/main/verdalis/rainyday",
       "name": "RainyDay",
       "wordmark": [
         "Rainy",
@@ -58,6 +59,7 @@
     },
     {
       "slug": "thunderclap",
+      "source": "https://github.com/Ravetracer/audio-plugins/tree/main/verdalis/thunderclap",
       "name": "ThunderClap",
       "wordmark": [
         "Thunder",
@@ -96,6 +98,7 @@
     },
     {
       "slug": "shorebreak",
+      "source": "https://github.com/Ravetracer/audio-plugins/tree/main/verdalis/shorebreak",
       "name": "ShoreBreak",
       "wordmark": [
         "Shore",
@@ -134,6 +137,7 @@
     },
     {
       "slug": "skyhowl",
+      "source": "https://github.com/Ravetracer/audio-plugins/tree/main/verdalis/skyhowl",
       "name": "SkyHowl",
       "wordmark": [
         "Sky",
@@ -172,6 +176,7 @@
     },
     {
       "slug": "chirpparade",
+      "source": "https://github.com/Ravetracer/audio-plugins/tree/main/verdalis/chirpparade",
       "name": "ChirpParade",
       "wordmark": [
         "Chirp",
@@ -210,6 +215,7 @@
     },
     {
       "slug": "riverflow",
+      "source": "https://github.com/Ravetracer/audio-plugins/tree/main/verdalis/riverflow",
       "name": "RiverFlow",
       "wordmark": [
         "River",
@@ -248,6 +254,7 @@
     },
     {
       "slug": "crackleblaze",
+      "source": "https://github.com/Ravetracer/audio-plugins/tree/main/verdalis/crackleblaze",
       "name": "CrackleBlaze",
       "wordmark": [
         "Crackle",
@@ -286,6 +293,7 @@
     },
     {
       "slug": "insectswarm",
+      "source": "https://github.com/Ravetracer/audio-plugins/tree/main/verdalis/insectswarm",
       "name": "InsectSwarm",
       "wordmark": [
         "Insect",
@@ -324,6 +332,7 @@
     },
     {
       "slug": "nightlife",
+      "source": "https://github.com/Ravetracer/audio-plugins/tree/main/verdalis/nightlife",
       "name": "NightLife",
       "wordmark": [
         "Night",
@@ -362,6 +371,7 @@
     },
     {
       "slug": "verdaliscene",
+      "source": "https://github.com/Ravetracer/audio-plugins/tree/main/verdalis/verdaliscene",
       "name": "VerdaliScene",
       "wordmark": [
         "Verdali",
@@ -409,6 +419,7 @@
     },
     {
       "slug": "whooshpact",
+      "source": "https://github.com/Ravetracer/audio-plugins/tree/main/verdalis/whooshpact",
       "name": "WhooshPact",
       "wordmark": [
         "Whoosh",

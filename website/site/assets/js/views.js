@@ -4,7 +4,7 @@ import { $, $$, esc, icon, fmtTime, fmtBytes, fmtDate } from './util.js';
 import { Waveform, loadPeaks } from './waveform.js';
 import { waveOptions } from './config.js';
 import { glyph } from './icons.js';
-import { suiteRelease, pluginRelease, fallbackPage, SUITE_REPO, PLUGIN_REPO } from './releases.js';
+import { suiteRelease, pluginRelease, fallbackPage, REPO } from './releases.js';
 
 const ppIcons = `${icon('play', 'ic-play')}${icon('pause', 'ic-pause')}`;
 const accentStyle = p => `--accent:${esc(p.accent)};--accent2:${esc(p.accent2 || p.accent)}`;
@@ -190,17 +190,16 @@ export function renderHome(app, root, section) {
         <h3>Open source</h3>
         <p>Everything is on GitHub — the code, the measurements and what each model was fitted to.</p>
         <div class="links">
-          <a class="link-pill" href="https://github.com/${SUITE_REPO}" target="_blank" rel="noopener">${glyph('github')} Verdalis</a>
-          <a class="link-pill" href="https://github.com/${PLUGIN_REPO}" target="_blank" rel="noopener">${glyph('github')} Other plugins</a>
+          <a class="link-pill" href="https://github.com/${REPO}" target="_blank" rel="noopener">${glyph('github')} All plugins</a>
+          <a class="link-pill" href="https://github.com/${REPO}/tree/main/verdalis" target="_blank" rel="noopener">${glyph('github')} Verdalis</a>
         </div>
       </div>
       <div class="about-card">
         <span class="about-ic">${glyph('message')}</span>
         <h3>Found a bug?</h3>
-        <p>Bug reports and ideas are welcome in the issue trackers.</p>
+        <p>Bug reports and ideas are welcome in the issue tracker.</p>
         <div class="links">
-          <a class="link-pill" href="https://github.com/${SUITE_REPO}/issues" target="_blank" rel="noopener">Verdalis issues</a>
-          <a class="link-pill" href="https://github.com/${PLUGIN_REPO}/issues" target="_blank" rel="noopener">Other plugins' issues</a>
+          <a class="link-pill" href="https://github.com/${REPO}/issues" target="_blank" rel="noopener">Issues on GitHub</a>
         </div>
       </div>
     </div>
