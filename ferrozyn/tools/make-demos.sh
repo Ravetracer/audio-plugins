@@ -4,7 +4,9 @@
 # its kind (chords, a melody, a bass line) through ferrozyn-render, gets one
 # linear gain towards -16 LUFS (backed off to keep the true peak under
 # -1 dBTP; no compression, no limiting, as the other plugins' demos) and is
-# encoded as a 256 kbps MP3. Runs inside the devbox:
+# encoded as a 256 kbps MP3, and as a 48 kHz / 16-bit FLAC with a
+# manifest.json for the website (flac/, the layout of its demos/<slug>/).
+# Runs inside the devbox:
 #
 #   ./devbox.sh tools/make-demos.sh
 #
@@ -17,6 +19,14 @@ dist="$(cd .. && pwd)/dist"
 out="${dist}/demos/Ferrozyn"
 work="build-plugin/demos"
 
+# What each phrase is, for the website's manifest.
+declare -A played=(
+   [chords]="four held chords (Am, F, C, G), two seconds each"
+   [keys]="four chords (Am, F, C, G), 1.5 s each, with a short melody over the last two"
+   [lead]="a ten-note melody in A minor"
+   [bass]="a sixteen-note bass line in eighths at 80 BPM"
+)
+
 # file in the bank | phrase | blurb
 demos=(
    "Pads/0033-Synth Pad 1.xiz|chords|PADsynth: a wide, slowly breathing pad built from a harmonic profile."
@@ -27,7 +37,7 @@ demos=(
    "Brass/0033-Analog Brass 1.xiz|lead|Analogue-style brass with a filter envelope."
    "Synth/0070-Solo Synth 1.xiz|lead|A monophonic lead with portamento and an effect chain."
    "Bass/0006-Analogue Bass.xiz|bass|A subtractive bass: saw, resonant low-pass, short envelope."
-   "Bass/0035-FM Bass 1.xiz|bass|An FM bass, bright attack and a round body."
+   "Bass/0033-Wah Bass.xiz|bass|A bass through an envelope-driven wah filter."
    "Plucked/0001-Plucked 1.xiz|keys|A plucked string."
 )
 
@@ -37,7 +47,7 @@ done
 cargo build --release -q -p ferrozyn-render
 mkdir -p "$work"
 
-# The phrases, as --note pitch,velocity,start,length arguments.
+# The phrases, as --note pitch,velocity,on,off arguments (times in seconds).
 phrase() {
    python3 - "$1" <<'PY'
 import sys
@@ -65,7 +75,8 @@ elif kind == "bass":
     line = [33, 33, 45, 33, 29, 29, 41, 29, 36, 36, 48, 36, 31, 43, 31, 35]
     for i, p in enumerate(line):
         notes.append((p, 110 if i % 2 == 0 else 90, i * 0.375, 0.3))
-print(" ".join(f"--note {p},{v},{s:.3f},{d:.3f}" for p, v, s, d in notes))
+# --note takes the note-off time, not the length.
+print(" ".join(f"--note {p},{v},{s:.3f},{s + d:.3f}" for p, v, s, d in notes))
 PY
 }
 
@@ -74,7 +85,8 @@ if [ -e "$out" ]; then
    mkdir -p "$r" && mv "$out" "$r/"
    echo "    the previous demos are in ${r#"${dist}/"}"
 fi
-mkdir -p "$out"
+mkdir -p "$out/flac"
+manifest=()
 {
    echo "# Ferrozyn demos"
    echo
@@ -92,7 +104,7 @@ for d in "${demos[@]}"; do
    [ -f "${banks}/${file}" ] || { echo "missing: ${file}" >&2; exit 1; }
    # shellcheck disable=SC2046
    target/release/ferrozyn-render "${work}/${base}.wav" --xiz "${banks}/${file}" \
-      --rate 48000 --seconds 11 $(phrase "$kind") > /dev/null
+      --rate 48000 --seconds 13 $(phrase "$kind") > /dev/null
    read -r loudness truepeak <<<"$(ffmpeg -nostats -hide_banner -i "${work}/${base}.wav" \
       -filter_complex ebur128=peak=true -f null - 2>&1 |
       awk '/Integrated loudness:/{s=1} s&&/^ *I: /{i=$2} /True peak:/{p=1} p&&/^ *Peak: /{t=$2} END{print i, t}')"
@@ -104,7 +116,19 @@ if t + g > -1.0:
 print(f'{g:.2f}')")"
    sox -V1 -D "${work}/${base}.wav" -t wav - gain "$gain" |
       lame --quiet -b 256 -m j -h - "${out}/${base}.mp3"
+   sox -V1 -D "${work}/${base}.wav" -t wav - gain "$gain" |
+      ffmpeg -nostats -hide_banner -loglevel error -i - -ar 48000 -ac 2 -sample_fmt s16 \
+         -c:a flac -compression_level 8 "${out}/flac/${base}.flac"
+   manifest+=("$(python3 -c '
+import json, sys
+f, inst, bank, played = sys.argv[1:]
+print(json.dumps({"file": f, "title": inst, "preset": f"{inst} ({bank} bank)",
+    "facts": f"The instrument {inst} from ZynAddSubFX'"'"'s {bank} bank, unchanged, playing "
+             f"{played}. Ferrozyn'"'"'s engine, offline, 48 kHz.", }))' \
+      "${base}.flac" "$inst" "$(dirname "$file")" "${played[$kind]}")")
    printf '    %-34s %+7s dB\n' "${base}.mp3" "$gain"
    printf -- '- **%s** (`%s`, bank "%s"): %s\n' "$inst" "${base}.mp3" "$(dirname "$file")" "$blurb" >> "${out}/README.md"
 done
+python3 -c 'import json, sys; print(json.dumps([json.loads(a) for a in sys.argv[1:]], indent=2, ensure_ascii=False))' \
+   "${manifest[@]}" > "${out}/flac/manifest.json"
 echo "==> ${out#"${dist}/"}"
