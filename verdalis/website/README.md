@@ -36,26 +36,40 @@ suite release carries a `.wclap.tar.gz`.
 
 ## News feeds
 
-`tools/feed.mjs` writes `feed.atom` and `feed.rss` at build time: every
+`/feed.atom` and `/feed.rss` are made live by `site/feed.php` (PHP 8.0+, curl
+or `allow_url_fopen`), which `.htaccess` maps both addresses to: every
 published release of `Ravetracer/Verdalis` and of the plugins in
-`Ravetracer/audio-plugins` (matched by their `release.tag` prefix and their
-aliases, so `sidmidi-v*` counts as ReSIDent), newest first, at most 60. A
-plugin's first release is titled "New: ...", every later one is an update. The
-text is the release note up to its Download section. Links point at the
-plugin's page (from `url` in `site/site.json`, or `--site-url=`) and the GitHub
-release.
+`Ravetracer/audio-plugins`, newest first, at most 60. A plugin's first release
+is titled "New: ...", every later one is an update; the text is the release
+note up to its Download section. So a new release needs no rebuild here either.
 
-**Unlike the download buttons, the feeds need a rebuild and an upload after a
-release.** The GitHub answers are cached in `.cache/releases.json`, used when
-GitHub cannot be reached; `GITHUB_TOKEN` lifts the anonymous rate limit. The
-old WordPress `/feed/` redirects to `feed.atom`.
+- The server asks GitHub at most every 30 minutes (5 after a failure), one
+  request at a time, and keeps the answer in `feed-data/releases.json`. When
+  GitHub cannot be reached the last answer is served.
+- `feed-data/plugins.json` is written by `build.mjs`: which release tags belong
+  to which plugin (`release.tag` plus `aliases`, so `sidmidi-v*` counts as
+  ReSIDent), and the site address from `url` in `site/site.json` (or
+  `--site-url=`).
+- `feed-data/` must be writable by PHP and is denied to the web twice (its own
+  `.htaccess` and a rule in the root one).
+- Security: the only request input read is `format`, checked against a fixed
+  list; only two fixed GitHub URLs are fetched (HTTPS, verified, no
+  redirects, 10 s, 4 MB); every GitHub field is type- and pattern-checked; the
+  notes are escaped before the few Markdown forms are applied, and links must
+  be https; errors are logged, never shown. A `GITHUB_TOKEN` environment
+  variable (read-only) lifts GitHub's 60 requests per hour if the host's
+  address shares that limit with others.
+- The old WordPress `/feed/` redirects to `/feed.atom`.
+- Local preview: `serve.mjs` does not run PHP; use
+  `php -S localhost:8080 -t dist-website` and open `/feed.php?format=atom`.
 
 ## Layout
 
 ```
 website/
 ├── site/                 the page: index.html, imprint.html, privacy.html,
-│                         .htaccess, site.json, assets/
+│                         .htaccess, site.json, assets/, feed.php and
+│                         feed-data/ (the news feeds)
 │   └── assets/js/        app.js (router), views.js (pages), releases.js,
 │                         icons.js; player/ui/waveform/visualizer/util/config
 │                         come from the NGC 224 music site's player
@@ -64,15 +78,13 @@ website/
 ├── demos/<slug>/         FLAC demos + manifest.json   (gitignored, rendered)
 ├── tools/
 │   ├── build.mjs                 assembles dist-website/
-│   ├── feed.mjs                  the Atom and RSS feeds, from GitHub releases
 │   ├── serve.mjs                 local preview server
 │   ├── render-verdalis-demos.py  renders the Verdalis demos
 │   ├── render-ap-demos.sh        renders the audio-plugins demos
 │   ├── capture-verdalis-screenshots.sh   Verdalis windows, preset loaded
 │   └── capture-ap-screenshots.sh         audio-plugins windows (read-only on
 │                                         that repo, out-of-tree builds)
-└── .cache/               waveform peaks, keyed by audio MD5, and the last
-                          GitHub release list (gitignored)
+└── .cache/               waveform peaks, keyed by audio MD5 (gitignored)
 ```
 
 ## Demos

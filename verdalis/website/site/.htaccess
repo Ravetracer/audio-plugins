@@ -9,12 +9,14 @@ AddType text/javascript .js .mjs
 AddType image/svg+xml .svg
 AddType image/webp .webp
 AddType font/ttf .ttf
-AddType application/atom+xml .atom
-AddType application/rss+xml .rss
-AddCharset utf-8 .html .css .js .json .svg .atom .rss
+AddCharset utf-8 .html .css .js .json .svg
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+
+  # The news feeds are made by feed.php; feed-data/ is never served.
+  RewriteRule ^feed-data(/|$) - [F,L]
+  RewriteRule ^feed\.(atom|rss)$ /feed.php?format=$1 [L]
 
   # Short German addresses for the legal pages.
   RewriteRule ^impressum/?$ /imprint.html [R=301,L]
@@ -35,7 +37,7 @@ AddCharset utf-8 .html .css .js .json .svg .atom .rss
   <FilesMatch "\.(flac|webp|png|svg|ttf)$">
     Header set Cache-Control "public, max-age=604800"
   </FilesMatch>
-  <FilesMatch "\.(html|js|css|json|atom|rss)$">
+  <FilesMatch "\.(html|js|css|json)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
   Header always set X-Content-Type-Options "nosniff"
