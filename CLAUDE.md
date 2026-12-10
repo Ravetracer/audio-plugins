@@ -57,12 +57,12 @@ audio-plugins/
 
 | # | Plugin | Folder | Status | Platforms | Formats | What it is |
 |---|--------|--------|--------|-----------|---------|------------|
-| 1 | **SäureKiste** | `saeure-kiste/` | 0.19.0 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a Roland TB-303 model, from the 1982 service notes, plus Robin Whittle's Devil Fish modification |
+| 1 | **SäureKiste** | `saeure-kiste/` | 0.19.1 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a Roland TB-303 model, from the 1982 service notes, plus Robin Whittle's Devil Fish modification |
 | 2 | **RumpelKiste** | `rumpel-kiste/` | 0.4.0 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a Roland TR-909 model, from the 1984 service notes, with SäureKiste's sequencer and drive stage |
 | 3 | **Aurum** | `aurum/` | 0.5.0 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a clean-room algorithmic reverb (FDN, allpass ring, plate) with a per-frequency decay contour; own DSP and GUI, see *Aurum* below |
 | 4 | **Substrike** | `substrike/` | 1.3.0 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a layered kick drum designer for every style; standalone like Aurum, see *Substrike* below |
-| 5 | **Shapeau** | `shapeau/` | 0.6.0 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a multiband drawing rack: a reorderable chain of shape-driven effects per band, beat-synced or triggered by MIDI or a sidechain hit, with the audio drawn behind the shape; see *Shapeau* below |
-| 6 | **ReSIDent** | `resident/` | 1.2.0 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a Commodore 64 running the original C64 MIDI programs, played from the DAW through an emulated MIDI cartridge, with up to eight SIDs on reSIDfp or the light SIDLite engine; GPL, standalone, see *ReSIDent* below |
+| 5 | **Shapeau** | `shapeau/` | 0.6.1 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a multiband drawing rack: a reorderable chain of shape-driven effects per band, beat-synced or triggered by MIDI or a sidechain hit, with the audio drawn behind the shape; see *Shapeau* below |
+| 6 | **ReSIDent** | `resident/` | 1.2.1 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a Commodore 64 running the original C64 MIDI programs, played from the DAW through an emulated MIDI cartridge, with up to eight SIDs on reSIDfp or the light SIDLite engine; GPL, standalone, see *ReSIDent* below |
 | 7 | **Ferrozyn** | `ferrozyn/` | 0.9.0 | Linux, Windows, macOS | CLAP, VST3 | ZynAddSubFX 3.0.7 ported to Rust on AURA with the Zyn-Fusion editor, sound- and preset-compatible, ships Zyn's banks; GPL, Rust, see *Ferrozyn* below |
 
 Naming follows the plugin, not a pattern: the CMake project, the installed
@@ -835,12 +835,14 @@ not find it yet. `docs/PLAN.md` is the source of truth (design, phases).
 - **clap-validator for every plugin here**: lxndrbe's fork,
   `CLAP/clap-validator-lx` (0.4.3, built in `ferrozyn/devbox.sh`), not
   free-audio's 0.4.1 -- it does not hang on preset discovery, so no `-x`
-  is needed. Run on the 2026-11-19 builds (2026-12-10) it found: Shapeau
-  ignores the event namespace id (`param-set-wrong-namespace`); SäureKiste
-  loses an FX letter ('Slot 1 Frequency') in the state round trip with
-  no rescan; ReSIDent's binary state differs on save-load-save (its other
-  failures were only missing ROMs: give it `RESIDENT_ROM_DIR`). Ferrozyn,
-  Aurum, RumpelKiste and Substrike pass.
+  is needed. Every plugin passes it as of 2026-12-10, after three fixes it
+  found: Shapeau 0.6.1 ignored the event namespace id
+  (`param-set-wrong-namespace`); SäureKiste 0.19.1 changed its FX letters'
+  defaults on a state load with only `CLAP_PARAM_RESCAN_INFO` (now ALL while
+  deactivated); ReSIDent 1.2.1 saved reSIDfp's state with uninitialised
+  padding (patch 0006) and rounded its SID tuning in the settings text
+  (now `%.9g`). ReSIDent needs `RESIDENT_ROM_DIR` for it, or its
+  machine does not run and the parameter and state tests fail.
 - **The plugin's global allocator** (`plugin/src/rtalloc.rs`) serves the
   audio thread from a TLSF pool, as Zyn does. Anything new that runs on
   the audio thread must be inside `AudioScope`, and nothing in the
