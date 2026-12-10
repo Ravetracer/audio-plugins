@@ -1,6 +1,6 @@
 # SäureKiste -- status
 
-Version 0.19.0. Linux, Windows and macOS; CLAP and VST3, and an Audio Unit on
+Version 0.19.1. Linux, Windows and macOS; CLAP and VST3, and an Audio Unit on
 macOS; a WCLAP for browser hosts. 252 parameters, 30 presets,
 builds clean, self-test passes with no failures on Linux and under wine, and
 every factory preset renders bit for bit what 0.16.0 rendered at 44.1, 48 and
@@ -8,6 +8,13 @@ every factory preset renders bit for bit what 0.16.0 rendered at 44.1, 48 and
 
 Six of seven fixes were confirmed by backing the bug out and watching the suite
 fail; the seventh has no contract to assert. See `TODO.md` §3.
+
+0.19.1 fixes a parameter rescan found by clap-validator 0.4.3
+(`state-reproducibility-*`): an FX slot's type sets its letters' defaults as
+well as their names, and a state load that changes a type only asked the host
+for `CLAP_PARAM_RESCAN_INFO`, which does not cover defaults. While the plugin
+is deactivated it now asks for `CLAP_PARAM_RESCAN_ALL`; while active CLAP
+forbids that, so it stays INFO there. No sound changes.
 
 0.19.0 adds the **WCLAP** (WebCLAP), for browser hosts such as openDAW:
 `cmake/wclap.cmake`, built with wasi-sdk into `build-wasm/saeurekiste.wclap.tar.gz`.

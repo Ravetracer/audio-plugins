@@ -229,10 +229,11 @@ private:
       mEngine.prepare(sampleRate, maxFrames);
       mDelay.prepare(sampleRate);
       mParamsDirty.store(true, std::memory_order_release);
+      mActive.store(true, std::memory_order_release);
       return true;
    }
 
-   void deactivate() {}
+   void deactivate() { mActive.store(false, std::memory_order_release); }
 
    // ------------------------------------------------------------------- params
 
@@ -1046,8 +1047,12 @@ private:
       if (!hostParams || !hostParams->rescan)
          return;
       uint32_t flags = CLAP_PARAM_RESCAN_VALUES | CLAP_PARAM_RESCAN_TEXT;
+      // A slot's type also sets its letters' defaults, which INFO does not
+      // cover. ALL does, but only while the plugin is deactivated; an
+      // active host keeps the old defaults until it next re-reads them.
       if (mInfoDirty.exchange(false, std::memory_order_acq_rel))
-         flags |= CLAP_PARAM_RESCAN_INFO;
+         flags |= mActive.load(std::memory_order_acquire) ? CLAP_PARAM_RESCAN_INFO
+                                                          : CLAP_PARAM_RESCAN_ALL;
       hostParams->rescan(mHost, flags);
    }
 
@@ -3596,6 +3601,8 @@ private:
    // An FX slot's type changed, or the chain was rebuilt, so the host's cached
    // names for the letters are stale and have to be re-read on the main thread.
    std::atomic<bool> mInfoDirty{false};
+   // Between activate() and deactivate(): decides how far a rescan may go.
+   std::atomic<bool> mActive{false};
    // The tail the host was last told about; see notifyTailChanged().
    double mTailReported = 0.0;
    std::atomic<uint32_t> mVoiceMeter{0};

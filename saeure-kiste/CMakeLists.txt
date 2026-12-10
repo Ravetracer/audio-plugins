@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 # macOS: std::filesystem needs 10.15. Set before project(), ignored elsewhere.
 set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "Minimum macOS version")
-project(SaeureKiste VERSION 0.19.0 LANGUAGES CXX)
+project(SaeureKiste VERSION 0.19.1 LANGUAGES CXX)
 if(APPLE)
    # The window's Cocoa view and the file panels (src/gui/*.mm).
    enable_language(OBJCXX)
