@@ -60,14 +60,15 @@ Cairo, both of which are already on any machine that runs a DAW.
 
 ### All four binaries
 
-`./release.sh 0.3.0` at the repository root builds CLAP and VST3 for both Linux
-and Windows and packs them with the manual into `dist/`:
+`./release.sh <collection-version>` at the repository root builds CLAP and
+VST3 for both Linux and Windows and packs each system with the manual into
+its own archive in `dist/` (macOS comes from the GitHub workflow):
 
 ```
-SaeureKiste-0.3.0/
-├── linux/    SaeureKiste/SaeureKiste.clap + presets,  SaeureKiste.vst3
-├── windows/  SaeureKiste/SaeureKiste.clap + presets,  SaeureKiste.vst3
-├── SaeureKiste-0.3.0-Manual.pdf
+SaeureKiste-<version>-Linux.zip / -Windows.zip
+├── SaeureKiste/   SaeureKiste.clap + presets
+├── SaeureKiste.vst3
+├── SaeureKiste-<version>-Manual.pdf
 ├── README.md  LICENSE  INSTALL.txt  BUILD-INFO.txt
 ```
 

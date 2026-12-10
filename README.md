@@ -80,7 +80,7 @@ audio-plugins/
 ## Windows and VST3
 
 Every plugin builds for Linux and Windows, as CLAP and as VST3, and
-`./release.sh <version>` packs all four. Windows is cross-compiled with
+`./release.sh <version>` packs them, one archive per plugin and system. Windows is cross-compiled with
 mingw-w64 against a Cairo built once by `./setup-winbuild.sh`, and the Windows
 self-tests run under wine -- both work inside `devbox.sh`. The Windows builds
 have been tested under wine only.

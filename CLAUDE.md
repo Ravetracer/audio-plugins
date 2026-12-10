@@ -1153,13 +1153,20 @@ line, not the collection's, because they are downloaded and updated separately.
 **GitHub releases are per plugin, never the collection.** Users pick the
 plugins they want, so each plugin has its own GitHub release, tagged
 `<name lowercased>-v<version>` (`saeurekiste-v0.17.0`, `sidmidi-v0.4.0`),
-with its `<Name>-<version>.zip` and its manual PDF as assets, plus
+with one archive per system -- `<Name>-<version>-Linux.zip` and
+`-Windows.zip` from `release.sh`, `-macOS.zip` attached by the plugin's
+workflow (the user asked on 2026-12-10 for the systems to be separate;
+releases before that carry one `<Name>-<version>.zip` for Linux and
+Windows, which the website still understands) -- and its manual PDF as
+assets, plus
 `<Name>-<version>.wclap.tar.gz` when the plugin has a WCLAP build (the file
 openDAW imports; the user decided on 2026-11-19 that the web build is an asset
 of the same release, not a release of its own, and not inside the zip).
 `audio-plugins-<version>.zip` stays local and is not uploaded. The first
 releases went up on 2026-11-10 (collection build 0.24.0). Release notes are
 public copy: the brand-name rules for the website and the manuals apply.
+**A finished, tested fix or feature is released right away**, as part of
+the same work -- the user expects it without being asked (2026-12-10).
 
 A plugin whose `LICENSE` refers to a full licence text keeps that text as
 `<plugin>/COPYING`; `release.sh` puts it into the plugin's archive (and into

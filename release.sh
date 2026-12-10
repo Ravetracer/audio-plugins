@@ -4,7 +4,9 @@
 # containing the Linux and Windows binaries plus everything needed to install
 # them.
 #
-# One archive per plugin and one for the suite, each holding both platforms.
+# One archive per plugin and operating system (<Name>-<version>-Linux.zip,
+# -Windows.zip; macOS comes from each plugin's GitHub workflow), and one for
+# the suite holding both platforms, which stays local.
 #
 #   ./release.sh 0.1.0                  Linux + Windows (needs cross-built Cairo)
 #   ./release.sh 0.1.0 --linux-only     skip the Windows half
@@ -240,7 +242,7 @@ else
    echo "    wclap:   wasi-sdk ${WASI_SDK_VER}"
 fi
 
-# Which operating systems this release actually contains. Every archive holds
+# Which operating systems this release actually contains. The suite archive holds
 # both, so this is what the install notes and the packing loops read.
 targets=(linux)
 [ "$build_windows" = 1 ] && targets+=(windows)
@@ -405,7 +407,8 @@ fi
 
 # ------------------------------------------------------------- install notes
 #
-# Every archive carries both operating systems, so the note describes both --
+# The suite archive carries every system built, a plugin archive one, so the
+# note describes the ones in 'targets' --
 # but only the ones the archive actually contains, because a --linux-only build
 # must not point at a windows/ folder that is not in it.
 install_note() {
@@ -581,10 +584,9 @@ build_info > "${stage}/BUILD-INFO.txt"
 
 # ----------------------------------------------------------------------- pack
 #
-# One archive per plugin, plus one for the whole suite. Each carries the Linux
-# and the Windows build together: one download per plugin is what a site wants
-# to offer, and splitting it by operating system only made two links where one
-# would do.
+# One archive per plugin and operating system (the user asked on 2026-12-10
+# for Linux, Windows and macOS as separate downloads), plus one for the whole
+# suite with both systems, which stays local.
 #
 # Everything is a .zip, including the Linux builds. That is not the Unix habit,
 # but a release nobody can publish is worse than one in the wrong format, and
@@ -609,49 +611,45 @@ pack() {
    retire "$dir"
 }
 
-# --- one per plugin, both operating systems in the one archive
+# --- one per plugin and operating system: <Name>-<version>-Linux.zip and
+# -Windows.zip (the macOS one comes from the plugin's GitHub workflow)
+all_targets=("${targets[@]}")
 for plugin in "${plugins[@]}"; do
    name="$(project_name "$plugin")"
    pver="$(project_version "$plugin")"
-   d="${name}-${pver}"
-   retire "$d"; mkdir -p "$d"
-   have=0
-   for os in "${targets[@]}"; do
+   for os in "${all_targets[@]}"; do
+      case "$os" in linux) label=Linux ;; windows) label=Windows ;; *) label="$os" ;; esac
       # Both formats: the <Name>/ folder holding the .clap and its presets, and
       # the <Name>.vst3 bundle beside it. Copying only the first is a silent
       # failure -- the archive still builds, it is just missing a format -- so
       # the VST3 is checked for below rather than left to the eye.
-      if [ -d "${stage}/${os}/${name}" ]; then
-         mkdir -p "${d}/${os}"
-         cp -r "${stage}/${os}/${name}" "${d}/${os}/"
-         have=1
-      fi
+      [ -d "${stage}/${os}/${name}" ] || continue
+      d="${name}-${pver}-${label}"
+      retire "$d"; mkdir -p "$d"
+      cp -r "${stage}/${os}/${name}" "${d}/"
       if [ -d "${stage}/${os}/${name}.vst3" ]; then
-         mkdir -p "${d}/${os}"
-         cp -r "${stage}/${os}/${name}.vst3" "${d}/${os}/"
-         have=1
+         cp -r "${stage}/${os}/${name}.vst3" "${d}/"
       elif [ "$build_vst3" = 1 ]; then
          echo "!!  ${name}: no ${os} VST3 in the staging tree" >&2
          exit 1
       fi
+      own="$(plugin_license "$plugin")"
+      cp "${own:-${here}/LICENSE}" "${d}/LICENSE"
+      # A licence whose LICENSE refers to a full text kept beside it (ReSIDent's
+      # GPL) ships that text too: the binaries may not go out without it.
+      [ -f "${here}/${plugin}/COPYING" ] && cp "${here}/${plugin}/COPYING" "${d}/COPYING"
+      [ -f "${here}/${plugin}/README.md" ] && cp "${here}/${plugin}/README.md" "${d}/"
+      manual="$(manual_for "$plugin")"
+      [ -f "$manual" ] && cp "$manual" "${d}/"
+      # The install note describes only this archive's system.
+      targets=("$os")
+      install_note "${name} ${pver} for ${label}" \
+         "the ${name} folder" "the ${name} folder" \
+         "${name}.vst3" "${name}.vst3" "$name" > "${d}/INSTALL.txt"
+      targets=("${all_targets[@]}")
+      build_info > "${d}/BUILD-INFO.txt"
+      pack "$d"
    done
-   if [ "$have" = 0 ]; then
-      retire "$d"
-      continue
-   fi
-   own="$(plugin_license "$plugin")"
-   cp "${own:-${here}/LICENSE}" "${d}/LICENSE"
-   # A licence whose LICENSE refers to a full text kept beside it (ReSIDent's
-   # GPL) ships that text too: the binaries may not go out without it.
-   [ -f "${here}/${plugin}/COPYING" ] && cp "${here}/${plugin}/COPYING" "${d}/COPYING"
-   [ -f "${here}/${plugin}/README.md" ] && cp "${here}/${plugin}/README.md" "${d}/"
-   manual="$(manual_for "$plugin")"
-   [ -f "$manual" ] && cp "$manual" "${d}/"
-   install_note "${name} ${pver}" \
-      "linux/${name}" "windows\\${name}" \
-      "linux/${name}.vst3" "windows\\${name}.vst3" "$name" > "${d}/INSTALL.txt"
-   build_info > "${d}/BUILD-INFO.txt"
-   pack "$d"
 done
 
 # --- the whole suite, every plugin for both platforms. Kept out of pack()
