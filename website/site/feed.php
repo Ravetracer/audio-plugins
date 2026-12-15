@@ -461,6 +461,33 @@ function rss(array $list, string $site): string
     return $o . "  </channel>\n</rss>\n";
 }
 
+/**
+ * When this format's feed body last changed, as a Unix time; null if it
+ * cannot be kept. Taken from feed-data/state-<format>.json, which holds the
+ * ETag of the last body served: a different ETag means new content, so the
+ * time moves on. Release dates are not used, because an edited note or a
+ * release published with an earlier date changes the feed without making
+ * its newest entry newer, and readers asking with If-Modified-Since would
+ * then never see the change.
+ */
+function lastModified(string $format, string $etag): ?int
+{
+    $file = DATA_DIR . "/state-$format.json";
+    $state = readJson($file);
+    $modified = is_array($state) ? (int) ($state['modified'] ?? 0) : 0;
+    if (is_array($state) && ($state['etag'] ?? null) === $etag && $modified > 0) {
+        return $modified;
+    }
+    $modified = max(time(), $modified + 1);
+    try {
+        writeJson($file, ['etag' => $etag, 'modified' => $modified]);
+    } catch (Throwable $e) {
+        error_log('feed.php: ' . $e->getMessage());
+        return null;
+    }
+    return $modified;
+}
+
 // ------------------------------------------------------------------ response
 
 $config = loadConfig();
@@ -477,11 +504,20 @@ header('X-Content-Type-Options: nosniff');
 header("Content-Security-Policy: default-src 'none'; sandbox");
 header('Cache-Control: public, max-age=900');
 header('ETag: ' . $etag);
-if (isset($list[0])) {
-    header('Last-Modified: ' . gmdate('D, d M Y H:i:s', strtotime($list[0]['published'])) . ' GMT');
+$modified = lastModified($format, $etag);
+if ($modified !== null) {
+    header('Last-Modified: ' . gmdate('D, d M Y H:i:s', $modified) . ' GMT');
 }
-$ifNoneMatch = $_SERVER['HTTP_IF_NONE_MATCH'] ?? '';
-if (is_string($ifNoneMatch) && in_array($etag, array_map('trim', explode(',', $ifNoneMatch)), true)) {
+// If-None-Match decides when sent; If-Modified-Since only without it (RFC 9110, 13.2.2).
+$ifNoneMatch = $_SERVER['HTTP_IF_NONE_MATCH'] ?? null;
+$ifModifiedSince = $_SERVER['HTTP_IF_MODIFIED_SINCE'] ?? null;
+if (is_string($ifNoneMatch)) {
+    $notModified = in_array($etag, array_map('trim', explode(',', $ifNoneMatch)), true);
+} else {
+    $since = is_string($ifModifiedSince) ? strtotime($ifModifiedSince) : false;
+    $notModified = $modified !== null && $since !== false && $since >= $modified;
+}
+if ($notModified) {
     http_response_code(304);
     exit;
 }

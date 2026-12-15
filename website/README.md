@@ -58,6 +58,11 @@ note up to its Download section. So a new release needs no rebuild here either.
   to which plugin (`release.tag` plus `aliases`, so `sidmidi-v*` counts as
   ReSIDent), and the site address from `url` in `site/site.json` (or
   `--site-url=`).
+- `ETag` is a hash of the feed body. `Last-Modified` is the time the body last
+  changed, not the newest release date, kept per format in
+  `feed-data/state-atom.json` and `state-rss.json`; so an edited note or a
+  release published with an earlier date still reaches readers that only send
+  `If-Modified-Since`.
 - `feed-data/` must be writable by PHP and is denied to the web twice (its own
   `.htaccess` and a rule in the root one).
 - Security: the only request input read is `format`, checked against a fixed
