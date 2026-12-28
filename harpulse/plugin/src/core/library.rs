@@ -6,6 +6,8 @@ use std::sync::OnceLock;
 
 use aura::prelude::*;
 
+use harpulse_engine::seq::Mode;
+
 use crate::settings::write_file;
 use crate::shared::PresetInfo;
 use crate::state::{Preset, read_preset, rename_preset};
@@ -24,6 +26,7 @@ pub enum Source {
 pub struct Entry {
     pub info: PresetInfo,
     pub source: Source,
+    pub mode: Mode,
 }
 
 impl Entry {
@@ -53,7 +56,8 @@ pub fn scan(dir: &Path) -> Vec<Entry> {
     collect(dir, 0, &mut list);
     list.sort_by_key(|e| e.info.name.to_lowercase());
     list.extend(FACTORY.iter().enumerate().filter_map(|(i, (_, text))| {
-        Some(Entry { info: read_preset(text.as_bytes())?.info, source: Source::Factory(i) })
+        let p = read_preset(text.as_bytes())?;
+        Some(Entry { info: p.info, source: Source::Factory(i), mode: p.snapshot.mode })
     }));
     list
 }
@@ -76,11 +80,11 @@ fn collect(dir: &Path, depth: usize, out: &mut Vec<Entry>) {
         } else if is_preset(&p)
             && let Some(preset) = std::fs::read(&p).ok().and_then(|d| read_preset(&d))
         {
-            let mut info = preset.info;
+            let (mut info, mode) = (preset.info, preset.snapshot.mode);
             if info.name.is_empty() {
                 info.name = p.file_stem().unwrap_or_default().to_string_lossy().into_owned();
             }
-            out.push(Entry { info, source: Source::File(p) });
+            out.push(Entry { info, source: Source::File(p), mode });
         }
     }
 }
@@ -108,7 +112,7 @@ pub fn import(from: &Path, dir: &Path) -> std::io::Result<usize> {
     if from.is_dir() {
         collect(from, 0, &mut list);
     } else if let Some(p) = std::fs::read(from).ok().and_then(|d| read_preset(&d)) {
-        list.push(Entry { info: p.info, source: Source::File(from.into()) });
+        list.push(Entry { info: p.info, source: Source::File(from.into()), mode: p.snapshot.mode });
     }
     let mut n = 0;
     for e in list {
@@ -181,7 +185,7 @@ mod tests {
     #[test]
     fn library_files() {
         let d = dir("library");
-        let src = Entry { info: PresetInfo::default(), source: Source::Factory(0) };
+        let src = Entry { info: PresetInfo::default(), source: Source::Factory(0), mode: Mode::Rings };
         let a = copy_as(&src, "One / Two", &d).unwrap();
         assert_eq!(a.file_name().unwrap(), format!("One - Two.{EXT}").as_str());
         let b = copy_as(&src, "One / Two", &d).unwrap();

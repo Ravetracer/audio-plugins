@@ -9,6 +9,7 @@
 //! Nothing here allocates once a [`Sequencer`] and its [`Output`] exist.
 
 use crate::pitch::{PitchKey, Pitches, pitches};
+use crate::rain::{Hit, Ladder, Layout, MAX_LINES, MAX_TAPS, Rain, Weather};
 use crate::tables::OCTAVES;
 use crate::{BARS, MAX_NOTES, bar_at};
 
@@ -32,9 +33,21 @@ impl Default for Bar {
     }
 }
 
+/// What moves, and so when notes play.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Mode {
+    /// Notes that turn past the bars.
+    #[default]
+    Rings,
+    /// Drops that fall on strings, see [`crate::rain`].
+    Rain,
+}
+
 /// One block's settings, read from the parameters.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Settings {
+    pub mode: Mode,
+    pub weather: Weather,
     pub bypass: bool,
     pub play: bool,
     /// Play and stop with the host's transport.
@@ -88,6 +101,8 @@ impl Default for Settings {
         let mut bars = [Bar::default(); BARS];
         bars[0].active = true;
         Self {
+            mode: Mode::Rings,
+            weather: Weather::default(),
             bypass: false,
             play: false,
             link: true,
@@ -188,7 +203,15 @@ pub struct Event {
 /// The bar of a note that was plucked by hand.
 pub const NO_BAR: u8 = u8::MAX;
 
-/// Which note played, for the display.
+/// The note of a tap that let a drop fall: nothing has played yet.
+pub const NO_NOTE: u8 = u8::MAX;
+/// Plucking this note or one of those after it opens a tap for one drop.
+pub const FIRST_TAP: usize = MAX_NOTES;
+/// What a part of the loop is a part of when it rains, in beats.
+const RAIN_LOOP: f64 = 4.0;
+
+/// Which note played, for the display. In the rain notes are strings and bars
+/// are taps.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Fired {
     pub note: u8,
@@ -223,6 +246,16 @@ impl Output {
             self.events.push(e);
         }
     }
+}
+
+/// A note on its way out.
+struct Play {
+    frame: usize,
+    key: i16,
+    channel: u8,
+    velocity: u8,
+    fired: Fired,
+    by_hand: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -268,6 +301,11 @@ pub struct Sequencer {
     rng: u64,
     triggers: Vec<(f64, u8, u8)>,
     plucked: u128,
+    mode: Mode,
+    rain: Rain,
+    ladder: Ladder,
+    line_keys: [u8; MAX_LINES],
+    hits: Vec<Hit>,
 }
 
 impl Default for Sequencer {
@@ -296,14 +334,47 @@ impl Sequencer {
             rng: seed | 1,
             triggers: Vec::with_capacity(MAX_EVENTS),
             plucked: 0,
+            mode: Mode::Rings,
+            rain: Rain::default(),
+            ladder: Ladder::new(&[60; MAX_NOTES]),
+            line_keys: [60; MAX_LINES],
+            hits: Vec::with_capacity(MAX_EVENTS / 2),
         }
     }
 
+    /// Turns, or beats when it rains.
     #[must_use]
     pub fn phase(&self) -> f64 {
-        self.phase
+        if self.mode == Mode::Rain { self.rain.time() } else { self.phase }
     }
-    /// Turns per second, negative when inverted, 0 while stopped.
+    #[must_use]
+    pub fn rain(&self) -> &Rain {
+        &self.rain
+    }
+    /// The key of every string in the rain.
+    #[must_use]
+    pub fn line_keys(&self) -> &[u8; MAX_LINES] {
+        &self.line_keys
+    }
+    /// The lowest note strings can have by their length.
+    #[must_use]
+    pub fn lowest_key(&self) -> u8 {
+        self.ladder.keys().first().copied().unwrap_or(60)
+    }
+    /// Where the taps and strings are from now on.
+    pub fn set_layout(&mut self, l: &Layout) {
+        self.rain.set_layout(l);
+        self.name_lines();
+    }
+
+    fn name_lines(&mut self) {
+        for (key, s) in self.line_keys.iter_mut().zip(self.rain.layout().lines()) {
+            *key = s.key.unwrap_or_else(|| self.ladder.key(s.length));
+        }
+    }
+
+    /// What `phase` grows by in a second, negative when inverted, 0 while
+    /// nothing moves.
     #[must_use]
     pub fn rate(&self) -> f64 {
         self.rate
@@ -344,6 +415,7 @@ impl Sequencer {
         self.held.clear();
         self.chord = 0;
         self.plucked = 0;
+        self.rain.clear();
     }
 
     /// Plays these notes at the start of the next block, whether or not the
@@ -443,6 +515,8 @@ impl Sequencer {
         if self.pitch_key != Some(k) {
             self.pitch_key = Some(k);
             self.pitches = pitches(&k);
+            self.ladder = Ladder::new(&self.pitches.key);
+            self.name_lines();
         }
     }
 
@@ -459,13 +533,21 @@ impl Sequencer {
         out: &mut Output,
     ) {
         self.update_pitches(s);
+        if self.mode != s.mode {
+            self.mode = s.mode;
+            self.running = false;
+            self.last_valid = false;
+        }
+        let rain = s.mode == Mode::Rain;
         let loop_beats = s.loop_beats.max(1e-3);
         let mut plucked = if s.bypass { 0 } else { std::mem::take(&mut self.plucked) };
         while plucked != 0 {
             #[allow(clippy::cast_possible_truncation)]
             let note = plucked.trailing_zeros() as u8;
             plucked &= plucked - 1;
-            if !self.pitches.silent && usize::from(note) < MAX_NOTES {
+            if rain {
+                self.touch(s, clock, beats_per_frame, from, usize::from(note), out);
+            } else if !self.pitches.silent && usize::from(note) < MAX_NOTES {
                 self.sound(s, clock, beats_per_frame, loop_beats, from, note, NO_BAR, out);
             }
         }
@@ -484,6 +566,30 @@ impl Sequencer {
             }
             self.running = false;
             self.rate = 0.0;
+            if rain && !s.bypass && to > from && !self.rain.dry() {
+                // What was in the air falls on, and what was let go by hand is
+                // heard.
+                self.fall(s, clock, beats_per_frame, from, to, false, out);
+            }
+            return;
+        }
+        if rain {
+            if to <= from {
+                return;
+            }
+            #[allow(clippy::cast_precision_loss)]
+            let at = song.map(|p| p + from as f64 * beats_per_frame);
+            let jumped = song.is_some_and(|p| from == 0 && self.expected.is_none_or(|e| (e - p).abs() > 1e-3));
+            let again = s.retrigger && (!self.running || (s.keyboard && !self.last_valid));
+            if again || jumped || !self.running {
+                let start = if again { 0.0 } else { at.unwrap_or_else(|| self.rain.time()) };
+                let salt = self.rng;
+                self.random();
+                self.rain.seek(&s.weather, start, salt);
+            }
+            self.running = true;
+            self.last_valid = true;
+            self.fall(s, clock, beats_per_frame, from, to, true, out);
             return;
         }
         if !self.running && s.retrigger && !s.keyboard {
@@ -541,6 +647,97 @@ impl Sequencer {
             self.trigger(s, clock, beats_per_frame, loop_beats, frame, note, bar, out);
         }
         self.release(from, to, out);
+    }
+
+    /// A string plucked, or a tap opened for one drop.
+    fn touch(
+        &mut self,
+        s: &Settings,
+        clock: &Clock,
+        beats_per_frame: f64,
+        frame: usize,
+        what: usize,
+        out: &mut Output,
+    ) {
+        if (FIRST_TAP..FIRST_TAP + MAX_TAPS).contains(&what) {
+            let tap = what - FIRST_TAP;
+            if self.rain.release(tap) {
+                #[allow(clippy::cast_possible_truncation)]
+                out.fired.push(Fired { note: NO_NOTE, bar: tap as u8 });
+            }
+        } else if what < self.rain.layout().line_count {
+            #[allow(clippy::cast_possible_truncation)]
+            let hit = Hit { t: 0.0, line: what as u8, tap: NO_BAR, loud: 0.8, dice: [0.0, 0.8], by_hand: true };
+            self.splash(s, clock, beats_per_frame, frame, &hit, out);
+            self.rain.pluck(&s.weather, &hit);
+        }
+    }
+
+    /// Frames `from..to` of the rain.
+    #[allow(clippy::too_many_arguments)]
+    fn fall(
+        &mut self,
+        s: &Settings,
+        clock: &Clock,
+        beats_per_frame: f64,
+        from: usize,
+        to: usize,
+        open: bool,
+        out: &mut Output,
+    ) {
+        self.rate = beats_per_frame * clock.sample_rate;
+        #[allow(clippy::cast_precision_loss)]
+        let (start, n) = (self.rain.time(), (to - from) as f64);
+        self.hits.clear();
+        let fired = &mut out.fired;
+        #[allow(clippy::cast_possible_truncation)]
+        self.rain.run(
+            &s.weather,
+            open,
+            start + n * beats_per_frame,
+            |tap| {
+                if fired.len() < fired.capacity() {
+                    fired.push(Fired { note: NO_NOTE, bar: tap as u8 });
+                }
+            },
+            &mut self.hits,
+        );
+        self.hits
+            .sort_unstable_by(|a, b| a.t.total_cmp(&b.t).then(b.loud.total_cmp(&a.loud)).then(a.line.cmp(&b.line)));
+        for i in 0..self.hits.len() {
+            let h = self.hits[i];
+            if !open && !h.by_hand {
+                continue;
+            }
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let frame = (from + ((h.t - start) / beats_per_frame + 1e-3).max(0.0) as usize).min(to - 1);
+            if h.dice[0] < s.probability || h.by_hand {
+                self.splash(s, clock, beats_per_frame, frame, &h, out);
+            }
+        }
+        self.release(from, to, out);
+    }
+
+    /// Plays what a drop hit.
+    fn splash(&mut self, s: &Settings, clock: &Clock, beats_per_frame: f64, frame: usize, h: &Hit, out: &mut Output) {
+        let layout = self.rain.layout();
+        let line = layout.lines[usize::from(h.line)];
+        if self.pitches.silent && line.key.is_none() {
+            return;
+        }
+        let channel = match layout.taps().get(usize::from(h.tap)) {
+            Some(t) if t.channel > 0 => t.channel,
+            _ => line.channel,
+        } - 1;
+        let (lo, hi) = (s.vel_min.min(s.vel_max).max(1), s.vel_max.max(s.vel_min).clamp(1, 127));
+        let hi = if s.keyboard { self.held.last().map_or(hi, |k| k.1).clamp(lo, hi) } else { hi };
+        let loud = if s.random_velocity { h.dice[1] } else { h.loud };
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let velocity = lo + (f64::from(hi - lo) * loud).round() as u8;
+        let key = i16::from(self.line_keys[usize::from(h.line)]) + s.transpose;
+        let bar = if h.by_hand { NO_BAR } else { h.tap };
+        let note = Play { frame, key, channel, velocity, fired: Fired { note: h.line, bar }, by_hand: h.by_hand };
+        self.play(s, clock, beats_per_frame, RAIN_LOOP, note, out);
     }
 
     /// Every active bar note `i` passes on its way from `x0` to `x1`.
@@ -610,16 +807,7 @@ impl Sequencer {
         } else {
             b.octave
         };
-        let mut key = i16::from(self.pitches.key[usize::from(note)]) + s.transpose + octave;
-        // Out of MIDI's range: the same note in the nearest octave there is.
-        while key > 127 {
-            key -= 12;
-        }
-        while key < 0 {
-            key += 12;
-        }
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let key = key as u8;
+        let key = i16::from(self.pitches.key[usize::from(note)]) + s.transpose + octave;
 
         let (lo, hi) = (s.vel_min.min(s.vel_max).max(1), s.vel_max.max(s.vel_min).clamp(1, 127));
         let velocity = if s.random_velocity {
@@ -631,6 +819,29 @@ impl Sequencer {
         } else {
             hi
         };
+        let fired = Fired { note, bar };
+        self.play(
+            s,
+            clock,
+            beats_per_frame,
+            loop_beats,
+            Play { frame, key, channel: b.channel, velocity, fired, by_hand },
+            out,
+        );
+    }
+
+    /// Sends a note, and ends one that is on the same key.
+    fn play(&mut self, s: &Settings, clock: &Clock, beats_per_frame: f64, loop_beats: f64, p: Play, out: &mut Output) {
+        let Play { frame, mut key, channel, velocity, fired, by_hand } = p;
+        // Out of MIDI's range: the same note in the nearest octave there is.
+        while key > 127 {
+            key -= 12;
+        }
+        while key < 0 {
+            key += 12;
+        }
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let key = key as u8;
 
         let seconds = match s.length {
             Length::Seconds(v) => v,
@@ -640,12 +851,12 @@ impl Sequencer {
         let length = (seconds * clock.sample_rate).round().max(1.0) as u64;
 
         let at = self.now + frame as u64;
-        if let Some(i) = self.sounding.iter().position(|v| v.key == key && v.channel == b.channel) {
+        if let Some(i) = self.sounding.iter().position(|v| v.key == key && v.channel == channel) {
             let v = self.sounding[i];
             if v.start == at {
                 // Two notes landing on the same key at once are one.
                 self.sounding[i].end = v.end.max(at + length);
-                out.fired.push(Fired { note, bar });
+                out.fired.push(fired);
                 return;
             }
             self.sounding.swap_remove(i);
@@ -657,9 +868,9 @@ impl Sequencer {
         if self.sounding.len() >= MAX_SOUNDING || out.events.len() + self.sounding.len() + 2 > MAX_EVENTS {
             return;
         }
-        out.push(Event { frame, channel: b.channel, key, velocity });
-        out.fired.push(Fired { note, bar });
-        self.sounding.push(Sounding { start: at, end: at + length, channel: b.channel, key, by_hand });
+        out.push(Event { frame, channel: channel, key, velocity });
+        out.fired.push(fired);
+        self.sounding.push(Sounding { start: at, end: at + length, channel: channel, key, by_hand });
     }
 
     /// Ends the notes whose time is up before frame `to`.

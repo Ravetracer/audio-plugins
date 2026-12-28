@@ -1661,13 +1661,12 @@ unsafe fn read_stream(stream: *mut IBStream) -> Option<Vec<u8>> {
                 &mut num_read,
             )
         };
+        // Fewer bytes than asked for are not the end: hosts may hand a state out
+        // in pieces of their own.
         if result != kResultOk || num_read <= 0 {
             break;
         }
-        blob.extend_from_slice(&chunk[..num_read as usize]);
-        if (num_read as usize) < chunk.len() {
-            break;
-        }
+        blob.extend_from_slice(&chunk[..(num_read as usize).min(chunk.len())]);
     }
     Some(blob)
 }

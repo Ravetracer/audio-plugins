@@ -1,0 +1,27 @@
+{
+  "harpulse": 1,
+  "name": "Valley",
+  "author": "Ravetracer",
+  "description": "Two long slopes catch the drops and send them down into the valley.",
+  "mode": "rain",
+  "seed": 1,
+  "taps": [
+    { "x": 0.25 },
+    { "x": 0.78, "drops": [1, 3] }
+  ],
+  "lines": [
+    { "x": 0.328, "y": 0.464, "length": 0.3, "angle": 30 },
+    { "x": 0.76, "y": 0.44, "length": 0.27, "angle": -30 },
+    { "x": 0.234, "y": 0.165, "length": 0.07, "angle": -14 },
+    { "x": 0.663, "y": 0.619, "length": 0.12, "angle": -8 },
+    { "x": 0.109, "y": 0.552, "length": 0.08, "angle": 9 },
+    { "x": 0.633, "y": 0.688, "length": 0.06, "angle": -14 }
+  ],
+  "params": {
+    "tuning": 31,
+    "lowest": 36,
+    "highest": 84,
+    "bounce": 82,
+    "ring": 1.2
+  }
+}

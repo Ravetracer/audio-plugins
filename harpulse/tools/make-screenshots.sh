@@ -15,6 +15,10 @@ shot tuning  20-kora click:782,34 move:300,790 sleep:1 & d=112
 shot frets   16-gate-of-frets click:982,34 move:300,790 sleep:0.5 & d=113
 shot presets 10-slow-orbit click:331,34 click:890,325 sleep:0.5 & d=114
 shot look    14-seven-steps click:1194,34 click:978,130 move:300,790 sleep:1 & d=115
-shot focus   13-tide click:1194,34 click:1170,82 click:1232,34 move:60,770 sleep:3 &
+shot focus   13-tide click:1194,34 click:1220,82 move:60,770 sleep:3 &
+d=116
+shot rain    25-first-drops click:234,293 move:860,400 sleep:2 & d=117
+shot bars    29-tin-roof click:526,275 move:860,400 sleep:1 & d=118
+shot resonance 38-sympathy click:1172,77 move:860,700 sleep:2 &
 wait
 ls -la docs/images

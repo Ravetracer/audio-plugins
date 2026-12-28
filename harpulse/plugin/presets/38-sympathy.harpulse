@@ -1,0 +1,38 @@
+{
+  "harpulse": 1,
+  "name": "Sympathy",
+  "author": "Ravetracer",
+  "description": "Six strings are hit. Four long ones behind them only answer, the longest last.",
+  "mode": "rain",
+  "seed": 1,
+  "taps": [
+    { "x": 0.22, "drops": [1, 2] },
+    { "x": 0.63, "drops": [1, 3] },
+    { "x": 0.8, "drops": [1, 1], "plays": [3, 4] }
+  ],
+  "lines": [
+    { "x": 0.22, "y": 0.2, "length": 0.1, "angle": 16 },
+    { "x": 0.42, "y": 0.33, "length": 0.12, "angle": 14 },
+    { "x": 0.62, "y": 0.24, "length": 0.08, "angle": -15 },
+    { "x": 0.8, "y": 0.38, "length": 0.11, "angle": -14 },
+    { "x": 0.33, "y": 0.56, "length": 0.14, "angle": -10 },
+    { "x": 0.68, "y": 0.6, "length": 0.13, "angle": 12 },
+    { "x": 0.24, "y": 0.42, "length": 0.46, "angle": 78, "sound": "open" },
+    { "x": 0.4, "y": 0.46, "length": 0.43, "angle": -80, "sound": "open" },
+    { "x": 0.6, "y": 0.42, "length": 0.4, "angle": 82, "sound": "open" },
+    { "x": 0.78, "y": 0.44, "length": 0.37, "angle": -76, "sound": "open" }
+  ],
+  "params": {
+    "tuning": 40,
+    "key": 2,
+    "lowest": 38,
+    "highest": 86,
+    "bounce": 62,
+    "ring": 2.5,
+    "softest": 22,
+    "hardest": 100,
+    "resonance": 3,
+    "resonance-time": 10,
+    "resonance-strength": 60
+  }
+}

@@ -9,7 +9,7 @@
 use std::fmt::Write as _;
 use std::rc::Rc;
 
-use harpulse_engine::seq::{Length, Settings};
+use harpulse_engine::seq::{Length, Mode, Settings};
 use harpulse_engine::{BARS, bar_place, tables};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 
@@ -19,6 +19,9 @@ use crate::paint::mix;
 use crate::params::{bar_id, id};
 use crate::shared::{Look, Snapshot};
 use crate::state::snapshot;
+
+/// What is selected has settings of its own, see there.
+pub use crate::rain::{PROPS, entries, info, parse, put, text, value};
 
 /// The outermost strings.
 const LEFT: f32 = 196.0;
@@ -153,7 +156,12 @@ fn kinds(s: &Settings, keys: &[u8]) -> Vec<u8> {
         .collect()
 }
 
-fn string_colour(look: &Look, kind: u8) -> u32 {
+/// The same for strings in any order, with the lowest note there is.
+pub fn line_kinds(s: &Settings, lowest: u8, keys: &[u8]) -> Vec<u8> {
+    kinds(s, &[&[lowest], keys].concat()).split_off(1)
+}
+
+pub fn string_colour(look: &Look, kind: u8) -> u32 {
     match kind {
         0 => look.inner,
         1 => look.outer,
@@ -199,6 +207,7 @@ enum Zone {
 }
 
 pub struct Scene {
+    pub rain: crate::rain::Scene,
     beads: Rc<VecModel<Bead>>,
     ends: Rc<VecModel<StringEnd>>,
     frets: Rc<VecModel<Fret>>,
@@ -218,6 +227,7 @@ pub struct Scene {
 impl Default for Scene {
     fn default() -> Self {
         Self {
+            rain: crate::rain::Scene::default(),
             beads: Rc::default(),
             ends: Rc::default(),
             frets: Rc::default(),
@@ -248,10 +258,15 @@ impl Scene {
         g.set_soundboard(soundboard.into());
         g.set_neck(neck.into());
         g.set_pillar(pillar.into());
+        self.rain.attach(ui);
     }
 
     #[allow(clippy::too_many_lines)]
     pub fn draw(&mut self, ui: &AppWindow, f: &Frame) {
+        if f.settings.mode == Mode::Rain {
+            self.rain.draw(ui, f);
+            return;
+        }
         let g = ui.global::<Picture>();
         let (s, look, n) = (f.settings, f.look, f.count);
         self.count = n;
@@ -456,7 +471,15 @@ fn paint(m: &Model, which: u128, on: bool) {
     m.p.shared.set_enabled(if on { now | which } else { now & !which });
 }
 
-pub fn press(m: &mut Model, x: f32, y: f32, _: bool) {
+fn rains(m: &Model) -> bool {
+    m.p.shared.mode() == Mode::Rain
+}
+
+pub fn press(m: &mut Model, x: f32, y: f32, shift: bool) {
+    if rains(m) {
+        crate::rain::press(m, x, y, shift);
+        return;
+    }
     let (zone, i) = m.scene.zone(x, y);
     m.scene.hold = match zone {
         Zone::None => None,
@@ -479,6 +502,10 @@ pub fn press(m: &mut Model, x: f32, y: f32, _: bool) {
 }
 
 pub fn move_to(m: &mut Model, x: f32, y: f32, fine: bool) {
+    if rains(m) {
+        crate::rain::move_to(m, x, y, fine);
+        return;
+    }
     let count = m.scene.count;
     let i = nearest(x, count);
     let mut value = None;
@@ -537,6 +564,8 @@ fn bent(id: u32, from: f64, up: f64, i: usize) -> f64 {
 }
 
 pub fn release(m: &mut Model) {
+    // Whichever of the two has something in its hand.
+    crate::rain::release(m);
     match m.scene.hold.take() {
         Some(Hold::Shape { id, i, moved, .. }) => {
             m.end(id);
@@ -550,6 +579,10 @@ pub fn release(m: &mut Model) {
 }
 
 pub fn pluck(m: &mut Model, x: f32, y: f32) {
+    if rains(m) {
+        crate::rain::pluck(m, x, y);
+        return;
+    }
     let (zone, i) = m.scene.zone(x, y);
     if zone != Zone::None {
         m.p.shared.pluck(1 << i);
@@ -576,9 +609,16 @@ pub fn command(m: &mut Model, c: &str, n: usize) -> bool {
             };
             m.edit(|m| m.set(id, v));
         }
-        _ => return false,
+        _ => return crate::rain::command(m, c, n),
     }
     true
+}
+
+/// What the big dice rolls beside parameters.
+pub fn dice(m: &mut Model) {
+    if rains(m) {
+        crate::rain::dice(m, true, true);
+    }
 }
 
 #[cfg(test)]

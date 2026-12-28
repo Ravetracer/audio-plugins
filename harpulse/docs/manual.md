@@ -1,6 +1,6 @@
 ---
 accent: #C2301F
-tagline: A harp that plays polyrhythms
+tagline: A harp that plays polyrhythms, and rain that does
 subtitle: MIDI generator for Linux, Windows and macOS
 ---
 
@@ -24,6 +24,10 @@ fret that is on, its string is plucked.
 If all beads are level, the strings sound together. Let the row lean, and they
 sound one after the other. Lean it further and the beads wrap around: the run
 folds into a pattern, and a little further into another one.
+
+The switch *Harp | Rain* under the name turns it into something else: drops that
+fall on strings and bounce off. Chapter 9 is about that; most of the others are true
+for both.
 
 ![The window, playing the preset Slow Wave](images/main.png)
 
@@ -170,19 +174,111 @@ be played with the mouse.
 store, a full one to go back to it, and Shift-click to store over it. While the bin
 is on, a click empties one. Patterns are saved with the preset and the project.
 
-## 9. MIDI recording
+## 9. Rain
+
+![Rain, playing the preset First Drops](images/rain.png)
+
+Taps hang in a beam and let drops fall. Where a drop hits a string, the string
+plays, and the drop bounces off to the next one, or past all of them. The longer a
+string, the lower its note; the harder the drop, the louder.
+
+**Two looks.** *Strings | Bars* shows the same thing as strings between pins, or as
+bars under faucets. They play alike.
+
+**Strings.** Drag in the free space to put one up. Drag it to move it, and its ends to
+turn and stretch it, with Shift only to stretch. Double-click it to make it silent: drops
+still bounce off. Once more and it is open, so that they fall through; a third time and
+it plays again. Right-click plucks it.
+
+**Taps.** Click the beam to hang one there. Drag it along, or down from the beam:
+a drop starts where its tap ends. Double-click shuts and opens it. Right-click lets a
+single drop fall, also while nothing runs.
+
+**The scroll wheel** turns the selected string by five degrees, with Shift by half a
+degree, and changes how often the selected tap drips.
+
+**Several at once.** Shift-click adds to the selection. The arrow keys move what is
+selected, with Shift finely; Delete removes it, Ctrl D copies it, Ctrl A takes
+everything, Escape nothing.
+
+What is selected has its settings at the lower right. They apply to all of it:
+
+| A string | |
+|---|---|
+| Note | by its length, or always the one you pick |
+| What drops do | play it, bounce off in silence, or fall through |
+| Length, Angle | the same as dragging its ends |
+| Plays ... of | 1 of 3 plays for every third drop of a tap |
+| Channel | the MIDI channel of its notes |
+
+| A tap | |
+|---|---|
+| Every | the time between two drops as a note: 1/4, dotted 1/4., triplet 1/4T |
+| Drops, in beats | any other rate: 5 in 4 beats |
+| Falls ... of | 3 of 4 leaves out every fourth drop |
+| Later | drops fall after the beat, in parts of the time between two |
+| Chance | how often a drop falls at all |
+| Push, Aim | speed a drop starts with, and where to |
+| Channel | the MIDI channel for all that its drops play, instead of the strings' |
+
+The pin locks something: neither the pointer nor the dice move it.
+
+**Weather** is what all drops share, and can be automated:
+
+- **Gravity** — at 100 % a drop falls down the whole field in two beats. Time
+  goes in beats, so a faster song rains faster.
+- **Tilt** — which way is down.
+- **Wind** — gives every drop a push of its own to one side.
+- **Bounce** — how high drops jump off what they hit.
+- **Quantize** and **Grid** — how far notes move to the grid, and which one. At 0 %
+  they play when the drop hits. *Auto* is 1/16, and for a tap that drips faster its own
+  rate. On a grid coarser than a tap, several of its drops play as one note.
+- **Another rain every time** — off, the same place in the song always plays the
+  same, however you get there. On, wind and chance fall differently with every start.
+
+**Resonance** passes a hit on. A string that crosses or touches the one that was hit
+answers, then those that touch this one, and so on. Every string sounds once for a hit.
+Small rings mark the places where strings touch.
+
+- **Answer** — *Off*, *At once*, *After a time* or *By length*. At once, strings through
+  one point are a chord. After a time, a row of them is a run. By length, long strings
+  take longer to answer than short ones.
+- **After** — the time from one string to the next, as a note value. By length it is what
+  the longest possible string takes; a string of half that length takes half as long, and
+  *Quantize* moves the answers to the grid.
+- **Strength** — what is left of a hit after every step. Answers get softer, and stop
+  when less than a tenth is left: at 50 % after three steps, at 100 % never.
+
+Strings that drops fall through answer too, so you can hang up some that only ever
+resonate. Silent ones neither answer nor pass anything on. While resonance is on, the
+dice hang about half of the strings across others.
+
+![Resonance: long strings that no drop hits answer the short ones](images/resonance.png)
+
+*Tuning* and *Playing* hold what the harp has too. *Lowest* is what the longest
+possible string plays and *Highest* the shortest. In keyboard mode it rains while a key
+is held.
+
+**Dice.** *New strings* and *New taps* hang others. The dice at the top right does both
+and rolls every value whose dice is coloured. They try out what they roll and keep an
+arrangement in which most strings are hit.
+
+![Bars and faucets, with a bar selected](images/bars.png)
+
+## 10. MIDI recording
 
 *Record MIDI* records what Harpulse plays while it plays. Press it again to
 stop. Then drag *Drag MIDI* onto a track or into a folder, or save the file with
 the button beside it. The recording starts on a bar line of the song, so it lands
 where it was played.
 
-## 10. Presets
+## 11. Presets
 
 ![The preset browser](images/presets.png)
 
 A click on the name opens the browser; a click on a preset loads it. Search looks
-at names, authors and descriptions. Presets of your own can be renamed,
+at names, authors and descriptions; *Harp* and *Rain* show the presets of one mode. A
+preset switches to its own. Presets of your own can be renamed,
 duplicated, exported and removed; removed ones move to a folder `.removed` inside
 the preset folder, and nothing is deleted.
 
@@ -191,7 +287,7 @@ in the settings. Presets are text files ending in `.harpulse`.
 
 {{PRESET_LIBRARY}}
 
-## 11. Colours and the harp alone
+## 12. Colours and the harp alone
 
 ![Colours](images/look.png)
 
@@ -216,7 +312,7 @@ corner brings the colours, and with them the eye, back.
 
 ![Only the harp](images/focus.png)
 
-## 12. MIDI controllers
+## 13. MIDI controllers
 
 This chapter is about the CLAP; the VST3 gets no controllers.
 
@@ -225,13 +321,13 @@ small dot marks rows that have one. Controllers that are not bound to anything
 pass through to the instrument, as do pitch bend and pressure. *Bypass*, beside
 the name, passes everything through and plays nothing.
 
-## 13. Parameters
+## 14. Parameters
 
 These are the parameters the host sees and can automate.
 
 {{PARAMETER_REFERENCE}}
 
-## 14. Licence
+## 15. Licence
 
 Harpulse is free software under the GNU General Public License, version 3 or
 later. It is built on the AURA framework by LX Audiolabs, with the user interface

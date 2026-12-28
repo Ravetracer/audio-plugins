@@ -7,7 +7,12 @@ MIDI to an instrument.
 
 ![Harpulse](docs/images/main.png)
 
-**CLAP and VST3 for Linux, Windows and macOS.** 0.4.0.
+Or let it rain: taps drip on strings you put up anywhere, and every drop bounces from
+one to the next.
+
+![Rain](docs/images/rain.png)
+
+**CLAP and VST3 for Linux, Windows and macOS.** 0.5.0.
 
 - 1 to 96 strings in 64 tunings, with 60 scales and one you draw on a keyboard;
   or tuned to the keys you hold
@@ -16,10 +21,12 @@ MIDI to an instrument.
 - Pluck strings with the mouse, or sweep along the soundboard
 - The pattern as a sentence whose words are the controls
 - A climb from a quarter beat to 128 beats, locked to the song position
+- Rain: up to 16 taps with rates of their own and 64 strings or bars, with gravity,
+  tilt, wind and bounce to automate; the same bar still always plays the same
 - Keyboard mode: the harp plays from the key you hold
 - Eight patterns, undo, dice for every value with lists of what they may roll
 - MIDI recording, to a file or dragged straight onto a track
-- MIDI learn, 24 presets, a window of any size
+- MIDI learn, 39 presets, a window of any size
 - Light and dark at a click, twelve looks, and colours of your own
 
 The manual is [docs/manual.md](docs/manual.md), design and status are in
@@ -55,7 +62,8 @@ systems and publishes them with the notes in `docs/releases/<version>.md`.
   code, no dependencies.
 - `plugin/` -- the plugin, CLAP and VST3 in one library, on [AURA](https://github.com/LX-Audiolabs/aura)
   and its Slint editor. `src/core/` and `ui/core/` know nothing of a harp;
-  `src/scene.rs` and `ui/harp.slint` are the harp.
+  `src/scene.rs` and `ui/harp.slint` are the harp, `src/rain.rs` and `ui/rain.slint`
+  the rain.
 - `tools/selftest/` -- a small CLAP and VST3 host that tests the built plugin.
 
 ## Licence

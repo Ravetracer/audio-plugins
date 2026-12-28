@@ -21,6 +21,8 @@ pub struct DspState {
     seq: Sequencer,
     out: Output,
     input: Vec<Input>,
+    /// The number of the layout last taken over.
+    layout: u32,
     /// The editor keyboard's keys as last seen.
     keys: u128,
     /// Keys passed through while bypassed, by channel.
@@ -64,6 +66,7 @@ impl<const VST3: bool> PluginLogic for Plugin<VST3> {
             seq: Sequencer::new(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15)),
             out: Output::default(),
             input: Vec::with_capacity(MAX_INPUT),
+            layout: 0,
             keys: 0,
             passed: [0; 16],
             pending: Vec::with_capacity(MAX_PENDING),
@@ -101,6 +104,9 @@ impl<const VST3: bool> PluginLogic for Plugin<VST3> {
             playing: t.is_some_and(|t| t.playing),
             position: t.and_then(|t| t.position_beats),
         };
+        if let Some(l) = shared.new_layout(&mut state.layout) {
+            state.seq.set_layout(&l);
+        }
         state.seq.pluck(shared.take_plucked());
         state.seq.process(&settings, &clock, n, &state.input, &mut state.out);
 
@@ -114,7 +120,9 @@ impl<const VST3: bool> PluginLogic for Plugin<VST3> {
             context.midi_out.push(e.frame as u32, m);
         }
         for f in &state.out.fired {
-            shared.fired[usize::from(f.note)].fetch_add(1, Relaxed);
+            if let Some(n) = shared.fired.get(usize::from(f.note)) {
+                n.fetch_add(1, Relaxed);
+            }
             if let Some(b) = shared.bar_fired.get(usize::from(f.bar)) {
                 b.fetch_add(1, Relaxed);
             }

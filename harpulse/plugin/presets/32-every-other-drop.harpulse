@@ -1,0 +1,28 @@
+{
+  "harpulse": 1,
+  "name": "Every Other Drop",
+  "author": "Ravetracer",
+  "description": "Strings that sit out: one plays each second drop, others one in three or four.",
+  "mode": "rain",
+  "seed": 1,
+  "taps": [
+    { "x": 0.3, "drops": [2, 1] },
+    { "x": 0.7, "drops": [2, 1], "late": 0.5, "plays": [3, 4] }
+  ],
+  "lines": [
+    { "x": 0.3, "y": 0.2, "length": 0.13, "angle": 12, "plays": [1, 2] },
+    { "x": 0.67, "y": 0.191, "length": 0.1, "angle": -9, "plays": [2, 3] },
+    { "x": 0.495, "y": 0.321, "length": 0.07, "angle": -6, "plays": [1, 3] },
+    { "x": 0.258, "y": 0.51, "length": 0.2, "angle": 7, "plays": [1, 4] },
+    { "x": 0.805, "y": 0.583, "length": 0.24, "angle": -40, "plays": [1, 4] },
+    { "x": 0.5, "y": 0.62, "length": 0.3, "angle": 6, "plays": [2, 3] }
+  ],
+  "params": {
+    "tuning": 38,
+    "key": 2,
+    "lowest": 38,
+    "highest": 86,
+    "bounce": 48,
+    "ring": 0.35
+  }
+}

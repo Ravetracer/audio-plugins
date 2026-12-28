@@ -197,6 +197,15 @@ pub const LENGTHS: &[(u16, u16)] = &[
     (1, 6), (1, 5), (1, 4), (1, 3), (3, 8), (1, 2), (5, 8), (2, 3), (3, 4), (7, 8), (1, 1),
 ];
 
+/// Grids notes can be moved to, as parts of a whole note; 0 goes by the taps.
+pub const NOTE_GRIDS: &[u16] = &[4, 6, 8, 12, 16, 24, 32, 0];
+
+/// Times after which a string answers another, as parts of a whole note.
+pub const ANSWERS: &[(u16, u16)] = &[
+    (1, 64), (1, 32), (1, 24), (3, 64), (1, 16), (1, 12), (3, 32), (1, 8),
+    (1, 6), (3, 16), (1, 4), (1, 3), (3, 8), (1, 2), (3, 4), (1, 1),
+];
+
 /// Octave shifts of a trigger bar, in semitones.
 pub const OCTAVES: &[i16] = &[-36, -24, -12, 0, 12, 24, 36];
 

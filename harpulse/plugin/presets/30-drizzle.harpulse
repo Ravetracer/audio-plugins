@@ -1,0 +1,39 @@
+{
+  "harpulse": 1,
+  "name": "Drizzle",
+  "author": "Ravetracer",
+  "description": "Slow taps that never line up, soft and long. Another rain every time.",
+  "mode": "rain",
+  "seed": 1,
+  "taps": [
+    { "x": 0.14, "drops": [1, 3] },
+    { "x": 0.38, "drops": [1, 4] },
+    { "x": 0.62, "drops": [1, 5] },
+    { "x": 0.86, "drops": [1, 7] }
+  ],
+  "lines": [
+    { "x": 0.14, "y": 0.25, "length": 0.14, "angle": 10 },
+    { "x": 0.38, "y": 0.33, "length": 0.09, "angle": -14 },
+    { "x": 0.62, "y": 0.22, "length": 0.18, "angle": 12 },
+    { "x": 0.85, "y": 0.35, "length": 0.11, "angle": -16 },
+    { "x": 0.318, "y": 0.56, "length": 0.22, "angle": -12 },
+    { "x": 0.484, "y": 0.482, "length": 0.07, "angle": 10 },
+    { "x": 0.73, "y": 0.55, "length": 0.16, "angle": -10 },
+    { "x": 0.12, "y": 0.65, "length": 0.12, "angle": 16 },
+    { "x": 0.44, "y": 0.68, "length": 0.26, "angle": 5 },
+    { "x": 0.895, "y": 0.566, "length": 0.08, "angle": -9 }
+  ],
+  "params": {
+    "tuning": 30,
+    "lowest": 48,
+    "highest": 88,
+    "wind": 35,
+    "bounce": 45,
+    "quantize": 0,
+    "always-new": 1,
+    "ring": 3.5,
+    "softest": 18,
+    "hardest": 70,
+    "gravity": 55
+  }
+}

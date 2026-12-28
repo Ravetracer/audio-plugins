@@ -433,12 +433,22 @@ export component BrowserPanel inherits Sheet {
     h: 600px;
     Field { x: 0px; y: 0px; width: 190px; text <=> Library.search; hint: "Search"; edited => { Api.set-text("search", self.text); } }
     Check { x: 0px; y: 44px; width: 190px; label: "Favourites only"; value: Library.favourites; clicked => { Api.cmd("favourites"); } }
-    Heading { x: 6px; y: 88px; text: "Author"; }
+    for m[i] in [{ text: "All", w: 46px }, { text: Words.modes.length > 0 ? Words.modes[0] : "", w: 66px }, { text: Words.modes.length > 1 ? Words.modes[1] : "", w: 66px }]: TextButton {
+        visible: Words.modes.length > 0;
+        x: i == 0 ? 0px : 52px + (i - 1) * 72px;
+        y: 82px;
+        width: m.w;
+        height: 30px;
+        text: m.text;
+        lit: Library.mode == i;
+        clicked => { Api.cmd-n("library-mode", i); }
+    }
+    Heading { x: 6px; y: Words.modes.length > 0 ? 122px : 88px; text: "Author"; }
     Scroller {
         x: 0px;
-        y: 120px;
+        y: Words.modes.length > 0 ? 154px : 120px;
         width: 190px;
-        height: root.inner-h - 170px;
+        height: root.inner-h - self.y - 50px;
         content: Library.authors.length * 30px;
         for a[i] in Library.authors: Rectangle {
             y: i * 30px;

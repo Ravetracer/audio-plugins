@@ -10,8 +10,11 @@ use std::sync::OnceLock;
 
 use aura::prelude::*;
 use harpulse_engine::BARS;
+use harpulse_engine::rain::{Answer, Resonance, Weather};
 use harpulse_engine::seq::{Bar, Length, Settings};
-use harpulse_engine::tables::{self, COLLECTIONS, GRIDS, LENGTHS, LOOPS, NOTE_NAMES, OCTAVES, SCALES, STEPS};
+use harpulse_engine::tables::{
+    self, ANSWERS, COLLECTIONS, GRIDS, LENGTHS, LOOPS, NOTE_GRIDS, NOTE_NAMES, OCTAVES, SCALES, STEPS,
+};
 
 pub use crate::table::PluginParams;
 
@@ -55,6 +58,16 @@ pub mod id {
     pub const BAR_OCTAVE: u32 = 60;
     pub const BAR_RANDOM: u32 = 70;
     pub const REVISION: u32 = 90;
+    pub const GRAVITY: u32 = 100;
+    pub const TILT: u32 = 101;
+    pub const WIND: u32 = 102;
+    pub const BOUNCE: u32 = 103;
+    pub const QUANTIZE: u32 = 104;
+    pub const NOTE_GRID: u32 = 105;
+    pub const FRESH: u32 = 106;
+    pub const ANSWER: u32 = 107;
+    pub const ANSWER_TIME: u32 = 108;
+    pub const ANSWER_STRENGTH: u32 = 109;
 }
 
 /// Bar `b`'s parameter of the kind that starts at `first` (`id::BAR_ON`, ...):
@@ -84,6 +97,18 @@ fn find<T>(items: &[T], text: &str, name: impl Fn(&T) -> String) -> Option<f64> 
 
 fn part(n: u16, d: u16) -> String {
     format!("{n}/{d}")
+}
+
+/// When strings that touch answer, in the engine's order.
+const ANSWER: [&str; 4] = ["Off", "At once", "After a time", "By length"];
+
+/// A part of a whole note as musicians write it: a twelfth is an eighth triplet.
+fn note_value(n: u16, of: u16) -> String {
+    match (n, of) {
+        (1, of) if of % 3 == 0 => format!("1/{} T", of * 2 / 3),
+        (3, of) => format!("1/{}.", of / 2),
+        _ => part(n, of),
+    }
 }
 
 /// A loop length in beats, without a fraction it does not have.
@@ -122,6 +147,40 @@ impl PluginParams {
     }
     pub fn parse_grid(&self, t: &str) -> Option<f64> {
         find(GRIDS, t, |n| part(1, *n)).or_else(|| find(GRIDS, t, ToString::to_string))
+    }
+    pub fn fmt_note_grid(&self, v: f64) -> String {
+        // A twelfth is what musicians call an eighth triplet.
+        match NOTE_GRIDS[list(v, NOTE_GRIDS.len())] {
+            0 => "Auto".into(),
+            n if n % 3 == 0 => format!("1/{} T", n * 2 / 3),
+            n => part(1, n),
+        }
+    }
+    pub fn parse_note_grid(&self, t: &str) -> Option<f64> {
+        find(NOTE_GRIDS, &t.replace(' ', ""), |n| match n {
+            0 => "Auto".into(),
+            n if n % 3 == 0 => format!("1/{}T", n * 2 / 3),
+            n => part(1, *n),
+        })
+    }
+    pub fn fmt_answer(&self, v: f64) -> String {
+        ANSWER[list(v, ANSWER.len())].into()
+    }
+    pub fn parse_answer(&self, t: &str) -> Option<f64> {
+        find(&ANSWER, t, |a| (*a).into())
+    }
+    pub fn fmt_answer_time(&self, v: f64) -> String {
+        let (n, of) = ANSWERS[list(v, ANSWERS.len())];
+        note_value(n, of)
+    }
+    pub fn parse_answer_time(&self, t: &str) -> Option<f64> {
+        find(ANSWERS, &t.replace(' ', ""), |(n, of)| note_value(*n, *of).replace(' ', ""))
+    }
+    pub fn fmt_degrees(&self, v: f64) -> String {
+        format!("{v:.1}\u{b0}").replace("-0.0", "0.0")
+    }
+    pub fn parse_degrees(&self, t: &str) -> Option<f64> {
+        self.parse_num(t.trim().trim_end_matches('\u{b0}'))
     }
     pub fn fmt_loop(&self, v: f64) -> String {
         beats(LOOPS[list(v, LOOPS.len())])
@@ -221,6 +280,32 @@ impl PluginParams {
         });
         #[allow(clippy::cast_possible_truncation)]
         Settings {
+            mode: self.shared.mode(),
+            weather: Weather {
+                gravity: self.gravity.effective_target() / 100.0,
+                tilt: self.tilt.effective_target(),
+                wind: self.wind.effective_target() / 100.0,
+                bounce: self.bounce.effective_target() / 100.0,
+                quantize: self.quantize.effective_target() / 100.0,
+                grid: match NOTE_GRIDS[pick(&self.note_grid, NOTE_GRIDS.len())] {
+                    0 => None,
+                    n => Some(4.0 / f64::from(n)),
+                },
+                fresh: self.fresh.value(),
+                resonance: Resonance {
+                    answer: match pick(&self.answer, ANSWER.len()) {
+                        0 => Answer::Never,
+                        1 => Answer::AtOnce,
+                        2 => Answer::Later,
+                        _ => Answer::ByLength,
+                    },
+                    time: {
+                        let (n, of) = ANSWERS[pick(&self.answer_time, ANSWERS.len())];
+                        4.0 * f64::from(n) / f64::from(of)
+                    },
+                    strength: self.answer_strength.effective_target() / 100.0,
+                },
+            },
             bypass: self.bypass.value(),
             play: self.play.value(),
             link: self.link.value(),
@@ -273,7 +358,13 @@ pub fn infos() -> &'static [ParamInfo] {
 }
 
 pub fn info(id: u32) -> Option<&'static ParamInfo> {
-    infos().iter().find(|i| i.id == id)
+    if is_prop(id) { crate::scene::info(id) } else { infos().iter().find(|i| i.id == id) }
+}
+
+/// Not a parameter but a setting of something selected in the picture. The
+/// editor treats them alike; the host knows nothing of these.
+pub fn is_prop(id: u32) -> bool {
+    id >= crate::scene::PROPS
 }
 
 /// A parameter's name in presets and states: "Free Offset" is `free-offset`.
@@ -290,8 +381,21 @@ pub fn is_session(id: u32) -> bool {
 /// The entries of a list parameter, in the parameter's order from its
 /// minimum, or nothing for a plain number.
 pub fn entries(p: &PluginParams, id: u32) -> Vec<(f64, String)> {
+    if is_prop(id) {
+        return crate::scene::entries(id);
+    }
     let count = match id {
-        id::COLLECTION | id::ROOT | id::SCALE | id::STEP | id::GRID | id::LENGTH | id::LOOP | id::TRANSPOSE => {
+        id::COLLECTION
+        | id::ROOT
+        | id::SCALE
+        | id::STEP
+        | id::GRID
+        | id::LENGTH
+        | id::LOOP
+        | id::TRANSPOSE
+        | id::NOTE_GRID
+        | id::ANSWER
+        | id::ANSWER_TIME => {
             let Some(i) = info(id) else { return Vec::new() };
             #[allow(clippy::cast_possible_truncation)]
             let (a, b) = (i.range.min() as i32, i.range.max() as i32);
@@ -318,6 +422,9 @@ mod tests {
             (id::GRID, GRIDS.len()),
             (id::LOOP, LOOPS.len()),
             (id::LENGTH, LENGTHS.len()),
+            (id::NOTE_GRID, NOTE_GRIDS.len()),
+            (id::ANSWER, ANSWER.len()),
+            (id::ANSWER_TIME, ANSWERS.len()),
         ] {
             assert_eq!(info(id).unwrap().range.max(), (len - 1) as f64, "parameter {id}");
         }

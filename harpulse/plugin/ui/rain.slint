@@ -1,0 +1,435 @@
+import { Theme, Api, View, Tip } from "core/api.slint";
+import { Icons } from "core/icons.slint";
+import { IconButton, TextButton, Label, Heading, Row, ToggleRow, ScaleKeys } from "core/controls.slint";
+import { Curve, Drawn } from "harp.slint";
+
+export struct TapView { x: length, y: length, text: string, on: bool, picked: bool, locked: bool, glow: float, aim: angle }
+export struct LineName { x: length, y: length, text: string, root: bool, fixed: bool }
+export struct Handle { x: length, y: length }
+
+// What `rain.rs` draws, in the window's coordinates.
+export global Rainfall {
+    in property <string> beam;
+    in property <string> halo;
+    in property <string> drops;
+    in property <string> trails;
+    in property <[Curve]> fills;
+    in property <[Curve]> strokes;
+    in property <[Curve]> flashes;
+    in property <[Curve]> ripples;
+    in property <[TapView]> taps;
+    in property <[LineName]> names;
+    in property <[Handle]> handles;
+    // Bars and faucets instead of strings and pins.
+    in property <bool> bars;
+    out property <string> thing: bars ? "bar" : "string";
+    out property <string> things: bars ? "bars" : "strings";
+    // Nothing to fall, or nothing to fall on.
+    in property <bool> empty;
+    // How many of what is selected.
+    in property <int> picked-taps;
+    in property <int> picked-lines;
+    // What is under the pointer: 1 a string, 2 its end, 3 a tap, 4 the beam,
+    // 5 free space, 6 a locked string.
+    in property <int> zone;
+}
+
+component Faucet inherits Rectangle {
+    in property <TapView> tap;
+    in property <color> colour: Theme.main;
+    // Its spout is where the element is.
+    Path {
+        x: -18px;
+        y: -33px;
+        width: 36px;
+        height: 33.4px;
+        viewbox-width: 28;
+        viewbox-height: 26;
+        commands: "M11 0H17V8H20Q22 8 22 11V13Q22 16 19 16H18L17 22H11L10 16H9Q6 16 6 13V11Q6 8 8 8H11Z M12 23H16V25H12Z";
+        fill: root.colour;
+        opacity: root.tap.on ? 1 : 0.4;
+    }
+    // The handle turns as it opens.
+    Rectangle {
+        property <length> half: 16px - 9px * root.tap.glow;
+        x: -self.half;
+        y: -21px;
+        width: 2 * self.half;
+        height: 3.6px;
+        border-radius: 1.8px;
+        background: Theme.back;
+    }
+}
+
+component Peg inherits Rectangle {
+    in property <TapView> tap;
+    in property <color> colour: Theme.main;
+    Rectangle {
+        x: -3px;
+        y: -26px;
+        width: 6px;
+        height: 18px;
+        background: root.colour;
+        opacity: root.tap.on ? 1 : 0.4;
+    }
+    Rectangle {
+        property <length> r: 6px + 2px * root.tap.glow;
+        x: -self.r;
+        y: -8px - self.r;
+        width: 2 * self.r;
+        height: self.width;
+        border-radius: self.r;
+        background: root.tap.on ? root.colour : Theme.back;
+        border-width: 1.5px;
+        border-color: root.colour;
+    }
+}
+
+export component Rain inherits Rectangle {
+    for c in Rainfall.ripples: Drawn { commands: c.path; stroke: c.colour; stroke-width: c.width; }
+    Drawn { commands: Rainfall.halo; stroke: Theme.main.with-alpha(16%); stroke-width: 15px; }
+    if View.show-orbits: Drawn { commands: Rainfall.trails; stroke: Theme.main.with-alpha(22%); stroke-width: 2px; }
+    for c in Rainfall.flashes: Drawn { commands: c.path; fill: c.width == 0px ? c.colour : transparent; stroke: c.width == 0px ? transparent : c.colour; stroke-width: c.width; }
+    for c in Rainfall.strokes: Drawn { commands: c.path; stroke: c.colour; stroke-width: c.width; }
+    for c in Rainfall.fills: Drawn { commands: c.path; fill: c.colour; }
+    for h in Rainfall.handles: Rectangle {
+        x: h.x - 6.5px;
+        y: h.y - 6.5px;
+        width: 13px;
+        height: 13px;
+        border-radius: 6.5px;
+        background: Theme.back;
+        border-width: 1.6px;
+        border-color: Theme.main;
+    }
+    for n in Rainfall.names: Rectangle {
+        x: n.x;
+        y: n.y;
+        width: 0px;
+        height: 0px;
+        if n.text != "": Text {
+            x: -30px;
+            y: -9px;
+            width: 60px;
+            height: 18px;
+            text: n.text;
+            color: Theme.main.with-alpha(n.root ? 90% : 62%);
+            font-size: 13px + Theme.larger;
+            font-weight: n.root || n.fixed ? 700 : 400;
+            font-italic: n.fixed;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+    Drawn { commands: Rainfall.drops; fill: Theme.main; }
+
+    // Taps that hang lower have a pipe up to the beam.
+    for t in Rainfall.taps: Rectangle {
+        x: t.x;
+        y: 100px;
+        width: 0px;
+        height: 0px;
+        Rectangle {
+            x: Rainfall.bars ? -3px : -1px;
+            y: 0px;
+            width: Rainfall.bars ? 6px : 2px;
+            height: max(0px, t.y - 100px - 25px);
+            background: Theme.main;
+            opacity: t.on ? 1 : 0.4;
+        }
+    }
+    Drawn { commands: Rainfall.beam; fill: Theme.main; }
+    for t in Rainfall.taps: Rectangle {
+        x: t.x;
+        y: t.y;
+        width: 0px;
+        height: 0px;
+        if t.picked: Rectangle {
+            x: -19px;
+            y: -30px;
+            width: 38px;
+            height: 38px;
+            border-radius: 19px;
+            background: Theme.main.with-alpha(15%);
+        }
+        if Rainfall.bars: Faucet { width: 0px; height: 0px; x: 0px; y: 0px; tap: t; }
+        if !Rainfall.bars: Peg { width: 0px; height: 0px; x: 0px; y: 0px; tap: t; }
+        Text {
+            x: -32px;
+            y: 94px - t.y;
+            width: 64px;
+            height: 20px;
+            text: t.text;
+            color: Theme.back;
+            opacity: t.on ? 1 : 0.55;
+            font-size: 13.5px + Theme.larger;
+            font-weight: t.picked ? 700 : 500;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+    if Rainfall.empty: Text {
+        x: 46px;
+        y: 350px;
+        width: 784px;
+        text: "Drag in the free space to put up a " + Rainfall.thing + ". Click the beam to hang a tap.";
+        color: Theme.dim;
+        font-size: 19px;
+        horizontal-alignment: center;
+    }
+
+    keys := FocusScope {
+        x: 0px;
+        y: 0px;
+        width: 0px;
+        height: 0px;
+        key-pressed(e) => {
+            if e.text == Key.LeftArrow { Api.cmd-n("rain-nudge", e.modifiers.shift ? 4 : 0); return accept; }
+            if e.text == Key.RightArrow { Api.cmd-n("rain-nudge", e.modifiers.shift ? 5 : 1); return accept; }
+            if e.text == Key.UpArrow { Api.cmd-n("rain-nudge", e.modifiers.shift ? 6 : 2); return accept; }
+            if e.text == Key.DownArrow { Api.cmd-n("rain-nudge", e.modifiers.shift ? 7 : 3); return accept; }
+            if e.text == Key.Delete || e.text == Key.Backspace { Api.cmd("rain-remove"); return accept; }
+            if e.text == Key.Escape { Api.cmd("rain-none"); return accept; }
+            if e.modifiers.control && e.text == "a" { Api.cmd("rain-all"); return accept; }
+            if e.modifiers.control && e.text == "d" { Api.cmd("rain-duplicate"); return accept; }
+            reject
+        }
+    }
+    TouchArea {
+        x: 0px;
+        width: 850px;
+        property <bool> shift;
+        mouse-cursor: Rainfall.zone == 1 || Rainfall.zone == 3 ? move : Rainfall.zone == 2 ? grab : Rainfall.zone == 4 || Rainfall.zone == 6 ? pointer : Rainfall.zone == 5 ? crosshair : default;
+        pointer-event(e) => {
+            self.shift = e.modifiers.shift;
+            if e.kind == PointerEventKind.move && !self.pressed { Api.move-to(self.mouse-x, self.mouse-y, self.shift); }
+            if e.kind == PointerEventKind.down {
+                keys.focus();
+                if e.button == PointerEventButton.left { Api.press(self.mouse-x, self.mouse-y, self.shift); }
+                if e.button == PointerEventButton.right { Api.pluck(self.mouse-x, self.mouse-y); }
+            }
+            if e.button == PointerEventButton.left && (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) { Api.release(); }
+        }
+        moved => { Api.move-to(self.mouse-x, self.mouse-y, self.shift); }
+        changed has-hover => { if !self.has-hover && !self.pressed { Api.move-to(-99px, -99px, false); } }
+        double-clicked => { if Rainfall.zone == 1 || Rainfall.zone == 3 || Rainfall.zone == 6 { Api.cmd("rain-next"); } }
+        scroll-event(e) => {
+            if Rainfall.picked-taps + Rainfall.picked-lines == 0 { return reject; }
+            Api.cmd-n("rain-wheel", (e.delta-y > 0 || e.delta-x < 0 ? 1 : 0) + (e.modifiers.shift ? 2 : 0));
+            accept
+        }
+    }
+}
+
+// Two words, one of which is on.
+export component Choice inherits Rectangle {
+    in property <[string]> names;
+    in property <int> at;
+    in property <length> each: 62px;
+    in property <[string]> tips;
+    callback chosen(int);
+    width: each * names.length;
+    height: 28px;
+    border-radius: 14px;
+    border-width: 1px;
+    border-color: Theme.rule;
+    Rectangle {
+        x: root.at * root.each;
+        width: root.each;
+        height: 100%;
+        border-radius: 14px;
+        border-width: 1px;
+        border-color: Theme.inner;
+        background: Theme.inner.with-alpha(16%);
+        animate x { duration: 90ms; }
+    }
+    for n[i] in root.names: Rectangle {
+        x: i * root.each;
+        width: root.each;
+        accessible-role: button;
+        accessible-label: n;
+        Text {
+            text: n;
+            color: i == root.at || ta.has-hover ? Theme.main : Theme.dim;
+            font-size: 14px + Theme.larger;
+            font-weight: i == root.at ? 700 : 500;
+        }
+        ta := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.chosen(i); }
+            changed has-hover => {
+                if self.has-hover {
+                    Tip.x = root.absolute-position.x;
+                    Tip.y = root.absolute-position.y + root.height;
+                    Tip.text = root.tips[i];
+                } else { Tip.text = ""; }
+            }
+        }
+    }
+}
+
+// What there is to do with the picture as a whole.
+export component RainTools inherits Rectangle {
+    HorizontalLayout {
+        alignment: start;
+        spacing: 6px;
+        Choice { y: 1px; each: 74px; names: ["Strings", "Bars"]; at: Rainfall.bars ? 1 : 0; tips: ["Pins and strings", "Faucets and bars. They play the same."]; chosen(n) => { Api.cmd-n("style", n); } }
+        Rectangle { width: 8px; }
+        TextButton { height: 30px; text: "New " + Rainfall.things; tip: "Rolls the dice for the " + Rainfall.things + ". Those that are locked stay."; clicked => { Api.cmd("rain-lines"); } }
+        TextButton { height: 30px; text: "New taps"; tip: "Rolls the dice for the taps. Those that are locked stay."; clicked => { Api.cmd("rain-taps"); } }
+        TextButton { height: 30px; text: "Select all"; clicked => { Api.cmd("rain-all"); } }
+        TextButton { height: 30px; text: "Clear"; tip: "Takes everything away"; clicked => { Api.cmd("rain-clear"); } }
+    }
+}
+
+component Pair inherits HorizontalLayout {
+    spacing: 14px;
+}
+
+export component Weather inherits VerticalLayout {
+    alignment: start;
+    Row { id: 100; label: "Gravity"; tip: "At 100 % a drop falls down the whole field in two beats"; }
+    Row { id: 101; label: "Tilt"; tip: "Which way is down: to the left below zero, to the right above"; }
+    Row { id: 102; label: "Wind"; tip: "Every drop gets a push of its own to one side"; }
+    Row { id: 103; label: "Bounce"; tip: "How high drops jump off what they hit"; }
+    Row { id: 104; label: "Quantize"; tip: "How far notes move to the grid"; }
+    Row { id: 105; label: "Grid"; list: true; tip: "What they move to. Auto is 1/16, and finer for taps that drip faster"; }
+    ToggleRow { id: 106; label: "Another rain every time"; tip: "Off, the same place in the song always plays the same"; }
+}
+
+export component RainTuning inherits VerticalLayout {
+    alignment: start;
+    Row { id: 1; label: "Tuning"; list: true; enabled: !Api.on(2, Api.serial); tip: "The notes strings can have, from the lowest up"; }
+    ToggleRow { id: 2; label: "Tune to the keys held"; tip: "The keys you hold are the tuning"; }
+    Pair {
+        Row { horizontal-stretch: 2; id: 3; label: "Key"; list: true; dice: false; tip: "The scale's first note"; }
+        Row { horizontal-stretch: 3; id: 4; label: ""; list: true; dice: false; tip: "Leaves out the notes that are not in this scale"; }
+    }
+    Rectangle { height: 66px; ScaleKeys { x: 6px; y: 4px; width: parent.width - 12px; } }
+    Pair {
+        Row { id: 26; label: "Lowest"; dice: false; enabled: !Api.on(24, Api.serial); tip: "What the longest string plays. In keyboard mode it is the key you play."; }
+        Row { id: 28; label: "Highest"; dice: false; tip: "What the shortest string plays"; }
+    }
+    ToggleRow { id: 27; label: "Move both together"; tip: "Keeps the distance between lowest and highest"; }
+    Row { id: 20; label: "Octaves"; list: true; tip: "Everything up or down by octaves"; }
+}
+
+export component RainPlaying inherits VerticalLayout {
+    alignment: start;
+    ToggleRow { id: 18; label: "Tempo from the host"; }
+    Row { id: 19; label: "Tempo"; enabled: !Api.on(18, Api.serial); tip: "Beats per minute, when it does not come from the host"; }
+    if Api.on(14, Api.serial): Row { id: 15; label: "Ring"; list: true; tip: "How long a note is held, as a part of four beats"; }
+    if !Api.on(14, Api.serial): Row { id: 13; label: "Ring"; tip: "How long a note is held"; }
+    ToggleRow { id: 14; label: "Ring in parts of four beats"; }
+    Pair {
+        Row { id: 30; label: "Softest"; dice: false; tip: "A drop that hardly falls"; }
+        Row { id: 31; label: "Hardest"; dice: false; tip: "A drop from high up"; }
+    }
+    ToggleRow { id: 29; label: "Any touch in between"; tip: "Not by how hard drops hit"; }
+    Row { id: 17; label: "Chance"; tip: "How often a hit plays"; }
+}
+
+// How a hit goes on from string to string.
+export component RainResonance inherits VerticalLayout {
+    // Off, at once, after a time, by length.
+    property <int> how: round(Api.norm(107, Api.serial) * 3);
+    alignment: start;
+    Row { id: 107; label: "Answer"; list: true; tip: "When a " + Rainfall.thing + " answers one that was hit and that it crosses or touches"; }
+    Row { id: 108; label: root.how == 3 ? "The longest after" : "After"; list: true; enabled: root.how >= 2; tip: root.how == 3 ? "The shorter a " + Rainfall.thing + ", the sooner it answers" : "From one " + Rainfall.thing + " to the next"; }
+    Row { id: 109; label: "Strength"; enabled: root.how >= 1; tip: "What is left of a hit after every step. The more, the further it goes."; }
+    Rectangle { height: 14px; }
+    Text {
+        x: 6px;
+        width: parent.width - 12px;
+        text: "A hit goes on to every " + Rainfall.thing + " that crosses or touches the one that was hit, and on from there. Rings mark the places.\n\nThose that drops fall through answer too, silent ones do not.";
+        color: Theme.dim;
+        font-size: 15px + Theme.larger;
+        wrap: word-wrap;
+    }
+}
+
+// The settings of what is selected.
+export component Picked inherits Rectangle {
+    property <bool> lines: Rainfall.picked-lines > 0;
+    property <int> count: lines ? Rainfall.picked-lines : Rainfall.picked-taps;
+    Rectangle { x: 0px; y: 0px; width: 100%; height: 1px; background: Theme.rule; }
+    if root.count == 0: Text {
+        x: 6px;
+        y: 14px;
+        width: parent.width - 12px;
+        text: "Click a " + Rainfall.thing + " or a tap to set it up here.\n\nThe length of a " + Rainfall.thing + " is its note, unless you pick one. Its ends turn and stretch it.";
+        color: Theme.dim;
+        font-size: 15px + Theme.larger;
+        wrap: word-wrap;
+    }
+    if root.count > 0: Rectangle {
+        Text {
+            x: 6px;
+            y: 8px;
+            height: 34px;
+            text: root.lines ? (root.count == 1 ? "This " + Rainfall.thing : root.count + " " + Rainfall.things) : root.count == 1 ? "This tap" : root.count + " taps";
+            color: Theme.main;
+            font-size: 19px;
+            font-weight: 700;
+            vertical-alignment: center;
+        }
+        HorizontalLayout {
+            x: parent.width - self.width;
+            y: 8px;
+            height: 34px;
+            alignment: end;
+            if !root.lines: IconButton { glyph: Icons.power; tip: Api.on(1011, Api.serial) ? "Shut it" : "Open it"; lit: Api.on(1011, Api.serial); accent: Theme.inner; clicked => { Api.toggle(1011); } }
+            IconButton {
+                property <int> id: root.lines ? 1027 : 1010;
+                glyph: Icons.pin;
+                tip: "Lock: neither the pointer nor the dice move it";
+                lit: Api.on(self.id, Api.serial);
+                accent: Theme.inner;
+                clicked => { Api.toggle(self.id); }
+            }
+            IconButton { glyph: Icons.copy; tip: "Another one like it (Ctrl D)"; clicked => { Api.cmd("rain-duplicate"); } }
+            IconButton { glyph: Icons.trash; tip: "Remove it (Delete)"; clicked => { Api.cmd("rain-remove"); } }
+        }
+        if root.lines: VerticalLayout {
+            y: 44px;
+            width: 100%;
+            alignment: start;
+            Row { id: 1021; label: "Note"; list: true; dice: false; tip: "By its length, or always this one"; }
+            Row { id: 1020; label: "What drops do"; list: true; dice: false; tip: "Play it, bounce off it in silence, or fall through"; }
+            Pair {
+                Row { id: 1022; label: "Length"; dice: false; tip: "The longer the lower"; }
+                Row { id: 1023; label: "Angle"; dice: false; tip: "The scroll wheel turns it too"; }
+            }
+            Pair {
+                Row { id: 1024; label: "Plays"; dice: false; tip: "It plays for so many drops of a tap ..."; }
+                Row { id: 1025; label: "of"; dice: false; tip: "... out of this many"; }
+            }
+            Row { id: 1026; label: "Channel"; list: true; dice: false; tip: "The MIDI channel it plays on, unless the tap has one"; }
+        }
+        if !root.lines: VerticalLayout {
+            y: 44px;
+            width: 100%;
+            alignment: start;
+            Pair {
+                Row { id: 1000; label: "Every"; list: true; dice: false; tip: "How often a drop falls, as a note value. The scroll wheel changes it too."; }
+                Row { id: 1009; label: "Channel"; list: true; dice: false; tip: "The MIDI channel all its drops play on, or what the strings say"; }
+            }
+            Pair {
+                Row { id: 1001; label: "Drops"; dice: false; tip: "So many drops ..."; }
+                Row { id: 1002; label: "in beats"; dice: false; tip: "... in this many beats"; }
+            }
+            Pair {
+                Row { id: 1006; label: "Falls"; dice: false; tip: "So many drops fall ..."; }
+                Row { id: 1007; label: "of"; dice: false; tip: "... out of this many"; }
+            }
+            Pair {
+                Row { id: 1003; label: "Later"; dice: false; tip: "After the beat, in parts of the time between two drops"; }
+                Row { id: 1008; label: "Chance"; dice: false; tip: "How often a drop falls at all"; }
+            }
+            Pair {
+                Row { id: 1004; label: "Push"; dice: false; tip: "Speed a drop starts with"; }
+                Row { id: 1005; label: "Aim"; dice: false; enabled: Api.norm(1004, Api.serial) > 0; tip: "Where it is pushed to"; }
+            }
+        }
+    }
+}

@@ -74,6 +74,8 @@ export global Api {
 // What this plugin calls things. An empty word leaves the thing out.
 export global Words {
     in property <string> name;
+    // The modes; none if there is only one.
+    in property <[string]> modes;
     in property <string> about;
     in property <string> bar: "Bar";
     in property <string> bars: "Bars";
@@ -86,6 +88,8 @@ export global Words {
 }
 
 export global View {
+    // Which of the plugin's modes is on.
+    in property <int> mode;
     in property <bool> any-selected;
     in property <int> bar: 0;
     in property <[bool]> scale-keys;
@@ -146,6 +150,8 @@ export global Library {
     in property <int> author;
     in property <int> selected: -1;
     in property <bool> favourites;
+    // 0 for all, then the modes.
+    in property <int> mode;
     in-out property <string> name;
     in property <string> by;
     in property <string> description;

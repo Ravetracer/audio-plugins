@@ -1,0 +1,38 @@
+{
+  "harpulse": 1,
+  "name": "Constellation",
+  "author": "Ravetracer",
+  "description": "Strings through one point are a chord, wherever a drop hits them.",
+  "mode": "rain",
+  "seed": 1,
+  "taps": [
+    { "x": 0.23, "drops": [1, 3] },
+    { "x": 0.52, "drops": [1, 4] },
+    { "x": 0.82, "drops": [2, 5] }
+  ],
+  "lines": [
+    { "x": 0.24, "y": 0.26, "length": 0.15, "angle": 14, "key": 57 },
+    { "x": 0.24, "y": 0.26, "length": 0.132, "angle": 74, "key": 60, "sound": "open" },
+    { "x": 0.24, "y": 0.26, "length": 0.114, "angle": -46, "key": 64, "sound": "open" },
+    { "x": 0.52, "y": 0.3, "length": 0.15, "angle": -12, "key": 53 },
+    { "x": 0.52, "y": 0.3, "length": 0.132, "angle": 48, "key": 57, "sound": "open" },
+    { "x": 0.52, "y": 0.3, "length": 0.114, "angle": -72, "key": 60, "sound": "open" },
+    { "x": 0.8, "y": 0.25, "length": 0.15, "angle": -14, "key": 55 },
+    { "x": 0.8, "y": 0.25, "length": 0.132, "angle": 46, "key": 59, "sound": "open" },
+    { "x": 0.8, "y": 0.25, "length": 0.114, "angle": -74, "key": 62, "sound": "open" },
+    { "x": 0.4, "y": 0.55, "length": 0.15, "angle": 10, "key": 60 },
+    { "x": 0.4, "y": 0.55, "length": 0.132, "angle": 70, "key": 64, "sound": "open" },
+    { "x": 0.4, "y": 0.55, "length": 0.114, "angle": -50, "key": 67, "sound": "open" },
+    { "x": 0.68, "y": 0.56, "length": 0.15, "angle": -10, "key": 52 },
+    { "x": 0.68, "y": 0.56, "length": 0.132, "angle": 50, "key": 55, "sound": "open" },
+    { "x": 0.68, "y": 0.56, "length": 0.114, "angle": -70, "key": 59, "sound": "open" }
+  ],
+  "params": {
+    "bounce": 66,
+    "ring": 1.2,
+    "softest": 30,
+    "hardest": 105,
+    "resonance": 1,
+    "resonance-strength": 75
+  }
+}

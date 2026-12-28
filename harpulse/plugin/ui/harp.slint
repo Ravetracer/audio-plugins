@@ -28,7 +28,7 @@ export global Picture {
 
 // Slint fits a path into its element with room for the pen; that much larger,
 // the element leaves every point where it is.
-component Drawn inherits Path {
+export component Drawn inherits Path {
     x: -self.stroke-width / 2;
     y: -self.stroke-width / 2;
     width: 1280px + self.stroke-width;

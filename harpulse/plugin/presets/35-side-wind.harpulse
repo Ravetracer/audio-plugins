@@ -1,0 +1,32 @@
+{
+  "harpulse": 1,
+  "name": "Side Wind",
+  "author": "Ravetracer",
+  "description": "The whole sky leans. Drops run in from the left along the strings.",
+  "mode": "rain",
+  "seed": 1,
+  "taps": [
+    { "x": 0.06, "push": 0.3, "aim": 60 },
+    { "x": 0.3, "drops": [2, 3] },
+    { "x": 0.5, "drops": [1, 2] }
+  ],
+  "lines": [
+    { "x": 0.204, "y": 0.17, "length": 0.14, "angle": 67 },
+    { "x": 0.505, "y": 0.567, "length": 0.1, "angle": 6 },
+    { "x": 0.371, "y": 0.18, "length": 0.17, "angle": 25 },
+    { "x": 0.74, "y": 0.298, "length": 0.08, "angle": -9 },
+    { "x": 0.619, "y": 0.612, "length": 0.12, "angle": -27 },
+    { "x": 0.862, "y": 0.58, "length": 0.22, "angle": -30 },
+    { "x": 0.484, "y": 0.487, "length": 0.28, "angle": 7 },
+    { "x": 0.664, "y": 0.244, "length": 0.06, "angle": 8 }
+  ],
+  "params": {
+    "tuning": 19,
+    "key": 9,
+    "lowest": 45,
+    "highest": 84,
+    "tilt": 28,
+    "bounce": 40,
+    "ring": 0.5
+  }
+}

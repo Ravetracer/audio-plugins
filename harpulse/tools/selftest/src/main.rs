@@ -471,6 +471,181 @@ fn preset(f: &clap_plugin_factory, params: &[(u32, f64)]) -> String {
     format!("{{{:?}:1,\"params\":{{{}}}}}", plugin_key(f), all.join(","))
 }
 
+/// Whether the plugin has this parameter at all.
+fn has_param(f: &clap_plugin_factory, id: u32) -> bool {
+    let p = Plugin::new(f);
+    let ext = p.ext::<clap_plugin_params>(CLAP_EXT_PARAMS);
+    (0..unsafe { (ext.count.unwrap())(p.p) }).any(|i| {
+        let mut info: clap_param_info = unsafe { std::mem::zeroed() };
+        unsafe { (ext.get_info.unwrap())(p.p, i, &raw mut info) && info.id == id }
+    })
+}
+
+/// A preset where it rains from `taps` on `lines`, given as JSON.
+fn wet(f: &clap_plugin_factory, params: &[(u32, f64)], taps: &str, lines: &str) -> String {
+    let p = preset(f, params);
+    format!("{},\"mode\":\"rain\",\"seed\":5,\"taps\":[{taps}],\"lines\":[{lines}]}}", &p[..p.len() - 1])
+}
+
+/// Blocks of any size, jumps in the song and stops: the same notes, and all end.
+fn rain_story(f: &clap_plugin_factory, what: &str, story: &str) {
+    let play = |size: usize| {
+        let p = Plugin::new(f);
+        p.load(story);
+        let mut s = Session::new(&p, size);
+        s.run(150_000, &[]);
+        s.tempo = 93.0;
+        s.run(40_000, &[(0, In::Param(100, 150.0))]).run(60_000, &[(0, In::Param(101, 20.0))]);
+        s.playing = false;
+        s.run(400_000, &[]);
+        // Which of several at one moment comes first means nothing.
+        let mut e = s.take();
+        e.sort_unstable();
+        e
+    };
+    let a = play(2000);
+    check!(a.iter().filter(|e| is_on(&e.1)).count() > 40, "{what}: only {} events", a.len());
+    check!(hanging(&a).is_empty(), "{what}: hanging notes {:?}", hanging(&a));
+    for c in 0..3 {
+        check!(a.iter().any(|e| is_on(&e.1) && e.1[0] & 15 == c), "{what}: nothing on channel {}", c + 1);
+    }
+    for size in [32, 333, 1000] {
+        let b = play(size);
+        if let Some((x, y)) = a.iter().zip(&b).find(|(x, y)| x.1 != y.1 || x.0.abs_diff(y.0) > 2) {
+            fail(&format!("{what}, blocks of {size}: {x:?} became {y:?}"));
+        }
+        check!(a.len() == b.len(), "{what}, blocks of {size}: {} events, not {}", b.len(), a.len());
+        for (x, y) in a.iter().zip(&b) {
+            check!(x.0.abs_diff(y.0) <= 2, "{what}, blocks of {size}: {x:?} became {y:?}");
+        }
+    }
+    println!("ok   {what}: {} events the same in blocks of any size; none hang", a.len());
+
+    {
+        let p = Plugin::new(f);
+        p.load(story);
+        let mut s = Session::new(&p, 512);
+        let mut parts = Vec::new();
+        for beat in [8.0, 0.0, 13.37, 8.0, 1000.0, 0.0] {
+            s.beat = beat;
+            let from = s.frame;
+            s.run(70_000, &[]);
+            let e = s.take();
+            parts.push((from, e));
+        }
+        s.playing = false;
+        s.run(400_000, &[]);
+        let ons = |n: usize| {
+            let (from, e) = &parts[n];
+            e.iter().filter(|e| is_on(&e.1)).map(|e| (e.0 - from, e.1)).collect::<Vec<_>>()
+        };
+        check!(ons(0) == ons(3) && ons(1) == ons(5), "{what}: a place in the song does not play the same twice");
+        let all: Vec<_> = parts.iter().flat_map(|p| p.1.iter().copied()).chain(s.take()).collect();
+        check!(hanging(&all).is_empty(), "{what} after jumps: hanging {:?}", hanging(&all));
+        println!("ok   {what}: every place in the song plays the same again");
+    }
+}
+
+fn rain_tests(f: &clap_plugin_factory) {
+    const TAPS: &str = r#"{"x":0.3},{"x":0.7,"drops":[5,4],"plays":[3,4],"channel":3},{"x":0.5,"y":0.2,"push":0.4,"aim":70,"chance":0.7}"#;
+    const LINES: &str = r#"{"x":0.3,"y":0.3,"length":0.2,"angle":15},{"x":0.7,"y":0.35,"length":0.12,"angle":-20},
+        {"x":0.5,"y":0.55,"length":0.3,"angle":5,"channel":2},{"x":0.8,"y":0.6,"length":0.1,"angle":-30,"key":36},{"x":0.2,"y":0.7,"length":0.4,"angle":-8}"#;
+    // Off the grid, with wind.
+    rain_story(f, "rain", &wet(f, &[(102, 40.0), (104, 0.0), (13, 0.4)], TAPS, LINES));
+    // Strings across each other, that answer after a time by their length.
+    let across = format!(
+        r#"{LINES},{{"x":0.33,"y":0.3,"length":0.15,"angle":-60,"sound":"open"}},{{"x":0.62,"y":0.5,"length":0.3,"angle":-70}},{{"x":0.5,"y":0.62,"length":0.25,"angle":60}}"#
+    );
+    for (what, how, time) in [("answers at once", 1.0, 4.0), ("answers later", 2.0, 8.0), ("answers by length", 3.0, 10.0)] {
+        let p = [(102, 40.0), (104, 0.0), (13, 0.4), (107, how), (108, time), (109, 80.0)];
+        rain_story(f, what, &wet(f, &p, TAPS, &across));
+    }
+    {
+        let p = Plugin::new(f);
+        p.load(&wet(f, &[(24, 1.0), (25, 1.0)], TAPS, LINES));
+        let mut s = Session::new(&p, 256);
+        s.playing = false;
+        s.run(48_000, &[]);
+        check!(s.take().is_empty(), "rains with no key held");
+        s.run(96_000, &[(100, In::Midi([0x90, 65, 90]))]);
+        s.run(400_000, &[(10, In::Midi([0x80, 65, 0]))]);
+        let e = s.take();
+        check!(
+            e.iter().any(|e| is_on(&e.1)) && hanging(&e).is_empty(),
+            "rain by key: {} events, hanging {:?}",
+            e.len(),
+            hanging(&e)
+        );
+        println!("ok   rain: keyboard mode");
+    }
+    {
+        let p = Plugin::new(f);
+        p.load(&wet(f, &[(102, 40.0), (104, 0.0), (13, 0.4), (107, 3.0), (109, 80.0)], TAPS, LINES));
+        let a = p.save();
+        let q = Plugin::new(f);
+        check!(q.try_load(&a) && q.save() == a, "rain: the state changes on a round trip");
+        println!("ok   rain: state, {} bytes", a.len());
+    }
+    // As much of everything as there can be, in a loop of a single beat, with
+    // automation that sends every drop another way.
+    let taps: Vec<_> = (0..16).map(|i| format!(r#"{{"x":{},"drops":[16,1]}}"#, 0.05 + 0.06 * f64::from(i))).collect();
+    let lines: Vec<_> = (0..64)
+        .map(|i| {
+            let (x, y) = (0.06 + 0.125 * f64::from(i % 8), 0.12 + 0.08 * f64::from(i / 8));
+            format!(
+                r#"{{"x":{x},"y":{y},"length":{},"angle":{}}}"#,
+                0.05 + 0.001 * f64::from(i),
+                if i % 2 == 0 { 12 } else { -12 }
+            )
+        })
+        .collect();
+    let most = wet(f, &[(102, 50.0), (103, 100.0), (100, 60.0), (104, 0.0)], &taps.join(","), &lines.join(","));
+    // Each across many others, and nothing lost on the way.
+    let across = lines.join(",").replace("\"length\":0.", "\"length\":0.2");
+    let ringing = |how, time| {
+        let p = [(102, 50.0), (103, 100.0), (100, 60.0), (104, 0.0), (107, how), (108, time), (109, 100.0)];
+        wet(f, &p, &taps.join(","), &across)
+    };
+    let (at_once, by_length) = (ringing(1.0, 4.0), ringing(3.0, 10.0));
+    let load = |most: &str, jumps: bool, moves: bool| {
+        let p = Plugin::new(f);
+        p.load(most);
+        let mut s = Session::new(&p, 128);
+        let (mut worst, all) = (0.0f64, std::time::Instant::now());
+        for n in 0..1875 {
+            if jumps && n % 188 == 0 {
+                s.beat = 64.0;
+            }
+            let e = [(0, In::Param(101, f64::from(n % 40)))];
+            let t = std::time::Instant::now();
+            s.run(128, if moves { &e } else { &[] });
+            worst = worst.max(t.elapsed().as_secs_f64());
+        }
+        let load = all.elapsed().as_secs_f64() / 5.0;
+        s.playing = false;
+        s.run(48_000 * 20, &[]);
+        let e = s.take();
+        check!(hanging(&e).is_empty(), "heavy rain: hanging {:?}", hanging(&e));
+        (load, worst, e.len() / 10)
+    };
+    for (what, most, jumps, moves) in [
+        ("steady", &most, false, false),
+        ("in a short loop", &most, true, false),
+        ("with automation", &most, false, true),
+        ("answering at once", &at_once, true, false),
+        ("answering by length", &by_length, true, true),
+    ] {
+        let (load, worst, notes) = load(most, jumps, moves);
+        println!(
+            "     heaviest rain {what}: {notes} notes a second, {:.1} % of a core, longest block {:.2} ms",
+            load * 100.0,
+            worst * 1000.0
+        );
+        check!(load < 0.25, "heavy rain uses {:.1} % of a core", load * 100.0);
+    }
+    println!("ok   rain: heaviest");
+}
+
 fn tests(f: &clap_plugin_factory) {
     let desc = unsafe { &*(f.get_plugin_descriptor.unwrap())(f, 0) };
     let text = |p| unsafe { CStr::from_ptr(p) }.to_string_lossy().into_owned();
@@ -664,6 +839,9 @@ fn tests(f: &clap_plugin_factory) {
         check!(load < 0.1, "uses {:.1} % of a core", load * 100.0);
         println!("ok   densest pattern: {} notes a second, {:.2} % of a core", e.len() / 40, load * 100.0);
     }
+    if has_param(f, 100) {
+        rain_tests(f);
+    }
     let _ = CLAP_INVALID_ID;
 }
 
@@ -703,7 +881,12 @@ fn record(f: &clap_plugin_factory, dir: &str) {
         s.run(48_000 * 24, &[(0, In::Param(5, 0.2)), (0, In::Param(8, 0.1))]);
         s.playing = false;
         s.run(48_000 * 4, &[]);
-        let e = s.take();
+        // Which of several at one moment comes first means nothing.
+        let mut e = s.take();
+        e.sort_unstable();
+        if std::env::var_os("SELFTEST_EVENTS").is_some() {
+            e.iter().for_each(|e| println!("{} {:?}", e.0, e.1));
+        }
         let mut h = DefaultHasher::new();
         e.hash(&mut h);
         println!("{:36} {:6} {:016x}", file.file_name().to_string_lossy(), e.len(), h.finish());
@@ -726,16 +909,22 @@ fn presets(f: &clap_plugin_factory, dir: &str) {
         let e = s.take();
         let (mut now, mut most, mut notes) = (0i32, 0, 0);
         let (mut lo, mut hi) = (127, 0);
+        let mut keys = std::collections::HashSet::new();
         for (_, m) in &e {
             now += i32::from(is_on(m)) - i32::from(is_off(m));
             most = most.max(now);
             if is_on(m) {
                 notes += 1;
                 (lo, hi) = (lo.min(m[1]), hi.max(m[1]));
+                keys.insert(m[1]);
             }
         }
         let name = file.file_name().to_string_lossy().into_owned();
-        println!("{name:34} {:6.1} notes a second, keys {lo:3} to {hi:3}, up to {most} at once", f64::from(notes) / 32.0);
+        println!(
+            "{name:34} {:6.1} notes a second, {:2} keys from {lo:3} to {hi:3}, up to {most} at once",
+            f64::from(notes) / 32.0,
+            keys.len()
+        );
         check!(notes > 0 && hanging(&e).is_empty(), "{name}: {notes} notes, hanging {:?}", hanging(&e));
     }
 }

@@ -2,8 +2,9 @@
 //!
 //! A **preset** is an object with `"<key>": 1` (`product::KEY`), its name, author and
 //! description, and a snapshot: `params` by name, the notes that are switched
-//! off, the scale keyboard and the octaves the bars choose from. It may carry
-//! `patterns`, each a snapshot of its own. The **state** is the same object
+//! off, the scale keyboard and the octaves the bars choose from.
+//! The mode, if it is not the first, how it is drawn, and its `taps` and `lines`
+//! are part of a snapshot. A preset may carry `patterns`, each a snapshot of its own. The **state** is the same object
 //! with `"state": true` and what only a project needs: the session
 //! parameters, MIDI controllers, dice settings and the look. Whatever is
 //! missing keeps its default, whatever is unknown is ignored.
@@ -12,10 +13,12 @@ use std::sync::atomic::Ordering::Relaxed;
 
 use aura::prelude::*;
 use harpulse_engine::BARS;
+use harpulse_engine::rain::{Layout, Line, Sound, Tap};
+use harpulse_engine::seq::Mode;
 use serde_json::{Map, Value, json};
 
-use crate::product::{KEY, LOOK_MARK};
 use crate::params::{PluginParams, id, infos, is_session, key};
+use crate::product::{KEY, LOOK_MARK, MODES, STYLES, first_rain};
 use crate::shared::{DEFAULT_POOL, Doc, Look, PATTERNS, PresetInfo, Snapshot};
 
 const VERSION: u64 = 1;
@@ -28,6 +31,9 @@ pub fn snapshot(p: &PluginParams) -> Snapshot {
         enabled: p.shared.enabled(),
         scale: p.shared.custom_scale(),
         pools: std::array::from_fn(|b| p.shared.octave_pool(b)),
+        mode: p.shared.mode(),
+        style: p.shared.style(),
+        layout: Box::new(*p.shared.layout()),
     }
 }
 
@@ -37,6 +43,9 @@ pub fn default_snapshot() -> Snapshot {
         enabled: u128::MAX,
         scale: 0xFFF,
         pools: [DEFAULT_POOL; BARS],
+        mode: Mode::default(),
+        style: 0,
+        layout: Box::new(first_rain()),
     }
 }
 
@@ -48,6 +57,13 @@ pub fn apply(p: &PluginParams, s: &Snapshot) {
     p.shared.set_custom_scale(s.scale);
     for (b, pool) in s.pools.iter().enumerate() {
         p.shared.set_octave_pool(b, *pool);
+    }
+    p.shared.set_mode(s.mode);
+    p.shared.set_style(s.style);
+    let same = *p.shared.layout() == *s.layout;
+    if !same {
+        p.shared.set_layout(&s.layout);
+        p.shared.select(0);
     }
     p.snap_smoothers();
 }
@@ -79,7 +95,106 @@ fn snapshot_json(s: &Snapshot) -> Map<String, Value> {
     if s.pools != [DEFAULT_POOL; BARS] {
         m.insert("octave-pools".into(), json!(s.pools));
     }
+    if s.mode == Mode::Rain {
+        m.insert("mode".into(), json!(MODES[1].to_lowercase()));
+    }
+    if s.style != 0 {
+        m.insert("style".into(), json!(STYLES[s.style].to_lowercase()));
+    }
+    // Always written where it plays: what a new one starts with may change.
+    if s.mode == Mode::Rain || *s.layout != first_rain() {
+        if s.layout.seed != 0 {
+            m.insert("seed".into(), json!(s.layout.seed));
+        }
+        m.insert("taps".into(), s.layout.taps().iter().map(tap_json).collect());
+        m.insert("lines".into(), s.layout.lines().iter().map(line_json).collect());
+    }
     m
+}
+
+/// An object of the entries whose value is not the default.
+fn sparse(all: Vec<(&str, Value, Value)>) -> Value {
+    Value::Object(all.into_iter().filter(|(_, v, or)| v != or).map(|(k, v, _)| (k.to_owned(), v)).collect())
+}
+
+fn tap_json(t: &Tap) -> Value {
+    let d = Tap::default();
+    let part = |a: u8, b: u8| json!([a, b]);
+    sparse(vec![
+        ("x", json!(t.x), Value::Null),
+        ("y", json!(t.y), json!(d.y)),
+        ("drops", part(t.drops, t.beats), part(d.drops, d.beats)),
+        ("late", json!(t.late), json!(d.late)),
+        ("push", json!(t.push), json!(d.push)),
+        ("aim", json!(t.aim), json!(d.aim)),
+        ("plays", part(t.plays, t.of), part(d.plays, d.of)),
+        ("chance", json!(t.chance), json!(d.chance)),
+        ("channel", json!(t.channel), json!(d.channel)),
+        ("on", json!(t.on), json!(d.on)),
+        ("locked", json!(t.locked), json!(d.locked)),
+    ])
+}
+
+const SOUNDS: [(&str, Sound); 3] = [("on", Sound::On), ("silent", Sound::Silent), ("open", Sound::Open)];
+
+fn line_json(s: &Line) -> Value {
+    let d = Line::default();
+    let part = |a: u8, b: u8| json!([a, b]);
+    let sound = |s: Sound| json!(SOUNDS.iter().find(|n| n.1 == s).map(|n| n.0));
+    sparse(vec![
+        ("x", json!(s.x), Value::Null),
+        ("y", json!(s.y), Value::Null),
+        ("length", json!(s.length), Value::Null),
+        ("angle", json!(s.angle), json!(d.angle)),
+        ("sound", sound(s.sound), sound(d.sound)),
+        ("key", json!(s.key), json!(d.key)),
+        ("plays", part(s.plays, s.of), part(d.plays, d.of)),
+        ("channel", json!(s.channel), json!(d.channel)),
+        ("locked", json!(s.locked), json!(d.locked)),
+    ])
+}
+
+/// Any number a file may hold as one of these, out of range or not.
+fn byte(v: &Value, or: u8) -> u8 {
+    v.as_u64().map_or(or, |n| u8::try_from(n).unwrap_or(u8::MAX))
+}
+
+fn tap_from(v: &Value) -> Tap {
+    let d = Tap::default();
+    let num = |k: &str, or: f64| v[k].as_f64().unwrap_or(or);
+    let flag = |k: &str, or: bool| v[k].as_bool().unwrap_or(or);
+    Tap {
+        on: flag("on", d.on),
+        x: num("x", d.x),
+        y: num("y", d.y),
+        drops: byte(&v["drops"][0], d.drops),
+        beats: byte(&v["drops"][1], d.beats),
+        late: num("late", d.late),
+        push: num("push", d.push),
+        aim: num("aim", d.aim),
+        plays: byte(&v["plays"][0], d.plays),
+        of: byte(&v["plays"][1], d.of),
+        chance: num("chance", d.chance),
+        channel: byte(&v["channel"], d.channel),
+        locked: flag("locked", d.locked),
+    }
+}
+
+fn line_from(v: &Value) -> Line {
+    let d = Line::default();
+    let num = |k: &str, or: f64| v[k].as_f64().unwrap_or(or);
+    Line {
+        x: num("x", d.x),
+        y: num("y", d.y),
+        length: num("length", d.length),
+        angle: num("angle", d.angle),
+        sound: SOUNDS.iter().find(|n| v["sound"].as_str() == Some(n.0)).map_or(d.sound, |n| n.1),
+        key: v["key"].is_u64().then(|| byte(&v["key"], 0)),
+        plays: byte(&v["plays"][0], d.plays),
+        of: byte(&v["plays"][1], d.of),
+        channel: byte(&v["channel"], d.channel),
+        locked: v["locked"].as_bool().unwrap_or(d.locked),
+    }
 }
 
 /// A value a parameter can take: finite, in range, whole where it must be.
@@ -118,6 +233,17 @@ fn snapshot_from(v: &Value) -> Snapshot {
                 *slot = v as u8;
             }
         }
+    }
+    let is = |v: &Value, name: &str| v.as_str().is_some_and(|t| t.eq_ignore_ascii_case(name));
+    if is(&v["mode"], MODES[1]) {
+        s.mode = Mode::Rain;
+    }
+    s.style = STYLES.iter().position(|n| is(&v["style"], n)).unwrap_or(0);
+    if let (Some(taps), Some(lines)) = (v["taps"].as_array(), v["lines"].as_array()) {
+        let taps: Vec<_> = taps.iter().take(harpulse_engine::rain::MAX_TAPS).map(tap_from).collect();
+        let lines: Vec<_> = lines.iter().take(harpulse_engine::rain::MAX_LINES).map(line_from).collect();
+        *s.layout = Layout::new(&taps, &lines);
+        s.layout.seed = v["seed"].as_u64().and_then(|n| u32::try_from(n).ok()).unwrap_or(0);
     }
     s
 }
@@ -351,6 +477,92 @@ mod tests {
         assert_eq!(b.shared.cc[74].load(Relaxed), id::FREE);
         // Everything else shows in the second state.
         assert_eq!(String::from_utf8(save(&b)).unwrap(), String::from_utf8(blob).unwrap());
+    }
+
+    fn rainy() -> Layout {
+        let mut l = Layout::new(
+            &[
+                Tap { x: 0.123_4, drops: 5, beats: 4, plays: 3, of: 4, channel: 7, ..Tap::default() },
+                Tap {
+                    y: 0.2,
+                    late: 0.5,
+                    push: 0.3,
+                    aim: -45.0,
+                    chance: 0.75,
+                    on: false,
+                    locked: true,
+                    ..Tap::default()
+                },
+            ],
+            &[
+                Line { x: 0.3, y: 0.7, length: 0.111_1, angle: -12.34, ..Line::default() },
+                Line {
+                    sound: Sound::Silent,
+                    key: Some(0),
+                    plays: 2,
+                    of: 5,
+                    channel: 16,
+                    locked: true,
+                    ..Line::default()
+                },
+                Line { sound: Sound::Open, ..Line::default() },
+            ],
+        );
+        l.seed = 77;
+        l
+    }
+
+    #[test]
+    fn rain_round_trip() {
+        let a = PluginParams::default();
+        a.shared.set_mode(Mode::Rain);
+        a.shared.set_style(1);
+        a.shared.set_layout(&rainy());
+        a.shared.doc().patterns[0] = Some(snapshot(&a));
+        // Nothing at all is something too, and not what a new one starts with.
+        a.shared.set_layout(&Layout::default());
+        a.shared.doc().patterns[1] = Some(snapshot(&a));
+        let b = PluginParams::default();
+        assert!(load(&b, &save(&a)));
+        assert_eq!(snapshot(&a), snapshot(&b));
+        assert_eq!(save(&a), save(&b));
+        let patterns = b.shared.doc().patterns.clone();
+        let layout = |n: usize| *patterns[n].as_ref().unwrap().layout;
+        assert_eq!((layout(0), layout(1)), (rainy(), Layout::default()));
+        // What it starts with is written down where it plays.
+        a.shared.set_layout(&first_rain());
+        assert!(String::from_utf8(save(&a)).unwrap().contains("\"taps\":[{"));
+    }
+
+    #[test]
+    fn a_preset_brings_its_mode() {
+        let p = PluginParams::default();
+        let harp = write_preset(&p, &PresetInfo::default());
+        assert!(!String::from_utf8(harp.clone()).unwrap().contains("taps"));
+        p.shared.set_mode(Mode::Rain);
+        p.shared.set_layout(&rainy());
+        let rain = write_preset(&p, &PresetInfo::default());
+        assert!(load(&p, &harp) && p.shared.mode() == Mode::Rings);
+        assert!(load(&p, &rain) && p.shared.mode() == Mode::Rain);
+        assert_eq!(*p.shared.layout(), rainy());
+        let step = p.shared.doc().undo(snapshot(&p)).unwrap();
+        apply(&p, &step);
+        assert_eq!(p.shared.mode(), Mode::Rings);
+    }
+
+    #[test]
+    fn odd_rain_is_put_right() {
+        let p = PluginParams::default();
+        let v = r#"{"KEY":1,"params":{},"mode":"RAIN","style":"zinc","seed":-1,
+            "taps":[{"x":7,"drops":[900,0],"plays":["a"],"channel":-2},3],
+            "lines":[{"length":1e300,"angle":1e300,"key":500,"channel":99,"sound":"loud"}]}"#
+            .replace("KEY", KEY);
+        assert!(load(&p, v.as_bytes()));
+        let l = *p.shared.layout();
+        assert_eq!((l.tap_count, l.line_count, l.seed, p.shared.style()), (2, 1, 0, 0));
+        assert_eq!((l.taps[0].x, l.taps[0].drops, l.taps[0].beats, l.taps[0].channel), (1.0, 16, 1, 0));
+        let s = l.lines[0];
+        assert!((-90.0..90.0).contains(&s.angle) && s.key == Some(127) && s.channel == 16 && s.sound == Sound::On);
     }
 
     #[test]

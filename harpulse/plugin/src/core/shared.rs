@@ -6,6 +6,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicU64, Ordering::Relaxed};
 use std::sync::{Mutex, MutexGuard};
 
+use harpulse_engine::rain::{Layout, MAX_DROPS, Sky};
+use harpulse_engine::seq::Mode;
 use harpulse_engine::smf::Timed;
 use harpulse_engine::{BARS, MAX_NOTES};
 
@@ -23,6 +25,10 @@ pub struct Snapshot {
     pub enabled: u128,
     pub scale: u16,
     pub pools: [u8; BARS],
+    pub mode: Mode,
+    /// One of `product::STYLES`.
+    pub style: usize,
+    pub layout: Box<Layout>,
 }
 
 /// The four colours everything is drawn from, as 0xRRGGBB.
@@ -113,6 +119,18 @@ pub struct Capture {
 pub const CAPTURE_EVENTS: usize = 200_000;
 
 pub struct Shared {
+    rain: AtomicBool,
+    style: AtomicU8,
+    layout: Mutex<Layout>,
+    /// Goes up with every change of the layout.
+    pub layout_serial: AtomicU32,
+    /// What the editor has selected in the rain: strings, and taps from
+    /// `seq::FIRST_TAP` up.
+    selected: [AtomicU64; 2],
+    /// The audio thread's picture of the rain, while `watched`.
+    pub sky: Mutex<Sky>,
+    pub watched: AtomicBool,
+
     enabled: [AtomicU64; 2],
     custom_scale: AtomicU32,
     pools: [AtomicU8; BARS],
@@ -137,6 +155,8 @@ pub struct Shared {
     pub fired: [AtomicU32; MAX_NOTES],
     pub bar_fired: [AtomicU32; BARS],
     pub pitch: [AtomicU8; MAX_NOTES],
+    /// The lowest note there is, whether something plays it or not.
+    pub lowest: AtomicU8,
     held: [AtomicU64; 2],
     sounding: [AtomicU64; 2],
 
@@ -151,6 +171,13 @@ impl Default for Shared {
     fn default() -> Self {
         let doc = Doc { look: crate::settings::load().look, ..Doc::default() };
         Self {
+            rain: AtomicBool::new(false),
+            style: AtomicU8::new(0),
+            layout: Mutex::new(crate::product::first_rain()),
+            layout_serial: AtomicU32::new(1),
+            selected: Default::default(),
+            sky: Mutex::new(Sky { drops: Vec::with_capacity(MAX_DROPS), ..Sky::default() }),
+            watched: AtomicBool::new(false),
             enabled: [AtomicU64::new(ALL), AtomicU64::new(ALL)],
             custom_scale: AtomicU32::new(0xFFF),
             pools: std::array::from_fn(|_| AtomicU8::new(DEFAULT_POOL)),
@@ -168,6 +195,7 @@ impl Default for Shared {
             fired: std::array::from_fn(|_| AtomicU32::new(0)),
             bar_fired: Default::default(),
             pitch: std::array::from_fn(|_| AtomicU8::new(60)),
+            lowest: AtomicU8::new(60),
             held: Default::default(),
             sounding: Default::default(),
             doc: Mutex::new(doc),
@@ -191,6 +219,44 @@ fn store128(a: &[AtomicU64; 2], v: u128) {
 impl Shared {
     pub fn doc(&self) -> MutexGuard<'_, Doc> {
         self.doc.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    pub fn mode(&self) -> Mode {
+        if self.rain.load(Relaxed) { Mode::Rain } else { Mode::Rings }
+    }
+    pub fn set_mode(&self, m: Mode) {
+        self.rain.store(m == Mode::Rain, Relaxed);
+    }
+    pub fn style(&self) -> usize {
+        usize::from(self.style.load(Relaxed))
+    }
+    #[allow(clippy::cast_possible_truncation)]
+    pub fn set_style(&self, n: usize) {
+        self.style.store(n.min(crate::product::STYLES.len() - 1) as u8, Relaxed);
+    }
+    /// Taps and strings. Not for the audio thread, which never waits.
+    pub fn layout(&self) -> MutexGuard<'_, Layout> {
+        self.layout.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+    pub fn set_layout(&self, l: &Layout) {
+        *self.layout() = *l;
+        self.layout_serial.fetch_add(1, Relaxed);
+    }
+    /// The layout if it is another one than number `seen` and nobody is at it.
+    pub fn new_layout(&self, seen: &mut u32) -> Option<MutexGuard<'_, Layout>> {
+        let now = self.layout_serial.load(Relaxed);
+        if now == *seen {
+            return None;
+        }
+        let l = self.layout.try_lock().ok()?;
+        *seen = now;
+        Some(l)
+    }
+    pub fn selected(&self) -> u128 {
+        load128(&self.selected)
+    }
+    pub fn select(&self, v: u128) {
+        store128(&self.selected, v);
     }
 
     pub fn enabled(&self) -> u128 {
@@ -235,8 +301,15 @@ impl Shared {
         self.rate.store(seq.rate().to_bits(), Relaxed);
         self.tempo.store(seq.tempo().to_bits(), Relaxed);
         self.running.store(seq.running(), Relaxed);
-        for (p, k) in self.pitch.iter().zip(&seq.pitches().key) {
+        let keys: &[u8] = if self.mode() == Mode::Rain { seq.line_keys() } else { &seq.pitches().key };
+        for (p, k) in self.pitch.iter().zip(keys) {
             p.store(*k, Relaxed);
+        }
+        self.lowest.store(seq.lowest_key(), Relaxed);
+        if self.watched.load(Relaxed)
+            && let Ok(mut s) = self.sky.try_lock()
+        {
+            seq.rain().show(&mut s);
         }
         store128(&self.held, seq.held());
         store128(&self.sounding, seq.sounding());

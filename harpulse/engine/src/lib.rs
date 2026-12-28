@@ -7,6 +7,7 @@
 //! the whole rhythm.
 
 pub mod pitch;
+pub mod rain;
 pub mod seq;
 pub mod smf;
 pub mod tables;

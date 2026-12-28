@@ -1,5 +1,8 @@
 //! What this plugin is called and how it looks.
 
+use harpulse_engine::rain::{Layout, Line, Tap};
+use harpulse_engine::seq::Mode;
+
 use crate::params::id;
 use crate::shared::{Look, look};
 
@@ -30,8 +33,52 @@ pub const LOOKS: &[(&str, Look)] = &[
     ("Candlelight", look(0x17_130D, 0xE8_DCC0, 0xE3_B341, 0xD0_704E)),
 ];
 
+/// The two modes, in the order of `harpulse_engine::seq::Mode`, and the ways the
+/// rain is drawn. In lower case they are what presets and projects say.
+pub const MODES: [&str; 2] = ["Harp", "Rain"];
+pub const STYLES: [&str; 2] = ["Strings", "Bars"];
+
 /// What the big dice rolls until told otherwise.
-pub const RANDOMIZE: &[u32] = &[id::COLLECTION, id::FREE, id::EVEN, id::COUNT, id::LOOP];
+pub const RANDOMIZE: &[u32] = &[id::COLLECTION, id::FREE, id::EVEN, id::COUNT, id::LOOP, id::BOUNCE];
+
+/// Whether a parameter has a say in a mode; the dice leave out the others.
+pub fn plays(mode: Mode, id: u32) -> bool {
+    let harp = matches!(
+        id,
+        id::FREE
+            | id::EVEN
+            | id::SPEED
+            | id::GLOBAL
+            | id::STEP
+            | id::GRID_ON
+            | id::GRID
+            | id::COUNT
+            | id::LOOP
+            | id::INVERT
+    ) || (id::SIXTEEN..id::REVISION).contains(&id)
+        || (140..180).contains(&id);
+    let rain = (id::GRAVITY..=id::ANSWER_STRENGTH).contains(&id);
+    if mode == Mode::Rain { !harp } else { !rain }
+}
+
+/// What is there when it rains for the first time.
+pub fn first_rain() -> Layout {
+    let tap = |x, drops, beats| Tap { x, drops, beats, ..Tap::default() };
+    let line = |x, y, length, angle| Line { x, y, length, angle, ..Line::default() };
+    Layout::new(
+        &[tap(0.27, 1, 1), tap(0.7, 2, 3)],
+        &[
+            line(0.24, 0.2, 0.17, 14.0),
+            line(0.72, 0.27, 0.12, -18.0),
+            line(0.45, 0.35, 0.09, -12.0),
+            line(0.53, 0.46, 0.2, 16.0),
+            line(0.26, 0.49, 0.24, 10.0),
+            line(0.8, 0.52, 0.14, -22.0),
+            line(0.62, 0.65, 0.3, -6.0),
+            line(0.4, 0.68, 0.07, 20.0),
+        ],
+    )
+}
 
 pub const COLOURS: [&str; 4] = ["Background", "Wood and beads", "Root strings", "Fifth strings"];
 /// Said when a tool for notes is used with none selected; without it, such a

@@ -1,6 +1,7 @@
 # Harpulse -- design and status
 
-Version 0.4.0, CLAP and VST3 for Linux, Windows and macOS. 0.4.0 added the VST3 and
+Version 0.5.0, CLAP and VST3 for Linux, Windows and macOS. 0.5.0 added a second
+mode, Rain; 0.4.0 added the VST3 and
 the two other systems; 0.3.0 made Shift work everywhere: for
 scrolling, in the middle of a drag, and while the host has the keyboard. 0.2.0 added the light/dark switch, the list of
 looks and looks of one's own; 0.1.0 was the first version.
@@ -39,13 +40,47 @@ rhythm: level it is a chord, leaning it is a run, bent it is a pattern.
 | Beside a fret | octave up, down, none | |
 | Words | list, or double-click to type | changes the value |
 
+## Rain (`engine/src/rain.rs`, `plugin/src/rain.rs`)
+
+The second mode (user, 2026-12-28): taps let drops fall on strings, the string's length
+is its note, drops bounce on. Two looks, strings and pins or bars and faucets; more
+modes may follow.
+
+- **The mode is state, not a parameter**, as are the look and the *layout* (taps and
+  strings). A project or preset without a mode is a harp. All of it is in `Snapshot`,
+  so presets, patterns, undo and projects have it.
+- It is another way to trigger notes inside the same `Sequencer`; ringing, ending,
+  keyboard mode, recording and jump detection are shared.
+- **Time is in beats**, lengths are in parts of the field's width. Between two events a
+  drop's path is a parabola, so events are solved for, not stepped: the block size makes
+  no difference.
+- **The same place in the song plays the same.** What is random about a drop comes from
+  a hash of the layout's seed, the tap and the drop's number. After a jump the drops that
+  would be in the air are worked out again (`Rain::seek`, with a budget).
+- Settings of what is selected are *props*: ids from 1000 that the editor's rows treat
+  like parameters and the host never sees (`params::is_prop`).
+- *Note Grid* is Auto by default: a sixteenth, or a faster tap's own pace. On a fixed
+  1/16 a tap at 1/32 sounded no faster than 1/16 (user, 2026-12-28).
+- **Resonance** (user, 2026-12-28): `Rain::pass_on` lets the strings answer that touch the
+  one that was hit, breadth first by time, each once, down to a tenth of the hit. Which
+  touch is worked out when the layout changes (`touching`). *After a time* is kept to the
+  letter, *By length* follows Quantize but is never at once. Open strings answer, silent
+  ones are damped. After a jump, drops are followed from further back, so that answers
+  still under way are heard.
+- The dice roll 24 arrangements, let each rain for 16 beats, and keep the one where most
+  strings are hit.
+- Heaviest case (16 taps at 1/64, 64 strings, 192 drops): 0.2 % of a core, 3 % while
+  the weather is automated in every block; a jump takes 0.4 ms. Strings that
+  a drop cannot reach are ruled out by the box around its path before anything is solved.
+
 ## Structure
 
 `engine/` is the sequencer without any plugin code. `plugin/src/core` holds
 parameters, state, presets, recording, window and the editor's logic, and
 `plugin/ui/core` the controls and dialogs; neither knows about the harp.
 `product.rs`, `table.rs`, `scene.rs`, `ui/harp.slint` and `ui/main.slint` make it
-one.
+one, `rain.rs` and `ui/rain.slint` the rain. `scene.rs` passes everything on to the
+rain while that is on.
 
 ## Status
 
@@ -58,6 +93,9 @@ one.
 - [x] Tried in a DAW by the user (0.2.0, 2026-12-28)
 - [x] VST3, held to the CLAP by the self-test: the same notes for every preset
 - [x] Windows (tested under wine) and macOS (built and tested by GitHub)
+- [x] Rain, 15 presets
+- [x] Resonance (user, 2026-12-28)
+- [x] Rain tried in a DAW by the user
 - [ ] Tried in a DAW on Windows and on macOS
 
 ## The VST3

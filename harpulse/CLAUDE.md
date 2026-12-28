@@ -7,7 +7,7 @@ CLAP and VST3 for Linux, Windows and macOS since 0.4.0 (user, 2026-12-28).
 
 - **GPL-3.0-or-later** (AURA is GPL-3). Never copy its code into an MIT plugin.
 - **Its own build container, Podman**: `harpulse/devbox.sh`. AURA is pinned to a
-  git revision in `Cargo.toml`; baseview (five patches) and AURA's VST3 crate (one) are
+  git revision in `Cargo.toml`; baseview (five patches) and AURA's VST3 crate (two) are
   vendored in `third_party/`. **A build takes four cores** and gives way to other
   work (user, 2026-12-28: other agents share the machine); run heavy builds one
   after another. Windows has a Rust of its own there, 1.96: what 1.101 builds crashes
@@ -16,11 +16,13 @@ CLAP and VST3 for Linux, Windows and macOS since 0.4.0 (user, 2026-12-28).
   not know about the harp.** Names, looks and wording come from
   `src/product.rs`, the parameter table from `src/table.rs`, the UI's words from
   the `Words` global; what is drawn and touched is `src/scene.rs` and
-  `ui/harp.slint`.
+  `ui/harp.slint`, for the rain `src/rain.rs` and `ui/rain.slint`.
 - **Permanent:** the plugin id, parameter ids and names, the order of the lists
   in `engine/src/tables.rs`, and the defaults (presets list only what differs).
 - **State that is not a parameter must bump *Edits*** (`Model::touch`), or the
   host does not know the project changed.
+- **Never run `cargo fmt`** on the sources: they are laid out by hand (about 120 wide), and it
+  reflows every file.
 - **Tests:** `./install.sh` runs all of them: unit tests, `selftest` (a CLAP
   host: timing, block sizes, hanging notes, keyboard mode, bypass, controllers,
   state) and every factory preset, then the VST3, which must play what the CLAP plays.
@@ -32,6 +34,10 @@ CLAP and VST3 for Linux, Windows and macOS since 0.4.0 (user, 2026-12-28).
   `harpulse-v<version>`: `.github/workflows/harpulse.yml` builds and tests all
   systems and publishes. A push to the branch `harpulse-ci` is a trial that leaves
   its logs in the branch `harpulse-ci-results`; delete both afterwards.
+- **Two modes, Harp and Rain** (0.5.0), more may follow. The mode and the rain's layout
+  are state in `Snapshot`, not parameters; `scene.rs` passes on to `rain.rs`. Ids from
+  1000 are settings of what is selected, never parameters. Never name the plugin that
+  Rain is modelled on. `docs/PLAN.md` has the rest.
 - `scene.rs` works in the window's coordinates (1280 x 800). A `Path` in Slint
   is fitted into its element with room for its pen, which `Drawn` in
   `harp.slint` undoes: draw through it.

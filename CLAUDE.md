@@ -97,7 +97,7 @@ audio-plugins/
 | 5 | **Shapeau** | `shapeau/` | 0.6.1 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a multiband drawing rack: a reorderable chain of shape-driven effects per band, beat-synced or triggered by MIDI or a sidechain hit, with the audio drawn behind the shape; see *Shapeau* below |
 | 6 | **ReSIDent** | `resident/` | 1.2.1 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a Commodore 64 running the original C64 MIDI programs, played from the DAW through an emulated MIDI cartridge, with up to eight SIDs on reSIDfp or the light SIDLite engine; GPL, standalone, see *ReSIDent* below |
 | 7 | **Ferrozyn** | `ferrozyn/` | 0.9.0 | Linux, Windows, macOS | CLAP, VST3 | ZynAddSubFX 3.0.7 ported to Rust on AURA with the Zyn-Fusion editor, sound- and preset-compatible, ships Zyn's banks; GPL, Rust, see *Ferrozyn* below |
-| 8 | **Harpulse** | `harpulse/` | 0.4.0 | Linux, Windows, macOS | CLAP, VST3 | a polyrhythmic MIDI generator played as a harp; makes no sound of its own; GPL, Rust, see *Harpulse* below |
+| 8 | **Harpulse** | `harpulse/` | 0.5.0 | Linux, Windows, macOS | CLAP, VST3 | a polyrhythmic MIDI generator played as a harp, or as rain falling on strings; makes no sound of its own; GPL, Rust, see *Harpulse* below |
 
 Naming follows the plugin, not a pattern: the CMake project, the installed
 artifact and the display name are CamelCase (`SaeureKiste`), the folder is

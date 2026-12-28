@@ -225,6 +225,76 @@ pub struct PluginParams {
     #[param(id = 177, name = "Fret 8+ Any Octave", group = "Fret 8+", default = false)]
     pub half8_random: BoolParam,
 
+    #[param(
+        id = 100,
+        name = "Gravity",
+        group = "Rain",
+        range = "log(10, 400)",
+        default = 100.0,
+        unit = "%",
+        flags = "modulatable"
+    )]
+    pub gravity: FloatParam,
+    #[param(
+        id = 101,
+        name = "Tilt",
+        group = "Rain",
+        range = "linear(-90, 90)",
+        default = 0.0,
+        flags = "modulatable",
+        format = "fmt_degrees",
+        parse = "parse_degrees"
+    )]
+    pub tilt: FloatParam,
+    #[param(
+        id = 102,
+        name = "Wind",
+        group = "Rain",
+        range = "linear(0, 100)",
+        default = 0.0,
+        unit = "%",
+        flags = "modulatable"
+    )]
+    pub wind: FloatParam,
+    #[param(
+        id = 103,
+        name = "Bounce",
+        group = "Rain",
+        range = "linear(0, 100)",
+        default = 60.0,
+        unit = "%",
+        flags = "modulatable"
+    )]
+    pub bounce: FloatParam,
+    #[param(
+        id = 104,
+        name = "Quantize",
+        group = "Rain",
+        range = "linear(0, 100)",
+        default = 100.0,
+        unit = "%",
+        flags = "modulatable"
+    )]
+    pub quantize: FloatParam,
+    #[param(
+        id = 105,
+        name = "Note Grid",
+        group = "Rain",
+        range = "discrete(0, 7)",
+        default = 7,
+        format = "fmt_note_grid",
+        parse = "parse_note_grid"
+    )]
+    pub note_grid: IntParam,
+    #[param(id = 106, name = "Always New", group = "Rain", default = false)]
+    pub fresh: BoolParam,
+    #[param(id = 107, name = "Resonance", group = "Rain", range = "discrete(0, 3)", default = 0, format = "fmt_answer", parse = "parse_answer")]
+    pub answer: IntParam,
+    #[param(id = 108, name = "Resonance Time", group = "Rain", range = "discrete(0, 15)", default = 4, format = "fmt_answer_time", parse = "parse_answer_time")]
+    pub answer_time: IntParam,
+    #[param(id = 109, name = "Resonance Strength", group = "Rain", range = "linear(0, 100)", default = 70.0, unit = "%", flags = "modulatable")]
+    pub answer_strength: FloatParam,
+
     /// Goes up whenever something that is not a parameter changes (a pattern,
     /// the notes that are switched off, a look), because the host is told of
     /// no other change and would not offer to save the project.

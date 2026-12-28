@@ -1,0 +1,28 @@
+{
+  "harpulse": 1,
+  "name": "Three against Two",
+  "author": "Ravetracer",
+  "description": "Three drops on the left, two on the right, in the same time.",
+  "mode": "rain",
+  "seed": 1,
+  "taps": [
+    { "x": 0.25, "drops": [3, 2] },
+    { "x": 0.75 }
+  ],
+  "lines": [
+    { "x": 0.25, "y": 0.22, "length": 0.12, "angle": 12 },
+    { "x": 0.448, "y": 0.311, "length": 0.08, "angle": -8 },
+    { "x": 0.298, "y": 0.365, "length": 0.17, "angle": 16 },
+    { "x": 0.791, "y": 0.274, "length": 0.2, "angle": -12 },
+    { "x": 0.534, "y": 0.661, "length": 0.1, "angle": 9 },
+    { "x": 0.801, "y": 0.72, "length": 0.27, "angle": -28 }
+  ],
+  "params": {
+    "tuning": 0,
+    "lowest": 45,
+    "highest": 81,
+    "bounce": 50,
+    "ring": 0.4,
+    "quantize": 0
+  }
+}

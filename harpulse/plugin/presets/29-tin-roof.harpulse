@@ -1,0 +1,37 @@
+{
+  "harpulse": 1,
+  "name": "Tin Roof",
+  "author": "Ravetracer",
+  "description": "Gusts push the drops to one side of the ridge or the other.",
+  "mode": "rain",
+  "style": "bars",
+  "seed": 1,
+  "taps": [
+    { "x": 0.5, "drops": [2, 1] },
+    { "x": 0.46, "drops": [1, 2] },
+    { "x": 0.55, "drops": [2, 3] }
+  ],
+  "lines": [
+    { "x": 0.371, "y": 0.221, "length": 0.09, "angle": -25 },
+    { "x": 0.436, "y": 0.398, "length": 0.11, "angle": -22 },
+    { "x": 0.243, "y": 0.353, "length": 0.08, "angle": -15 },
+    { "x": 0.093, "y": 0.433, "length": 0.13, "angle": -24 },
+    { "x": 0.613, "y": 0.177, "length": 0.1, "angle": 20 },
+    { "x": 0.688, "y": 0.431, "length": 0.07, "angle": 19 },
+    { "x": 0.634, "y": 0.284, "length": 0.12, "angle": 26 },
+    { "x": 0.913, "y": 0.432, "length": 0.06, "angle": 23 },
+    { "x": 0.403, "y": 0.545, "length": 0.18, "angle": -5 },
+    { "x": 0.66, "y": 0.6, "length": 0.22, "angle": 6 }
+  ],
+  "params": {
+    "tuning": 36,
+    "key": 7,
+    "lowest": 55,
+    "highest": 91,
+    "wind": 65,
+    "bounce": 55,
+    "ring": 0.25,
+    "softest": 30,
+    "hardest": 110
+  }
+}

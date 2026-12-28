@@ -1,0 +1,35 @@
+{
+  "harpulse": 1,
+  "name": "Dominoes",
+  "author": "Ravetracer",
+  "description": "Two drops, two runs: every string sets off the next one.",
+  "mode": "rain",
+  "seed": 1,
+  "taps": [
+    { "x": 0.095, "drops": [1, 4] },
+    { "x": 0.846, "drops": [1, 3] }
+  ],
+  "lines": [
+    { "x": 0.115, "y": 0.4, "length": 0.21, "angle": -52 },
+    { "x": 0.215, "y": 0.4, "length": 0.194, "angle": 52, "sound": "open" },
+    { "x": 0.307, "y": 0.4, "length": 0.18, "angle": -52, "sound": "open" },
+    { "x": 0.392, "y": 0.4, "length": 0.166, "angle": 52, "sound": "open" },
+    { "x": 0.471, "y": 0.4, "length": 0.154, "angle": -52, "sound": "open" },
+    { "x": 0.543, "y": 0.4, "length": 0.142, "angle": 52, "sound": "open" },
+    { "x": 0.611, "y": 0.4, "length": 0.132, "angle": -52, "sound": "open" },
+    { "x": 0.673, "y": 0.4, "length": 0.122, "angle": 52, "sound": "open" },
+    { "x": 0.731, "y": 0.4, "length": 0.113, "angle": -52, "sound": "open" },
+    { "x": 0.784, "y": 0.4, "length": 0.104, "angle": 52, "sound": "open" },
+    { "x": 0.834, "y": 0.4, "length": 0.096, "angle": -52 }
+  ],
+  "params": {
+    "tuning": 1,
+    "lowest": 36,
+    "highest": 108,
+    "bounce": 45,
+    "ring": 0.4,
+    "resonance": 2,
+    "resonance-time": 4,
+    "resonance-strength": 92
+  }
+}

@@ -54,6 +54,8 @@ AURA's VST3 layer, from the revision the workspace is pinned to.
   a new size goes through `IPlugFrame::resizeView`, and loaded parameters through
   `restartComponent`. On macOS the module exports `bundleEntry` and `bundleExit`
   in the case hosts look for.
+- `aura-vst3-0002-read-all-of-a-state.patch`: a state was cut off, and so refused, when
+  the host handed it out in pieces smaller than asked for. Ferrozyn has this one too.
 
 To update a crate: copy the new published source over its folder and
 apply its patches again (`patch -p1 -d third_party/<crate> < ...`),

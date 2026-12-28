@@ -902,13 +902,17 @@
       "group": "other",
       "icon": "harp",
       "accent": "#B4D6C4",
-      "tagline": "A harp that plays polyrhythms.",
-      "card": "Beads climb the strings, frets pluck them: a MIDI generator you can see and touch.",
-      "intro": "A bead climbs every string of a harp, and each fret it passes plucks the string. When all the beads are level, you hear a chord. Lean the row and the chord becomes a run; lean it further and the run folds into a pattern, then into another one. You bend the rhythm with the mouse, right on the strings, and watch it as it plays. Harpulse makes MIDI, not sound: put it in front of any instrument you like.",
+      "tagline": "A harp that plays polyrhythms, and rain that does.",
+      "card": "Beads climb strings, or drops fall on them: a MIDI generator you can see and touch.",
+      "intro": "A bead climbs every string of a harp, and each fret it passes plucks the string. When all the beads are level, you hear a chord. Lean the row and the chord becomes a run; lean it further and the run folds into a pattern, then into another one. You bend the rhythm with the mouse, right on the strings, and watch it as it plays. Or let it rain: taps drip on strings you put up anywhere, and every drop bounces from one to the next. Harpulse makes MIDI, not sound: put it in front of any instrument you like.",
       "highlights": [
         {
           "title": "Bend it by hand",
           "text": "Lean, swing, drift and turn the beads on the strings, pluck them, or sweep along the soundboard."
+        },
+        {
+          "title": "Let it rain",
+          "text": "Up to 16 taps, each with its own rate, over 64 strings or bars. Set gravity, tilt, wind and bounce; strings that touch can set each other off. The same bar still always plays the same."
         },
         {
           "title": "Always in tune",
@@ -923,6 +927,14 @@
         {
           "file": "images/harpulse-window.png",
           "alt": "The Harpulse window: a harp with 24 strings, a bead on each, and the pattern written out as a sentence."
+        },
+        {
+          "file": "images/harpulse-rain.png",
+          "alt": "Rain: two taps let drops fall on eight strings, and each string that is hit swings."
+        },
+        {
+          "file": "images/harpulse-bars.png",
+          "alt": "The other look of Rain: three faucets over a roof of coloured bars."
         },
         {
           "file": "images/harpulse-tuning.png",
@@ -941,7 +953,7 @@
           "alt": "The preset browser with the factory presets."
         }
       ],
-      "presets": 24,
+      "presets": 36,
       "formats": ["CLAP", "VST3"],
       "release": {
         "tag": "harpulse-v",

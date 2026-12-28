@@ -12,7 +12,7 @@ use std::time::Instant;
 
 use aura::EditorBridge;
 use aura::prelude::*;
-use harpulse_engine::seq;
+use harpulse_engine::seq::{self, Mode};
 use harpulse_engine::tables::{OCTAVES, SCALE_CUSTOM};
 use harpulse_engine::{BARS, MAX_NOTES};
 use slint::{Color, ComponentHandle, Model as _, ModelRc, SharedString, VecModel, Weak};
@@ -21,7 +21,7 @@ use crate::product;
 use crate::scene::Scene;
 use crate::{paint, scene};
 use crate::library::{self, Entry as LibEntry, Source};
-use crate::params::{PluginParams, bar_id, bar_of, entries, id, info, infos, octave};
+use crate::params::{PluginParams, bar_id, bar_of, entries, id, info, infos, is_prop, octave};
 use crate::settings::{self, Settings, write_file};
 use crate::shared::{LOOKS, Look, PATTERNS, PresetInfo, Snapshot};
 use crate::state::{self, snapshot};
@@ -50,14 +50,26 @@ pub fn build(params: &Arc<PluginParams>, bridge: Bridge, zoom: Zoom) -> AppWindo
 
     // What bindings read. No model here: they run while it is at work.
     let p = Arc::clone(params);
-    api.on_norm(move |id, _| to_f32(p.get_normalized(id.cast_unsigned()).unwrap_or(0.0)));
+    api.on_norm(move |id, _| {
+        let id = id.cast_unsigned();
+        if is_prop(id) {
+            return to_f32(info(id).map_or(0.0, |i| i.range.normalize(scene::value(&p, id))));
+        }
+        to_f32(p.get_normalized(id).unwrap_or(0.0))
+    });
     let p = Arc::clone(params);
     api.on_text(move |id, _| {
         let id = id.cast_unsigned();
+        if is_prop(id) {
+            return scene::text(&p, id).into();
+        }
         p.format_value(id, p.get_plain(id).unwrap_or(0.0)).unwrap_or_default().into()
     });
     let p = Arc::clone(params);
-    api.on_on(move |id, _| p.get_plain(id.cast_unsigned()).unwrap_or(0.0) > 0.5);
+    api.on_on(move |id, _| {
+        let id = id.cast_unsigned();
+        (if is_prop(id) { scene::value(&p, id) } else { p.get_plain(id).unwrap_or(0.0) }) > 0.5
+    });
     let p = Arc::clone(params);
     api.on_marks(move |id, _| {
         let id = id.cast_unsigned();
@@ -141,13 +153,11 @@ pub fn sync<T: Clone + PartialEq + 'static>(model: &VecModel<T>, new: Vec<T>) {
     }
 }
 
-struct Rng(u64);
+pub struct Rng(u64);
 
 impl Rng {
-    fn new() -> Self {
-        let t = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_or(1, |d| d.as_nanos() as u64);
+    pub fn new() -> Self {
+        let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(1, |d| d.as_nanos() as u64);
         Self(t | 1)
     }
     fn next(&mut self) -> u64 {
@@ -157,13 +167,13 @@ impl Rng {
         self.0.wrapping_mul(0x2545_F491_4F6C_DD1D) >> 11
     }
     #[allow(clippy::cast_precision_loss)]
-    fn unit(&mut self) -> f64 {
+    pub fn unit(&mut self) -> f64 {
         self.next() as f64 / (1u64 << 53) as f64
     }
-    fn range(&mut self, a: f64, b: f64) -> f64 {
+    pub fn range(&mut self, a: f64, b: f64) -> f64 {
         a + (b - a) * self.unit()
     }
-    fn below(&mut self, n: usize) -> usize {
+    pub fn below(&mut self, n: usize) -> usize {
         #[allow(clippy::cast_possible_truncation)]
         let v = self.next() as usize;
         v % n.max(1)
@@ -211,7 +221,7 @@ pub struct Model {
     zoom: Zoom,
     wanted_zoom: Option<f64>,
     settings: Settings,
-    rng: Rng,
+    pub rng: Rng,
 
     /// What the plugin shows of its notes, and what is done to it there.
     pub scene: Scene,
@@ -248,6 +258,8 @@ pub struct Model {
     authors: Vec<String>,
     author: usize,
     only_favourites: bool,
+    /// Which mode's presets are listed.
+    only_mode: Option<Mode>,
     search: String,
     chosen: Option<usize>,
     /// The library key of the preset last loaded, for the arrows.
@@ -300,6 +312,7 @@ impl Model {
             authors: Vec::new(),
             author: 0,
             only_favourites: false,
+            only_mode: None,
             search: String::new(),
             chosen: None,
             current: None,
@@ -328,6 +341,9 @@ impl Model {
     // ---- parameters --------------------------------------------------------
 
     pub fn get(&self, id: u32) -> f64 {
+        if is_prop(id) {
+            return scene::value(&self.p, id);
+        }
         self.p.get_plain(id).unwrap_or(0.0)
     }
 
@@ -343,7 +359,9 @@ impl Model {
     }
 
     pub fn gesture(&self, id: u32, start: bool) {
-        if let Some(b) = &self.bridge {
+        if let Some(b) = &self.bridge
+            && !is_prop(id)
+        {
             if start { b.begin_edit(id) } else { b.end_edit(id) }
         }
     }
@@ -352,6 +370,10 @@ impl Model {
     pub fn put(&mut self, id: u32, v: f64) {
         let Some(i) = info(id) else { return };
         let v = v.clamp(i.range.min(), i.range.max());
+        if is_prop(id) {
+            scene::put(&self.p, id, v);
+            return;
+        }
         if id == id::NOTE_MIN || id == id::NOTE_MAX {
             let other = if id == id::NOTE_MIN { id::NOTE_MAX } else { id::NOTE_MIN };
             let (now, o) = (self.get(id).round(), self.get(other).round());
@@ -425,7 +447,8 @@ impl Model {
     }
 
     pub fn begin(&mut self, id: u32) {
-        self.grab = Some(Grab { id, from: self.p.get_normalized(id).unwrap_or(0.0), before: snapshot(&self.p) });
+        let from = info(id).map_or(0.0, |i| i.range.normalize(self.get(id)));
+        self.grab = Some(Grab { id, from, before: snapshot(&self.p) });
         self.gesture(id, true);
     }
 
@@ -466,7 +489,8 @@ impl Model {
     }
 
     pub fn enter(&mut self, id: u32, text: &str) {
-        match self.p.parse_value(id, text).filter(|v| v.is_finite()) {
+        let v = if is_prop(id) { scene::parse(id, text) } else { self.p.parse_value(id, text) };
+        match v.filter(|v| v.is_finite()) {
             Some(v) => self.edit(|m| m.set(id, v)),
             None => self.say(&format!("\u{201C}{text}\u{201D} is not a value for this")),
         }
@@ -525,7 +549,7 @@ impl Model {
             p.set_title(title(i).into());
             p.set_x(x);
             p.set_y(y);
-            p.set_dice(id != id::TRANSPOSE && bar_of(id::BAR_CHANNEL, id).is_none());
+            p.set_dice(!is_prop(id) && id != id::TRANSPOSE && bar_of(id::BAR_CHANNEL, id).is_none());
         });
         self.fill_list();
         self.with(|ui| ui.global::<Popup>().set_open(true));
@@ -594,14 +618,14 @@ impl Model {
         let bound = shared.cc.iter().position(|c| c.load(Relaxed) == id);
         let learning = shared.learn.load(Relaxed) == id;
         let doc = shared.doc();
-        let mut rows = vec![
-            (Action::Reset, "Reset to its default".to_owned()),
-            (Action::Learn, if learning { "Stop learning".into() } else { "Learn a MIDI controller".into() }),
-        ];
+        let mut rows = vec![(Action::Reset, "Reset to its default".to_owned())];
+        if !is_prop(id) {
+            rows.push((Action::Learn, if learning { "Stop learning" } else { "Learn a MIDI controller" }.into()));
+        }
         if let Some(cc) = bound {
             rows.push((Action::Forget, format!("Forget controller {cc}")));
         }
-        if !crate::params::is_session(id) {
+        if !crate::params::is_session(id) && !is_prop(id) {
             rows.push((
                 Action::Dice,
                 if doc.randomize.contains(&id) { "Leave out of the big dice" } else { "Add to the big dice" }.into(),
@@ -661,7 +685,8 @@ impl Model {
     fn cmd(&mut self, c: &str) {
         match c {
             "reset" => {
-                self.edit(|m| m.apply(&state::default_snapshot()));
+                let mode = self.p.shared.mode();
+                self.edit(|m| m.apply(&Snapshot { mode, ..state::default_snapshot() }));
                 self.p.shared.doc().preset = None;
                 self.current = None;
                 self.selected = 0;
@@ -681,7 +706,11 @@ impl Model {
                 if ids.is_empty() {
                     self.say("Nothing is on the big dice. Right-click a control to add it.");
                 }
-                self.edit(|m| ids.iter().for_each(|id| m.roll(*id)));
+                self.edit(|m| {
+                    let mode = m.p.shared.mode();
+                    ids.iter().filter(|id| product::plays(mode, **id)).for_each(|id| m.roll(*id));
+                    scene::dice(m);
+                });
             }
             "prev" => self.neighbour(false),
             "next" => self.neighbour(true),
@@ -877,6 +906,15 @@ impl Model {
 
     fn cmd_n(&mut self, c: &str, n: usize) {
         match c {
+            "mode" => {
+                let to = if n == 0 { Mode::Rings } else { Mode::Rain };
+                self.edit(|m| m.p.shared.set_mode(to));
+            }
+            "style" => self.edit(|m| m.p.shared.set_style(n)),
+            "library-mode" => {
+                self.only_mode = [None, Some(Mode::Rings), Some(Mode::Rain)][n.min(2)];
+                self.filter();
+            }
             "bar-toggle" => {
                 self.toggle(bar_id(id::BAR_ON, n));
             }
@@ -1148,7 +1186,8 @@ impl Model {
         self.shown = (0..self.library.len())
             .filter(|n| {
                 let e = &self.library[*n];
-                (!self.only_favourites || self.settings.favourites.contains(&e.key()))
+                self.only_mode.is_none_or(|m| e.mode == m)
+                    && (!self.only_favourites || self.settings.favourites.contains(&e.key()))
                     && author.is_none_or(|a| e.info.author == *a)
                     && (q.is_empty()
                         || [&e.info.name, &e.info.author, &e.info.description].iter().any(|t| t.to_lowercase().contains(q)))
@@ -1175,6 +1214,7 @@ impl Model {
             #[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)]
             l.set_author(self.author as i32);
             l.set_favourites(self.only_favourites);
+            l.set_mode(self.only_mode.map_or(0, |m| m as i32 + 1));
         });
         self.show_chosen();
     }
@@ -1482,6 +1522,12 @@ impl Model {
         let mut values: Vec<f64> = infos().iter().map(|i| self.p.get_plain(i.id).unwrap_or(0.0)).collect();
         #[allow(clippy::cast_precision_loss)]
         values.extend([f64::from(shared.learn.load(Relaxed)), controllers as f64]);
+        // Of the picture, what rows show: what is selected and how it stands.
+        let selected = shared.selected();
+        #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+        values.extend([f64::from(shared.layout_serial.load(Relaxed)), selected as u64 as f64, (selected >> 64) as f64]);
+        // A string's name comes back from the audio thread.
+        values.push(shared.pitch.iter().map(|k| f64::from(k.load(Relaxed))).fold(0.0, |a, k| a * 1.000_1 + k));
         if values != self.values {
             self.values = values;
             self.bump();
@@ -1503,6 +1549,8 @@ impl Model {
     fn tick_state(&mut self, ui: &AppWindow, controllers: usize) {
         let view = ui.global::<View>();
         let shared = &self.p.shared;
+        shared.watched.store(true, Relaxed);
+        view.set_mode(shared.mode() as i32);
         let doc = shared.doc();
         view.set_can_undo(!doc.undo.is_empty());
         view.set_can_redo(!doc.redo.is_empty());
@@ -1548,10 +1596,12 @@ impl Model {
 
         // Runs on by itself between the audio thread's reports.
         let truth = shared.phase();
-        if shared.running.load(Relaxed) {
+        if shared.rate() != 0.0 {
             self.phase += shared.rate() * dt;
             let off = truth - self.phase;
-            self.phase += if off.abs() > 0.04 { off } else { off * 0.12 };
+            // Turns, or beats.
+            let far = if settings.mode == Mode::Rain { 0.2 } else { 0.04 };
+            self.phase += if off.abs() > far { off } else { off * 0.12 };
         } else {
             self.phase = truth;
         }
@@ -1644,6 +1694,7 @@ impl Model {
 impl Drop for Model {
     fn drop(&mut self) {
         self.p.shared.set_keys(0);
+        self.p.shared.watched.store(false, Relaxed);
         self.p.shared.learn.store(0, Relaxed);
     }
 }
