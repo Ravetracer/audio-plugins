@@ -1,0 +1,82 @@
+diff -ru a/src/platform/x11/handler.rs b/src/platform/x11/handler.rs
+--- a/src/platform/x11/handler.rs	2026-12-28 07:30:32.471862107 +0100
++++ b/src/platform/x11/handler.rs	2026-12-28 07:30:32.473476532 +0100
+@@ -1,13 +1,16 @@
+ use crate::platform::x11::error::FatalError;
+-use crate::{DamageArea, EventStatus, TimerHandle, WindowHandler, WindowSize};
++use crate::{DamageArea, Event, EventStatus, TimerHandle, WindowHandler, WindowSize};
++use keyboard_types::{Code, Key, KeyState, KeyboardEvent, Location, Modifiers, NamedKey};
++use std::cell::Cell;
+ 
+ pub struct Handler {
+     handler: Box<dyn WindowHandler>,
++    shift: Cell<bool>,
+ }
+ 
+ impl Handler {
+     pub fn new(handler: Box<dyn WindowHandler>) -> Self {
+-        Self { handler }
++        Self { handler, shift: Cell::new(false) }
+     }
+ 
+     pub fn draw(&self) -> Result<(), FatalError> {
+@@ -31,6 +34,24 @@
+         self.handler.on_event(event)
+     }
+ 
++    /// Shift, as a pointer event reports it. Key events only come while the window
++    /// has the keyboard, and in a host it often does not; so a change is passed on
++    /// as the key it was.
++    pub fn sync_shift(&self, modifiers: Modifiers) {
++        let down = modifiers.contains(Modifiers::SHIFT);
++        if self.shift.replace(down) != down {
++            self.on_event(Event::Keyboard(KeyboardEvent {
++                state: if down { KeyState::Down } else { KeyState::Up },
++                key: Key::Named(NamedKey::Shift),
++                code: Code::ShiftLeft,
++                location: Location::Left,
++                modifiers,
++                repeat: false,
++                is_composing: false,
++            }));
++        }
++    }
++
+     pub fn on_timer(&self, handle: &TimerHandle) {
+         self.handler.on_timer(handle)
+     }
+diff -ru a/src/platform/x11/mouse.rs b/src/platform/x11/mouse.rs
+--- a/src/platform/x11/mouse.rs	2026-12-28 07:30:32.471662531 +0100
++++ b/src/platform/x11/mouse.rs	2026-12-28 07:30:32.473172044 +0100
+@@ -28,6 +28,7 @@
+ };
+ 
+ pub fn handle_motion_notify(event: MotionNotifyEvent, handler: &Handler) {
++    handler.sync_shift(key_mods(event.state));
+     let physical_pos = PhysicalPosition::new(event.event_x, event.event_y);
+ 
+     handler.on_event(Event::Mouse(MouseEvent::CursorMoved {
+@@ -37,6 +38,7 @@
+ }
+ 
+ pub fn handle_enter_notify(event: EnterNotifyEvent, handler: &Handler) {
++    handler.sync_shift(key_mods(event.state));
+     handler.on_event(Event::Mouse(MouseEvent::CursorEntered));
+     // since no `MOTION_NOTIFY` event is generated when `ENTER_NOTIFY` is generated,
+     // we generate a CursorMoved as well, so the mouse position from here isn't lost
+@@ -61,6 +63,7 @@
+ }
+ 
+ pub fn handle_button_press(event: ButtonPressEvent, handler: &Handler) {
++    handler.sync_shift(key_mods(event.state));
+     match event.detail {
+         4..=7 => {
+             handler.on_event(Event::Mouse(MouseEvent::WheelScrolled {
+@@ -84,6 +87,7 @@
+ }
+ 
+ pub fn handle_button_release(event: ButtonReleaseEvent, handler: &Handler) {
++    handler.sync_shift(key_mods(event.state));
+     if !(4..=7).contains(&event.detail) {
+         handler.on_event(Event::Mouse(MouseEvent::ButtonReleased {
+             button: button_from_id(event.detail),

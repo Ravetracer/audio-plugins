@@ -1,0 +1,21 @@
+--- a/src/platform/x11/window_thread.rs
++++ b/src/platform/x11/window_thread.rs
+@@ -278,7 +278,17 @@
+         self.loop_signal.stop();
+         self.loop_signal.wakeup();
+ 
+-        if let Err(e) = self.run_until_closed() {
++        // The loop is stopped and answers no more requests, so the `Show`
++        // that `run_until_closed` sends first fails and it returns without
++        // joining: the thread then tears the window down (renderer, GL
++        // context, EGL display) after the host has moved on, possibly while
++        // the host unloads the plugin. Join it here instead.
++        if let Some(thread) = self.event_loop_handle.take() {
++            if thread.join().is_err() {
++                warn!("The window thread panicked while closing");
++            }
++        }
++        if let Some(e) = self.shared.final_error.lock().unwrap_or_else(|g| g.into_inner()).take() {
+             warn!("Error while closing window: {}", e)
+         }
+     }

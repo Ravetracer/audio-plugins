@@ -1,0 +1,24 @@
+Harpulse -- polyrhythms on strings, a MIDI generator as a CLAP plugin
+Copyright (c) 2026 Christian Nielebock
+
+This folder (harpulse/) is licensed under the GNU General Public License,
+version 3 or (at your option) any later version, because it is built on the
+AURA framework (GPL-3.0). The full licence text is in COPYING beside this
+file.
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+The typeface in plugin/ui/fonts/ is Alegreya Sans by Juan Pablo del Peral
+(Huerta Tipografica), under the SIL Open Font License 1.1
+(plugin/ui/fonts/OFL.txt), changed only so that lining digits are its default
+(tools/lining-digits.py). third_party/baseview is
+MIT OR Apache-2.0.
+
+The rest of the audio-plugins repository remains under its MIT licence.

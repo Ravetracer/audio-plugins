@@ -1,0 +1,56 @@
+# Harpulse
+
+A harp that plays polyrhythms. A bead climbs every string, and each fret it
+passes plucks the string. Lean the row of beads and a chord becomes a run, a
+run becomes a pattern, and the pattern another one. It makes no sound: send its
+MIDI to an instrument.
+
+![Harpulse](docs/images/main.png)
+
+**CLAP, Linux.** 0.3.0.
+
+- 1 to 96 strings in 64 tunings, with 60 scales and one you draw on a keyboard;
+  or tuned to the keys you hold
+- Bend the row of beads right on the strings: lean, swing, drift and turn
+- Eight or sixteen frets, each with a channel, an octave or any octave
+- Pluck strings with the mouse, or sweep along the soundboard
+- The pattern as a sentence whose words are the controls
+- A climb from a quarter beat to 128 beats, locked to the song position
+- Keyboard mode: the harp plays from the key you hold
+- Eight patterns, undo, dice for every value with lists of what they may roll
+- MIDI recording, to a file or dragged straight onto a track
+- MIDI learn, 24 presets, a window of any size
+- Light and dark at a click, twelve looks, and colours of your own
+
+The manual is [docs/manual.md](docs/manual.md), design and status are in
+[docs/PLAN.md](docs/PLAN.md).
+
+## Build
+
+Everything runs in a Podman container (`devbox/Dockerfile`):
+
+```sh
+./install.sh                       # build, test, install to ~/.clap
+./devbox.sh cargo test --release   # any command inside
+```
+
+| Script | What it does |
+|---|---|
+| `tools/bundle.sh` | builds `build/Harpulse.clap`; `--gl` the variant for Xvfb |
+| `tools/editor-shot.sh` | opens the editor on a private Xvfb, drives and photographs it |
+| `tools/make-screenshots.sh` | the manual's pictures |
+| `tools/make-manual.sh` | the manual as PDF and HTML |
+
+## Layout
+
+- `engine/` -- the sequencer: tunings, scales, timing, MIDI file. No plugin
+  code, no dependencies.
+- `plugin/` -- the CLAP plugin on [AURA](https://github.com/LX-Audiolabs/aura)
+  and its Slint editor. `src/core/` and `ui/core/` know nothing of a harp;
+  `src/scene.rs` and `ui/harp.slint` are the harp.
+- `tools/selftest/` -- a small CLAP host that tests the built plugin.
+
+## Licence
+
+GPL-3.0-or-later (`LICENSE`, `COPYING`), because AURA is. The typeface is
+Alegreya Sans, under the SIL Open Font License.

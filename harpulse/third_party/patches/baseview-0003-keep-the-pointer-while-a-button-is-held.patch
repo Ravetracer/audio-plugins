@@ -1,0 +1,30 @@
+--- a/src/platform/x11/mouse.rs
++++ b/src/platform/x11/mouse.rs
+@@ -23,7 +23,8 @@
+ use crate::{Event, MouseButton, MouseEvent, ScrollDelta};
+ use dpi::PhysicalPosition;
+ use x11rb::protocol::xproto::{
+-    ButtonPressEvent, ButtonReleaseEvent, EnterNotifyEvent, LeaveNotifyEvent, MotionNotifyEvent,
++    ButtonPressEvent, ButtonReleaseEvent, EnterNotifyEvent, KeyButMask, LeaveNotifyEvent,
++    MotionNotifyEvent, NotifyMode,
+ };
+ 
+ pub fn handle_motion_notify(event: MotionNotifyEvent, handler: &Handler) {
+@@ -46,7 +47,16 @@
+     }));
+ }
+ 
+-pub fn handle_leave_notify(_: LeaveNotifyEvent, handler: &Handler) {
++pub fn handle_leave_notify(event: LeaveNotifyEvent, handler: &Handler) {
++    // With a button held the pointer is still ours: X grabs it implicitly and
++    // keeps sending motion from outside the window. Reporting that it left
++    // ends a drag at the window's edge. When the button goes up outside, the
++    // server sends the event again with mode `Ungrab`.
++    let held = KeyButMask::BUTTON1 | KeyButMask::BUTTON2 | KeyButMask::BUTTON3;
++    if event.mode == NotifyMode::NORMAL && event.state.intersects(held) {
++        return;
++    }
++
+     handler.on_event(Event::Mouse(MouseEvent::CursorLeft));
+ }
+ 

@@ -1,0 +1,21 @@
+{
+  "harpulse": 1,
+  "name": "Bow Harp",
+  "author": "Ravetracer",
+  "description": "Low, dry and quick, like a wooden bow.",
+  "params": {
+    "strings": 8,
+    "lean": 0.3125,
+    "climb": 5,
+    "key": 9,
+    "lowest": 33,
+    "highest": 60,
+    "ring": 0.09,
+    "softest": 70,
+    "hardest": 118,
+    "vary-touch": 1
+  },
+  "off": [
+    5
+  ]
+}

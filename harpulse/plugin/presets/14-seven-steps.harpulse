@@ -1,0 +1,18 @@
+{
+  "harpulse": 1,
+  "name": "Seven Steps",
+  "author": "Ravetracer",
+  "description": "Sevens in a climb of seven beats.",
+  "params": {
+    "strings": 14,
+    "lean": 0.142857,
+    "swing": 0.071429,
+    "climb": 10,
+    "tuning": 42,
+    "key": 7,
+    "lowest": 43,
+    "highest": 84,
+    "ring": 0.3,
+    "fret-4": 1
+  }
+}

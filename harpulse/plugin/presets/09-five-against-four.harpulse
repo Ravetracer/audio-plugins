@@ -1,0 +1,16 @@
+{
+  "harpulse": 1,
+  "name": "Five against Four",
+  "author": "Ravetracer",
+  "description": "Five notes to the bar, and the same five again one beat later, an octave up.",
+  "params": {
+    "strings": 5,
+    "lean": 0.2,
+    "fret-3": 1,
+    "tuning": 48,
+    "lowest": 48,
+    "highest": 84,
+    "ring": 0.25,
+    "fret-3-octave": 12
+  }
+}

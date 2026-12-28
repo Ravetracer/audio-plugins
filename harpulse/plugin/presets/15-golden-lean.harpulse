@@ -1,0 +1,17 @@
+{
+  "harpulse": 1,
+  "name": "Golden Lean",
+  "author": "Ravetracer",
+  "description": "The golden ratio from string to string: never two together, never the same gap twice in a row.",
+  "params": {
+    "strings": 21,
+    "lean": 0.381966,
+    "climb": 11,
+    "tuning": 7,
+    "lowest": 48,
+    "ring": 0.9,
+    "vary-touch": 1,
+    "softest": 40,
+    "hardest": 90
+  }
+}

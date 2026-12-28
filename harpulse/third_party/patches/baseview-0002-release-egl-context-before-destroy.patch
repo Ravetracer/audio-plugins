@@ -1,0 +1,21 @@
+--- a/src/platform/x11/gl/egl.rs
++++ b/src/platform/x11/gl/egl.rs
+@@ -20,6 +20,18 @@
+     }
+ }
+ 
++// A context still current on a thread is not freed by eglDestroyContext,
++// and a display with one is not released by eglTerminate (EGL 1.5,
++// 3.2 and 3.7.2): release it first, or every window leaves its driver
++// state (with Mesa's llvmpipe, a screen and its threads) behind.
++impl Drop for EglGlContext {
++    fn drop(&mut self) {
++        if let Err(e) = self.make_not_current() {
++            crate::warn!("Failed to release the EGL context: {}", e);
++        }
++    }
++}
++
+ impl EglGlContext {
+     pub fn get_fb_config_and_visual(
+         connection: &Rc<X11Connection>, gl_config: GlConfig,

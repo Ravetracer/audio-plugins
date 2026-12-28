@@ -1,0 +1,19 @@
+{
+  "harpulse": 1,
+  "name": "Falling Leaves",
+  "author": "Ravetracer",
+  "description": "Beads fall instead of climbing.",
+  "params": {
+    "strings": 20,
+    "lean": -0.09,
+    "climb": 13,
+    "tuning": 3,
+    "lowest": 50,
+    "highest": 98,
+    "ring": 1.5,
+    "vary-touch": 1,
+    "softest": 30,
+    "hardest": 75,
+    "downwards": 1
+  }
+}

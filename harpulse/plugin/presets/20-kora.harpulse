@@ -1,0 +1,24 @@
+{
+  "harpulse": 1,
+  "name": "Kora",
+  "author": "Ravetracer",
+  "description": "Two hands that never quite agree.",
+  "params": {
+    "strings": 21,
+    "lean": 0.21875,
+    "swing": 0.0625,
+    "tuning": 41,
+    "key": 5,
+    "lowest": 41,
+    "highest": 89,
+    "ring": 0.32,
+    "vary-touch": 1,
+    "softest": 45
+  },
+  "off": [
+    4,
+    9,
+    10,
+    16
+  ]
+}

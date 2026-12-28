@@ -1,0 +1,411 @@
+import "fonts/AlegreyaSans-Regular.ttf";
+import "fonts/AlegreyaSans-Medium.ttf";
+import "fonts/AlegreyaSans-Bold.ttf";
+import { Theme, Api, View, Words, Popup, Menu, Library, Files, Picker, Tip } from "core/api.slint";
+import { Icons } from "core/icons.slint";
+import { IconButton, Switch, TextButton, Label, Heading, Row, ToggleRow, ScaleKeys, BarCount, Patterns, Mode, DragMidi, Piano } from "core/controls.slint";
+import { LookBar, LookList, ColourPicker, Overlays } from "core/panels.slint";
+import { Harp, Picture } from "harp.slint";
+
+export { Theme, Api, View, Words, Popup, Menu, Library, Files, Picker, Picture }
+
+// A value inside a sentence: drag, scroll or double-click it, or click it for
+// its list; right-click for more.
+component Word inherits Rectangle {
+    in property <int> id;
+    in property <string> tip;
+    in property <bool> list;
+    in property <string> shown: Api.text(id, Api.serial);
+    property <int> marks: Api.marks(id, Api.serial);
+    property <bool> editing;
+    property <bool> fine;
+    property <bool> dragging;
+    property <length> last;
+    property <float> travelled;
+    height: 40px;
+    width: editing ? max(t.preferred-width, 90px) : t.preferred-width;
+    accessible-role: slider;
+    accessible-label: tip;
+    accessible-value: shown;
+    t := Text {
+        y: 0px;
+        width: 100%;
+        height: 36px;
+        visible: !root.editing;
+        text: root.marks >= 8 ? "move a controller" : root.shown;
+        color: root.marks >= 8 || root.dragging ? Theme.inner : Theme.main;
+        font-size: 27px;
+        font-weight: 700;
+        vertical-alignment: center;
+    }
+    Rectangle {
+        y: 35px;
+        height: ta.has-hover || root.dragging ? 3px : 1.6px;
+        background: root.dragging ? Theme.inner : ta.has-hover ? Theme.main : Theme.soft;
+    }
+    ta := TouchArea {
+        enabled: !root.editing;
+        mouse-cursor: root.list ? pointer : ew-resize;
+        changed has-hover => {
+            if self.has-hover {
+                Tip.x = root.absolute-position.x;
+                Tip.y = root.absolute-position.y + root.height;
+                Tip.text = root.tip;
+            } else if Tip.text == root.tip { Tip.text = ""; }
+        }
+        pointer-event(e) => {
+            root.fine = e.modifiers.shift;
+            if e.button == PointerEventButton.right && e.kind == PointerEventKind.down {
+                Api.open-menu(root.id, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+            if root.list { return; }
+            if e.button == PointerEventButton.left && e.kind == PointerEventKind.down {
+                root.last = self.mouse-x + self.absolute-position.x - self.mouse-y;
+                root.travelled = 0;
+                root.dragging = true;
+                Tip.text = Tip.finer;
+                Api.begin(root.id);
+            }
+            if root.dragging && (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) {
+                root.dragging = false;
+                if Tip.text == Tip.finer { Tip.text = ""; }
+                Api.end(root.id);
+            }
+        }
+        moved => {
+            if root.dragging {
+                // The word may move while its text changes.
+                root.travelled += (self.mouse-x + self.absolute-position.x - self.mouse-y - root.last) / (root.fine ? 2800px : 280px);
+                root.last = self.mouse-x + self.absolute-position.x - self.mouse-y;
+                Api.drag(root.id, root.travelled);
+            }
+        }
+        clicked => { if root.list { Api.open-list(root.id, root.absolute-position.x, root.absolute-position.y + root.height); } }
+        double-clicked => { if !root.list { root.editing = true; } }
+        scroll-event(e) => {
+            Api.step(root.id, (e.delta-y > 0 || e.delta-x < 0) ? 1 : -1, e.modifiers.shift);
+            accept
+        }
+    }
+    if root.editing: TextInput {
+        y: 0px;
+        width: 100%;
+        height: 36px;
+        text: Api.text(root.id, Api.serial);
+        color: Theme.main;
+        selection-background-color: Theme.inner.with-alpha(35%);
+        font-size: 27px;
+        font-weight: 700;
+        vertical-alignment: center;
+        single-line: true;
+        init => { self.focus(); self.select-all(); }
+        accepted => { Api.enter(root.id, self.text); root.editing = false; }
+        key-pressed(e) => {
+            if e.text == Key.Escape { root.editing = false; return accept; }
+            reject
+        }
+        changed has-focus => { if !self.has-focus { root.editing = false; } }
+    }
+}
+
+component Said inherits Rectangle {
+    in property <string> text;
+    width: s.preferred-width;
+    s := Text {
+        y: 0px;
+        height: 36px;
+        text: root.text;
+        color: Theme.main;
+        font-size: 27px;
+        vertical-alignment: center;
+    }
+}
+
+component Sentence inherits Rectangle {
+    property <bool> held: Api.on(2, Api.serial);
+    property <bool> keyed: Api.on(24, Api.serial);
+    property <bool> all: Api.text(4, Api.serial) == "Chromatic";
+    property <bool> vary: Api.on(29, Api.serial);
+    property <int> chance: round(Api.norm(17, Api.serial) * 100);
+    HorizontalLayout {
+        x: 0px; y: 0px; height: 40px; alignment: start;
+        Word { id: 12; tip: "How many strings the harp has"; }
+        Said { text: (Api.text(12, Api.serial) == "1" ? " string" : " strings") + (root.held ? " tuned to the keys you hold," : " tuned to "); }
+        if !root.held: Word { id: 1; list: true; tip: "The notes the strings are made of, from the lowest up"; }
+        if !root.held: Said { text: ","; }
+    }
+    HorizontalLayout {
+        x: 0px; y: 46px; height: 40px; alignment: start;
+        Said { text: root.keyed ? "from the key you play up to " : "from "; }
+        if !root.keyed: Word { id: 26; tip: "The lowest string"; }
+        if !root.keyed: Said { text: " up to "; }
+        Word { id: 28; tip: "No string is tuned above this"; }
+        Said { text: root.all ? ", using " : ", in "; }
+        if !root.all: Word { id: 3; list: true; tip: "The scale's first note"; }
+        if !root.all: Said { text: " "; }
+        Word { id: 4; list: true; shown: root.all ? "all notes" : Api.text(4, Api.serial); tip: "Leaves out the strings that are not in this scale"; }
+        Said { text: "."; }
+    }
+    HorizontalLayout {
+        x: 0px; y: 92px; height: 40px; alignment: start;
+        Said { text: Api.on(23, Api.serial) ? "Beads fall in " : "Beads climb in "; }
+        Word { id: 16; list: true; tip: "How long a bead takes from the soundboard to the neck"; }
+        Said { text: ". Strings ring for "; }
+        if !Api.on(14, Api.serial): Word { id: 13; tip: "How long a note is held"; }
+        if Api.on(14, Api.serial): Word { id: 15; list: true; tip: "How long a note is held, as a part of a climb"; }
+        if Api.on(14, Api.serial): Said { text: " of it"; }
+        Said { text: ","; }
+    }
+    HorizontalLayout {
+        x: 0px; y: 138px; height: 40px; alignment: start;
+        Said { text: "plucked at "; }
+        if root.vary: Word { id: 30; tip: "How softly a string can be plucked"; }
+        if root.vary: Said { text: " to "; }
+        Word { id: 31; tip: "How hard strings are plucked"; }
+        Said { text: ", "; }
+        Word { id: 17; shown: root.chance >= 100 ? "every time" : root.chance + " %"; tip: "How often a bead plucks its string at a fret"; }
+        Said { text: root.chance >= 100 ? "." : " of the time."; }
+    }
+}
+
+component Tab inherits Rectangle {
+    in property <string> text;
+    in property <bool> lit;
+    callback clicked();
+    width: t.preferred-width + 22px;
+    height: 34px;
+    accessible-role: tab;
+    accessible-label: text;
+    t := Text { text: root.text; color: root.lit || ta.has-hover ? Theme.main : Theme.dim; font-size: 17px; font-weight: root.lit ? 700 : 500; }
+    if root.lit: Rectangle { y: root.height - 4px; width: root.width - 22px; height: 2px; background: Theme.inner; }
+    ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+// What a drag across the strings bends: name, value and a small picture.
+component Tool inherits Rectangle {
+    in property <int> index;
+    in property <int> id;
+    in property <string> text;
+    in property <string> tip;
+    in property <string> strings;
+    in property <string> beads;
+    property <bool> lit: Picture.tool == index;
+    width: 146px;
+    height: 42px;
+    border-radius: 6px;
+    background: lit ? Theme.main.with-alpha(12%) : ta.has-hover ? Theme.hover : transparent;
+    accessible-role: button;
+    accessible-label: text;
+    for d[i] in [root.strings, root.beads]: Path {
+        x: 10px;
+        width: 26px;
+        height: 24px;
+        viewbox-width: 26;
+        viewbox-height: 24;
+        commands: d;
+        stroke: i == 0 ? Theme.soft : transparent;
+        stroke-width: 1px;
+        fill: i == 0 ? transparent : root.lit ? Theme.inner : Theme.main;
+    }
+    Text { x: 44px; height: 100%; text: root.text; color: root.lit ? Theme.main : Theme.dim; font-size: 16px; font-weight: root.lit ? 700 : 500; vertical-alignment: center; }
+    Text { x: 44px; width: parent.width - 54px; height: 100%; text: Api.text(root.id, Api.serial); color: Theme.main; font-size: 15px; horizontal-alignment: right; vertical-alignment: center; }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { Api.cmd-n("tool", root.index); }
+        double-clicked => { Api.cmd-n("straighten", root.index); }
+        pointer-event(e) => {
+            if e.button == PointerEventButton.right && e.kind == PointerEventKind.down {
+                Api.open-menu(root.id, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
+        scroll-event(e) => {
+            Api.step(root.id, (e.delta-y > 0 || e.delta-x < 0) ? 1 : -1, e.modifiers.shift);
+            accept
+        }
+        changed has-hover => {
+            if self.has-hover {
+                Tip.x = root.absolute-position.x;
+                Tip.y = root.absolute-position.y + root.height;
+                Tip.text = root.tip;
+            } else if Tip.text == root.tip { Tip.text = ""; }
+        }
+    }
+}
+
+export component AppWindow inherits Window {
+    width: 1280px;
+    height: 800px;
+    background: Theme.back;
+    default-font-family: "Alegreya Sans";
+    default-font-size: 16px;
+    title: "Harpulse";
+
+    callback tick();
+    // Shown while the keys decide something.
+    property <bool> keyed: !View.focus-mode && (Api.on(2, Api.serial) || Api.on(24, Api.serial));
+    out property <length> piano-width: keyed ? 448px : 0px;
+    out property <length> piano-height: 40px;
+    property <int> tab: 0;
+    init => {
+        Theme.larger = 1.5px;
+        Words.about = "A harp that plays polyrhythms. A bead climbs every string, and each fret it passes plucks the string. Lean the row of beads and a chord becomes a run, a run becomes a pattern, and the pattern another one.\n\nHarpulse makes no sound of its own: send its MIDI to an instrument.\n\nMade by Ravetracer. Free software under the GNU General Public License, version 3 or later. Built on AURA by LX Audiolabs, with the user interface in Slint and the typeface Alegreya Sans by Huerta Tipográfica.";
+        Words.bar = "Fret";
+        Words.bars = "Frets";
+        Words.picture = "On the harp";
+        Words.notes = "Beads";
+        Words.lines = "Thread between them";
+        Words.orbits = "Frets that are off";
+        Words.only-picture = "Only the harp";
+    }
+
+    Harp { x: 0px; y: 0px; width: 100%; height: 100%; }
+
+    if !View.focus-mode: Rectangle {
+        x: 0px; y: 14px; width: 650px; height: 40px;
+        Text { x: 46px; height: 100%; text: "Harpulse"; color: Theme.main; font-size: 25px; font-weight: 700; vertical-alignment: center; }
+        TouchArea { x: 46px; width: 96px; mouse-cursor: pointer; clicked => { View.panel = "about"; } }
+        Switch { x: 148px; id: 32; glyph: Icons.power; tip: "Bypass: incoming MIDI goes straight through"; }
+        IconButton { x: 200px; glyph: Icons.prev; tip: "Previous preset"; clicked => { Api.cmd("prev"); } }
+        Rectangle {
+            x: 236px; width: 190px; height: 34px; border-radius: 6px;
+            background: pt.has-hover ? Theme.hover : transparent;
+            Text { width: parent.width - 16px; height: 100%; text: View.preset; color: Theme.main; font-size: 18px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
+            pt := TouchArea { mouse-cursor: pointer; clicked => { Api.cmd("browser"); } }
+        }
+        IconButton { x: 426px; glyph: Icons.next; tip: "Next preset"; clicked => { Api.cmd("next"); } }
+        IconButton { x: 464px; glyph: Icons.save; tip: "Save as a preset"; clicked => { Api.cmd("save-panel"); } }
+        IconButton { x: 500px; glyph: Icons.reset; tip: "Reset everything"; clicked => { Api.cmd("reset"); } }
+        IconButton { x: 550px; glyph: Icons.undo; tip: "Undo"; enabled: View.can-undo; clicked => { Api.cmd("undo"); } }
+        IconButton { x: 586px; glyph: Icons.redo; tip: "Redo"; enabled: View.can-redo; clicked => { Api.cmd("redo"); } }
+    }
+
+    if !View.focus-mode: Rectangle {
+        x: 680px; y: 14px; width: 570px; height: 276px;
+        HorizontalLayout {
+            x: -11px; y: 3px; height: 34px; alignment: start;
+            for name[i] in ["In words", "Tuning", "Playing", "Shape"]: Tab { text: name; lit: root.tab == i && !View.look-bar; clicked => { root.tab = i; View.look-bar = false; Picker.open = -1; } }
+            Tab { text: "Frets"; clicked => { View.panel = "bars"; } }
+        }
+        IconButton { x: 458px; y: 3px; glyph: Theme.dark ? Icons.sun : Icons.moon; tip: "Light or dark"; clicked => { Api.cmd("light"); } }
+        IconButton { x: 420px; y: 3px; glyph: Icons.dice; tip: "Roll the dice: every control whose dice is coloured"; clicked => { Api.cmd("dice"); } }
+        IconButton { x: 496px; y: 3px; glyph: Icons.drop; tip: "Colours and looks"; lit: View.look-bar; clicked => { View.look-bar = !View.look-bar; Picker.open = -1; } }
+        IconButton { x: 534px; y: 3px; glyph: Icons.sliders; tip: "Settings"; clicked => { View.panel = "settings"; } }
+
+        if !View.look-bar && root.tab == 0: Sentence { x: 0px; y: 58px; width: 100%; height: 180px; }
+        if !View.look-bar && root.tab == 1: Rectangle {
+            y: 46px; height: 220px;
+            VerticalLayout {
+                x: 0px; width: 275px; alignment: start;
+                Row { id: 1; label: "Tuning"; list: true; enabled: !Api.on(2, Api.serial); tip: "The notes the strings are made of, from the lowest up"; }
+                ToggleRow { id: 2; label: "Tune to the keys held"; tip: "The keys you hold are the tuning"; }
+                Row { id: 12; label: "Strings"; tip: "How many strings the harp has"; }
+                Row { id: 26; label: "Lowest"; enabled: !Api.on(24, Api.serial); tip: "The lowest string. In keyboard mode it is the key you play."; }
+                Row { id: 28; label: "Highest"; tip: "No string is tuned above this"; }
+                ToggleRow { id: 27; label: "Move both together"; tip: "Keeps the distance between lowest and highest"; }
+            }
+            VerticalLayout {
+                x: 295px; width: 275px; alignment: start;
+                Row { id: 3; label: "Key"; list: true; tip: "The scale's first note"; }
+                Row { id: 4; label: "Scale"; list: true; tip: "Leaves out the strings that are not in this scale"; }
+                Rectangle { height: 70px; ScaleKeys { x: 6px; y: 6px; width: parent.width - 12px; } }
+                Row { id: 20; label: "Octaves"; list: true; tip: "Everything up or down by octaves"; }
+            }
+        }
+        if !View.look-bar && root.tab == 2: Rectangle {
+            y: 46px; height: 220px;
+            VerticalLayout {
+                x: 0px; width: 275px; alignment: start;
+                Row { id: 16; label: "Climb"; list: true; tip: "How long a bead takes from the soundboard to the neck"; }
+                ToggleRow { id: 18; label: "Tempo from the host"; }
+                Row { id: 19; label: "Tempo"; enabled: !Api.on(18, Api.serial); tip: "Beats per minute, when it does not come from the host"; }
+                if Api.on(14, Api.serial): Row { id: 15; label: "Ring"; list: true; tip: "How long a note is held, as a part of a climb"; }
+                if !Api.on(14, Api.serial): Row { id: 13; label: "Ring"; tip: "How long a note is held"; }
+                ToggleRow { id: 14; label: "Ring in parts of a climb"; }
+            }
+            VerticalLayout {
+                x: 295px; width: 275px; alignment: start;
+                Row { id: 30; label: "Softest"; tip: "How softly a string can be plucked"; }
+                Row { id: 31; label: "Hardest"; tip: "How hard strings are plucked, unless it varies or follows your keys"; }
+                ToggleRow { id: 29; label: "Vary in between"; }
+                Row { id: 17; label: "Chance"; tip: "How often a bead plucks its string at a fret"; }
+            }
+        }
+        if !View.look-bar && root.tab == 3: Rectangle {
+            y: 46px; height: 220px;
+            VerticalLayout {
+                x: 0px; width: 275px; alignment: start;
+                Row { id: 6; label: "Step"; list: true; tip: "The distance from bead to bead, in parts of a climb"; }
+                Row { id: 7; label: "Lean"; tip: "Each bead further behind the one before it"; }
+                Row { id: 8; label: "Swing"; tip: "Moves every second bead"; }
+                Row { id: 5; label: "Drift"; tip: "High strings climb faster, or slower below zero"; }
+                Row { id: 9; label: "Turn"; tip: "Moves all beads along their strings"; }
+            }
+            VerticalLayout {
+                x: 295px; width: 275px; alignment: start;
+                ToggleRow { id: 10; label: "Snap to a grid"; tip: "Lean, Swing and Turn move in steps"; }
+                Row { id: 11; label: "Grid"; list: true; enabled: Api.on(10, Api.serial); tip: "Steps in a climb"; }
+                Rectangle { height: 30px; Heading { x: 6px; text: "Strings"; } }
+                HorizontalLayout {
+                    alignment: start;
+                    padding-left: -2px;
+                    IconButton { glyph: Icons.full; tip: "All strings on"; clicked => { Api.cmd("notes-reset"); } }
+                    IconButton { glyph: Icons.all; tip: "Only every other string"; clicked => { Api.cmd("notes-alternate"); } }
+                    IconButton { glyph: Icons.swap; tip: "Turn them around: on to off, off to on"; clicked => { Api.cmd("notes-flip"); } }
+                    IconButton { glyph: Icons.dice; tip: "Some on, some off, at random"; clicked => { Api.cmd("notes-random"); } }
+                }
+                Rectangle { height: 26px; Label { x: 6px; height: 100%; text: "or click the pins in the neck"; } }
+            }
+        }
+    }
+
+    if root.keyed && !View.look-bar: Piano { x: 802px; y: 278px; width: root.piano-width; height: root.piano-height; }
+
+    if !View.focus-mode: BarCount { x: 46px; y: 682px; }
+    if !View.focus-mode: Text {
+        x: 126px; y: 714px; width: 470px; height: 22px;
+        color: Theme.dim; font-size: 15.5px; vertical-alignment: center;
+        text: Picture.zone == 1 ? "Drag up or down to bend the row of beads, with Shift ten times finer. Click to pluck."
+            : Picture.zone == 2 ? "Click a pin to silence its string. Drag along the neck for several."
+            : Picture.zone == 3 ? "Drag along the soundboard to play the strings by hand." : "";
+    }
+    if !View.focus-mode: HorizontalLayout {
+        x: 654px; y: 676px; width: 596px; height: 42px; spacing: 4px; alignment: end;
+        property <string> lines: "M3 2V22M8 2V22M13 2V22M18 2V22M23 2V22";
+        Tool { index: 0; id: 7; text: "Lean"; tip: "Drag across the strings: each bead further behind the one before. Double-click to straighten."; strings: parent.lines;
+            beads: "M1 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM6 16a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM11 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM16 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM21 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"; }
+        Tool { index: 1; id: 8; text: "Swing"; tip: "Drag across the strings: every second bead moves. Double-click to straighten."; strings: parent.lines;
+            beads: "M1 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM6 16a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM11 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM16 16a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM21 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"; }
+        Tool { index: 2; id: 5; text: "Drift"; tip: "Drag across the strings: high strings climb faster, or slower. Double-click to straighten."; strings: parent.lines;
+            beads: "M1 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM6 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM11 16a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM16 11a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM21 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"; }
+        Tool { index: 3; id: 9; text: "Turn"; tip: "Drag across the strings: all beads move together. Double-click to straighten."; strings: parent.lines;
+            beads: "M1 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM6 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM11 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM16 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM21 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"; }
+    }
+
+    if !View.focus-mode: foot := Rectangle {
+        x: 0px; y: 744px; width: 100%; height: 40px;
+        property <bool> driven: Api.on(21, Api.serial) || Api.on(24, Api.serial);
+        HorizontalLayout {
+            x: 40px; alignment: start; spacing: 6px;
+            Mode { y: 2px; id: 21; glyph: Icons.link; text: "Follow host"; tip: "Plays and stops with the host's transport"; }
+            Mode { y: 2px; id: 22; glyph: View.running ? Icons.pause : Icons.play; text: View.running ? "Pause" : "Play"; tip: "Plays without the host"; enabled: !foot.driven; }
+            Mode { y: 2px; id: 23; glyph: Icons.reverse; text: "Downwards"; tip: "Beads fall instead of climbing"; }
+            Mode { y: 2px; id: 24; glyph: Icons.keys; text: "Keyboard"; tip: "Plays while a key is held, from that key up"; }
+            Mode { y: 2px; id: 25; glyph: Icons.start; text: "Restart"; tip: "Starts from the soundboard with every start, or with every key"; }
+        }
+        Patterns { x: 640px; y: 4px; width: 304px; names: ["A", "B", "C", "D", "E", "F", "G", "H"]; each: 29px; spacing: 4px; }
+        HorizontalLayout {
+            x: 956px; width: 294px; alignment: end; spacing: 2px;
+            TextButton { y: 2px; height: 36px; width: 126px; text: View.capturing ? "Stop recording" : "Record MIDI"; tip: "Records what Harpulse plays, while it plays"; lit: View.capturing; clicked => { Api.cmd("capture"); } }
+            IconButton { y: 3px; glyph: Icons.export; tip: "Save the recording as a MIDI file"; enabled: View.has-capture; clicked => { Api.cmd("export-midi"); } }
+            DragMidi { }
+        }
+    }
+
+    if View.focus-mode: IconButton { x: 1176px; y: 17px; glyph: Theme.dark ? Icons.sun : Icons.moon; tip: "Light or dark"; clicked => { Api.cmd("light"); } }
+    if View.focus-mode: IconButton { x: 1214px; y: 17px; glyph: Icons.drop; tip: "Colours, and back to the controls"; lit: View.look-bar; clicked => { View.look-bar = !View.look-bar; Picker.open = -1; } }
+    if View.look-bar: LookBar { x: 720px; y: 62px; }
+    if View.look-bar && Picker.open < 0 && !View.focus-mode: LookList { x: 720px; y: 110px; }
+    if View.look-bar && Picker.open >= 0: ColourPicker { x: 730px + Picker.open * 54px; y: 110px; }
+
+    Overlays { width: 100%; height: 100%; toast: 110px; }
+}

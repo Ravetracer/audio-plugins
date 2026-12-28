@@ -1,0 +1,21 @@
+{
+  "harpulse": 1,
+  "name": "Three Harps",
+  "author": "Ravetracer",
+  "description": "Each fret on a channel of its own: give each a sound of its own.",
+  "params": {
+    "strings": 9,
+    "lean": 0.111111,
+    "climb": 9,
+    "tuning": 28,
+    "lowest": 48,
+    "highest": 91,
+    "ring": 0.8,
+    "fret-3": 1,
+    "fret-6": 1,
+    "fret-3-octave": 12,
+    "fret-6-octave": -12,
+    "fret-3-channel": 2,
+    "fret-6-channel": 3
+  }
+}

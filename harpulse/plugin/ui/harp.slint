@@ -1,0 +1,174 @@
+import { Theme, Api, View, Tip } from "core/api.slint";
+import { Label } from "core/controls.slint";
+
+export struct Bead { x: length, y: length, r: length, colour: color, on: bool }
+export struct StringEnd { x: length, pin: length, foot: length, r: length, on: bool, name: string, root: bool }
+export struct Fret { y: length, on: bool, glow: float, text: string }
+export struct Curve { path: string, colour: color, width: length }
+
+// What `scene.rs` draws, in the window's coordinates.
+export global Picture {
+    in property <string> soundboard;
+    in property <string> neck;
+    in property <string> pillar;
+    in property <string> lit;
+    in property <string> dark;
+    in property <string> muted;
+    in property <string> thread;
+    in property <[Curve]> still;
+    in property <[Curve]> glows;
+    in property <[Curve]> edges;
+    in property <[Bead]> beads;
+    in property <[StringEnd]> ends;
+    in property <[Fret]> frets;
+    in property <int> tool;
+    // What is under the pointer: 1 strings, 2 the neck, 3 the soundboard.
+    in property <int> zone;
+}
+
+// Slint fits a path into its element with room for the pen; that much larger,
+// the element leaves every point where it is.
+component Drawn inherits Path {
+    x: -self.stroke-width / 2;
+    y: -self.stroke-width / 2;
+    width: 1280px + self.stroke-width;
+    height: 800px + self.stroke-width;
+    viewbox-width: 1280;
+    viewbox-height: 800;
+}
+
+export component Harp inherits Rectangle {
+    if View.show-orbits: Drawn { commands: Picture.dark; stroke: Theme.main.with-alpha(16%); stroke-width: 1px; }
+    Drawn { commands: Picture.muted; stroke: Theme.main.with-alpha(15%); stroke-width: 1px; }
+    for c in Picture.glows: Drawn { commands: c.path; fill: c.colour; }
+    for c in Picture.edges: Drawn { commands: c.path; stroke: c.colour; stroke-width: 1px; }
+    for c in Picture.still: Drawn { commands: c.path; stroke: c.colour; stroke-width: c.width; }
+    Drawn { commands: Picture.lit; stroke: Theme.main; stroke-width: 2px; }
+    if View.show-lines: Drawn { commands: Picture.thread; stroke: Theme.main.with-alpha(34%); stroke-width: 1.2px; }
+
+    Drawn { commands: Picture.pillar; fill: Theme.main; }
+    Drawn { commands: Picture.soundboard; fill: Theme.main; }
+    Drawn { commands: Picture.neck; fill: Theme.main; }
+
+    for e in Picture.ends: Rectangle {
+        x: e.x - 20px;
+        width: 40px;
+        height: 100%;
+        Rectangle {
+            y: e.pin - self.height / 2;
+            width: 2 * e.r;
+            height: self.width;
+            border-radius: e.r;
+            background: e.on ? Theme.back : transparent;
+            border-width: e.on ? 0px : 1.2px;
+            border-color: Theme.back.with-alpha(50%);
+        }
+        if e.name != "": Text {
+            y: e.foot - 10px;
+            width: 100%;
+            height: 20px;
+            text: e.name;
+            color: e.on ? Theme.back : Theme.back.with-alpha(45%);
+            opacity: e.root ? 1 : 0.8;
+            font-size: 14px + Theme.larger;
+            font-weight: e.root ? 700 : 400;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+    if View.show-notes: Rectangle {
+        for b in Picture.beads: Rectangle {
+            x: b.x - self.width / 2;
+            y: b.y - self.height / 2;
+            width: 2 * b.r + 2px;
+            height: self.width;
+            border-radius: self.width / 2;
+            background: b.on ? b.colour : Theme.back;
+            border-width: b.on ? 1px : 1.2px;
+            border-color: b.on ? Theme.back : b.colour.with-alpha(45%);
+        }
+    }
+
+    TouchArea {
+        property <bool> fine;
+        mouse-cursor: Picture.zone == 1 ? ns-resize : Picture.zone == 0 ? default : pointer;
+        pointer-event(e) => {
+            self.fine = e.modifiers.shift;
+            if e.kind == PointerEventKind.move && !self.pressed { Api.move-to(self.mouse-x, self.mouse-y, self.fine); }
+            if e.kind == PointerEventKind.down {
+                if e.button == PointerEventButton.left { Api.press(self.mouse-x, self.mouse-y, self.fine); }
+                if e.button == PointerEventButton.right { Api.pluck(self.mouse-x, self.mouse-y); }
+            }
+            if e.button == PointerEventButton.left && (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) { Api.release(); }
+        }
+        moved => { Api.move-to(self.mouse-x, self.mouse-y, self.fine); }
+        scroll-event(e) => {
+            if Picture.zone != 1 { return reject; }
+            Api.cmd-n("bend", (e.delta-y > 0 || e.delta-x < 0 ? 1 : 0) + (e.modifiers.shift ? 2 : 0));
+            accept
+        }
+    }
+
+    // The frets' ends in the pillar, and what each does to the notes.
+    for f[i] in Picture.frets: Rectangle {
+        x: 26px;
+        y: f.y - 15px;
+        width: 134px;
+        height: 30px;
+        Label {
+            x: 0px;
+            width: 92px;
+            height: 100%;
+            text: f.text;
+            visible: f.on;
+            color: lt.has-hover ? Theme.main : Theme.dim;
+            font-size: 14px + Theme.larger;
+            horizontal-alignment: right;
+        }
+        if f.on && f.text == "" && lt.has-hover: Label { x: 0px; width: 92px; height: 100%; text: "octave"; color: Theme.soft; font-size: 14px + Theme.larger; horizontal-alignment: right; }
+        lt := TouchArea {
+            x: 0px;
+            width: 100px;
+            enabled: f.on;
+            mouse-cursor: pointer;
+            pointer-event(e) => {
+                if e.kind == PointerEventKind.down {
+                    if e.button == PointerEventButton.left { Api.cmd-n("fret-octave", i); }
+                    if e.button == PointerEventButton.right { Api.cmd-n("bar-select", i); }
+                }
+            }
+            changed has-hover => {
+                if self.has-hover {
+                    Tip.x = parent.absolute-position.x;
+                    Tip.y = parent.absolute-position.y + 30px;
+                    Tip.text = "Click: an octave up, down, or as it is. Right-click for channel and octave.";
+                } else { Tip.text = ""; }
+            }
+        }
+        Rectangle {
+            x: 119px - self.width / 2;
+            width: (i < 8 ? 24px : 16px) + 8px * f.glow;
+            height: self.width;
+            border-radius: self.width / 2;
+            background: f.on ? Theme.back : ft.has-hover ? Theme.back.with-alpha(20%) : transparent;
+            border-width: 1.2px;
+            border-color: f.on ? Theme.back : Theme.back.with-alpha(55%);
+            Text {
+                text: i < 8 ? i + 1 : "";
+                color: f.on ? Theme.main : Theme.back.with-alpha(75%);
+                font-size: 14px + Theme.larger;
+                font-weight: 700;
+            }
+        }
+        ft := TouchArea {
+            x: 104px;
+            width: 30px;
+            mouse-cursor: pointer;
+            pointer-event(e) => {
+                if e.kind == PointerEventKind.down {
+                    Api.cmd-n(e.button == PointerEventButton.left ? "bar-toggle" : "bar-select", i);
+                }
+            }
+        }
+    }
+}

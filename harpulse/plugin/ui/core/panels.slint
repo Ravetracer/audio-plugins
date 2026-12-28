@@ -1,0 +1,606 @@
+import { Words, Theme, Api, View, Popup, Menu, Library, Files, Picker, Entry, Tip } from "api.slint";
+import { Icons } from "icons.slint";
+import { Icon, IconButton, TextButton, Label, Heading, Check, Field, Sheet, Row } from "controls.slint";
+
+// A list that scrolls, with a thin bar that shows where it is.
+component Scroller inherits Rectangle {
+    in property <length> content;
+    in-out property <length> at <=> f.content-y;
+    clip: true;
+    f := Flickable {
+        width: 100%;
+        height: 100%;
+        content-width: self.width;
+        content-height: max(root.content, self.height);
+        interactive: false;
+        @children
+    }
+    if root.content > root.height: Rectangle {
+        x: root.width - 4px;
+        y: -f.content-y / root.content * root.height;
+        width: 3px;
+        height: root.height * (root.height / root.content);
+        border-radius: 1.5px;
+        background: Theme.soft;
+    }
+}
+
+// The entries of a list parameter; the dice at the right says whether a roll
+// may land there.
+export component ListPopup inherits Rectangle {
+    in property <length> w: 236px;
+    property <length> rows: Popup.entries.length * 30px;
+    property <length> h: min(rows, 390px) + 42px;
+    width: 100%;
+    height: 100%;
+    TouchArea {
+        clicked => { Popup.open = false; }
+        pointer-event(e) => { if e.kind == PointerEventKind.down { Popup.open = false; } }
+        scroll-event(e) => { accept }
+    }
+    Rectangle {
+        x: clamp(Popup.x, 8px, root.width - root.w - 8px);
+        y: clamp(Popup.y, 8px, root.height - root.h - 8px);
+        width: root.w;
+        height: root.h;
+        background: Theme.raised;
+        border-radius: 8px;
+        border-width: 1px;
+        border-color: Theme.rule;
+        drop-shadow-blur: 24px;
+        drop-shadow-color: #00000060;
+        TouchArea { }
+        Label { x: 14px; y: 4px; width: parent.width - 28px; height: 30px; text: Popup.title; }
+        Scroller {
+            x: 5px;
+            y: 35px;
+            width: parent.width - 10px;
+            height: root.h - 41px;
+            content: root.rows;
+            init => { self.at = clamp(180px - Popup.at * 30px, self.height - max(self.content, self.height), 0px); }
+            for e[i] in Popup.entries: Rectangle {
+                y: i * 30px;
+                width: parent.width;
+                height: 30px;
+                border-radius: 5px;
+                background: ta.has-hover ? Theme.hover : transparent;
+                Text {
+                    x: 10px;
+                    width: parent.width - 48px;
+                    height: 100%;
+                    text: e.text;
+                    color: e.current ? Theme.inner : Popup.dice && !e.included ? Theme.soft : Theme.main;
+                    font-size: 15px + Theme.larger;
+                    font-weight: e.current ? 600 : 500;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+                ta := TouchArea { mouse-cursor: pointer; clicked => { Popup.pick(i); } }
+                if Popup.dice: Rectangle {
+                    x: parent.width - 36px;
+                    width: 28px;
+                    Icon { size: 15px; pen: 1.3px; glyph: Icons.dice; colour: e.included ? Theme.inner : Theme.rule; }
+                    TouchArea { mouse-cursor: pointer; clicked => { Popup.include(i); } }
+                }
+            }
+        }
+    }
+}
+
+export component ContextMenu inherits Rectangle {
+    property <length> h: Menu.entries.length * 32px + 42px;
+    width: 100%;
+    height: 100%;
+    TouchArea { pointer-event(e) => { if e.kind == PointerEventKind.down { Menu.open = false; } } }
+    Rectangle {
+        x: clamp(Menu.x, 8px, root.width - 248px);
+        y: clamp(Menu.y, 8px, root.height - root.h - 8px);
+        width: 240px;
+        height: root.h;
+        background: Theme.raised;
+        border-radius: 8px;
+        border-width: 1px;
+        border-color: Theme.rule;
+        drop-shadow-blur: 24px;
+        drop-shadow-color: #00000060;
+        Label { x: 14px; y: 4px; width: parent.width - 28px; height: 30px; text: Menu.title; }
+        for e[i] in Menu.entries: Rectangle {
+            x: 5px;
+            y: 35px + i * 32px;
+            width: parent.width - 10px;
+            height: 32px;
+            border-radius: 5px;
+            background: ta.has-hover ? Theme.hover : transparent;
+            Text { x: 10px; height: 100%; text: e; color: Theme.main; font-size: 15px + Theme.larger; vertical-alignment: center; }
+            ta := TouchArea { mouse-cursor: pointer; clicked => { Menu.pick(i); } }
+        }
+    }
+}
+
+// The look bar: four colours, and what can be done with them.
+export component LookBar inherits Rectangle {
+    width: 528px;
+    height: 40px;
+    background: Theme.raised;
+    border-radius: 20px;
+    border-width: 1px;
+    border-color: Theme.rule;
+    TouchArea { }
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 10px;
+        spacing: 2px;
+        alignment: space-between;
+        for c[i] in [Theme.back, Theme.main, Theme.inner, Theme.outer]: Rectangle {
+            width: 54px;
+            Rectangle {
+                x: 2px;
+                width: 24px;
+                height: 24px;
+                border-radius: 12px;
+                background: c;
+                border-width: Picker.open == i ? 2px : 1px;
+                border-color: Picker.open == i ? Theme.main : Theme.soft;
+                TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { if Picker.open == i { Picker.open = -1; } else { Api.cmd-n("colour", i); } }
+                    pointer-event(e) => {
+                        if e.button == PointerEventButton.right && e.kind == PointerEventKind.down { Api.cmd-n("colour-dice", i); }
+                    }
+                }
+            }
+            IconButton {
+                x: 28px;
+                y: 9px;
+                width: 22px;
+                height: 22px;
+                icon: 13px;
+                glyph: Icons.reset;
+                tip: "Back to the colour it came with";
+                clicked => { Api.cmd-n("colour-reset", i); }
+            }
+        }
+        IconButton { y: 3px; glyph: Icons.dice; tip: "Roll new colours. Right-click a colour to leave it out."; clicked => { Api.cmd("look-dice"); } }
+        IconButton { y: 3px; glyph: Icons.export; tip: "Export this look"; clicked => { Api.cmd("look-export"); } }
+        IconButton { y: 3px; glyph: Icons.import; tip: "Import a look"; clicked => { Api.cmd("look-import"); } }
+        IconButton { y: 3px; glyph: Icons.reset; tip: "Back to the look " + Words.name + " came with"; clicked => { Api.cmd("look-reset"); } }
+        IconButton { y: 3px; glyph: Icons.pin; tip: "Start new instances with this look"; clicked => { Api.cmd("look-default"); } }
+        IconButton {
+            y: 3px;
+            glyph: Icons.eye;
+            tip: View.focus-mode ? "Show the controls again" : Words.only-picture;
+            lit: View.focus-mode;
+            clicked => { View.focus-mode = !View.focus-mode; }
+        }
+    }
+}
+
+export component ColourPicker inherits Rectangle {
+    width: 300px;
+    height: 260px;
+    background: Theme.raised;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: Theme.rule;
+    drop-shadow-blur: 24px;
+    drop-shadow-color: #00000060;
+    TouchArea { }
+    Label { x: 16px; y: 8px; width: 200px; height: 28px; text: Picker.title; color: Theme.main; }
+    IconButton { x: parent.width - 42px; y: 6px; glyph: Icons.close; icon: 16px; tip: "Close"; clicked => { Picker.open = -1; } }
+    square := Rectangle {
+        x: 16px;
+        y: 42px;
+        width: 268px;
+        height: 130px;
+        border-radius: 5px;
+        clip: true;
+        background: hsv(Picker.hue * 360, 1, 1);
+        Rectangle { background: @linear-gradient(90deg, #ffffff 0%, #ffffff00 100%); }
+        Rectangle { background: @linear-gradient(0deg, #000000 0%, #00000000 100%); }
+        Rectangle {
+            x: parent.width * Picker.saturation - 7px;
+            y: parent.height * (1 - Picker.value) - 7px;
+            width: 14px;
+            height: 14px;
+            border-radius: 7px;
+            border-width: 2px;
+            border-color: Picker.value > 0.6 ? #000000 : #ffffff;
+        }
+        sq := TouchArea {
+            function put() { Picker.square(clamp(self.mouse-x / self.width, 0, 1), 1 - clamp(self.mouse-y / self.height, 0, 1)); }
+            pointer-event(e) => { if e.kind == PointerEventKind.down { self.put(); } }
+            moved => { self.put(); }
+        }
+    }
+    Rectangle {
+        x: 16px;
+        y: 182px;
+        width: 268px;
+        height: 16px;
+        border-radius: 8px;
+        background: @linear-gradient(90deg, #ff0000 0%, #ffff00 16.7%, #00ff00 33.3%, #00ffff 50%, #0000ff 66.7%, #ff00ff 83.3%, #ff0000 100%);
+        Rectangle {
+            x: parent.width * Picker.hue - 4px;
+            width: 8px;
+            height: 22px;
+            border-radius: 4px;
+            background: #ffffff;
+            border-width: 1px;
+            border-color: #000000;
+        }
+        TouchArea {
+            function put() { Picker.strip(clamp(self.mouse-x / self.width, 0, 1)); }
+            pointer-event(e) => { if e.kind == PointerEventKind.down { self.put(); } }
+            moved => { self.put(); }
+        }
+    }
+    Rectangle { x: 16px; y: 210px; width: 34px; height: 34px; border-radius: 17px; background: Picker.colour; border-width: 1px; border-color: Theme.soft; }
+    Field { x: 60px; y: 210px; width: 104px; text <=> Picker.hex; accepted => { Api.set-text("hex", self.text); } }
+    TextButton {
+        x: 174px;
+        y: 211px;
+        width: 110px;
+        text: Picker.dice[Picker.open] ? "Dice: rolls it" : "Dice: skips it";
+        clicked => { Api.cmd-n("colour-dice", Picker.open); }
+    }
+}
+
+// The looks to choose from, each in its own colours, and one's own.
+export component LookList inherits Rectangle {
+    property <length> each: (self.width - 20px) / 4;
+    width: 528px;
+    height: 20px + (floor(Picker.looks.length / 4) + 1) * 40px;
+    background: Theme.raised;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: Theme.rule;
+    TouchArea { }
+    for l[i] in Picker.looks: Rectangle {
+        property <bool> asking;
+        x: 10px + mod(i, 4) * root.each + 3px;
+        y: 10px + floor(i / 4) * 40px + 3px;
+        width: root.each - 6px;
+        height: 34px;
+        border-radius: 6px;
+        border-width: l.current ? 2px : 1px;
+        border-color: l.current ? Theme.inner : lt.has-hover ? Theme.main : Theme.rule;
+        background: l.back;
+        accessible-role: button;
+        accessible-label: l.name;
+        Text {
+            x: 10px;
+            width: parent.width - 42px;
+            height: 100%;
+            text: parent.asking ? "Remove?" : l.name;
+            color: l.main;
+            font-size: 13px + Theme.larger;
+            font-weight: 500;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        for c[n] in [l.inner, l.outer]: Rectangle {
+            x: parent.width - 28px + n * 11px;
+            width: 9px;
+            height: 9px;
+            border-radius: 4.5px;
+            background: c;
+        }
+        lt := TouchArea {
+            mouse-cursor: pointer;
+            clicked => {
+                if parent.asking { parent.asking = false; Api.cmd-n("look-remove", i); } else { Api.cmd-n("look", i); }
+            }
+            pointer-event(e) => {
+                if l.own && e.button == PointerEventButton.right && e.kind == PointerEventKind.down { parent.asking = true; }
+            }
+            changed has-hover => {
+                if !self.has-hover { parent.asking = false; }
+                if self.has-hover && l.own {
+                    Tip.x = parent.absolute-position.x;
+                    Tip.y = parent.absolute-position.y + 34px;
+                    Tip.text = "Right-click to remove it";
+                } else { Tip.text = ""; }
+            }
+        }
+    }
+    TextButton {
+        x: 10px + mod(Picker.looks.length, 4) * root.each + 3px;
+        y: 10px + floor(Picker.looks.length / 4) * 40px + 3px;
+        width: root.each - 6px;
+        height: 34px;
+        text: "+ Keep this one";
+        tip: "Keeps the colours as they are now among the looks";
+        clicked => { Api.cmd("look-keep"); }
+    }
+}
+
+export component AboutPanel inherits Sheet {
+    title: Words.name + " " + Api.version;
+    w: 560px;
+    h: 330px;
+    Text {
+        width: 100%;
+        text: Words.about;
+        color: Theme.dim;
+        font-size: 15px + Theme.larger;
+        wrap: word-wrap;
+    }
+    Label { x: 0px; y: root.inner-h - 24px; height: 24px; text: "github.com/Ravetracer/audio-plugins"; color: Theme.main; }
+}
+
+export component SettingsPanel inherits Sheet {
+    title: "Settings";
+    w: 640px;
+    h: 430px;
+    Heading { x: 0px; y: 0px; text: Words.picture; }
+    Check { x: 0px; y: 32px; width: 270px; label: Words.notes; value: View.show-notes; clicked => { Api.cmd("show-notes"); } }
+    Check { x: 0px; y: 64px; width: 270px; label: Words.lines; value: View.show-lines; clicked => { Api.cmd("show-lines"); } }
+    Check { x: 0px; y: 96px; width: 270px; label: Words.orbits; value: View.show-orbits; clicked => { Api.cmd("show-orbits"); } }
+    Heading { x: 310px; y: 0px; text: "Around it"; }
+    if Words.keyboard != "": Check { x: 310px; y: 32px; width: 270px; label: Words.keyboard; value: View.show-keys; clicked => { Api.cmd("show-keys"); } }
+    Check { x: 310px; y: Words.keyboard != "" ? 64px : 32px; width: 270px; label: "Hints under the pointer"; value: View.show-tips; clicked => { Api.cmd("show-tips"); } }
+
+    Heading { x: 0px; y: 146px; text: "Window size"; }
+    for z[i] in [75, 100, 125, 150, 200]: TextButton {
+        x: i * 78px;
+        y: 178px;
+        width: 70px;
+        text: z + " %";
+        lit: View.zoom == z;
+        clicked => { Api.cmd-n("zoom", z); }
+    }
+    Label { x: 400px; y: 178px; width: 190px; height: 32px; text: "or drag the corner"; }
+
+    Heading { x: 0px; y: 228px; text: "Presets are kept in"; }
+    TextButton { x: 0px; y: 260px; width: 440px; left: true; text: View.presets-dir; clicked => { Api.cmd("presets-folder"); } }
+    TextButton { x: 450px; y: 260px; width: 142px; text: "Usual folder"; clicked => { Api.cmd("presets-default"); } }
+
+    Label {
+        x: 0px;
+        y: 314px;
+        width: 440px;
+        height: 32px;
+        text: View.controllers == 0 ? "No MIDI controllers learned. Right-click a control to teach it one." : View.controllers == 1 ? "One MIDI controller learned." : View.controllers + " MIDI controllers learned.";
+    }
+    TextButton { x: 450px; y: 314px; width: 142px; text: "Forget all"; enabled: View.controllers > 0; clicked => { Api.cmd("forget-controllers"); } }
+}
+
+component Column inherits Rectangle {
+    in property <string> title;
+    in property <string> reset;
+    height: 30px;
+    Label { x: 6px; height: 100%; width: parent.width - 34px; text: root.title; }
+    IconButton { x: parent.width - 32px; y: 0px; height: 30px; width: 30px; icon: 15px; glyph: Icons.reset; tip: "Reset the column"; clicked => { Api.cmd(root.reset); } }
+}
+
+// Bars, channels and octaves.
+export component BarsPanel inherits Sheet {
+    property <bool> sixteen: Api.on(33, Api.serial);
+    property <length> step: sixteen ? 35px : 39px;
+    title: Words.bars;
+    w: 640px;
+    h: 168px + (sixteen ? 16 : 8) * step;
+    Column { x: 0px; y: 0px; width: 110px; title: "Plays"; reset: "reset-on"; }
+    Column { x: 128px; y: 0px; width: 140px; title: "Channel"; reset: "reset-channel"; }
+    Column { x: 286px; y: 0px; width: 150px; title: "Octave"; reset: "reset-octave"; }
+    Column { x: 454px; y: 0px; width: 138px; title: "Any octave"; reset: "reset-random"; }
+    // In the order notes pass them.
+    for n in root.sixteen ? 16 : 8: Rectangle {
+        property <int> bar: !root.sixteen ? n : mod(n, 2) == 0 ? n / 2 : 8 + floor(n / 2);
+        // Those in between have their parameters a hundred further on.
+        property <int> id: bar < 8 ? 40 + bar : 132 + bar;
+        x: -8px;
+        y: 34px + n * root.step;
+        width: 608px;
+        height: root.step - 1px;
+        border-radius: 6px;
+        background: View.bar == bar ? Theme.hover : transparent;
+        Check { x: 8px; y: (parent.height - self.height) / 2; width: 110px; label: Words.bar + " " + (bar < 8 ? bar + 1 : bar - 7) + (bar < 8 ? "" : "+"); value: Api.on(parent.id, Api.serial); clicked => { Api.toggle(parent.id); } }
+        Row { x: 136px; y: 0px; width: 140px; id: parent.id + 10; label: ""; list: true; dice: false; }
+        Row { x: 294px; y: 0px; width: 150px; id: parent.id + 20; label: ""; list: true; }
+        Check { x: 462px; y: (parent.height - self.height) / 2; width: 138px; label: self.value ? "On" : "Off"; value: Api.on(parent.id + 30, Api.serial); clicked => { Api.toggle(parent.id + 30); } }
+    }
+    Text {
+        x: 6px;
+        y: root.inner-h - 42px;
+        width: 420px;
+        text: "\u{201C}Any octave\u{201D} picks a new octave for every note, from those marked with the dice in the octave list.";
+        color: Theme.dim;
+        font-size: 13px + Theme.larger;
+        wrap: word-wrap;
+    }
+    TextButton { x: 440px; y: root.inner-h - 38px; width: 152px; text: root.sixteen ? "Channels 1 to 16" : "Channels 1 to 8"; tip: "Each on a channel of its own"; clicked => { Api.cmd("channels-spread"); } }
+}
+
+export component SavePanel inherits Sheet {
+    title: "Save a preset";
+    w: 500px;
+    h: 400px;
+    Label { x: 0px; y: 0px; height: 22px; text: "Name"; }
+    Field { y: 24px; width: 100%; grab-focus: true; text <=> Library.new-name; edited => { Api.set-text("name", self.text); } accepted => { Api.cmd("save"); } }
+    Label { x: 0px; y: 68px; height: 22px; text: "Author"; }
+    Field { y: 92px; width: 100%; text <=> Library.new-author; accepted => { Api.cmd("save"); } }
+    Label { x: 0px; y: 136px; height: 22px; text: "What it is"; }
+    Field { y: 160px; width: 100%; height: 86px; lines: true; text <=> Library.new-description; }
+    Label { x: 0px; y: root.inner-h - 34px; width: 200px; height: 32px; text: Library.replaces ? "Replaces your preset" : ""; color: Theme.inner; }
+    TextButton { x: root.inner-w - 220px; y: root.inner-h - 34px; width: 100px; text: "Cancel"; clicked => { root.closed(); } }
+    TextButton { x: root.inner-w - 110px; y: root.inner-h - 34px; width: 110px; lit: true; text: Library.replaces ? "Replace" : "Save"; clicked => { Api.cmd("save"); } }
+}
+
+export component BrowserPanel inherits Sheet {
+    title: "Presets";
+    w: 940px;
+    h: 600px;
+    Field { x: 0px; y: 0px; width: 190px; text <=> Library.search; hint: "Search"; edited => { Api.set-text("search", self.text); } }
+    Check { x: 0px; y: 44px; width: 190px; label: "Favourites only"; value: Library.favourites; clicked => { Api.cmd("favourites"); } }
+    Heading { x: 6px; y: 88px; text: "Author"; }
+    Scroller {
+        x: 0px;
+        y: 120px;
+        width: 190px;
+        height: root.inner-h - 170px;
+        content: Library.authors.length * 30px;
+        for a[i] in Library.authors: Rectangle {
+            y: i * 30px;
+            width: parent.width;
+            height: 30px;
+            border-radius: 5px;
+            background: at.has-hover ? Theme.hover : transparent;
+            Label { x: 6px; width: parent.width - 16px; height: 100%; text: a; color: Library.author == i ? Theme.inner : Theme.dim; }
+            at := TouchArea { mouse-cursor: pointer; clicked => { Api.cmd-n("author", i); } }
+        }
+    }
+    TextButton { x: 0px; y: root.inner-h - 34px; width: 190px; text: "Import presets"; clicked => { Api.cmd("import"); } }
+
+    Rectangle { x: 208px; y: 0px; width: 1px; background: Theme.rule; }
+    if Library.rows.length == 0: Label { x: 236px; y: 20px; width: 360px; height: 30px; text: "Nothing here matches."; }
+    Scroller {
+        x: 222px;
+        y: 0px;
+        width: 392px;
+        height: 100%;
+        content: Library.rows.length * 34px;
+        for r[i] in Library.rows: Rectangle {
+            y: i * 34px;
+            width: parent.width - 8px;
+            height: 34px;
+            border-radius: 5px;
+            background: Library.selected == i ? Theme.rule : rt.has-hover ? Theme.hover : transparent;
+            Text { x: 12px; width: 210px; height: 100%; text: r.name; color: Theme.main; font-size: 15px + Theme.larger; font-weight: 500; vertical-alignment: center; overflow: elide; }
+            Label { x: 230px; width: 110px; height: 100%; text: r.author; font-size: 13px + Theme.larger; }
+            rt := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { Api.cmd-n("preset-load", i); }
+            }
+            Rectangle {
+                x: parent.width - 34px;
+                width: 30px;
+                Icon { size: 16px; pen: r.favourite ? 2px : 1.3px; glyph: { line: Icons.heart.line, fill: r.favourite ? Icons.heart.line : "" }; colour: r.favourite ? Theme.inner : Theme.soft; }
+                TouchArea { mouse-cursor: pointer; clicked => { Api.cmd-n("preset-favourite", i); } }
+            }
+        }
+    }
+    Rectangle { x: 628px; y: 0px; width: 1px; background: Theme.rule; }
+
+    if Library.name == "" && Library.description == "": Label { x: 648px; y: 0px; width: 240px; height: 30px; text: "Click a preset to hear it."; }
+    if Library.name != "" || Library.own: Rectangle {
+        x: 648px;
+        y: 0px;
+        width: 244px;
+        height: 100%;
+        if !Library.own: Text { y: 0px; width: 100%; height: 34px; text: Library.name; color: Theme.main; font-size: 19px; font-weight: 600; vertical-alignment: center; overflow: elide; }
+        if Library.own: Field { y: 0px; width: 100%; text <=> Library.name; accepted => { Api.cmd("rename"); } }
+        Label { x: 0px; y: 38px; height: 24px; width: 100%; text: Library.by == "" ? "No author" : "by " + Library.by; }
+        Text { y: 74px; width: 100%; height: 210px; text: Library.description; color: Theme.dim; font-size: 15px + Theme.larger; wrap: word-wrap; overflow: elide; vertical-alignment: top; }
+        if Library.own: TextButton { y: parent.height - 194px; width: 100%; text: "Rename"; tip: "To the name typed above"; clicked => { Api.cmd("rename"); } }
+        TextButton { y: parent.height - 154px; width: 100%; text: Library.favourite ? "Remove from favourites" : "Add to favourites"; clicked => { Api.cmd("favourite"); } }
+        TextButton { y: parent.height - 114px; width: 100%; text: "Duplicate"; clicked => { Api.cmd("duplicate"); } }
+        TextButton { y: parent.height - 74px; width: 100%; text: "Export"; clicked => { Api.cmd("export-preset"); } }
+        if Library.own: TextButton { y: parent.height - 34px; width: 100%; text: "Remove from the library"; clicked => { Api.cmd("delete"); } }
+    }
+}
+
+export component FilesPanel inherits Sheet {
+    title: Files.title;
+    w: 640px;
+    h: 540px;
+    IconButton { x: 0px; y: 0px; glyph: Icons.up; tip: "One folder up"; clicked => { Api.cmd("file-up"); } }
+    TextButton { x: 40px; y: 1px; width: 74px; text: "Home"; clicked => { Api.cmd("file-home"); } }
+    Label { x: 126px; y: 0px; width: root.inner-w - 130px; height: 34px; text: Files.folder; }
+    Rectangle {
+        y: 42px;
+        width: 100%;
+        height: root.inner-h - (Files.naming ? 134px : 88px);
+        border-width: 1px;
+        border-color: Theme.rule;
+        border-radius: 6px;
+        Scroller {
+            x: 4px;
+            y: 4px;
+            width: parent.width - 8px;
+            height: parent.height - 8px;
+            content: Files.rows.length * 30px;
+            for r[i] in Files.rows: Rectangle {
+                y: i * 30px;
+                width: parent.width - 8px;
+                height: 30px;
+                border-radius: 4px;
+                background: Files.selected == i ? Theme.rule : ft.has-hover ? Theme.hover : transparent;
+                if r.folder: Icon { x: 8px; size: 17px; glyph: Icons.folder; }
+                Text { x: 34px; width: parent.width - 44px; height: 100%; text: r.name; color: r.folder ? Theme.dim : Theme.main; font-size: 15px + Theme.larger; vertical-alignment: center; overflow: elide; }
+                ft := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { Api.cmd-n("file", i); }
+                    double-clicked => { if !r.folder { Api.cmd-n("file-open", i); } }
+                }
+            }
+        }
+    }
+    if Files.naming: Field { y: root.inner-h - 80px; width: 100%; text <=> Files.name; accepted => { Api.cmd("file-ok"); } }
+    TextButton { x: root.inner-w - 250px; y: root.inner-h - 34px; width: 100px; text: "Cancel"; clicked => { root.closed(); } }
+    TextButton { x: root.inner-w - 140px; y: root.inner-h - 34px; width: 140px; lit: true; text: Files.action; clicked => { Api.cmd("file-ok"); } }
+}
+
+// What lies over everything: messages, dialogs, lists, hints and the grip to
+// size the window by.
+export component Overlays inherits Rectangle {
+    in property <length> toast: 100px;
+    if View.message != "": Rectangle {
+        y: root.height - root.toast;
+        width: min(m.preferred-width + 44px, 620px);
+        height: 38px;
+        border-radius: 19px;
+        background: Theme.main;
+        m := Text { width: parent.width - 36px; text: View.message; color: Theme.back; font-size: 15px + Theme.larger; font-weight: 500; horizontal-alignment: center; overflow: elide; }
+    }
+
+    if View.panel == "about": AboutPanel { closed => { View.panel = ""; } }
+    if View.panel == "settings": SettingsPanel { closed => { View.panel = ""; } }
+    if View.panel == "bars": BarsPanel { closed => { View.panel = ""; } }
+    if View.panel == "browser": BrowserPanel { closed => { View.panel = ""; } }
+    if View.panel == "save": SavePanel { closed => { View.panel = ""; } }
+    if View.panel == "files": FilesPanel { closed => { Api.cmd("file-cancel"); } }
+    if Popup.open: ListPopup { }
+    if Menu.open: ContextMenu { }
+
+    property <bool> tip-shown;
+    property <string> tip-text: Tip.text;
+    changed tip-text => { tip-shown = false; }
+    Timer {
+        interval: 600ms;
+        running: Tip.text != "" && View.show-tips && !root.tip-shown;
+        triggered => { root.tip-shown = true; }
+    }
+    if root.tip-shown && Tip.text != "" && View.show-tips && !Popup.open && !Menu.open: Rectangle {
+        property <length> want: min(tt.preferred-width, 300px);
+        x: clamp(Tip.x, 8px, root.width - self.width - 8px);
+        y: Tip.y + 6px + self.height > root.height - 8px ? Tip.y - self.height - 44px : Tip.y + 6px;
+        width: self.want + 22px;
+        height: tb.preferred-height + 14px;
+        border-radius: 6px;
+        background: Theme.main;
+        tt := Text { visible: false; text: Tip.text; font-size: 14px + Theme.larger; }
+        tb := Text { width: parent.want; text: Tip.text; color: Theme.back; font-size: 14px + Theme.larger; wrap: word-wrap; }
+    }
+
+    Rectangle {
+        x: parent.width - 20px;
+        y: parent.height - 20px;
+        width: 20px;
+        height: 20px;
+        Path {
+            width: 100%;
+            height: 100%;
+            viewbox-width: 20;
+            viewbox-height: 20;
+            commands: "M16 6 L6 16 M16 11 L11 16";
+            stroke: gt.has-hover || gt.pressed ? Theme.main : Theme.soft;
+            stroke-width: 1.3px;
+        }
+        gt := TouchArea {
+            mouse-cursor: nwse-resize;
+            pointer-event(e) => { if e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel { Api.resize-end(); } }
+            moved => { Api.resize(self.absolute-position.x + self.mouse-x + 10px, self.absolute-position.y + self.mouse-y + 10px); }
+        }
+    }
+}

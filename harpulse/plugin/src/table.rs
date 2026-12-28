@@ -1,0 +1,248 @@
+//! The parameters. Ids and names are permanent; see `core/params.rs`.
+
+use std::sync::Arc;
+
+use aura::prelude::*;
+
+use crate::shared::Shared;
+
+#[derive(Params)]
+pub struct PluginParams {
+    #[param(id = 1, name = "Tuning", group = "Tuning", range = "discrete(0, 63)", default = 0, format = "fmt_collection", parse = "parse_collection")]
+    pub collection: IntParam,
+    #[param(id = 2, name = "Held Notes", group = "Tuning", default = false)]
+    pub use_input: BoolParam,
+    #[param(id = 3, name = "Key", group = "Tuning", range = "discrete(0, 11)", default = 0, format = "fmt_root", parse = "parse_root")]
+    pub root: IntParam,
+    #[param(id = 4, name = "Scale", group = "Tuning", range = "discrete(0, 60)", default = 0, format = "fmt_scale", parse = "parse_scale")]
+    pub scale: IntParam,
+    #[param(id = 12, name = "Strings", group = "Tuning", range = "discrete(1, 96)", default = 24)]
+    pub count: IntParam,
+
+    #[param(id = 6, name = "Step", group = "Shape", range = "discrete(0, 27)", default = 0, format = "fmt_step", parse = "parse_step")]
+    pub step: IntParam,
+    #[param(id = 7, name = "Lean", group = "Shape", range = "linear(-0.5, 0.5)", default = 0.0625, flags = "modulatable", format = "fmt_offset", parse = "parse_num")]
+    pub free: FloatParam,
+    #[param(id = 8, name = "Swing", group = "Shape", range = "linear(-0.5, 0.5)", default = 0.0, flags = "modulatable", format = "fmt_offset", parse = "parse_num")]
+    pub even: FloatParam,
+    #[param(id = 9, name = "Turn", group = "Shape", range = "linear(0, 1)", default = 0.0, flags = "modulatable", format = "fmt_offset", parse = "parse_num")]
+    pub global: FloatParam,
+    #[param(id = 5, name = "Drift", group = "Shape", range = "linear(-1, 1)", default = 0.0, flags = "modulatable", format = "fmt_offset", parse = "parse_num")]
+    pub speed: FloatParam,
+    #[param(id = 10, name = "Snap", group = "Shape", default = false)]
+    pub grid_on: BoolParam,
+    #[param(id = 11, name = "Snap Grid", group = "Shape", range = "discrete(0, 22)", default = 20, format = "fmt_grid", parse = "parse_grid")]
+    pub grid: IntParam,
+
+    #[param(id = 16, name = "Climb", group = "Time", range = "discrete(0, 28)", default = 7, format = "fmt_loop", parse = "parse_loop")]
+    pub loop_length: IntParam,
+    #[param(id = 18, name = "Host Tempo", group = "Time", default = true)]
+    pub host_tempo: BoolParam,
+    #[param(id = 19, name = "Tempo", group = "Time", range = "linear(20, 400)", default = 120.0, format = "fmt_tempo", parse = "parse_num")]
+    pub tempo: FloatParam,
+    #[param(id = 13, name = "Ring", group = "Time", range = "log(0.01, 20)", default = 0.5, flags = "modulatable", format = "fmt_seconds", parse = "parse_seconds")]
+    pub seconds: FloatParam,
+    #[param(id = 14, name = "Ring in Climbs", group = "Time", default = false)]
+    pub length_loop: BoolParam,
+    #[param(id = 15, name = "Ring Part", group = "Time", range = "discrete(0, 20)", default = 6, format = "fmt_length", parse = "parse_length")]
+    pub length: IntParam,
+    #[param(id = 17, name = "Chance", group = "Time", range = "linear(0, 100)", default = 100.0, unit = "%", flags = "modulatable")]
+    pub probability: FloatParam,
+
+    #[param(id = 26, name = "Lowest", group = "Tuning", range = "discrete(0, 127)", default = 36, format = "fmt_note", parse = "parse_note")]
+    pub note_min: IntParam,
+    #[param(id = 28, name = "Highest", group = "Tuning", range = "discrete(0, 127)", default = 96, format = "fmt_note", parse = "parse_note")]
+    pub note_max: IntParam,
+    #[param(id = 27, name = "Keep Range", group = "Tuning", default = true)]
+    pub link_range: BoolParam,
+    #[param(id = 20, name = "Octaves", group = "Tuning", range = "discrete(-2, 2)", default = 0, format = "fmt_transpose", parse = "parse_transpose")]
+    pub transpose: IntParam,
+
+    #[param(id = 30, name = "Softest", group = "Touch", range = "discrete(1, 127)", default = 50)]
+    pub vel_min: IntParam,
+    #[param(id = 31, name = "Hardest", group = "Touch", range = "discrete(1, 127)", default = 100)]
+    pub vel_max: IntParam,
+    #[param(id = 29, name = "Vary Touch", group = "Touch", default = false)]
+    pub random_velocity: BoolParam,
+
+    #[param(id = 21, name = "Follow Host", group = "Play", default = true, chunk = true)]
+    pub link: BoolParam,
+    #[param(id = 22, name = "Play", group = "Play", default = false, chunk = true)]
+    pub play: BoolParam,
+    #[param(id = 23, name = "Downwards", group = "Play", default = false, chunk = true)]
+    pub invert: BoolParam,
+    #[param(id = 24, name = "Keyboard", group = "Play", default = false, chunk = true)]
+    pub keyboard: BoolParam,
+    #[param(id = 25, name = "Restart", group = "Play", default = false, chunk = true)]
+    pub retrigger: BoolParam,
+    #[param(id = 32, name = "Bypass", group = "Play", default = false, flags = "automatable | bypass", chunk = true)]
+    pub bypass: BoolParam,
+
+    #[param(id = 33, name = "Sixteen Frets", group = "Play", default = false)]
+    pub sixteen: BoolParam,
+    #[param(id = 40, name = "Fret 1", group = "Fret 1", default = true)]
+    pub bar1_on: BoolParam,
+    #[param(id = 50, name = "Fret 1 Channel", group = "Fret 1", range = "discrete(1, 16)", default = 1)]
+    pub bar1_channel: IntParam,
+    #[param(id = 60, name = "Fret 1 Octave", group = "Fret 1", range = "discrete(-36, 36)", default = 0, unit = "st", format = "fmt_octave", parse = "parse_octave")]
+    pub bar1_octave: IntParam,
+    #[param(id = 70, name = "Fret 1 Any Octave", group = "Fret 1", default = false)]
+    pub bar1_random: BoolParam,
+
+    #[param(id = 41, name = "Fret 2", group = "Fret 2", default = false)]
+    pub bar2_on: BoolParam,
+    #[param(id = 51, name = "Fret 2 Channel", group = "Fret 2", range = "discrete(1, 16)", default = 1)]
+    pub bar2_channel: IntParam,
+    #[param(id = 61, name = "Fret 2 Octave", group = "Fret 2", range = "discrete(-36, 36)", default = 0, unit = "st", format = "fmt_octave", parse = "parse_octave")]
+    pub bar2_octave: IntParam,
+    #[param(id = 71, name = "Fret 2 Any Octave", group = "Fret 2", default = false)]
+    pub bar2_random: BoolParam,
+
+    #[param(id = 42, name = "Fret 3", group = "Fret 3", default = false)]
+    pub bar3_on: BoolParam,
+    #[param(id = 52, name = "Fret 3 Channel", group = "Fret 3", range = "discrete(1, 16)", default = 1)]
+    pub bar3_channel: IntParam,
+    #[param(id = 62, name = "Fret 3 Octave", group = "Fret 3", range = "discrete(-36, 36)", default = 0, unit = "st", format = "fmt_octave", parse = "parse_octave")]
+    pub bar3_octave: IntParam,
+    #[param(id = 72, name = "Fret 3 Any Octave", group = "Fret 3", default = false)]
+    pub bar3_random: BoolParam,
+
+    #[param(id = 43, name = "Fret 4", group = "Fret 4", default = false)]
+    pub bar4_on: BoolParam,
+    #[param(id = 53, name = "Fret 4 Channel", group = "Fret 4", range = "discrete(1, 16)", default = 1)]
+    pub bar4_channel: IntParam,
+    #[param(id = 63, name = "Fret 4 Octave", group = "Fret 4", range = "discrete(-36, 36)", default = 0, unit = "st", format = "fmt_octave", parse = "parse_octave")]
+    pub bar4_octave: IntParam,
+    #[param(id = 73, name = "Fret 4 Any Octave", group = "Fret 4", default = false)]
+    pub bar4_random: BoolParam,
+
+    #[param(id = 44, name = "Fret 5", group = "Fret 5", default = false)]
+    pub bar5_on: BoolParam,
+    #[param(id = 54, name = "Fret 5 Channel", group = "Fret 5", range = "discrete(1, 16)", default = 1)]
+    pub bar5_channel: IntParam,
+    #[param(id = 64, name = "Fret 5 Octave", group = "Fret 5", range = "discrete(-36, 36)", default = 0, unit = "st", format = "fmt_octave", parse = "parse_octave")]
+    pub bar5_octave: IntParam,
+    #[param(id = 74, name = "Fret 5 Any Octave", group = "Fret 5", default = false)]
+    pub bar5_random: BoolParam,
+
+    #[param(id = 45, name = "Fret 6", group = "Fret 6", default = false)]
+    pub bar6_on: BoolParam,
+    #[param(id = 55, name = "Fret 6 Channel", group = "Fret 6", range = "discrete(1, 16)", default = 1)]
+    pub bar6_channel: IntParam,
+    #[param(id = 65, name = "Fret 6 Octave", group = "Fret 6", range = "discrete(-36, 36)", default = 0, unit = "st", format = "fmt_octave", parse = "parse_octave")]
+    pub bar6_octave: IntParam,
+    #[param(id = 75, name = "Fret 6 Any Octave", group = "Fret 6", default = false)]
+    pub bar6_random: BoolParam,
+
+    #[param(id = 46, name = "Fret 7", group = "Fret 7", default = false)]
+    pub bar7_on: BoolParam,
+    #[param(id = 56, name = "Fret 7 Channel", group = "Fret 7", range = "discrete(1, 16)", default = 1)]
+    pub bar7_channel: IntParam,
+    #[param(id = 66, name = "Fret 7 Octave", group = "Fret 7", range = "discrete(-36, 36)", default = 0, unit = "st", format = "fmt_octave", parse = "parse_octave")]
+    pub bar7_octave: IntParam,
+    #[param(id = 76, name = "Fret 7 Any Octave", group = "Fret 7", default = false)]
+    pub bar7_random: BoolParam,
+
+    #[param(id = 47, name = "Fret 8", group = "Fret 8", default = false)]
+    pub bar8_on: BoolParam,
+    #[param(id = 57, name = "Fret 8 Channel", group = "Fret 8", range = "discrete(1, 16)", default = 1)]
+    pub bar8_channel: IntParam,
+    #[param(id = 67, name = "Fret 8 Octave", group = "Fret 8", range = "discrete(-36, 36)", default = 0, unit = "st", format = "fmt_octave", parse = "parse_octave")]
+    pub bar8_octave: IntParam,
+    #[param(id = 77, name = "Fret 8 Any Octave", group = "Fret 8", default = false)]
+    pub bar8_random: BoolParam,
+
+    /// The frets halfway between the eight: "1+" lies between 1 and 2.
+    #[param(id = 140, name = "Fret 1+", group = "Fret 1+", default = false)]
+    pub half1_on: BoolParam,
+    #[param(id = 150, name = "Fret 1+ Channel", group = "Fret 1+", range = "discrete(1, 16)", default = 1)]
+    pub half1_channel: IntParam,
+    #[param(id = 160, name = "Fret 1+ Octave", group = "Fret 1+", range = "discrete(-36, 36)", default = 0, unit = "st", format = "fmt_octave", parse = "parse_octave")]
+    pub half1_octave: IntParam,
+    #[param(id = 170, name = "Fret 1+ Any Octave", group = "Fret 1+", default = false)]
+    pub half1_random: BoolParam,
+
+    #[param(id = 141, name = "Fret 2+", group = "Fret 2+", default = false)]
+    pub half2_on: BoolParam,
+    #[param(id = 151, name = "Fret 2+ Channel", group = "Fret 2+", range = "discrete(1, 16)", default = 1)]
+    pub half2_channel: IntParam,
+    #[param(id = 161, name = "Fret 2+ Octave", group = "Fret 2+", range = "discrete(-36, 36)", default = 0, unit = "st", format = "fmt_octave", parse = "parse_octave")]
+    pub half2_octave: IntParam,
+    #[param(id = 171, name = "Fret 2+ Any Octave", group = "Fret 2+", default = false)]
+    pub half2_random: BoolParam,
+
+    #[param(id = 142, name = "Fret 3+", group = "Fret 3+", default = false)]
+    pub half3_on: BoolParam,
+    #[param(id = 152, name = "Fret 3+ Channel", group = "Fret 3+", range = "discrete(1, 16)", default = 1)]
+    pub half3_channel: IntParam,
+    #[param(id = 162, name = "Fret 3+ Octave", group = "Fret 3+", range = "discrete(-36, 36)", default = 0, unit = "st", format = "fmt_octave", parse = "parse_octave")]
+    pub half3_octave: IntParam,
+    #[param(id = 172, name = "Fret 3+ Any Octave", group = "Fret 3+", default = false)]
+    pub half3_random: BoolParam,
+
+    #[param(id = 143, name = "Fret 4+", group = "Fret 4+", default = false)]
+    pub half4_on: BoolParam,
+    #[param(id = 153, name = "Fret 4+ Channel", group = "Fret 4+", range = "discrete(1, 16)", default = 1)]
+    pub half4_channel: IntParam,
+    #[param(id = 163, name = "Fret 4+ Octave", group = "Fret 4+", range = "discrete(-36, 36)", default = 0, unit = "st", format = "fmt_octave", parse = "parse_octave")]
+    pub half4_octave: IntParam,
+    #[param(id = 173, name = "Fret 4+ Any Octave", group = "Fret 4+", default = false)]
+    pub half4_random: BoolParam,
+
+    #[param(id = 144, name = "Fret 5+", group = "Fret 5+", default = false)]
+    pub half5_on: BoolParam,
+    #[param(id = 154, name = "Fret 5+ Channel", group = "Fret 5+", range = "discrete(1, 16)", default = 1)]
+    pub half5_channel: IntParam,
+    #[param(id = 164, name = "Fret 5+ Octave", group = "Fret 5+", range = "discrete(-36, 36)", default = 0, unit = "st", format = "fmt_octave", parse = "parse_octave")]
+    pub half5_octave: IntParam,
+    #[param(id = 174, name = "Fret 5+ Any Octave", group = "Fret 5+", default = false)]
+    pub half5_random: BoolParam,
+
+    #[param(id = 145, name = "Fret 6+", group = "Fret 6+", default = false)]
+    pub half6_on: BoolParam,
+    #[param(id = 155, name = "Fret 6+ Channel", group = "Fret 6+", range = "discrete(1, 16)", default = 1)]
+    pub half6_channel: IntParam,
+    #[param(id = 165, name = "Fret 6+ Octave", group = "Fret 6+", range = "discrete(-36, 36)", default = 0, unit = "st", format = "fmt_octave", parse = "parse_octave")]
+    pub half6_octave: IntParam,
+    #[param(id = 175, name = "Fret 6+ Any Octave", group = "Fret 6+", default = false)]
+    pub half6_random: BoolParam,
+
+    #[param(id = 146, name = "Fret 7+", group = "Fret 7+", default = false)]
+    pub half7_on: BoolParam,
+    #[param(id = 156, name = "Fret 7+ Channel", group = "Fret 7+", range = "discrete(1, 16)", default = 1)]
+    pub half7_channel: IntParam,
+    #[param(id = 166, name = "Fret 7+ Octave", group = "Fret 7+", range = "discrete(-36, 36)", default = 0, unit = "st", format = "fmt_octave", parse = "parse_octave")]
+    pub half7_octave: IntParam,
+    #[param(id = 176, name = "Fret 7+ Any Octave", group = "Fret 7+", default = false)]
+    pub half7_random: BoolParam,
+
+    #[param(id = 147, name = "Fret 8+", group = "Fret 8+", default = false)]
+    pub half8_on: BoolParam,
+    #[param(id = 157, name = "Fret 8+ Channel", group = "Fret 8+", range = "discrete(1, 16)", default = 1)]
+    pub half8_channel: IntParam,
+    #[param(id = 167, name = "Fret 8+ Octave", group = "Fret 8+", range = "discrete(-36, 36)", default = 0, unit = "st", format = "fmt_octave", parse = "parse_octave")]
+    pub half8_octave: IntParam,
+    #[param(id = 177, name = "Fret 8+ Any Octave", group = "Fret 8+", default = false)]
+    pub half8_random: BoolParam,
+
+    /// Goes up whenever something that is not a parameter changes (a pattern,
+    /// the notes that are switched off, a look), because the host is told of
+    /// no other change and would not offer to save the project.
+    #[param(id = 90, name = "Edits", group = "Internal", range = "discrete(0, 1000000)", default = 0, flags = "hidden")]
+    pub revision: IntParam,
+
+    #[skip]
+    pub shared: Arc<Shared>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn defaults() {
+        let s = PluginParams::default().settings();
+        assert_eq!((s.step, s.loop_beats, s.count, s.bars[0].active, s.bars[1].active), (1, 4.0, 24, true, false));
+        assert_eq!((s.free, s.note_min, s.note_max, s.enabled), (0.0625, 36, 96, u128::MAX));
+    }
+}

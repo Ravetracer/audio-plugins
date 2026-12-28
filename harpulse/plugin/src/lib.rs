@@ -1,0 +1,33 @@
+//! Harpulse: a harp that plays polyrhythms, as MIDI.
+//!
+//! `core/` is everything that does not know it is a harp: parameters, state,
+//! presets, recording, the window and the editor's logic. What makes it one is
+//! here: `product.rs` (names and looks), `table.rs` (the parameters as the host
+//! sees them) and `scene.rs` (the harp and what the pointer does to it).
+
+macro_rules! core {
+    ($($file:literal $name:ident)*) => { $(
+        #[path = $file]
+        mod $name;
+    )* };
+}
+core! {
+    "core/dnd.rs" dnd
+    "core/editor/mod.rs" editor
+    "core/glue.rs" glue
+    "core/library.rs" library
+    "core/paint.rs" paint
+    "core/params.rs" params
+    "core/settings.rs" settings
+    "core/shared.rs" shared
+    "core/state.rs" state
+    "core/window.rs" window
+}
+mod product;
+mod scene;
+mod table;
+
+use glue::Plugin;
+
+#[cfg(feature = "clap")]
+aura::export!(Plugin);

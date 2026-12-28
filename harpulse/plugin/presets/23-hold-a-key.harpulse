@@ -1,0 +1,16 @@
+{
+  "harpulse": 1,
+  "name": "Hold a Key",
+  "author": "Ravetracer",
+  "description": "Plays from the key you hold, and starts over with each.",
+  "params": {
+    "strings": 10,
+    "lean": 0.125,
+    "swing": 0.03125,
+    "tuning": 34,
+    "ring": 0.45,
+    "highest": 108,
+    "keyboard": 1,
+    "restart": 1
+  }
+}

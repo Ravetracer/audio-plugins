@@ -1,0 +1,19 @@
+{
+  "harpulse": 1,
+  "name": "Tide",
+  "author": "Ravetracer",
+  "description": "Two slow waves, one at the soundboard, one half way.",
+  "params": {
+    "strings": 32,
+    "lean": 0.03,
+    "climb": 19,
+    "tuning": 2,
+    "highest": 110,
+    "ring": 2.2,
+    "fret-5": 1,
+    "vary-touch": 1,
+    "softest": 30,
+    "hardest": 78,
+    "fret-5-octave": -12
+  }
+}

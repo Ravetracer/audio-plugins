@@ -1,0 +1,13 @@
+{
+  "harpulse": 1,
+  "name": "Hold a Chord",
+  "author": "Ravetracer",
+  "description": "Tunes itself to the keys you hold.",
+  "params": {
+    "strings": 16,
+    "lean": 0.125,
+    "swing": 0.0625,
+    "ring": 0.4,
+    "held-notes": 1
+  }
+}

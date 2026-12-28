@@ -1,0 +1,44 @@
+// The icons, drawn on a 24 x 24 grid: what is stroked, what is filled.
+export struct Glyph { line: string, fill: string }
+
+export global Icons {
+    out property <Glyph> reset: { line: "M6.2 8.2 a7 7 0 1 1 -1 5.2 M6 3.8 V8.4 H10.6", fill: "" };
+    out property <Glyph> power: { line: "M12 3.5 V11.5 M7.6 6.4 a7.4 7.4 0 1 0 8.8 0", fill: "" };
+    out property <Glyph> dice: { line: "M7 4 H17 a3 3 0 0 1 3 3 V17 a3 3 0 0 1 -3 3 H7 a3 3 0 0 1 -3 -3 V7 a3 3 0 0 1 3 -3 Z", fill: "M7.05 8.4 a1.35 1.35 0 1 0 2.7 0 a1.35 1.35 0 1 0 -2.7 0 Z M14.25 8.4 a1.35 1.35 0 1 0 2.7 0 a1.35 1.35 0 1 0 -2.7 0 Z M10.65 12 a1.35 1.35 0 1 0 2.7 0 a1.35 1.35 0 1 0 -2.7 0 Z M7.05 15.6 a1.35 1.35 0 1 0 2.7 0 a1.35 1.35 0 1 0 -2.7 0 Z M14.25 15.6 a1.35 1.35 0 1 0 2.7 0 a1.35 1.35 0 1 0 -2.7 0 Z" };
+    out property <Glyph> prev: { line: "M14.5 6 L8.5 12 L14.5 18", fill: "" };
+    out property <Glyph> next: { line: "M9.5 6 L15.5 12 L9.5 18", fill: "" };
+    out property <Glyph> down: { line: "M6 9.5 L12 15.5 L18 9.5", fill: "" };
+    out property <Glyph> up: { line: "M6 14.5 L12 8.5 L18 14.5", fill: "" };
+    out property <Glyph> save: { line: "M12 3.5 V14 M7.8 10 L12 14.2 L16.2 10 M4.5 15 V20 H19.5 V15", fill: "" };
+    out property <Glyph> list: { line: "M5 7 H19 M5 12 H19 M5 17 H19", fill: "" };
+    out property <Glyph> undo: { line: "M9 4.5 L4.5 9 L9 13.5 M4.5 9 H14 a5 5 0 0 1 0 10 H9.5", fill: "" };
+    out property <Glyph> redo: { line: "M15 4.5 L19.5 9 L15 13.5 M19.5 9 H10 a5 5 0 0 0 0 10 H14.5", fill: "" };
+    out property <Glyph> moon: { line: "M19.5 14.6 A8 8 0 1 1 9.4 4.5 A6.4 6.4 0 0 0 19.5 14.6 Z", fill: "" };
+    out property <Glyph> sun: { line: "M8 12 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 Z M12 2.8 V5 M12 19 V21.2 M2.8 12 H5 M19 12 H21.2 M5.5 5.5 L7 7 M17 17 L18.5 18.5 M18.5 5.5 L17 7 M7 17 L5.5 18.5", fill: "" };
+    out property <Glyph> drop: { line: "M12 3.5 C12 3.5 5.8 10.6 5.8 14.6 a6.2 6.2 0 0 0 12.4 0 C18.2 10.6 12 3.5 12 3.5 Z", fill: "" };
+    out property <Glyph> sliders: { line: "M4 8 H20 M4 16 H20", fill: "M6.4 8 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z M12.9 16 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z" };
+    out property <Glyph> link: { line: "M10 14 a4 4 0 0 1 0 -5.6 l2.6 -2.6 a4 4 0 0 1 5.6 5.6 l-1.6 1.6 M14 10 a4 4 0 0 1 0 5.6 l-2.6 2.6 a4 4 0 0 1 -5.6 -5.6 l1.6 -1.6", fill: "" };
+    out property <Glyph> play: { line: "", fill: "M7.5 4.5 L19.5 12 L7.5 19.5 Z" };
+    out property <Glyph> pause: { line: "", fill: "M6.5 5 H10.5 V19 H6.5 Z M13.5 5 H17.5 V19 H13.5 Z" };
+    out property <Glyph> reverse: { line: "M20 8 H5 M9 4 L5 8 L9 12 M4 16 H19 M15 12 L19 16 L15 20", fill: "" };
+    out property <Glyph> keys: { line: "M3.5 5.5 H20.5 V18.5 H3.5 Z M9.2 13 V18.5 M14.8 13 V18.5", fill: "M7.6 5.5 H10.8 V13 H7.6 Z M13.2 5.5 H16.4 V13 H13.2 Z" };
+    out property <Glyph> start: { line: "M5 5 V19 M9.5 12 H20 M14 7.5 L9.5 12 L14 16.5", fill: "" };
+    out property <Glyph> record: { line: "", fill: "M6.5 12 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 Z" };
+    out property <Glyph> export: { line: "M12 14.5 V4 M7.8 8 L12 3.8 L16.2 8 M4.5 13 V20 H19.5 V13", fill: "" };
+    out property <Glyph> import: { line: "M12 3.5 V14 M7.8 10 L12 14.2 L16.2 10 M4.5 13 V20 H19.5 V13", fill: "" };
+    out property <Glyph> grab: { line: "M12 3.5 V20.5 M3.5 12 H20.5 M9.4 6 L12 3.5 L14.6 6 M9.4 18 L12 20.5 L14.6 18 M6 9.4 L3.5 12 L6 14.6 M18 9.4 L20.5 12 L18 14.6", fill: "" };
+    out property <Glyph> full: { line: "", fill: "M6.5 12 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 Z" };
+    out property <Glyph> empty: { line: "M6.5 12 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 Z", fill: "" };
+    out property <Glyph> swap: { line: "M13 12 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 Z", fill: "M2.6 12 a4.4 4.4 0 1 0 8.8 0 a4.4 4.4 0 1 0 -8.8 0 Z" };
+    out property <Glyph> all: { line: "M4.5 8.5 V4.5 H8.5 M15.5 4.5 H19.5 V8.5 M19.5 15.5 V19.5 H15.5 M8.5 19.5 H4.5 V15.5", fill: "M9.4 12 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z" };
+    out property <Glyph> eye: { line: "M2.8 12 C6.5 5.8 17.5 5.8 21.2 12 C17.5 18.2 6.5 18.2 2.8 12 Z", fill: "M9.2 12 a2.8 2.8 0 1 0 5.6 0 a2.8 2.8 0 1 0 -5.6 0 Z" };
+    out property <Glyph> pin: { line: "M12 14.5 V21 M8 4 H16 L15 10 L18 14.5 H6 L9 10 Z", fill: "" };
+    out property <Glyph> heart: { line: "M12 19.5 C4 14 3.8 9.4 5.6 7.2 C7.6 4.8 11 5.4 12 8.4 C13 5.4 16.4 4.8 18.4 7.2 C20.2 9.4 20 14 12 19.5 Z", fill: "" };
+    out property <Glyph> trash: { line: "M4.5 7 H19.5 M9.5 7 V4 H14.5 V7 M6.5 7 L7.4 20 H16.6 L17.5 7 M10.4 10.5 V16.5 M13.6 10.5 V16.5", fill: "" };
+    out property <Glyph> close: { line: "M6 6 L18 18 M18 6 L6 18", fill: "" };
+    out property <Glyph> folder: { line: "M3.5 6 H9.5 L11.5 8.5 H20.5 V19 H3.5 Z", fill: "" };
+    out property <Glyph> clock: { line: "M4 12 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z M12 7.5 V12 L15.5 14", fill: "" };
+    out property <Glyph> input: { line: "M4 12 H14.5 M10.5 8 L14.5 12 L10.5 16 M13 4.5 H19.5 V19.5 H13", fill: "" };
+    out property <Glyph> search: { line: "M4.5 10.5 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z M15 15 L20 20", fill: "" };
+    out property <Glyph> hash: { line: "M9 4 V20 M15 4 V20 M4 9 H20 M4 15 H20", fill: "" };
+}

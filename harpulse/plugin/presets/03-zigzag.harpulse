@@ -1,0 +1,14 @@
+{
+  "harpulse": 1,
+  "name": "Zigzag",
+  "author": "Ravetracer",
+  "description": "Every second bead runs a quarter of a climb behind: two hands taking turns.",
+  "params": {
+    "lean": 0.125,
+    "swing": 0.25,
+    "ring": 0.35,
+    "strings": 16,
+    "tuning": 1,
+    "lowest": 48
+  }
+}

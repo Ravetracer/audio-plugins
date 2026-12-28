@@ -1,0 +1,31 @@
+[package]
+name = "harpulse"
+description = "Harpulse: polyrhythms on strings, a MIDI generator as a CLAP plugin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["clap", "backend-wgpu"]
+clap = ["lx-aura/clap"]
+# The editor's renderer. GL is for the tests: wgpu shows nothing under Xvfb.
+backend-wgpu = ["lx-aura-editor/backend-femtovg-wgpu"]
+backend-gl = ["lx-aura-editor/backend-femtovg-gl", "lx-aura/backend-gl"]
+
+[dependencies]
+harpulse-engine = { workspace = true }
+lx-aura = { workspace = true }
+lx-aura-editor = { workspace = true }
+baseview = "=0.4.2"
+raw-window-handle = "0.6"
+slint = { version = "=1.19.1", default-features = false, features = ["std", "raw-window-handle-06", "compat-1-2"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+log = "0.4"
+x11rb = "0.13"
+
+[build-dependencies]
+lx-aura-build = { workspace = true }

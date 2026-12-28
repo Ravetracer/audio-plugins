@@ -1,0 +1,13 @@
+{
+  "harpulse": 1,
+  "name": "Slow Wave",
+  "author": "Ravetracer",
+  "description": "A long wave with an answer an octave up from the fifth fret.",
+  "params": {
+    "lean": 0.055,
+    "climb": 11,
+    "ring": 1.2,
+    "fret-5": 1,
+    "fret-5-octave": 12
+  }
+}

@@ -1,0 +1,770 @@
+//! A small CLAP host that proves a built plugin works.
+//!
+//!   selftest Plugin.clap                    all tests
+//!   selftest Plugin.clap --gui seconds [state] [--state out] [--stopped]
+//!
+//!   selftest Plugin.clap --presets folder     every preset plays
+//!   selftest Plugin.clap --params             the parameters, as Markdown
+//!
+//! `--gui` opens the editor in an X11 window while the transport
+//! runs, for a private Xvfb (see `gui.rs`).
+
+mod gui;
+
+use std::collections::HashMap;
+use std::ffi::{CStr, CString, c_void};
+use std::process::exit;
+use std::ptr;
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering::Relaxed};
+
+use clap_sys::audio_buffer::clap_audio_buffer;
+use clap_sys::entry::clap_plugin_entry;
+use clap_sys::events::*;
+use clap_sys::ext::gui::{CLAP_EXT_GUI, clap_host_gui};
+use clap_sys::ext::note_ports::{CLAP_EXT_NOTE_PORTS, clap_plugin_note_ports};
+use clap_sys::ext::params::{
+    CLAP_EXT_PARAMS, CLAP_PARAM_IS_HIDDEN, clap_host_params, clap_param_clear_flags, clap_param_info, clap_param_rescan_flags, clap_plugin_params,
+};
+use clap_sys::ext::state::{CLAP_EXT_STATE, clap_plugin_state};
+use clap_sys::factory::plugin_factory::{CLAP_PLUGIN_FACTORY_ID, clap_plugin_factory};
+use clap_sys::fixedpoint::{CLAP_BEATTIME_FACTOR, CLAP_SECTIME_FACTOR};
+use clap_sys::host::clap_host;
+use clap_sys::id::CLAP_INVALID_ID;
+use clap_sys::plugin::clap_plugin;
+use clap_sys::process::{CLAP_PROCESS_ERROR, clap_process};
+use clap_sys::stream::{clap_istream, clap_ostream};
+use clap_sys::version::CLAP_VERSION;
+
+pub fn fail(msg: &str) -> ! {
+    eprintln!("FAIL: {msg}");
+    exit(1);
+}
+
+// ---- host ---------------------------------------------------------------
+
+static CALLBACK: AtomicBool = AtomicBool::new(false);
+static RESCANS: AtomicU32 = AtomicU32::new(0);
+/// The size the plugin asked for: width in the upper half.
+pub static RESIZE: AtomicU64 = AtomicU64::new(0);
+
+unsafe extern "C" fn host_rescan(_: *const clap_host, _: clap_param_rescan_flags) {
+    RESCANS.fetch_add(1, Relaxed);
+}
+unsafe extern "C" fn host_clear(_: *const clap_host, _: u32, _: clap_param_clear_flags) {}
+unsafe extern "C" fn host_flush(_: *const clap_host) {}
+static HOST_PARAMS: clap_host_params =
+    clap_host_params { rescan: Some(host_rescan), clear: Some(host_clear), request_flush: Some(host_flush) };
+
+unsafe extern "C" fn gui_nothing(_: *const clap_host) {}
+unsafe extern "C" fn gui_resize(_: *const clap_host, w: u32, h: u32) -> bool {
+    RESIZE.store(u64::from(w) << 32 | u64::from(h), Relaxed);
+    true
+}
+unsafe extern "C" fn gui_show(_: *const clap_host) -> bool {
+    true
+}
+unsafe extern "C" fn gui_closed(_: *const clap_host, _: bool) {}
+static HOST_GUI: clap_host_gui = clap_host_gui {
+    resize_hints_changed: Some(gui_nothing),
+    request_resize: Some(gui_resize),
+    request_show: Some(gui_show),
+    request_hide: Some(gui_show),
+    closed: Some(gui_closed),
+};
+
+unsafe extern "C" fn host_get_extension(_: *const clap_host, id: *const std::ffi::c_char) -> *const c_void {
+    let id = unsafe { CStr::from_ptr(id) };
+    if id == CLAP_EXT_PARAMS {
+        return ptr::from_ref(&HOST_PARAMS).cast();
+    }
+    if id == CLAP_EXT_GUI {
+        return ptr::from_ref(&HOST_GUI).cast();
+    }
+    ptr::null()
+}
+unsafe extern "C" fn host_request(_: *const clap_host) {}
+unsafe extern "C" fn host_request_callback(_: *const clap_host) {
+    CALLBACK.store(true, Relaxed);
+}
+
+fn make_host() -> Box<clap_host> {
+    Box::new(clap_host {
+        clap_version: CLAP_VERSION,
+        host_data: ptr::null_mut(),
+        name: c"selftest".as_ptr(),
+        vendor: c"Ravetracer".as_ptr(),
+        url: c"".as_ptr(),
+        version: c"0".as_ptr(),
+        get_extension: Some(host_get_extension),
+        request_restart: Some(host_request),
+        request_process: Some(host_request),
+        request_callback: Some(host_request_callback),
+    })
+}
+
+// ---- events -------------------------------------------------------------
+
+#[derive(Clone, Copy, Debug)]
+pub enum In {
+    Midi([u8; 3]),
+    Param(u32, f64),
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union Any {
+    header: clap_event_header,
+    midi: clap_event_midi,
+    param: clap_event_param_value,
+}
+
+pub struct InList(Vec<Any>);
+
+fn header<T>(time: u32, kind: u16) -> clap_event_header {
+    clap_event_header {
+        size: size_of::<T>() as u32,
+        time,
+        space_id: CLAP_CORE_EVENT_SPACE_ID,
+        type_: kind,
+        flags: 0,
+    }
+}
+
+impl InList {
+    pub fn new(events: &[(u32, In)]) -> Self {
+        Self(
+            events
+                .iter()
+                .map(|(t, e)| match *e {
+                    In::Midi(data) => Any {
+                        midi: clap_event_midi {
+                            header: header::<clap_event_midi>(*t, CLAP_EVENT_MIDI),
+                            port_index: 0,
+                            data,
+                        },
+                    },
+                    In::Param(id, value) => Any {
+                        param: clap_event_param_value {
+                            header: header::<clap_event_param_value>(*t, CLAP_EVENT_PARAM_VALUE),
+                            param_id: id,
+                            cookie: ptr::null_mut(),
+                            note_id: -1,
+                            port_index: -1,
+                            channel: -1,
+                            key: -1,
+                            value,
+                        },
+                    },
+                })
+                .collect(),
+        )
+    }
+}
+
+unsafe extern "C" fn in_size(l: *const clap_input_events) -> u32 {
+    unsafe { &*(*l).ctx.cast::<InList>() }.0.len() as u32
+}
+unsafe extern "C" fn in_get(l: *const clap_input_events, i: u32) -> *const clap_event_header {
+    unsafe { &*(*l).ctx.cast::<InList>() }.0.get(i as usize).map_or(ptr::null(), |e| ptr::from_ref(e).cast())
+}
+
+/// What came out: time within the block and the MIDI bytes.
+#[derive(Default)]
+pub struct OutList {
+    midi: Vec<(u32, [u8; 3])>,
+    params: Vec<(u32, f64)>,
+}
+
+unsafe extern "C" fn out_push(l: *const clap_output_events, e: *const clap_event_header) -> bool {
+    let out = unsafe { &mut *(*l).ctx.cast::<OutList>() };
+    let h = unsafe { &*e };
+    match h.type_ {
+        CLAP_EVENT_MIDI => out.midi.push((h.time, unsafe { (*e.cast::<clap_event_midi>()).data })),
+        CLAP_EVENT_NOTE_ON | CLAP_EVENT_NOTE_OFF => {
+            let n = unsafe { &*e.cast::<clap_event_note>() };
+            let on = h.type_ == CLAP_EVENT_NOTE_ON;
+            let status = (if on { 0x90 } else { 0x80 }) | n.channel as u8;
+            out.midi.push((h.time, [status, n.key as u8, (n.velocity * 127.0).round() as u8]));
+        }
+        CLAP_EVENT_PARAM_VALUE => {
+            let p = unsafe { &*e.cast::<clap_event_param_value>() };
+            out.params.push((p.param_id, p.value));
+        }
+        _ => {}
+    }
+    true
+}
+
+// ---- streams ------------------------------------------------------------
+
+unsafe extern "C" fn write(s: *const clap_ostream, buf: *const c_void, size: u64) -> i64 {
+    let v = unsafe { &mut *(*s).ctx.cast::<Vec<u8>>() };
+    v.extend_from_slice(unsafe { std::slice::from_raw_parts(buf.cast::<u8>(), size as usize) });
+    size as i64
+}
+struct Reader(Vec<u8>, usize);
+unsafe extern "C" fn read(s: *const clap_istream, buf: *mut c_void, size: u64) -> i64 {
+    let r = unsafe { &mut *(*s).ctx.cast::<Reader>() };
+    let n = (size as usize).min(r.0.len() - r.1).min(7);
+    unsafe { ptr::copy_nonoverlapping(r.0.as_ptr().add(r.1), buf.cast::<u8>(), n) };
+    r.1 += n;
+    n as i64
+}
+
+// ---- the plugin ---------------------------------------------------------
+
+/// The transport for a block: tempo and song position, `None` while stopped.
+#[derive(Clone, Copy)]
+pub struct Song {
+    pub tempo: f64,
+    pub playing: bool,
+    pub beat: f64,
+}
+
+pub struct Plugin {
+    pub p: *const clap_plugin,
+    _host: Box<clap_host>,
+}
+
+impl Plugin {
+    pub fn new(factory: &clap_plugin_factory) -> Self {
+        let host = make_host();
+        let desc = unsafe { (factory.get_plugin_descriptor.unwrap())(factory, 0) };
+        let p = unsafe { (factory.create_plugin.unwrap())(factory, &raw const *host, (*desc).id) };
+        if p.is_null() || !unsafe { ((*p).init.unwrap())(p) } {
+            fail("create_plugin/init failed");
+        }
+        Self { p, _host: host }
+    }
+
+    fn ext<T>(&self, id: &CStr) -> &T {
+        let e = unsafe { ((*self.p).get_extension.unwrap())(self.p, id.as_ptr()) };
+        if e.is_null() {
+            fail(&format!("no extension {id:?}"));
+        }
+        unsafe { &*e.cast::<T>() }
+    }
+
+    pub fn save(&self) -> Vec<u8> {
+        let mut out: Vec<u8> = Vec::new();
+        let s = clap_ostream { ctx: ptr::from_mut(&mut out).cast(), write: Some(write) };
+        if !unsafe { (self.ext::<clap_plugin_state>(CLAP_EXT_STATE).save.unwrap())(self.p, &raw const s) } {
+            fail("state save failed");
+        }
+        out
+    }
+
+    pub fn try_load(&self, data: &[u8]) -> bool {
+        let mut r = Reader(data.to_vec(), 0);
+        let s = clap_istream { ctx: ptr::from_mut(&mut r).cast(), read: Some(read) };
+        let ok = unsafe { (self.ext::<clap_plugin_state>(CLAP_EXT_STATE).load.unwrap())(self.p, &raw const s) };
+        self.main_thread();
+        ok
+    }
+
+    pub fn load(&self, data: &str) {
+        if !self.try_load(data.as_bytes()) {
+            fail("state load failed");
+        }
+    }
+
+    pub fn main_thread(&self) {
+        if CALLBACK.swap(false, Relaxed) {
+            unsafe { ((*self.p).on_main_thread.unwrap())(self.p) };
+        }
+    }
+
+    fn param(&self, id: u32) -> f64 {
+        let mut v = f64::NAN;
+        let ext = self.ext::<clap_plugin_params>(CLAP_EXT_PARAMS);
+        if !unsafe { (ext.get_value.unwrap())(self.p, id, &raw mut v) } {
+            fail("params get_value failed");
+        }
+        v
+    }
+
+    pub fn activate(&self, rate: f64, max: u32) {
+        unsafe {
+            if !((*self.p).activate.unwrap())(self.p, rate, 1, max) || !((*self.p).start_processing.unwrap())(self.p) {
+                fail("activate failed");
+            }
+        }
+    }
+
+    /// One block. `audio` goes in on the left and right.
+    pub fn block(&self, frames: usize, song: Song, events: &InList, audio: Option<&mut [Vec<f32>; 4]>) -> OutList {
+        let mut own = std::array::from_fn(|_| vec![0.0f32; frames]);
+        let [il, ir, ol, or] = audio.unwrap_or(&mut own);
+        let mut ins = [il.as_mut_ptr(), ir.as_mut_ptr()];
+        let mut outs = [ol.as_mut_ptr(), or.as_mut_ptr()];
+        let buffer = |c: &mut [*mut f32; 2]| clap_audio_buffer {
+            data32: c.as_mut_ptr(),
+            data64: ptr::null_mut(),
+            channel_count: 2,
+            latency: 0,
+            constant_mask: 0,
+        };
+        let input = buffer(&mut ins);
+        let mut output = buffer(&mut outs);
+        let mut flags = CLAP_TRANSPORT_HAS_TEMPO
+            | CLAP_TRANSPORT_HAS_BEATS_TIMELINE
+            | CLAP_TRANSPORT_HAS_SECONDS_TIMELINE
+            | CLAP_TRANSPORT_HAS_TIME_SIGNATURE;
+        if song.playing {
+            flags |= CLAP_TRANSPORT_IS_PLAYING;
+        }
+        let transport = clap_event_transport {
+            header: header::<clap_event_transport>(0, CLAP_EVENT_TRANSPORT),
+            flags,
+            song_pos_beats: (song.beat * CLAP_BEATTIME_FACTOR as f64).round() as i64,
+            song_pos_seconds: (song.beat * 60.0 / song.tempo * CLAP_SECTIME_FACTOR as f64).round() as i64,
+            tempo: song.tempo,
+            tempo_inc: 0.0,
+            loop_start_beats: 0,
+            loop_end_beats: 0,
+            loop_start_seconds: 0,
+            loop_end_seconds: 0,
+            bar_start: ((song.beat / 4.0).floor() * 4.0 * CLAP_BEATTIME_FACTOR as f64) as i64,
+            bar_number: (song.beat / 4.0).floor() as i32,
+            tsig_num: 4,
+            tsig_denom: 4,
+        };
+        let mut out = OutList::default();
+        let in_events =
+            clap_input_events { ctx: ptr::from_ref(events).cast_mut().cast(), size: Some(in_size), get: Some(in_get) };
+        let out_events = clap_output_events { ctx: ptr::from_mut(&mut out).cast(), try_push: Some(out_push) };
+        let process = clap_process {
+            steady_time: -1,
+            frames_count: frames as u32,
+            transport: &raw const transport,
+            audio_inputs: &raw const input,
+            audio_outputs: &raw mut output,
+            audio_inputs_count: 1,
+            audio_outputs_count: 1,
+            in_events: &raw const in_events,
+            out_events: &raw const out_events,
+        };
+        if unsafe { ((*self.p).process.unwrap())(self.p, &raw const process) } == CLAP_PROCESS_ERROR {
+            fail("process returned an error");
+        }
+        if out.midi.windows(2).any(|w| w[0].0 > w[1].0) || out.midi.iter().any(|e| e.0 as usize >= frames) {
+            fail(&format!("events out of order or outside the block: {:?}", out.midi));
+        }
+        out
+    }
+}
+
+impl Drop for Plugin {
+    fn drop(&mut self) {
+        unsafe {
+            ((*self.p).stop_processing.unwrap())(self.p);
+            ((*self.p).deactivate.unwrap())(self.p);
+            ((*self.p).destroy.unwrap())(self.p);
+        }
+    }
+}
+
+const RATE: f64 = 48_000.0;
+
+/// Drives a plugin along and keeps everything it plays.
+struct Session<'a> {
+    p: &'a Plugin,
+    frame: u64,
+    beat: f64,
+    tempo: f64,
+    playing: bool,
+    size: usize,
+    got: Vec<(u64, [u8; 3])>,
+}
+
+impl<'a> Session<'a> {
+    fn new(p: &'a Plugin, size: usize) -> Self {
+        p.activate(RATE, 4096);
+        Self { p, frame: 0, beat: 0.0, tempo: 120.0, playing: true, size, got: Vec::new() }
+    }
+
+    /// `frames` more, with events at frames counted from here.
+    fn run(&mut self, frames: usize, events: &[(usize, In)]) -> &mut Self {
+        let mut done = 0;
+        while done < frames {
+            let n = self.size.min(frames - done);
+            let list: Vec<(u32, In)> = events
+                .iter()
+                .filter(|(t, _)| (done..done + n).contains(t))
+                .map(|(t, e)| ((t - done) as u32, *e))
+                .collect();
+            let song = Song { tempo: self.tempo, playing: self.playing, beat: self.beat };
+            let out = self.p.block(n, song, &InList::new(&list), None);
+            self.got.extend(out.midi.iter().map(|(t, m)| (self.frame + u64::from(*t), *m)));
+            self.frame += n as u64;
+            if self.playing {
+                self.beat += n as f64 / RATE * self.tempo / 60.0;
+            }
+            done += n;
+            self.p.main_thread();
+        }
+        self
+    }
+
+    fn take(&mut self) -> Vec<(u64, [u8; 3])> {
+        std::mem::take(&mut self.got)
+    }
+}
+
+fn is_on(m: &[u8; 3]) -> bool {
+    m[0] & 0xF0 == 0x90 && m[2] > 0
+}
+
+fn is_off(m: &[u8; 3]) -> bool {
+    m[0] & 0xF0 == 0x80 || (m[0] & 0xF0 == 0x90 && m[2] == 0)
+}
+
+/// Notes that were started and not ended, and ends without a start.
+fn hanging(events: &[(u64, [u8; 3])]) -> Vec<(u8, u8, i32)> {
+    let mut on: HashMap<(u8, u8), i32> = HashMap::new();
+    for (_, m) in events {
+        let k = on.entry((m[0] & 15, m[1])).or_default();
+        *k += i32::from(is_on(m)) - i32::from(is_off(m));
+    }
+    on.into_iter().filter(|(_, n)| *n != 0).map(|((c, k), n)| (c, k, n)).collect()
+}
+
+macro_rules! check {
+    ($ok:expr, $($why:tt)*) => { if !$ok { fail(&format!($($why)*)); } };
+}
+
+/// What the tests start from, as plugins differ in their defaults: sixteen
+/// notes a sixteenth apart, one turn to the bar, minor pentatonic from C2.
+const BASE: &[(u32, f64)] =
+    &[(1, 0.0), (12, 16.0), (6, 15.0), (7, 0.0), (8, 0.0), (5, 0.0), (9, 0.0), (16, 7.0), (13, 0.25), (26, 48.0), (28, 84.0), (17, 100.0)];
+
+/// The plugin's identifier for its files: `de.ravetracer.<this>`.
+fn plugin_key(f: &clap_plugin_factory) -> String {
+    let id = unsafe { CStr::from_ptr((*(f.get_plugin_descriptor.unwrap())(f, 0)).id) }.to_string_lossy();
+    id.rsplit('.').next().unwrap_or_default().trim_end_matches("-gl").to_owned()
+}
+
+/// What a parameter is called in presets.
+fn param_key(p: &Plugin, id: u32) -> String {
+    let ext = p.ext::<clap_plugin_params>(CLAP_EXT_PARAMS);
+    for i in 0..unsafe { (ext.count.unwrap())(p.p) } {
+        let mut info: clap_param_info = unsafe { std::mem::zeroed() };
+        if unsafe { (ext.get_info.unwrap())(p.p, i, &raw mut info) } && info.id == id {
+            let name = unsafe { CStr::from_ptr(info.name.as_ptr()) }.to_string_lossy();
+            return name.to_ascii_lowercase().replace(' ', "-");
+        }
+    }
+    fail(&format!("no parameter {id}"))
+}
+
+/// A preset that sets these parameters on top of [`BASE`].
+fn preset(f: &clap_plugin_factory, params: &[(u32, f64)]) -> String {
+    let p = Plugin::new(f);
+    let base = BASE.iter().filter(|b| params.iter().all(|q| q.0 != b.0));
+    let all: Vec<_> = base.chain(params).map(|(id, v)| format!("{:?}:{v}", param_key(&p, *id))).collect();
+    format!("{{{:?}:1,\"params\":{{{}}}}}", plugin_key(f), all.join(","))
+}
+
+fn tests(f: &clap_plugin_factory) {
+    let desc = unsafe { &*(f.get_plugin_descriptor.unwrap())(f, 0) };
+    let text = |p| unsafe { CStr::from_ptr(p) }.to_string_lossy().into_owned();
+    check!(text(desc.id).starts_with("de.ravetracer."), "id {}", text(desc.id));
+    if let Ok(v) = std::env::var("SELFTEST_VERSION") {
+        check!(text(desc.version) == v, "version {}, not {v}", text(desc.version));
+    }
+    let mut features = Vec::new();
+    let mut at = desc.features;
+    while !unsafe { *at }.is_null() {
+        features.push(text(unsafe { *at }));
+        at = unsafe { at.add(1) };
+    }
+    check!(features.contains(&"note-effect".into()), "features {features:?}");
+    println!("ok   descriptor: {} {} {features:?}", text(desc.id), text(desc.version));
+
+    {
+        let p = Plugin::new(f);
+        let ports = p.ext::<clap_plugin_note_ports>(CLAP_EXT_NOTE_PORTS);
+        let n = |input| unsafe { (ports.count.unwrap())(p.p, input) };
+        check!(n(true) == 1 && n(false) == 1, "note ports {} in, {} out", n(true), n(false));
+        println!("ok   note ports");
+    }
+
+    // Sixteen notes, a sixteenth apart, one turn to the bar.
+    {
+        let p = Plugin::new(f);
+        p.load(&preset(f, &[]));
+        let mut s = Session::new(&p, 256);
+        s.run(96_000, &[]);
+        let ons: Vec<_> = s.take().into_iter().filter(|e| is_on(&e.1)).collect();
+        check!(ons.len() == 16, "{} notes in the first bar", ons.len());
+        for (n, e) in ons.iter().enumerate() {
+            check!(e.0.abs_diff(n as u64 * 6000) <= 1, "note {n} at frame {}", e.0);
+        }
+        check!(ons[0].1[1] == 48 && ons[1].1[1] == 51, "keys {} {}", ons[0].1[1], ons[1].1[1]);
+        println!("ok   timing: 16 notes, every sixteenth");
+    }
+
+    // The same, whatever the block size, through a tempo change and a stop.
+    let story = preset(f, &[(12, 37.0), (6, 11.0), (7, 0.013), (8, 0.21), (5, 0.3), (43, 1.0), (45, 1.0), (13, 0.4)]);
+    let play = |size: usize| {
+        let p = Plugin::new(f);
+        p.load(&story);
+        let mut s = Session::new(&p, size);
+        s.run(150_000, &[]);
+        s.tempo = 93.0;
+        // Automation takes hold at the start of a block, so here at one that
+        // every size has.
+        s.run(40_000, &[(0, In::Param(12, 50.0))]).run(60_000, &[(0, In::Param(8, 0.4))]);
+        s.playing = false;
+        s.run(30_000, &[]);
+        s.take()
+    };
+    let a = play(100_000 / 50);
+    check!(a.iter().filter(|e| is_on(&e.1)).count() > 300, "only {} events", a.len());
+    check!(hanging(&a).is_empty(), "hanging notes {:?}", hanging(&a));
+    let end = a.iter().rev().find(|e| is_on(&e.1)).unwrap().0;
+    check!(end < 250_000, "still playing after the stop, at {end}");
+    for size in [32, 333, 1000] {
+        let b = play(size);
+        check!(a.len() == b.len(), "blocks of {size}: {} events, not {}", b.len(), a.len());
+        // Positions in the song are rounded, so a frame either way is fair.
+        for (x, y) in a.iter().zip(&b) {
+            check!(x.0.abs_diff(y.0) <= 2, "blocks of {size}: {x:?} became {y:?}");
+        }
+    }
+    println!("ok   block sizes: {} events the same; none hang after a stop", a.len());
+
+    // A looping transport, and jumping about.
+    {
+        let p = Plugin::new(f);
+        p.load(&story);
+        let mut s = Session::new(&p, 512);
+        for beat in [0.0, 0.0, 13.37, 4.0, 1000.0, 0.0] {
+            s.beat = beat;
+            s.run(70_000, &[]);
+        }
+        s.playing = false;
+        s.run(48_000, &[]);
+        let e = s.take();
+        check!(hanging(&e).is_empty(), "after jumps: hanging {:?}", hanging(&e));
+        println!("ok   transport jumps: {} events, none hang", e.len());
+    }
+
+    // Keyboard mode: a key starts it, sets its lowest note and ends it.
+    {
+        let p = Plugin::new(f);
+        p.load(&preset(f, &[(24, 1.0), (25, 1.0)]));
+        let mut s = Session::new(&p, 256);
+        s.playing = false;
+        s.run(48_000, &[]);
+        check!(s.take().is_empty(), "plays with no key held");
+        s.run(48_000, &[(100, In::Midi([0x90, 65, 90]))]);
+        let e = s.take();
+        let first = e.iter().find(|e| is_on(&e.1)).unwrap_or_else(|| fail("a key starts nothing"));
+        check!(first.1[1] == 65 && first.0 == 48_100, "first note {first:?}");
+        check!(!e.iter().any(|e| is_on(&e.1) && e.1[1] < 65), "below the key");
+        s.run(48_000, &[(10, In::Midi([0x80, 65, 0]))]);
+        let mut all = e.clone();
+        let rest = s.take();
+        check!(!rest.iter().any(|e| is_on(&e.1) && e.0 > 96_010), "plays on after the key");
+        all.extend(rest);
+        check!(hanging(&all).is_empty(), "keyboard: hanging {:?}", hanging(&all));
+        println!("ok   keyboard mode");
+    }
+
+    // Input notes as the collection.
+    {
+        let p = Plugin::new(f);
+        p.load(&preset(f, &[(2, 1.0)]));
+        let mut s = Session::new(&p, 256);
+        s.run(96_000, &[(0, In::Midi([0x90, 62, 90])), (0, In::Midi([0x90, 67, 90])), (0, In::Midi([0x90, 71, 90]))]);
+        let keys: Vec<u8> = s.take().iter().filter(|e| is_on(&e.1)).map(|e| e.1[1] % 12).collect();
+        check!(keys.len() >= 15 && keys.iter().all(|k| [2, 7, 11].contains(k)), "keys {keys:?}");
+        println!("ok   input notes as the collection");
+    }
+
+    // Bypass.
+    {
+        let p = Plugin::new(f);
+        let mut s = Session::new(&p, 256);
+        s.run(30_000, &[(9000, In::Param(32, 1.0)), (12_000, In::Midi([0x93, 40, 77])), (15_000, In::Midi([0xE3, 1, 2]))]);
+        let e = s.take();
+        check!(!e.iter().any(|e| e.0 > 9000 && is_on(&e.1) && e.1 != [0x93, 40, 77]), "plays while bypassed");
+        check!(e.contains(&(12_000, [0x93, 40, 77])) && e.contains(&(15_000, [0xE3, 1, 2])), "input does not pass");
+        s.run(1000, &[(500, In::Param(32, 0.0))]);
+        s.playing = false;
+        s.run(48_000, &[]);
+        let mut all = e;
+        all.extend(s.take());
+        check!(hanging(&all).is_empty(), "bypass: hanging {:?}", hanging(&all));
+        println!("ok   bypass");
+    }
+
+    // Controllers: a bound one moves its parameter, others pass.
+    {
+        let p = Plugin::new(f);
+        p.load(&format!(
+            "{{{:?}:1,\"state\":true,\"params\":{{}},\"controllers\":{{\"74\":{:?}}}}}",
+            plugin_key(f),
+            param_key(&p, 12)
+        ));
+        let mut s = Session::new(&p, 256);
+        s.playing = false;
+        let before = RESCANS.load(Relaxed);
+        s.run(1024, &[(0, In::Midi([0xB0, 74, 127])), (10, In::Midi([0xB0, 20, 5]))]);
+        check!(p.param(12) == 96.0, "controller 74 left Notes at {}", p.param(12));
+        check!(RESCANS.load(Relaxed) > before, "the host was not told");
+        let e = s.take();
+        check!(e == [(10, [0xB0, 20, 5])], "passed on: {e:?}");
+        println!("ok   MIDI controllers");
+    }
+
+    // State.
+    {
+        let p = Plugin::new(f);
+        p.load(&story);
+        let a = p.save();
+        let q = Plugin::new(f);
+        check!(q.try_load(&a), "a saved state does not load");
+        check!(q.save() == a, "the state changes on a round trip");
+        check!(!q.try_load(b"nonsense") && !q.try_load(b""), "nonsense loads");
+        check!(q.save() == a, "nonsense changed the state");
+        println!("ok   state: {} bytes", a.len());
+    }
+
+    // Audio passes through.
+    {
+        let p = Plugin::new(f);
+        p.activate(RATE, 512);
+        let wave = |k: f32| (0..512).map(|i| (i as f32 * k).sin()).collect::<Vec<f32>>();
+        let mut audio = [wave(0.1), wave(0.07), vec![9.0; 512], vec![9.0; 512]];
+        p.block(512, Song { tempo: 120.0, playing: true, beat: 0.0 }, &InList::new(&[]), Some(&mut audio));
+        check!(audio[0] == audio[2] && audio[1] == audio[3], "audio does not pass through");
+        println!("ok   audio passes through");
+    }
+
+    // The densest thing it can play, against the clock.
+    {
+        let p = Plugin::new(f);
+        p.load(&preset(f, &[(12, 96.0), (6, 15.0), (16, 0.0), (41, 1.0), (42, 1.0), (43, 1.0), (44, 1.0), (45, 1.0), (46, 1.0), (47, 1.0)]));
+        let mut s = Session::new(&p, 128);
+        let t = std::time::Instant::now();
+        s.run(48_000 * 20, &[]);
+        let load = t.elapsed().as_secs_f64() / 20.0;
+        s.playing = false;
+        s.run(48_000, &[]);
+        let e = s.take();
+        check!(hanging(&e).is_empty(), "dense: hanging {:?}", hanging(&e));
+        check!(load < 0.1, "uses {:.1} % of a core", load * 100.0);
+        println!("ok   densest pattern: {} notes a second, {:.2} % of a core", e.len() / 40, load * 100.0);
+    }
+    let _ = CLAP_INVALID_ID;
+}
+
+/// The parameter table for the manual.
+fn params(f: &clap_plugin_factory) {
+    let p = Plugin::new(f);
+    let ext = p.ext::<clap_plugin_params>(CLAP_EXT_PARAMS);
+    println!("| Id | Parameter | Range | Default |\n|--:|---|---|---|");
+    for i in 0..unsafe { (ext.count.unwrap())(p.p) } {
+        let mut info: clap_param_info = unsafe { std::mem::zeroed() };
+        if !unsafe { (ext.get_info.unwrap())(p.p, i, &raw mut info) } || info.flags & CLAP_PARAM_IS_HIDDEN != 0 {
+            continue;
+        }
+        let text = |v: f64| {
+            let mut b = [0 as std::ffi::c_char; 128];
+            unsafe { (ext.value_to_text.unwrap())(p.p, info.id, v, b.as_mut_ptr(), 128) };
+            unsafe { CStr::from_ptr(b.as_ptr()) }.to_string_lossy().into_owned()
+        };
+        let name = unsafe { CStr::from_ptr(info.name.as_ptr()) }.to_string_lossy().into_owned();
+        println!("| {} | {name} | {} to {} | {} |", info.id, text(info.min_value), text(info.max_value), text(info.default_value));
+    }
+}
+
+/// One number for all that every preset plays, note by note and to the
+/// sample: two builds that print the same play the same.
+fn record(f: &clap_plugin_factory, dir: &str) {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let mut files: Vec<_> = std::fs::read_dir(dir).unwrap_or_else(|e| fail(&format!("{dir}: {e}"))).flatten().collect();
+    files.sort_by_key(std::fs::DirEntry::path);
+    for file in files {
+        let p = Plugin::new(f);
+        p.load(&std::fs::read_to_string(file.path()).unwrap());
+        let mut s = Session::new(&p, 480);
+        let keys = [57, 60, 64].map(|k| (0, In::Midi([0x90, k, 90])));
+        s.run(48_000 * 24, &keys);
+        s.tempo = 87.0;
+        s.run(48_000 * 24, &[(0, In::Param(5, 0.2)), (0, In::Param(8, 0.1))]);
+        s.playing = false;
+        s.run(48_000 * 4, &[]);
+        let e = s.take();
+        let mut h = DefaultHasher::new();
+        e.hash(&mut h);
+        println!("{:36} {:6} {:016x}", file.file_name().to_string_lossy(), e.len(), h.finish());
+    }
+}
+
+/// Plays every preset for sixteen bars and says what came of it.
+fn presets(f: &clap_plugin_factory, dir: &str) {
+    let mut files: Vec<_> = std::fs::read_dir(dir).unwrap_or_else(|e| fail(&format!("{dir}: {e}"))).flatten().collect();
+    files.sort_by_key(std::fs::DirEntry::path);
+    for file in files {
+        let p = Plugin::new(f);
+        p.load(&std::fs::read_to_string(file.path()).unwrap());
+        let mut s = Session::new(&p, 512);
+        let hold = p.param(24) > 0.5;
+        let chord = [57, 60, 64].map(|k| (0, In::Midi([0x90, k, 90])));
+        s.run(48_000 * 32, if hold { &chord } else { &[] });
+        s.playing = false;
+        s.run(48_000 * 8, &[57, 60, 64].map(|k| (0, In::Midi([0x80, k, 0]))));
+        let e = s.take();
+        let (mut now, mut most, mut notes) = (0i32, 0, 0);
+        let (mut lo, mut hi) = (127, 0);
+        for (_, m) in &e {
+            now += i32::from(is_on(m)) - i32::from(is_off(m));
+            most = most.max(now);
+            if is_on(m) {
+                notes += 1;
+                (lo, hi) = (lo.min(m[1]), hi.max(m[1]));
+            }
+        }
+        let name = file.file_name().to_string_lossy().into_owned();
+        println!("{name:34} {:6.1} notes a second, keys {lo:3} to {hi:3}, up to {most} at once", f64::from(notes) / 32.0);
+        check!(notes > 0 && hanging(&e).is_empty(), "{name}: {notes} notes, hanging {:?}", hanging(&e));
+    }
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let Some(path) = args.first() else {
+        eprintln!("usage: selftest Plugin.clap [--gui seconds [state] [--state out] [--stopped]]");
+        exit(2);
+    };
+    let lib = unsafe { libloading::Library::new(path) }.unwrap_or_else(|e| fail(&format!("{path}: {e}")));
+    let entry = unsafe { lib.get::<*const clap_plugin_entry>(b"clap_entry\0") }.unwrap_or_else(|e| fail(&e.to_string()));
+    let entry = unsafe { &**entry };
+    let c = CString::new(path.as_str()).unwrap();
+    if !unsafe { (entry.init.unwrap())(c.as_ptr()) } {
+        fail("clap_entry.init failed");
+    }
+    let f = unsafe { (entry.get_factory.unwrap())(CLAP_PLUGIN_FACTORY_ID.as_ptr()) }.cast::<clap_plugin_factory>();
+    if f.is_null() {
+        fail("no plugin factory");
+    }
+    let f = unsafe { &*f };
+    if args.get(1).is_some_and(|a| a == "--gui") {
+        gui::run(f, &args[2..]);
+    } else if args.get(1).is_some_and(|a| a == "--params") {
+        params(f);
+    } else if args.get(1).is_some_and(|a| a == "--record") {
+        record(f, args.get(2).map_or("plugin/presets", String::as_str));
+    } else if args.get(1).is_some_and(|a| a == "--presets") {
+        presets(f, args.get(2).map_or("plugin/presets", String::as_str));
+    } else {
+        tests(f);
+        println!("all good");
+    }
+    unsafe { (entry.deinit.unwrap())() };
+    // The library stays loaded: its threads may still be ending.
+    std::mem::forget(lib);
+}

@@ -1,0 +1,16 @@
+{
+  "harpulse": 1,
+  "name": "Slow Orbit",
+  "author": "Ravetracer",
+  "description": "High strings climb a little faster than low ones, so it takes many minutes to come home.",
+  "params": {
+    "strings": 16,
+    "lean": 0,
+    "climb": 19,
+    "tuning": 59,
+    "ring": 3,
+    "softest": 35,
+    "hardest": 75,
+    "drift": 0.12
+  }
+}

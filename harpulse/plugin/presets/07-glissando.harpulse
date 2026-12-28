@@ -1,0 +1,16 @@
+{
+  "harpulse": 1,
+  "name": "Glissando",
+  "author": "Ravetracer",
+  "description": "The whole harp in one sweep, once every two bars.",
+  "params": {
+    "strings": 36,
+    "lean": 0.008,
+    "tuning": 41,
+    "highest": 103,
+    "ring": 0.7,
+    "softest": 40,
+    "hardest": 85,
+    "climb": 11
+  }
+}

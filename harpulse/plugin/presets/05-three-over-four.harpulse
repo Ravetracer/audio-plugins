@@ -1,0 +1,17 @@
+{
+  "harpulse": 1,
+  "name": "Three over Four",
+  "author": "Ravetracer",
+  "description": "Two strings: while one climbs three times, the other climbs four times.",
+  "params": {
+    "strings": 2,
+    "lean": 0,
+    "tuning": 54,
+    "lowest": 52,
+    "highest": 84,
+    "ring": 0.25,
+    "softest": 75,
+    "hardest": 95,
+    "drift": 0.6666666666666666
+  }
+}

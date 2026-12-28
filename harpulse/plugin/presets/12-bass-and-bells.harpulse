@@ -1,0 +1,22 @@
+{
+  "harpulse": 1,
+  "name": "Bass and Bells",
+  "author": "Ravetracer",
+  "description": "Open fifths in D with holes in them, and the fifth fret an octave up.",
+  "params": {
+    "strings": 12,
+    "lean": 0.1875,
+    "tuning": 54,
+    "scale": 6,
+    "key": 2,
+    "lowest": 38,
+    "highest": 98,
+    "fret-5": 1,
+    "fret-5-octave": 12
+  },
+  "off": [
+    2,
+    6,
+    9
+  ]
+}

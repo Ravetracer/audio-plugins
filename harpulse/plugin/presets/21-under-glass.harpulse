@@ -1,0 +1,17 @@
+{
+  "harpulse": 1,
+  "name": "Under Glass",
+  "author": "Ravetracer",
+  "description": "Whole tones, drifting apart.",
+  "params": {
+    "strings": 18,
+    "lean": 0.0278,
+    "climb": 15,
+    "tuning": 45,
+    "lowest": 48,
+    "ring": 1.8,
+    "softest": 28,
+    "hardest": 66,
+    "drift": -0.25
+  }
+}

@@ -1,0 +1,42 @@
+//! What this plugin is called and how it looks.
+
+use crate::params::id;
+use crate::shared::{Look, look};
+
+pub const NAME: &str = "Harpulse";
+/// Marks its files and is their extension.
+pub const KEY: &str = "harpulse";
+pub const LOOK_EXT: &str = "harpulselook";
+pub const LOOK_MARK: &str = "harpulse-look";
+pub const ID: &str = "de.ravetracer.harpulse";
+/// The size everything is laid out for.
+pub const DESIGN: (u32, u32) = (1280, 800);
+
+/// The looks that come with the plugin; the first is the default. Background,
+/// wood, and the strings of the root and the fifth: red and blue, as on a
+/// concert harp.
+pub const LOOKS: &[(&str, Look)] = &[
+    ("Sage", look(0xC7_D5CD, 0x13_2F2B, 0xC2_301F, 0x25_499C)),
+    ("Sage at Night", look(0x0F_1F1C, 0xD3_E0D8, 0xF0_705C, 0x7F_A6F5)),
+    ("Frost", look(0xE4_EAF1, 0x1D_2A44, 0xD0_2F67, 0x1D_7F92)),
+    ("Night Concert", look(0x15_1C2B, 0xD8_DEE6, 0xF0_6A55, 0x6F_A8F5)),
+    ("Blossom", look(0xF3_E3E1, 0x3A_1B2B, 0xB8_255F, 0x2F_6B8A)),
+    ("Rosewood", look(0x2C_1518, 0xEC_D9CB, 0xFF_9166, 0xE2_BC55)),
+    ("Spruce", look(0xE3_CFA6, 0x38_2014, 0xB0_2A1C, 0x1F_5673)),
+    ("Moss", look(0x24_3023, 0xDD_E3CC, 0xF2_A33C, 0x86_CFC0)),
+    ("Terracotta", look(0xF0_D9C8, 0x4A_2216, 0xC2_452D, 0x2C_6E6B)),
+    ("Lagoon", look(0x0E_2230, 0xE2_EEF0, 0xFF_B454, 0x5A_D1C4)),
+    ("Lavender", look(0xDD_D8EA, 0x2A_2145, 0xC0_3A5B, 0x4B_50C4)),
+    ("Candlelight", look(0x17_130D, 0xE8_DCC0, 0xE3_B341, 0xD0_704E)),
+];
+
+/// What the big dice rolls until told otherwise.
+pub const RANDOMIZE: &[u32] = &[id::COLLECTION, id::FREE, id::EVEN, id::COUNT, id::LOOP];
+
+pub const COLOURS: [&str; 4] = ["Background", "Wood and beads", "Root strings", "Fifth strings"];
+/// Said when a tool for notes is used with none selected; without it, such a
+/// tool then takes all of them.
+pub const NOTHING_SELECTED: Option<&str> = None;
+
+/// The keys of the keyboard that can be shown.
+pub const KEYS: std::ops::RangeInclusive<u8> = 36..=95;

@@ -1,0 +1,19 @@
+{
+  "harpulse": 1,
+  "name": "Rain Chain",
+  "author": "Ravetracer",
+  "description": "High strings let go one at a time, sooner or later.",
+  "params": {
+    "strings": 30,
+    "lean": 0.137,
+    "climb": 15,
+    "tuning": 6,
+    "lowest": 60,
+    "highest": 108,
+    "ring": 0.8,
+    "chance": 55,
+    "vary-touch": 1,
+    "softest": 25,
+    "hardest": 80
+  }
+}

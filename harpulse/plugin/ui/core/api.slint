@@ -1,0 +1,191 @@
+// What the window and the Rust side (src/editor) say to each other.
+//
+// Parameters are addressed by id. The read functions take `Api.serial` only
+// so that a binding is worked out again when it goes up.
+
+export struct PatternView { stored: bool, current: bool }
+export struct PianoKey { x: length, w: length, black: bool, key: int, colour: color }
+export struct Entry { text: string, current: bool, included: bool }
+export struct PresetRow { name: string, author: string, favourite: bool, own: bool }
+export struct FileRow { name: string, folder: bool }
+
+// One of the looks to choose from.
+export struct LookRow { name: string, back: color, main: color, inner: color, outer: color, own: bool, current: bool }
+
+export global Theme {
+    // Light on dark.
+    in property <bool> dark;
+    // Added to the size of all small text, for typefaces that look small.
+    in-out property <length> larger: 0px;
+    in-out property <color> back: #121722;
+    in-out property <color> main: #e9dfc9;
+    in-out property <color> inner: #ff7b54;
+    in-out property <color> outer: #6cb4ff;
+    // Everything else is mixed from the four.
+    out property <color> raised: main.mix(back, 6%);
+    out property <color> hover: main.with-alpha(8%);
+    out property <color> rule: main.with-alpha(18%);
+    out property <color> soft: main.with-alpha(42%);
+    out property <color> dim: main.with-alpha(68%);
+}
+
+export global Api {
+    in property <int> serial;
+    in property <string> version;
+
+    pure callback norm(int, int) -> float;
+    pure callback text(int, int) -> string;
+    pure callback on(int, int) -> bool;
+    // 1: the big dice may change it, 2: presets leave it alone,
+    // 4: a MIDI controller moves it, 8: waiting for one.
+    pure callback marks(int, int) -> int;
+
+    callback begin(int);
+    // Distance from where the drag began, in parts of the whole range.
+    callback drag(int, float);
+    callback end(int);
+    // Up or down, and whether finely (with Shift).
+    callback step(int, int, bool);
+    callback toggle(int);
+    callback random(int);
+    callback enter(int, string);
+    callback open-list(int, length, length);
+    callback open-menu(int, length, length);
+
+    callback cmd(string);
+    callback cmd-n(string, int);
+    callback set-text(string, string);
+
+    // The pointer on the plugin's own picture; the flag is Shift, which may
+    // go down or up on the way.
+    callback press(length, length, bool);
+    callback move-to(length, length, bool);
+    callback release();
+    // A note played by hand there.
+    callback pluck(length, length);
+    // A place on the keyboard strip, pressed or moved to.
+    callback key-at(length, length);
+    callback key-up();
+    callback drag-out();
+    callback resize(length, length);
+    callback resize-end();
+}
+
+// What this plugin calls things. An empty word leaves the thing out.
+export global Words {
+    in property <string> name;
+    in property <string> about;
+    in property <string> bar: "Bar";
+    in property <string> bars: "Bars";
+    in property <string> picture;
+    in property <string> notes;
+    in property <string> lines;
+    in property <string> orbits;
+    in property <string> keyboard;
+    in property <string> only-picture;
+}
+
+export global View {
+    in property <bool> any-selected;
+    in property <int> bar: 0;
+    in property <[bool]> scale-keys;
+    in property <[PatternView]> patterns;
+    in property <[PianoKey]> white-keys;
+    in property <[PianoKey]> black-keys;
+
+    in property <string> preset;
+    in property <bool> can-undo;
+    in property <bool> can-redo;
+    in property <bool> running;
+    in property <bool> capturing;
+    in property <bool> has-capture;
+    in property <bool> pinned;
+    in property <bool> clearing;
+    in property <bool> looping;
+    in property <string> message;
+
+    in property <bool> show-notes: true;
+    in property <bool> show-lines: true;
+    in property <bool> show-orbits: true;
+    in property <bool> show-tips: true;
+    in property <bool> show-keys: true;
+    in property <int> zoom: 100;
+    in property <string> presets-dir;
+    in property <int> controllers;
+
+    in-out property <bool> focus-mode;
+    in-out property <bool> look-bar;
+    // "", "about", "settings", "bars", "browser", "save", "files".
+    in-out property <string> panel;
+}
+
+export global Popup {
+    in-out property <bool> open;
+    in property <string> title;
+    in property <length> x;
+    in property <length> y;
+    in property <bool> dice;
+    in property <int> at;
+    in property <[Entry]> entries;
+    callback pick(int);
+    callback include(int);
+}
+
+export global Menu {
+    in-out property <bool> open;
+    in property <string> title;
+    in property <length> x;
+    in property <length> y;
+    in property <[string]> entries;
+    callback pick(int);
+}
+
+export global Library {
+    in property <[PresetRow]> rows;
+    in property <[string]> authors;
+    in property <int> author;
+    in property <int> selected: -1;
+    in property <bool> favourites;
+    in-out property <string> name;
+    in property <string> by;
+    in property <string> description;
+    in property <bool> own;
+    in property <bool> favourite;
+    in property <bool> replaces;
+    in-out property <string> search;
+    in-out property <string> new-name;
+    in-out property <string> new-author;
+    in-out property <string> new-description;
+}
+
+export global Files {
+    in property <string> title;
+    in property <string> action;
+    in property <string> folder;
+    in property <[FileRow]> rows;
+    in property <int> selected: -1;
+    in property <bool> naming;
+    in-out property <string> name;
+}
+
+export global Picker {
+    in-out property <int> open: -1;
+    in property <string> title;
+    in property <float> hue;
+    in property <float> saturation;
+    in property <float> value;
+    in property <color> colour;
+    in-out property <string> hex;
+    in property <[LookRow]> looks;
+    in property <[bool]> dice;
+    callback square(float, float);
+    callback strip(float);
+}
+
+export global Tip {
+    // Shown while a value is dragged.
+    out property <string> finer: "Hold Shift to go ten times finer";
+    in-out property <string> text;
+    in-out property <length> x;
+    in-out property <length> y;
+}

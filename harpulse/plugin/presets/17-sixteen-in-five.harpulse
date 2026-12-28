@@ -1,0 +1,25 @@
+{
+  "harpulse": 1,
+  "name": "Sixteen in Five",
+  "author": "Ravetracer",
+  "description": "Sixteen frets with gaps, crossed by five strings.",
+  "params": {
+    "strings": 5,
+    "lean": 0.0125,
+    "climb": 8,
+    "tuning": 19,
+    "lowest": 45,
+    "highest": 84,
+    "ring": 0.16,
+    "vary-touch": 1,
+    "softest": 45,
+    "hardest": 105,
+    "sixteen-frets": 1,
+    "fret-2+": 1,
+    "fret-4": 1,
+    "fret-5+": 1,
+    "fret-7": 1,
+    "fret-7+-octave": 12,
+    "fret-7+": 1
+  }
+}

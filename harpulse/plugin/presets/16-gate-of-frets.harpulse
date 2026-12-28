@@ -1,0 +1,29 @@
+{
+  "harpulse": 1,
+  "name": "Gate of Frets",
+  "author": "Ravetracer",
+  "description": "Few strings, all eight frets.",
+  "params": {
+    "strings": 3,
+    "lean": 0.0417,
+    "climb": 11,
+    "tuning": 61,
+    "lowest": 52,
+    "highest": 88,
+    "ring": 0.3,
+    "fret-2": 1,
+    "fret-3": 1,
+    "fret-4": 1,
+    "fret-5": 1,
+    "fret-6": 1,
+    "fret-7": 1,
+    "fret-8": 1,
+    "fret-2-octave": 12,
+    "fret-4-octave": -12,
+    "fret-6-octave": 12,
+    "fret-8-octave": -12,
+    "vary-touch": 1,
+    "softest": 35,
+    "hardest": 88
+  }
+}

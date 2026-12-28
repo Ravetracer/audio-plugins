@@ -1,0 +1,15 @@
+{
+  "harpulse": 1,
+  "name": "Broken Chord",
+  "author": "Ravetracer",
+  "description": "Six strings of a minor ninth, rolled gently at the start of every bar.",
+  "params": {
+    "strings": 6,
+    "lean": 0.02,
+    "tuning": 31,
+    "lowest": 45,
+    "ring": 2.5,
+    "softest": 45,
+    "hardest": 80
+  }
+}

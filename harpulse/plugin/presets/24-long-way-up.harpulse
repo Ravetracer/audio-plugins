@@ -1,0 +1,23 @@
+{
+  "harpulse": 1,
+  "name": "Long Way Up",
+  "author": "Ravetracer",
+  "description": "Climbs for more than a minute. Let it run.",
+  "params": {
+    "strings": 42,
+    "lean": 0.0833,
+    "climb": 28,
+    "tuning": 39,
+    "lowest": 29,
+    "highest": 101,
+    "ring": 4,
+    "vary-touch": 1,
+    "softest": 22,
+    "hardest": 62,
+    "fret-4": 1,
+    "fret-7": 1,
+    "fret-4-octave": 12,
+    "fret-7-octave": -12,
+    "chance": 80
+  }
+}

@@ -1,0 +1,358 @@
+//! What the parameters mean; the table of them is `table.rs`, one per plugin.
+//! **Ids and names are permanent**: hosts keep the ids in
+//! projects and automation, and presets and states name a parameter by
+//! [`key`], which comes from its name.
+//!
+//! A list parameter holds the position in its list (`harpulse_engine::tables`,
+//! which only ever grow at the end).
+
+use std::sync::OnceLock;
+
+use aura::prelude::*;
+use harpulse_engine::BARS;
+use harpulse_engine::seq::{Bar, Length, Settings};
+use harpulse_engine::tables::{self, COLLECTIONS, GRIDS, LENGTHS, LOOPS, NOTE_NAMES, OCTAVES, SCALES, STEPS};
+
+pub use crate::table::PluginParams;
+
+#[allow(dead_code)]
+pub mod id {
+    pub const COLLECTION: u32 = 1;
+    pub const USE_INPUT: u32 = 2;
+    pub const ROOT: u32 = 3;
+    pub const SCALE: u32 = 4;
+    pub const SPEED: u32 = 5;
+    pub const STEP: u32 = 6;
+    pub const FREE: u32 = 7;
+    pub const EVEN: u32 = 8;
+    pub const GLOBAL: u32 = 9;
+    pub const GRID_ON: u32 = 10;
+    pub const GRID: u32 = 11;
+    pub const COUNT: u32 = 12;
+    pub const SECONDS: u32 = 13;
+    pub const LENGTH_LOOP: u32 = 14;
+    pub const LENGTH: u32 = 15;
+    pub const LOOP: u32 = 16;
+    pub const PROBABILITY: u32 = 17;
+    pub const HOST_TEMPO: u32 = 18;
+    pub const TEMPO: u32 = 19;
+    pub const TRANSPOSE: u32 = 20;
+    pub const LINK: u32 = 21;
+    pub const PLAY: u32 = 22;
+    pub const INVERT: u32 = 23;
+    pub const KEYBOARD: u32 = 24;
+    pub const RETRIGGER: u32 = 25;
+    pub const NOTE_MIN: u32 = 26;
+    pub const LINK_RANGE: u32 = 27;
+    pub const NOTE_MAX: u32 = 28;
+    pub const RANDOM_VELOCITY: u32 = 29;
+    pub const VEL_MIN: u32 = 30;
+    pub const VEL_MAX: u32 = 31;
+    pub const BYPASS: u32 = 32;
+    pub const SIXTEEN: u32 = 33;
+    pub const BAR_ON: u32 = 40;
+    pub const BAR_CHANNEL: u32 = 50;
+    pub const BAR_OCTAVE: u32 = 60;
+    pub const BAR_RANDOM: u32 = 70;
+    pub const REVISION: u32 = 90;
+}
+
+/// Bar `b`'s parameter of the kind that starts at `first` (`id::BAR_ON`, ...):
+/// the eight of old there, those between them a hundred on.
+pub fn bar_id(first: u32, b: usize) -> u32 {
+    #[allow(clippy::cast_possible_truncation)]
+    let b = b.min(BARS - 1) as u32;
+    if b < 8 { first + b } else { first + 100 + b - 8 }
+}
+
+/// Which bar's parameter of that kind `id` is.
+pub fn bar_of(first: u32, id: u32) -> Option<usize> {
+    (0..BARS).find(|b| bar_id(first, *b) == id)
+}
+
+fn list(v: f64, len: usize) -> usize {
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let i = v.round().max(0.0) as usize;
+    i.min(len.saturating_sub(1))
+}
+
+fn find<T>(items: &[T], text: &str, name: impl Fn(&T) -> String) -> Option<f64> {
+    let t = text.trim();
+    #[allow(clippy::cast_precision_loss)]
+    items.iter().position(|i| name(i).eq_ignore_ascii_case(t)).map(|i| i as f64)
+}
+
+fn part(n: u16, d: u16) -> String {
+    format!("{n}/{d}")
+}
+
+/// A loop length in beats, without a fraction it does not have.
+fn beats(b: f64) -> String {
+    if b == 1.0 { "1 beat".into() } else { format!("{b} beats") }
+}
+
+#[allow(clippy::unused_self, clippy::trivially_copy_pass_by_ref)]
+impl PluginParams {
+    pub fn fmt_collection(&self, v: f64) -> String {
+        COLLECTIONS[list(v, COLLECTIONS.len())].name.into()
+    }
+    pub fn parse_collection(&self, t: &str) -> Option<f64> {
+        find(COLLECTIONS, t, |c| c.name.into())
+    }
+    pub fn fmt_scale(&self, v: f64) -> String {
+        SCALES[list(v, SCALES.len())].name.into()
+    }
+    pub fn parse_scale(&self, t: &str) -> Option<f64> {
+        find(SCALES, t, |s| s.name.into())
+    }
+    pub fn fmt_root(&self, v: f64) -> String {
+        NOTE_NAMES[list(v, 12)].into()
+    }
+    pub fn parse_root(&self, t: &str) -> Option<f64> {
+        find(&NOTE_NAMES, t, |n| (*n).into())
+    }
+    pub fn fmt_step(&self, v: f64) -> String {
+        part(1, STEPS[list(v, STEPS.len())])
+    }
+    pub fn parse_step(&self, t: &str) -> Option<f64> {
+        find(STEPS, t, |n| part(1, *n)).or_else(|| find(STEPS, t, ToString::to_string))
+    }
+    pub fn fmt_grid(&self, v: f64) -> String {
+        part(1, GRIDS[list(v, GRIDS.len())])
+    }
+    pub fn parse_grid(&self, t: &str) -> Option<f64> {
+        find(GRIDS, t, |n| part(1, *n)).or_else(|| find(GRIDS, t, ToString::to_string))
+    }
+    pub fn fmt_loop(&self, v: f64) -> String {
+        beats(LOOPS[list(v, LOOPS.len())])
+    }
+    pub fn parse_loop(&self, t: &str) -> Option<f64> {
+        let n: f64 = t.trim().trim_end_matches("beats").trim_end_matches("beat").trim().parse().ok()?;
+        #[allow(clippy::cast_precision_loss)]
+        LOOPS.iter().position(|b| (b - n).abs() < 1e-6).map(|i| i as f64)
+    }
+    pub fn fmt_length(&self, v: f64) -> String {
+        let (n, d) = LENGTHS[list(v, LENGTHS.len())];
+        part(n, d)
+    }
+    pub fn parse_length(&self, t: &str) -> Option<f64> {
+        find(LENGTHS, t, |(n, d)| part(*n, *d))
+    }
+    pub fn fmt_offset(&self, v: f64) -> String {
+        format!("{v:.3}")
+    }
+    pub fn fmt_tempo(&self, v: f64) -> String {
+        format!("{v:.2}")
+    }
+    pub fn parse_num(&self, t: &str) -> Option<f64> {
+        t.trim().replace(',', ".").parse().ok().filter(|v: &f64| v.is_finite())
+    }
+    pub fn fmt_seconds(&self, v: f64) -> String {
+        format!("{v:.3} s")
+    }
+    pub fn parse_seconds(&self, t: &str) -> Option<f64> {
+        let t = t.trim();
+        if let Some(ms) = t.strip_suffix("ms") {
+            return self.parse_num(ms).map(|v| v / 1000.0);
+        }
+        self.parse_num(t.trim_end_matches('s'))
+    }
+    pub fn fmt_note(&self, v: f64) -> String {
+        #[allow(clippy::cast_possible_truncation)]
+        tables::note_name(list(v, 128) as u8)
+    }
+    pub fn parse_note(&self, t: &str) -> Option<f64> {
+        tables::parse_note(t).map(f64::from)
+    }
+    pub fn fmt_transpose(&self, v: f64) -> String {
+        format!("{:+} st", v.round() * 12.0).replace("+0", "0").replace("-0", "0")
+    }
+    pub fn parse_transpose(&self, t: &str) -> Option<f64> {
+        self.parse_num(t.trim().trim_end_matches("st")).map(|v| v / 12.0)
+    }
+    /// Shown as it plays: the nearest octave.
+    pub fn fmt_octave(&self, v: f64) -> String {
+        format!("{:+} st", octave(v)).replace("+0", "0")
+    }
+    pub fn parse_octave(&self, t: &str) -> Option<f64> {
+        self.parse_num(t.trim().trim_end_matches("st"))
+    }
+
+    pub fn bar(&self, b: usize) -> (&BoolParam, &IntParam, &IntParam, &BoolParam) {
+        match b {
+            0 => (&self.bar1_on, &self.bar1_channel, &self.bar1_octave, &self.bar1_random),
+            1 => (&self.bar2_on, &self.bar2_channel, &self.bar2_octave, &self.bar2_random),
+            2 => (&self.bar3_on, &self.bar3_channel, &self.bar3_octave, &self.bar3_random),
+            3 => (&self.bar4_on, &self.bar4_channel, &self.bar4_octave, &self.bar4_random),
+            4 => (&self.bar5_on, &self.bar5_channel, &self.bar5_octave, &self.bar5_random),
+            5 => (&self.bar6_on, &self.bar6_channel, &self.bar6_octave, &self.bar6_random),
+            6 => (&self.bar7_on, &self.bar7_channel, &self.bar7_octave, &self.bar7_random),
+            7 => (&self.bar8_on, &self.bar8_channel, &self.bar8_octave, &self.bar8_random),
+            8 => (&self.half1_on, &self.half1_channel, &self.half1_octave, &self.half1_random),
+            9 => (&self.half2_on, &self.half2_channel, &self.half2_octave, &self.half2_random),
+            10 => (&self.half3_on, &self.half3_channel, &self.half3_octave, &self.half3_random),
+            11 => (&self.half4_on, &self.half4_channel, &self.half4_octave, &self.half4_random),
+            12 => (&self.half5_on, &self.half5_channel, &self.half5_octave, &self.half5_random),
+            13 => (&self.half6_on, &self.half6_channel, &self.half6_octave, &self.half6_random),
+            14 => (&self.half7_on, &self.half7_channel, &self.half7_octave, &self.half7_random),
+            _ => (&self.half8_on, &self.half8_channel, &self.half8_octave, &self.half8_random),
+        }
+    }
+
+    /// The scale's steps, from the table or the scale keyboard.
+    pub fn scale_mask(&self) -> u16 {
+        let i = self.scale.value_usize().min(SCALES.len() - 1);
+        if i == tables::SCALE_CUSTOM { self.shared.custom_scale() } else { SCALES[i].mask }
+    }
+
+    /// What the sequencer needs for a block. Audio thread: no locks.
+    pub fn settings(&self) -> Settings {
+        let pick = |p: &IntParam, len: usize| p.value_usize().min(len - 1);
+        #[allow(clippy::cast_possible_truncation)]
+        let bars = std::array::from_fn(|b| {
+            let (on, channel, oct, random) = self.bar(b);
+            Bar {
+                active: on.value() && (b < 8 || self.sixteen.value()),
+                channel: channel.value_u8().clamp(1, 16) - 1,
+                octave: octave(oct.value_f64()),
+                random: random.value(),
+                pool: self.shared.octave_pool(b),
+            }
+        });
+        #[allow(clippy::cast_possible_truncation)]
+        Settings {
+            bypass: self.bypass.value(),
+            play: self.play.value(),
+            link: self.link.value(),
+            keyboard: self.keyboard.value(),
+            retrigger: self.retrigger.value(),
+            invert: self.invert.value(),
+            use_input: self.use_input.value(),
+            collection: pick(&self.collection, COLLECTIONS.len()),
+            root: self.root.value_u8() % 12,
+            scale: self.scale_mask(),
+            speed: self.speed.effective_target(),
+            step: STEPS[pick(&self.step, STEPS.len())],
+            free: self.free.effective_target(),
+            even: self.even.effective_target(),
+            global: self.global.effective_target(),
+            grid: self.grid_on.value().then(|| GRIDS[pick(&self.grid, GRIDS.len())]),
+            count: self.count.value_usize(),
+            length: if self.length_loop.value() {
+                let (n, d) = LENGTHS[pick(&self.length, LENGTHS.len())];
+                Length::Loop(f64::from(n) / f64::from(d))
+            } else {
+                Length::Seconds(self.seconds.effective_target())
+            },
+            loop_beats: LOOPS[pick(&self.loop_length, LOOPS.len())],
+            probability: self.probability.effective_target() / 100.0,
+            tempo: (!self.host_tempo.value()).then(|| self.tempo.effective_target()),
+            transpose: self.transpose.value_i32() as i16 * 12,
+            note_min: self.note_min.value_u8().min(127),
+            note_max: self.note_max.value_u8().min(127),
+            link_range: self.link_range.value(),
+            random_velocity: self.random_velocity.value(),
+            vel_min: self.vel_min.value_u8(),
+            vel_max: self.vel_max.value_u8(),
+            bars,
+            enabled: self.shared.enabled(),
+        }
+    }
+}
+
+/// A bar's octave from its parameter: the nearest of [`OCTAVES`].
+pub fn octave(v: f64) -> i16 {
+    #[allow(clippy::cast_possible_truncation)]
+    let o = (v / 12.0).round() as i16 * 12;
+    o.clamp(OCTAVES[0], OCTAVES[OCTAVES.len() - 1])
+}
+
+pub fn infos() -> &'static [ParamInfo] {
+    static INFOS: OnceLock<Vec<ParamInfo>> = OnceLock::new();
+    INFOS.get_or_init(<PluginParams as Params>::param_infos_static)
+}
+
+pub fn info(id: u32) -> Option<&'static ParamInfo> {
+    infos().iter().find(|i| i.id == id)
+}
+
+/// A parameter's name in presets and states: "Free Offset" is `free-offset`.
+pub fn key(info: &ParamInfo) -> String {
+    info.name.to_ascii_lowercase().replace(' ', "-")
+}
+
+/// Not part of a preset, a pattern or an undo step: what belongs to the
+/// session rather than to the music.
+pub fn is_session(id: u32) -> bool {
+    matches!(id, id::BYPASS | id::PLAY | id::LINK | id::REVISION)
+}
+
+/// The entries of a list parameter, in the parameter's order from its
+/// minimum, or nothing for a plain number.
+pub fn entries(p: &PluginParams, id: u32) -> Vec<(f64, String)> {
+    let count = match id {
+        id::COLLECTION | id::ROOT | id::SCALE | id::STEP | id::GRID | id::LENGTH | id::LOOP | id::TRANSPOSE => {
+            let Some(i) = info(id) else { return Vec::new() };
+            #[allow(clippy::cast_possible_truncation)]
+            let (a, b) = (i.range.min() as i32, i.range.max() as i32);
+            (a..=b).map(f64::from).collect::<Vec<_>>()
+        }
+        _ if bar_of(id::BAR_OCTAVE, id).is_some() => OCTAVES.iter().map(|o| f64::from(*o)).collect(),
+        _ if bar_of(id::BAR_CHANNEL, id).is_some() => (1..=16).map(f64::from).collect(),
+        _ => return Vec::new(),
+    };
+    count.into_iter().map(|v| (v, p.format_value(id, v).unwrap_or_default())).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The ranges in the attributes are literals; the lists are not.
+    #[test]
+    fn ranges_match_the_lists() {
+        for (id, len) in [
+            (id::COLLECTION, COLLECTIONS.len()),
+            (id::SCALE, SCALES.len()),
+            (id::STEP, STEPS.len()),
+            (id::GRID, GRIDS.len()),
+            (id::LOOP, LOOPS.len()),
+            (id::LENGTH, LENGTHS.len()),
+        ] {
+            assert_eq!(info(id).unwrap().range.max(), (len - 1) as f64, "parameter {id}");
+        }
+    }
+
+    #[test]
+    fn values_read_back_from_their_text() {
+        let p = PluginParams::default();
+        for i in infos() {
+            for n in 0..=20 {
+                let v = i.range.denormalize(f64::from(n) / 20.0);
+                let t = p.format_value(i.id, v).unwrap();
+                let back = p.parse_value(i.id, &t).unwrap_or_else(|| panic!("{}: {t:?}", i.name));
+                assert_eq!(p.format_value(i.id, back).unwrap(), t, "{}", i.name);
+            }
+        }
+    }
+
+    #[test]
+    fn keys_are_unique() {
+        let mut k: Vec<_> = infos().iter().map(key).collect();
+        let n = k.len();
+        k.sort();
+        k.dedup();
+        assert_eq!(k.len(), n);
+    }
+
+    #[test]
+    fn bars_in_between_need_the_switch() {
+        let p = PluginParams::default();
+        p.set_plain(bar_id(id::BAR_ON, 9), 1.0);
+        assert_eq!(bar_of(id::BAR_ON, 141), Some(9));
+        assert_eq!(bar_of(id::BAR_ON, 48), None);
+        assert!(!p.settings().bars[9].active);
+        p.set_plain(id::SIXTEEN, 1.0);
+        assert!(p.settings().bars[9].active && !p.settings().bars[1].active);
+    }
+}

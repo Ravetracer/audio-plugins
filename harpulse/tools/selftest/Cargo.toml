@@ -1,0 +1,12 @@
+[package]
+name = "selftest"
+description = "A minimal CLAP host that tests a built plugin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+lx-aura-clap-sys = { workspace = true }
+libloading = "0.8"
+x11rb = "0.13"

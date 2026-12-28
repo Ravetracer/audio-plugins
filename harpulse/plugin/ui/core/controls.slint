@@ -1,0 +1,653 @@
+import { Theme, Api, Tip, View, Words } from "api.slint";
+import { Glyph, Icons } from "icons.slint";
+
+export component Icon inherits Rectangle {
+    in property <Glyph> glyph;
+    in property <color> colour: Theme.dim;
+    in property <length> size: 18px;
+    in property <length> pen: 1.5px;
+    width: size;
+    height: size;
+    if glyph.line != "": Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        commands: glyph.line;
+        stroke: colour;
+        stroke-width: pen;
+    }
+    if glyph.fill != "": Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        commands: glyph.fill;
+        fill: colour;
+    }
+}
+
+export component Label inherits Text {
+    color: Theme.dim;
+    font-size: 14px + Theme.larger;
+    vertical-alignment: center;
+    overflow: elide;
+}
+
+export component Heading inherits Text {
+    height: 28px;
+    color: Theme.main;
+    font-size: 16px + Theme.larger;
+    font-weight: 600;
+    vertical-alignment: center;
+}
+
+// Shows `text` near the pointer while `area` has it.
+component Hint inherits Rectangle {
+    in property <string> text;
+    in property <bool> shown;
+    changed shown => {
+        if shown {
+            Tip.x = self.absolute-position.x;
+            Tip.y = self.absolute-position.y + self.height;
+            Tip.text = text;
+        } else if Tip.text == text {
+            Tip.text = "";
+        }
+    }
+}
+
+export component IconButton inherits Rectangle {
+    in property <Glyph> glyph;
+    in property <string> tip;
+    in property <bool> lit;
+    in property <bool> enabled: true;
+    in property <length> icon: 20px;
+    in property <color> accent: Theme.main;
+    callback clicked();
+    callback menu(length, length);
+    width: 36px;
+    height: 34px;
+    border-radius: 6px;
+    background: ta.pressed ? Theme.rule : ta.has-hover && root.enabled ? Theme.hover : transparent;
+    accessible-role: button;
+    accessible-label: tip;
+    Icon {
+        size: root.icon;
+        glyph: root.glyph;
+        colour: !root.enabled ? Theme.rule : root.lit ? root.accent : ta.has-hover ? Theme.main : Theme.dim;
+        pen: root.lit ? 2px : 1.5px;
+    }
+    if root.lit: Rectangle {
+        y: root.height - 4px;
+        width: 14px;
+        height: 2px;
+        border-radius: 1px;
+        background: root.accent;
+    }
+    Hint { text: root.tip; shown: ta.has-hover; }
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+        pointer-event(e) => {
+            if e.button == PointerEventButton.right && e.kind == PointerEventKind.down {
+                root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
+    }
+}
+
+// An icon that switches a parameter; right-click for more.
+export component Switch inherits IconButton {
+    in property <int> id;
+    lit: Api.on(id, Api.serial);
+    accent: Theme.inner;
+    clicked => { Api.toggle(id); }
+    menu(x, y) => { Api.open-menu(id, x, y); }
+}
+
+export component TextButton inherits Rectangle {
+    in property <string> text;
+    in property <string> tip;
+    in property <bool> lit;
+    in property <bool> enabled: true;
+    in property <bool> left;
+    callback clicked();
+    height: 32px;
+    min-width: t.preferred-width + 28px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: lit ? Theme.inner : Theme.rule;
+    background: ta.pressed ? Theme.rule : ta.has-hover && enabled ? Theme.hover : transparent;
+    accessible-role: button;
+    accessible-label: text;
+    t := Text {
+        x: 12px;
+        width: parent.width - 24px;
+        text: root.text;
+        color: !root.enabled ? Theme.soft : root.lit ? Theme.main : ta.has-hover ? Theme.main : Theme.dim;
+        font-size: 14px + Theme.larger;
+        font-weight: root.lit ? 600 : 500;
+        horizontal-alignment: root.left ? TextHorizontalAlignment.left : TextHorizontalAlignment.center;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    Hint { text: root.tip; shown: ta.has-hover && root.tip != ""; }
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+// A line with a parameter's name, its value and how far along it is. Drag,
+// scroll, double-click to type, right-click for more. With `list`, a click
+// opens the list instead.
+export component Row inherits Rectangle {
+    in property <int> id;
+    in property <string> label;
+    in property <string> tip;
+    in property <bool> list;
+    in property <bool> dice: true;
+    in property <bool> enabled: true;
+    in property <string> shown: Api.text(id, Api.serial);
+    property <int> marks: Api.marks(id, Api.serial);
+    property <float> at: Api.norm(id, Api.serial);
+    property <bool> editing;
+    property <bool> fine;
+    property <bool> dragging;
+    property <length> last;
+    property <float> travelled;
+    property <length> tail: dice ? 30px : 4px;
+
+    height: 36px;
+    opacity: enabled ? 1 : 0.45;
+    background: ta.has-hover || editing ? Theme.hover : transparent;
+    border-radius: 4px;
+    accessible-role: slider;
+    accessible-label: label;
+    accessible-value: shown;
+
+    name := Label {
+        x: 6px;
+        width: min(self.preferred-width, parent.width * 0.6);
+        height: parent.height - 3px;
+        text: root.label;
+        color: root.marks >= 8 ? Theme.inner : Theme.dim;
+    }
+    // A MIDI controller is bound to it.
+    if mod(floor(root.marks / 4), 2) == 1: Rectangle {
+        x: 0px;
+        y: parent.height / 2 - 3px;
+        width: 3px;
+        height: 3px;
+        border-radius: 1.5px;
+        background: Theme.outer;
+    }
+    if !root.editing: Text {
+        x: name.x + name.width + 8px;
+        width: parent.width - self.x - root.tail - (root.list ? 16px : 0px);
+        height: parent.height - 3px;
+        text: root.marks >= 8 ? "Move a controller" : root.shown;
+        color: root.marks >= 8 ? Theme.inner : Theme.main;
+        font-size: (root.marks >= 8 ? 13px : 16px) + Theme.larger;
+        font-weight: 500;
+        horizontal-alignment: right;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    if root.list && !root.editing: Icon {
+        x: parent.width - root.tail - 13px;
+        y: (parent.height - 3px - self.height) / 2;
+        size: 12px;
+        pen: 1.6px;
+        glyph: Icons.down;
+        colour: Theme.soft;
+    }
+
+    Rectangle {
+        x: 6px;
+        y: parent.height - 3px;
+        width: parent.width - 12px;
+        height: 1px;
+        background: Theme.rule;
+    }
+    if !root.list: Rectangle {
+        x: 6px;
+        y: parent.height - 4px;
+        width: (parent.width - 12px) * root.at;
+        height: 2px;
+        background: root.dragging ? Theme.inner : Theme.main.with-alpha(60%);
+    }
+
+    Hint { text: root.tip; shown: ta.has-hover && !root.dragging && root.tip != ""; }
+    Hint { text: Tip.finer; shown: root.dragging; }
+    ta := TouchArea {
+        width: parent.width - root.tail;
+        x: 0px;
+        enabled: root.enabled && !root.editing;
+        mouse-cursor: root.list ? pointer : ew-resize;
+        pointer-event(e) => {
+            root.fine = e.modifiers.shift;
+            if e.button == PointerEventButton.right && e.kind == PointerEventKind.down {
+                Api.open-menu(root.id, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+            if root.list { return; }
+            if e.button == PointerEventButton.left && e.kind == PointerEventKind.down {
+                root.last = self.mouse-x - self.mouse-y;
+                root.travelled = 0;
+                root.dragging = true;
+                Api.begin(root.id);
+            }
+            if root.dragging && (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) {
+                root.dragging = false;
+                Api.end(root.id);
+            }
+        }
+        moved => {
+            if root.dragging {
+                root.travelled += (self.mouse-x - self.mouse-y - root.last) / (root.fine ? 2400px : 240px);
+                root.last = self.mouse-x - self.mouse-y;
+                Api.drag(root.id, root.travelled);
+            }
+        }
+        clicked => {
+            if root.list {
+                Api.open-list(root.id, root.absolute-position.x, root.absolute-position.y + root.height);
+            }
+        }
+        double-clicked => {
+            if !root.list { root.editing = true; }
+        }
+        scroll-event(e) => {
+            Api.step(root.id, (e.delta-y > 0 || e.delta-x < 0) ? 1 : -1, e.modifiers.shift);
+            accept
+        }
+    }
+
+    if root.dice: Rectangle {
+        x: parent.width - 28px;
+        width: 26px;
+        height: parent.height - 4px;
+        y: 0px;
+        Icon {
+            size: 16px;
+            pen: 1.3px;
+            glyph: Icons.dice;
+            // Bright while the big dice may roll it too.
+            colour: dt.has-hover ? Theme.main : mod(root.marks, 2) == 1 ? Theme.inner.with-alpha(80%) : Theme.soft;
+        }
+        Hint { text: "Roll this one. Coloured while the big dice rolls it too (right-click the row)."; shown: dt.has-hover; }
+        dt := TouchArea {
+            enabled: root.enabled;
+            mouse-cursor: pointer;
+            clicked => { Api.random(root.id); }
+        }
+    }
+
+    if root.editing: Rectangle {
+        x: parent.width * 0.44;
+        y: 4px;
+        width: parent.width * 0.56 - root.tail;
+        height: parent.height - 9px;
+        background: Theme.raised;
+        border-width: 1px;
+        border-color: Theme.inner;
+        border-radius: 3px;
+        input := TextInput {
+            x: 6px;
+            width: parent.width - 12px;
+            height: parent.height;
+            text: root.shown;
+            color: Theme.main;
+            selection-background-color: Theme.inner.with-alpha(45%);
+            font-size: 15px + Theme.larger;
+            horizontal-alignment: right;
+            vertical-alignment: center;
+            single-line: true;
+            init => { self.focus(); self.select-all(); }
+            accepted => { Api.enter(root.id, self.text); root.editing = false; }
+            key-pressed(e) => {
+                if e.text == Key.Escape { root.editing = false; return accept; }
+                reject
+            }
+            changed has-focus => { if !self.has-focus { root.editing = false; } }
+        }
+    }
+}
+
+// A line that switches a parameter.
+export component ToggleRow inherits Rectangle {
+    in property <int> id;
+    in property <string> label;
+    in property <string> tip;
+    in property <bool> enabled: true;
+    property <bool> value: Api.on(id, Api.serial);
+    property <int> marks: Api.marks(id, Api.serial);
+    height: 34px;
+    opacity: enabled ? 1 : 0.45;
+    border-radius: 4px;
+    background: ta.has-hover ? Theme.hover : transparent;
+    accessible-role: switch;
+    accessible-label: label;
+    accessible-checked: value;
+    Label { x: 6px; width: parent.width - 56px; height: parent.height; text: root.marks >= 8 ? "Move a controller" : root.label; color: root.value ? Theme.main : Theme.dim; }
+    Rectangle {
+        x: parent.width - 38px;
+        width: 32px;
+        height: 16px;
+        border-radius: 8px;
+        border-width: 1px;
+        border-color: root.value ? Theme.inner : Theme.soft;
+        background: root.value ? Theme.inner : transparent;
+        Rectangle {
+            x: root.value ? parent.width - 13px : 3px;
+            width: 10px;
+            height: 10px;
+            border-radius: 5px;
+            background: root.value ? Theme.back : Theme.soft;
+            animate x { duration: 90ms; }
+        }
+    }
+    Hint { text: root.tip; shown: ta.has-hover && root.tip != ""; }
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { Api.toggle(root.id); }
+        pointer-event(e) => {
+            if e.button == PointerEventButton.right && e.kind == PointerEventKind.down {
+                Api.open-menu(root.id, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
+    }
+}
+
+export component Check inherits Rectangle {
+    in property <string> label;
+    in property <bool> value;
+    callback clicked();
+    height: 32px;
+    border-radius: 4px;
+    background: ta.has-hover ? Theme.hover : transparent;
+    accessible-role: checkbox;
+    accessible-label: label;
+    accessible-checked: value;
+    Rectangle {
+        x: 6px;
+        width: 14px;
+        height: 14px;
+        border-radius: 7px;
+        border-width: 1.5px;
+        border-color: root.value ? Theme.inner : Theme.soft;
+        Rectangle { width: 6px; height: 6px; border-radius: 3px; background: root.value ? Theme.inner : transparent; }
+    }
+    Label { x: 30px; width: parent.width - 34px; height: 100%; text: root.label; color: root.value ? Theme.main : Theme.dim; }
+    ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+export component Field inherits Rectangle {
+    in-out property <string> text;
+    in property <string> hint;
+    in property <bool> lines;
+    in property <bool> grab-focus;
+    callback edited(string);
+    callback accepted();
+    height: 34px;
+    border-radius: 5px;
+    border-width: 1px;
+    border-color: input.has-focus ? Theme.inner : Theme.rule;
+    background: Theme.main.with-alpha(4%);
+    if root.text == "": Label { x: 10px; y: root.lines ? 7px : 0px; width: parent.width - 20px; height: root.lines ? 20px : parent.height; text: root.hint; color: Theme.soft; }
+    input := TextInput {
+        x: 10px;
+        y: root.lines ? 7px : 0px;
+        width: parent.width - 20px;
+        height: root.lines ? parent.height - 14px : parent.height;
+        text <=> root.text;
+        color: Theme.main;
+        selection-background-color: Theme.inner.with-alpha(45%);
+        font-size: 15px + Theme.larger;
+        vertical-alignment: root.lines ? top : center;
+        single-line: !root.lines;
+        wrap: root.lines ? word-wrap : no-wrap;
+        edited => { root.edited(self.text); }
+        accepted => { root.accepted(); }
+        init => { if root.grab-focus { self.focus(); self.select-all(); } }
+    }
+}
+
+// A dialog over the window.
+export component Sheet inherits Rectangle {
+    in property <string> title;
+    in property <length> w: 620px;
+    in property <length> h: 480px;
+    // The room for the content; `parent` there is the whole window.
+    out property <length> inner-w: w - 48px;
+    out property <length> inner-h: h - 84px;
+    callback closed();
+    background: Theme.back.with-alpha(72%);
+    TouchArea { clicked => { root.closed(); } scroll-event(e) => { accept } }
+    Rectangle {
+        width: root.w;
+        height: root.h;
+        background: Theme.raised;
+        border-radius: 10px;
+        border-width: 1px;
+        border-color: Theme.rule;
+        TouchArea { }
+        Text { x: 24px; y: 16px; height: 34px; text: root.title; color: Theme.main; font-size: 21px; font-weight: 600; vertical-alignment: center; }
+        IconButton { x: parent.width - 50px; y: 16px; glyph: Icons.close; tip: "Close"; clicked => { root.closed(); } }
+        Rectangle {
+            x: 24px;
+            y: 62px;
+            width: parent.width - 48px;
+            height: parent.height - 84px;
+            @children
+        }
+    }
+}
+
+component Key inherits Rectangle {
+    in property <int> key;
+    in property <bool> black;
+    property <bool> on: View.scale-keys[key];
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: on ? Theme.inner.with-alpha(60%) : Theme.rule;
+    background: on ? (black ? Theme.inner : Theme.inner.with-alpha(28%)) : black ? Theme.back : Theme.main.with-alpha(5%);
+    TouchArea { mouse-cursor: pointer; clicked => { Api.cmd-n("scale-key", root.key); } }
+}
+
+// The scale as one octave of keys.
+export component ScaleKeys inherits Rectangle {
+    height: 58px;
+    property <length> w: self.width / 7;
+    for k[i] in [0, 2, 4, 5, 7, 9, 11]: Key { x: i * root.w; width: root.w - 2px; height: 100%; y: 0px; key: k; }
+    for k[i] in [1, 3, 6, 8, 10]: Key {
+        x: (i < 2 ? i + 1 : i + 2) * root.w - root.w * 0.3 - 1px;
+        y: 0px;
+        width: root.w * 0.6;
+        height: 60%;
+        black: true;
+        key: k;
+    }
+}
+
+
+// How many bars there are: a switch between the two numbers.
+export component BarCount inherits Rectangle {
+    property <bool> sixteen: Api.on(33, Api.serial);
+    width: 64px;
+    height: 28px;
+    border-radius: 14px;
+    border-width: 1px;
+    border-color: Theme.rule;
+    background: ta.has-hover ? Theme.hover : transparent;
+    accessible-role: switch;
+    accessible-label: "Sixteen " + Words.bars;
+    accessible-checked: sixteen;
+    Rectangle {
+        x: root.sixteen ? parent.width / 2 : 0px;
+        width: parent.width / 2;
+        height: 100%;
+        border-radius: 14px;
+        border-width: 1px;
+        border-color: Theme.inner;
+        background: Theme.inner.with-alpha(16%);
+        animate x { duration: 90ms; }
+    }
+    for n[i] in ["8", "16"]: Text {
+        x: i * parent.width / 2;
+        width: parent.width / 2;
+        height: 100%;
+        text: n;
+        color: (i == 1) == root.sixteen ? Theme.main : Theme.dim;
+        font-size: 13px + Theme.larger;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { Api.toggle(33); }
+        pointer-event(e) => {
+            if e.button == PointerEventButton.right && e.kind == PointerEventKind.down {
+                Api.open-menu(33, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
+        changed has-hover => {
+            if self.has-hover {
+                Tip.x = root.absolute-position.x;
+                Tip.y = root.absolute-position.y + root.height;
+                Tip.text = "Eight, or eight more in between";
+            } else { Tip.text = ""; }
+        }
+    }
+}
+
+export component Patterns inherits Rectangle {
+    in property <[string]> names: ["1", "2", "3", "4", "5", "6", "7", "8"];
+    in property <length> each: 40px;
+    in property <length> spacing: 7px;
+    height: 32px;
+    HorizontalLayout {
+        alignment: center;
+        spacing: root.spacing;
+        for p[i] in View.patterns: Rectangle {
+            width: root.each;
+            border-radius: 6px;
+            border-width: 1px;
+            border-color: p.current ? Theme.inner : View.clearing && p.stored ? Theme.outer : p.stored ? Theme.soft : Theme.rule;
+            background: pt.has-hover ? Theme.rule : p.stored ? Theme.main.with-alpha(12%) : transparent;
+            Text { text: root.names[i]; color: p.stored ? Theme.main : Theme.soft; font-size: 14px + Theme.larger; font-weight: p.stored ? 600 : 400; }
+            pt := TouchArea {
+                mouse-cursor: pointer;
+                pointer-event(e) => {
+                    if e.kind == PointerEventKind.down && e.button == PointerEventButton.left {
+                        Api.cmd-n(e.modifiers.shift ? "pattern-store" : "pattern", i);
+                    }
+                }
+                changed has-hover => {
+                    if self.has-hover {
+                        Tip.x = parent.absolute-position.x;
+                        Tip.y = parent.absolute-position.y + parent.height;
+                        Tip.text = View.clearing ? "Click to clear it" : p.stored ? "Click to play it, Shift-click to store over it" : "Click to store what is set now";
+                    } else { Tip.text = ""; }
+                }
+            }
+        }
+        IconButton { height: 32px; glyph: Icons.trash; icon: 18px; tip: "Clear patterns: while this is on, a click empties one"; lit: View.clearing; accent: Theme.outer; clicked => { Api.cmd("clearing"); } }
+    }
+}
+
+// A switch with its name beside it.
+export component Mode inherits Rectangle {
+    in property <int> id;
+    in property <Glyph> glyph;
+    in property <string> text;
+    in property <string> tip;
+    in property <bool> enabled: true;
+    property <bool> value: Api.on(id, Api.serial);
+    width: 38px + t.preferred-width + 12px;
+    height: 36px;
+    border-radius: 18px;
+    border-width: 1px;
+    border-color: value && enabled ? Theme.inner : Theme.rule;
+    background: value && enabled ? Theme.inner.with-alpha(16%) : ta.has-hover && enabled ? Theme.hover : transparent;
+    opacity: enabled ? 1 : 0.4;
+    accessible-role: switch;
+    accessible-label: text;
+    accessible-checked: value;
+    Icon { x: 12px; size: 18px; glyph: root.glyph; colour: root.value && root.enabled ? Theme.inner : Theme.dim; }
+    t := Text { x: 37px; height: 100%; text: root.text; color: root.value && root.enabled ? Theme.main : Theme.dim; font-size: 14px + Theme.larger; font-weight: 500; vertical-alignment: center; }
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { Api.toggle(root.id); }
+        pointer-event(e) => {
+            if e.button == PointerEventButton.right && e.kind == PointerEventKind.down {
+                Api.open-menu(root.id, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
+        changed has-hover => {
+            if self.has-hover {
+                Tip.x = root.absolute-position.x;
+                Tip.y = root.absolute-position.y + root.height;
+                Tip.text = root.tip;
+            } else { Tip.text = ""; }
+        }
+    }
+}
+
+// A keyboard that shows what plays and can be played.
+export component Piano inherits Rectangle {
+    clip: true;
+    border-radius: 4px;
+    for k in View.white-keys: Rectangle {
+        x: k.x;
+        width: k.w - 1px;
+        background: k.colour;
+        border-bottom-left-radius: 3px;
+        border-bottom-right-radius: 3px;
+        if mod(k.key, 12) == 0: Text { y: parent.height - 16px; text: "C" + (k.key / 12 - 2); color: Theme.soft; font-size: 10px; }
+    }
+    for k in View.black-keys: Rectangle {
+        x: k.x;
+        y: 0px;
+        width: k.w;
+        height: parent.height * 0.62;
+        background: k.colour;
+        border-width: 1px;
+        border-color: Theme.rule;
+        border-bottom-left-radius: 3px;
+        border-bottom-right-radius: 3px;
+    }
+    TouchArea {
+        pointer-event(e) => {
+            if e.button == PointerEventButton.left && e.kind == PointerEventKind.down { Api.key-at(self.mouse-x, self.mouse-y); }
+            if e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel { Api.key-up(); }
+        }
+        moved => { Api.key-at(self.mouse-x, self.mouse-y); }
+    }
+}
+
+// The recording, to be dragged onto a track or into a folder.
+export component DragMidi inherits Rectangle {
+    width: 118px;
+    opacity: View.has-capture ? 1 : 0.4;
+    Icon { x: 8px; size: 18px; glyph: Icons.grab; colour: dt.has-hover ? Theme.main : Theme.dim; }
+    Label { x: 32px; height: 100%; text: "Drag MIDI"; color: dt.has-hover ? Theme.main : Theme.dim; }
+    dt := TouchArea {
+        property <bool> gone;
+        enabled: View.has-capture;
+        mouse-cursor: grab;
+        pointer-event(e) => { if e.kind == PointerEventKind.down { self.gone = false; } }
+        moved => {
+            if !self.gone && (abs(self.mouse-x - self.pressed-x) > 5px || abs(self.mouse-y - self.pressed-y) > 5px) {
+                self.gone = true;
+                Api.drag-out();
+            }
+        }
+    }
+}
