@@ -10,6 +10,8 @@
 # anything else goes to xdotool. SHOT_SECONDS is how long the window stays,
 # SHOT_CLAP the
 # plugin, SHOT_STATE a file for the state it leaves, SHOT_ARGS more for the host.
+# SHOT_VST3=1 opens the VST3's editor, SHOT_WINE=1 the Windows build's under wine
+# (after tools/bundle.sh --windows --gl).
 # Uses the GL build, since wgpu shows nothing under Xvfb.
 set -e
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -17,8 +19,11 @@ out="$1"; shift
 state=""
 if [ $# -gt 0 ] && [ "$1" != "--" ]; then state="$1"; shift; fi
 [ "${1:-}" = "--" ] && shift
-clap="${SHOT_CLAP:-$(ls build/gl/*.clap)}"
+gl=build/gl gui=--gui run="$here/target/release/selftest"
+[ -z "${SHOT_WINE:-}" ] || { gl=build/windows-gl SHOT_NO_BUILD=1; }
 [ -n "${SHOT_NO_BUILD:-}" ] || tools/bundle.sh --gl > /dev/null
+clap="${SHOT_CLAP:-$(ls $gl/*.clap)}"
+[ -z "${SHOT_VST3:-}" ] || { gui=--vst3-gui clap="${SHOT_CLAP:-$(ls $gl/*.vst3/Contents/*/*)}"; }
 
 scratch=$(mktemp -d)
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$scratch/config}" XDG_DATA_HOME="${XDG_DATA_HOME:-$scratch/data}"
@@ -27,12 +32,20 @@ Xvfb "$DISPLAY" -screen 0 2300x1700x24 -nolisten tcp > /dev/null 2>&1 &
 xvfb=$!
 trap 'kill $xvfb 2>/dev/null' EXIT
 for _ in $(seq 50); do xdpyinfo > /dev/null 2>&1 && break; sleep 0.1; done
+if [ -n "${SHOT_WINE:-}" ]; then
+   . "$here/tools/wine.sh"
+   run="/usr/lib/wine/wine64 $here/target/windows/x86_64-pc-windows-gnu/release/selftest.exe"
+fi
 log="$scratch/log"
-"$here/target/release/selftest" "$clap" --gui "${SHOT_SECONDS:-6}" $state \
+$run "$clap" $gui "${SHOT_SECONDS:-6}" $state \
    ${SHOT_STATE:+--state "$SHOT_STATE"} ${SHOT_ARGS:-} > "$log" 2>&1 &
 host=$!
 for _ in $(seq 100); do grep -q "^window " "$log" && break; sleep 0.1; done
-win=$(sed -n 's/^window //p' "$log")
+win=$(sed -n 's/^window //p' "$log" | tr -d '\r')
+if [ -n "$win" ] && [ -n "${SHOT_WINE:-}" ]; then
+   # What was printed is a Windows handle; the window sits at the corner.
+   win=$(xwininfo -root | awk '/Window id:/{print $4}')
+fi
 [ -n "$win" ] || { cat "$log"; exit 1; }
 sleep 1.5
 shot() {

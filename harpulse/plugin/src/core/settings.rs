@@ -1,6 +1,8 @@
 //! What belongs to the person rather than to a project: the look new
 //! instances start with, the preset folder, the window's size. One JSON file,
-//! `$XDG_CONFIG_HOME/<name>/settings.json`.
+//! `settings.json`, in the plugin's folder: `$XDG_CONFIG_HOME/<name>` on Linux,
+//! `%APPDATA%\<name>` on Windows, `~/Library/Application Support/<name>` on
+//! macOS. Presets have a folder beside it, on Linux in `$XDG_DATA_HOME/<name>`.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -52,11 +54,24 @@ impl Default for Settings {
     }
 }
 
-fn base(var: &str, home: &str) -> PathBuf {
-    std::env::var_os(var)
+/// The person's own folder.
+pub fn home() -> Option<PathBuf> {
+    std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).map(PathBuf::from)
+}
+
+/// The plugin's folder: the one `var` names on Linux, else `in_home` there.
+fn base(var: &str, in_home: &str) -> PathBuf {
+    let (var, in_home) = if cfg!(windows) {
+        (Some("APPDATA"), "AppData/Roaming")
+    } else if cfg!(target_os = "macos") {
+        (None, "Library/Application Support")
+    } else {
+        (Some(var), in_home)
+    };
+    var.and_then(std::env::var_os)
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
-        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(home)))
+        .or_else(|| home().map(|h| h.join(in_home)))
         .unwrap_or_else(std::env::temp_dir)
         .join(crate::product::NAME)
 }

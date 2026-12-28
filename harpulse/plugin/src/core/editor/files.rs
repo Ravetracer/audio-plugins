@@ -66,9 +66,13 @@ impl Dialog {
     pub fn read(&mut self) {
         self.selected = None;
         self.rows.clear();
+        if self.at_drives() {
+            self.rows = drives().into_iter().map(|d| (d, true)).collect();
+            return;
+        }
         let Ok(items) = std::fs::read_dir(&self.dir) else { return };
         for p in items.flatten().map(|e| e.path()) {
-            if name(&p).starts_with('.') {
+            if name(&p).starts_with('.') || hidden(&p) {
                 continue;
             }
             let folder = p.is_dir();
@@ -87,7 +91,14 @@ impl Dialog {
     pub fn up(&mut self) {
         if let Some(p) = self.dir.parent().map(Path::to_path_buf) {
             self.go(&p);
+        } else if cfg!(windows) {
+            self.go(Path::new(""));
         }
+    }
+
+    /// Above the drives, which only Windows has: nothing can be kept there.
+    pub fn at_drives(&self) -> bool {
+        cfg!(windows) && self.dir.as_os_str().is_empty()
     }
 }
 
@@ -96,5 +107,32 @@ pub fn name(p: &Path) -> String {
 }
 
 pub fn home() -> PathBuf {
-    std::env::var_os("HOME").map_or_else(|| PathBuf::from("/"), PathBuf::from)
+    crate::settings::home().unwrap_or_else(|| PathBuf::from("/"))
+}
+
+#[cfg(windows)]
+fn drives() -> Vec<PathBuf> {
+    let there = unsafe { windows::Win32::Storage::FileSystem::GetLogicalDrives() };
+    (b'A'..=b'Z')
+        .filter(|l| there & (1 << (l - b'A')) != 0)
+        .map(|l| PathBuf::from(format!("{}:\\", char::from(l))))
+        .collect()
+}
+
+#[cfg(not(windows))]
+fn drives() -> Vec<PathBuf> {
+    Vec::new()
+}
+
+/// Marked hidden, as Windows does with folders of its own in the person's.
+#[cfg(windows)]
+fn hidden(p: &Path) -> bool {
+    use std::os::windows::fs::MetadataExt;
+    // FILE_ATTRIBUTE_HIDDEN; a link's own, not its target's.
+    std::fs::symlink_metadata(p).is_ok_and(|m| m.file_attributes() & 2 != 0)
+}
+
+#[cfg(not(windows))]
+fn hidden(_: &Path) -> bool {
+    false
 }

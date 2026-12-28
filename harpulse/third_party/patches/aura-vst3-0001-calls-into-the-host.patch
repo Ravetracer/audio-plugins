@@ -1,0 +1,328 @@
+--- a/src/gui.rs	2026-12-27 18:40:40.877661437 +0100
++++ b/src/gui.rs	2026-12-28 08:11:13.278349515 +0100
+@@ -4,17 +4,18 @@
+ //! `Editor::open` (baseview/Slint) → `removed` → `Editor::close`.
+ 
+ use std::ffi::{CStr, c_void};
+-use std::sync::atomic::{AtomicU64, Ordering};
++use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+ use std::sync::{Arc, Mutex, PoisonError};
+ 
+ use aura_core::editor::{Editor, EditorBridge, PluginContext, RawWindowHandle};
+ use aura_params::Params;
++use vst3::Steinberg::Vst::RestartFlags_::kParamValuesChanged;
+ use vst3::Steinberg::Vst::{IComponentHandler, IComponentHandlerTrait, ParamID, ParamValue};
+ use vst3::Steinberg::kPlatformTypeHWND;
+ use vst3::Steinberg::kPlatformTypeNSView;
+ use vst3::Steinberg::kPlatformTypeX11EmbedWindowID;
+ use vst3::Steinberg::{
+-    FIDString, IPlugFrame, IPlugView, IPlugViewContentScaleSupport,
++    FIDString, IPlugFrame, IPlugFrameTrait, IPlugView, IPlugViewContentScaleSupport,
+     IPlugViewContentScaleSupportTrait, IPlugViewTrait, TBool, ViewRect, char16, int16, int32,
+     kInvalidArgument, kResultFalse, kResultOk, tresult,
+ };
+@@ -38,6 +39,25 @@
+     /// an `f64`, default 1.0. `getSize`/`onSize` use it: physical = logical ×
+     /// scale (Win/Linux), matching the rendered child.
+     pub host_scale: AtomicU64,
++    /// The view the host holds, for `IPlugFrame::resizeView` (raw; not counted).
++    view: Mutex<Option<*mut IPlugView>>,
++    /// The editor lock is held by `attached`; calling the host now would end in
++    /// `onSize` waiting for it.
++    opening: AtomicBool,
++    /// What the editor asks of the host, until the host's thread gets to it.
++    calls: Mutex<Vec<HostCall>>,
++    #[cfg(target_os = "linux")]
++    pump: Mutex<Option<pump::Pump>>,
++}
++
++/// A call into the host. All of them belong on its main thread.
++#[derive(Clone, Copy)]
++enum HostCall {
++    Begin(u32),
++    Perform(u32, f64),
++    End(u32),
++    Resize(u32, u32),
++    Rescan,
+ }
+ 
+ // SAFETY: host serializes GUI-thread access; raw pointers are only used there.
+@@ -53,9 +73,75 @@
+             handler: Mutex::new(None),
+             frame: Mutex::new(None),
+             host_scale: AtomicU64::new(1.0f64.to_bits()),
++            view: Mutex::new(None),
++            opening: AtomicBool::new(false),
++            calls: Mutex::new(Vec::new()),
++            #[cfg(target_os = "linux")]
++            pump: Mutex::new(None),
+         })
+     }
+ 
++    /// Whether calls have to wait: the editor is just opening, or, on Linux, it
++    /// runs on a thread of its own and the host lends us a timer on its main
++    /// thread.
++    fn defers(&self) -> bool {
++        #[cfg(target_os = "linux")]
++        if self.pump.lock().unwrap_or_else(PoisonError::into_inner).is_some() {
++            return true;
++        }
++        self.opening.load(Ordering::Acquire)
++    }
++
++    fn call(&self, call: HostCall) -> bool {
++        if self.defers() {
++            self.calls.lock().unwrap_or_else(PoisonError::into_inner).push(call);
++            return true;
++        }
++        self.call_now(call)
++    }
++
++    /// Makes the calls that waited. No lock is held while the host runs: it may
++    /// call straight back.
++    fn flush_calls(&self) {
++        let calls = std::mem::take(&mut *self.calls.lock().unwrap_or_else(PoisonError::into_inner));
++        for c in calls {
++            self.call_now(c);
++        }
++    }
++
++    fn call_now(&self, call: HostCall) -> bool {
++        if let HostCall::Resize(w, h) = call {
++            return self.resize_view(w, h);
++        }
++        let handler = *self.handler.lock().unwrap_or_else(PoisonError::into_inner);
++        // SAFETY: host set this via setComponentHandler; valid until cleared.
++        let Some(handler) = handler.and_then(|p| unsafe { ComRef::from_raw(p) }) else {
++            return false;
++        };
++        let result = unsafe {
++            match call {
++                HostCall::Begin(id) => handler.beginEdit(id as ParamID),
++                HostCall::Perform(id, v) => handler.performEdit(id as ParamID, v as ParamValue),
++                HostCall::End(id) => handler.endEdit(id as ParamID),
++                HostCall::Rescan => handler.restartComponent(kParamValuesChanged as int32),
++                HostCall::Resize(..) => return false,
++            }
++        };
++        result == kResultOk
++    }
++
++    fn resize_view(&self, w: u32, h: u32) -> bool {
++        let frame = *self.frame.lock().unwrap_or_else(PoisonError::into_inner);
++        let view = *self.view.lock().unwrap_or_else(PoisonError::into_inner);
++        // SAFETY: the host keeps its frame until it calls setFrame(null).
++        let (Some(frame), Some(view)) = (frame.and_then(|p| unsafe { ComRef::from_raw(p) }), view) else {
++            return false;
++        };
++        let (pw, ph) = vst3_logical_to_host_px(w, h, self.host_scale());
++        let mut rect = ViewRect { left: 0, top: 0, right: pw as int32, bottom: ph as int32 };
++        unsafe { frame.resizeView(view, &raw mut rect) == kResultOk }
++    }
++
+     fn host_scale(&self) -> f64 {
+         f64::from_bits(self.host_scale.load(Ordering::Relaxed))
+     }
+@@ -97,41 +183,18 @@
+ unsafe impl Send for Vst3Bridge {}
+ unsafe impl Sync for Vst3Bridge {}
+ 
+-impl Vst3Bridge {
+-    fn with_handler(&self, f: impl FnOnce(ComRef<'_, IComponentHandler>)) {
+-        let guard = self
+-            .gui
+-            .handler
+-            .lock()
+-            .unwrap_or_else(PoisonError::into_inner);
+-        let Some(ptr) = *guard else {
+-            return;
+-        };
+-        // SAFETY: host set this via setComponentHandler; valid until cleared.
+-        if let Some(handler) = unsafe { ComRef::from_raw(ptr) } {
+-            f(handler);
+-        }
+-    }
+-}
+-
+ impl EditorBridge for Vst3Bridge {
+     fn begin_edit(&self, id: u32) {
+-        self.with_handler(|h| unsafe {
+-            let _ = h.beginEdit(id as ParamID);
+-        });
++        self.gui.call(HostCall::Begin(id));
+     }
+ 
+     fn set_param(&self, id: u32, normalized: f64) {
+         self.gui.params.set_normalized(id, normalized);
+-        self.with_handler(|h| unsafe {
+-            let _ = h.performEdit(id as ParamID, normalized as ParamValue);
+-        });
++        self.gui.call(HostCall::Perform(id, normalized));
+     }
+ 
+     fn end_edit(&self, id: u32) {
+-        self.with_handler(|h| unsafe {
+-            let _ = h.endEdit(id as ParamID);
+-        });
++        self.gui.call(HostCall::End(id));
+     }
+ 
+     fn get_param(&self, id: u32) -> f64 {
+@@ -142,10 +205,12 @@
+         self.gui.params.get_plain(id).unwrap_or(0.0)
+     }
+ 
+-    fn request_resize(&self, _w: u32, _h: u32) -> bool {
+-        // IPlugFrame::resizeView needs the live IPlugView pointer; wire later
+-        // if a host requires dynamic resize from the plugin side.
+-        false
++    fn request_resize(&self, w: u32, h: u32) -> bool {
++        self.gui.call(HostCall::Resize(w, h))
++    }
++
++    fn request_param_rescan(&self) {
++        self.gui.call(HostCall::Rescan);
+     }
+ 
+     fn set_scale_hint(&self, scale: f64) {
+@@ -204,14 +269,26 @@
+ 
+ impl PlugView {
+     pub(crate) fn create(gui: Arc<GuiState>) -> *mut IPlugView {
+-        let wrapper = ComWrapper::new(Self { gui });
++        let wrapper = ComWrapper::new(Self { gui: Arc::clone(&gui) });
+         match wrapper.to_com_ptr::<IPlugView>() {
+-            Some(ptr) => vst3::ComPtr::into_raw(ptr),
++            Some(ptr) => {
++                let raw = vst3::ComPtr::into_raw(ptr);
++                *gui.view.lock().unwrap_or_else(PoisonError::into_inner) = Some(raw);
++                raw
++            }
+             None => std::ptr::null_mut(),
+         }
+     }
+ }
+ 
++impl Drop for PlugView {
++    fn drop(&mut self) {
++        *self.gui.view.lock().unwrap_or_else(PoisonError::into_inner) = None;
++        #[cfg(target_os = "linux")]
++        pump::stop(&self.gui);
++    }
++}
++
+ impl Class for PlugView {
+     type Interfaces = (IPlugView, IPlugViewContentScaleSupport);
+ }
+@@ -282,8 +359,14 @@
+         let ctx = PluginContext::new(params)
+             .with_bridge(bridge)
+             .with_sample_rate(self.gui.sample_rate());
++        self.gui.opening.store(true, Ordering::Release);
+         editor.open(handle, ctx);
+         editor.show();
++        self.gui.opening.store(false, Ordering::Release);
++        drop(slot);
++        if !self.gui.defers() {
++            self.gui.flush_calls();
++        }
+         kResultOk
+     }
+ 
+@@ -362,6 +445,14 @@
+             .lock()
+             .unwrap_or_else(PoisonError::into_inner) =
+             if frame.is_null() { None } else { Some(frame) };
++        #[cfg(target_os = "linux")]
++        {
++            pump::stop(&self.gui);
++            // SAFETY: the host's frame, checked for null by from_raw.
++            if let Some(frame) = unsafe { ComRef::from_raw(frame) } {
++                pump::start(&self.gui, frame);
++            }
++        }
+         kResultOk
+     }
+ 
+@@ -416,3 +507,53 @@
+         kResultOk
+     }
+ }
++
++/// On Linux the editor's window has a thread of its own, and VST3 wants every
++/// call on the main thread. The host's run loop gives us a timer there.
++#[cfg(target_os = "linux")]
++mod pump {
++    use super::{Arc, Class, ComRef, ComWrapper, GuiState, IPlugFrame, PoisonError};
++    use std::sync::Weak;
++    use vst3::ComPtr;
++    use vst3::Steinberg::Linux::{IRunLoop, IRunLoopTrait, ITimerHandler, ITimerHandlerTrait};
++    use vst3::Steinberg::kResultOk;
++
++    const EVERY_MS: u64 = 16;
++
++    pub(super) struct Pump {
++        run_loop: ComPtr<IRunLoop>,
++        timer: ComPtr<ITimerHandler>,
++    }
++
++    struct Timer(Weak<GuiState>);
++
++    impl Class for Timer {
++        type Interfaces = (ITimerHandler,);
++    }
++
++    impl ITimerHandlerTrait for Timer {
++        unsafe fn onTimer(&self) {
++            if let Some(gui) = self.0.upgrade() {
++                gui.flush_calls();
++            }
++        }
++    }
++
++    pub(super) fn start(gui: &Arc<GuiState>, frame: ComRef<'_, IPlugFrame>) {
++        let Some(run_loop) = frame.cast::<IRunLoop>() else { return };
++        let timer = ComWrapper::new(Timer(Arc::downgrade(gui)));
++        let Some(timer) = timer.to_com_ptr::<ITimerHandler>() else { return };
++        if unsafe { run_loop.registerTimer(timer.as_ptr(), EVERY_MS) } == kResultOk {
++            *gui.pump.lock().unwrap_or_else(PoisonError::into_inner) = Some(Pump { run_loop, timer });
++        }
++    }
++
++    pub(super) fn stop(gui: &GuiState) {
++        let pump = gui.pump.lock().unwrap_or_else(PoisonError::into_inner).take();
++        if let Some(p) = pump {
++            unsafe { p.run_loop.unregisterTimer(p.timer.as_ptr()) };
++            // What the editor said last, a gesture's end above all.
++            gui.flush_calls();
++        }
++    }
++}
+--- a/src/lib.rs	2026-12-27 18:40:40.878229737 +0100
++++ b/src/lib.rs	2026-12-28 08:11:13.277464813 +0100
+@@ -102,7 +102,7 @@
+ /// Export `$logic` ([`PluginLogic`]) as this cdylib's VST3 entry point.
+ ///
+ /// Emits `GetPluginFactory` plus the platform module init/exit stubs hosts
+-/// look for (`InitDll`/`ExitDll` on Windows, `BundleEntry`/`BundleExit` on
++/// look for (`InitDll`/`ExitDll` on Windows, `bundleEntry`/`bundleExit` on
+ /// macOS, `ModuleEntry`/`ModuleExit` on Linux).
+ #[macro_export]
+ macro_rules! export_vst3 {
+@@ -132,14 +132,14 @@
+         #[cfg(target_os = "macos")]
+         #[allow(non_snake_case)]
+         #[unsafe(no_mangle)]
+-        pub extern "system" fn BundleEntry(_bundle_ref: *mut core::ffi::c_void) -> bool {
++        pub extern "C" fn bundleEntry(_bundle_ref: *mut core::ffi::c_void) -> bool {
+             true
+         }
+ 
+         #[cfg(target_os = "macos")]
+         #[allow(non_snake_case)]
+         #[unsafe(no_mangle)]
+-        pub extern "system" fn BundleExit() -> bool {
++        pub extern "C" fn bundleExit() -> bool {
+             true
+         }
+ 

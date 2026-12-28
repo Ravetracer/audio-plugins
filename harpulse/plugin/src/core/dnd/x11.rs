@@ -1,9 +1,6 @@
-//! Dragging a file out of the window (XDND, the source side).
-//!
-//! The toolkit has no drag source, so one runs here on its own X connection
-//! and thread: it follows the pointer, tells the window under it what is on
-//! offer, and hands over the file's address when the button goes up. Nothing
-//! is grabbed; if anything goes wrong the drag simply ends.
+//! XDND, the source side, on an X connection and thread of its own: it follows
+//! the pointer, tells the window under it what is on offer, and hands over the
+//! file's address when the button goes up. Nothing is grabbed.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
@@ -48,7 +45,7 @@ pub fn start(file: PathBuf) {
     }
 }
 
-pub fn uri(path: &Path) -> String {
+fn uri(path: &Path) -> String {
     use std::os::unix::ffi::OsStrExt;
     let mut s = String::from("file://");
     for b in path.as_os_str().as_bytes() {

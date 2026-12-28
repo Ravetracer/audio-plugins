@@ -1,0 +1,21 @@
+Harpulse @VERSION@ for Linux
+========================
+
+Copy the format your DAW uses, then let it scan for plugins:
+
+  Harpulse.clap   to  ~/.clap/
+  Harpulse.vst3   to  ~/.vst3/    (the whole folder)
+
+If your DAW can load both, take the CLAP: only that one gets controllers (MIDI
+learn) and passes audio through.
+
+Harpulse makes MIDI, not sound. The CLAP goes before an instrument on the same
+track. The VST3 is loaded as an instrument; let the track of the instrument that
+should play take its MIDI from there. Then press play. The manual is beside this
+file.
+
+It needs a 64-bit PC (x86_64), a system from about 2022 on (glibc 2.35, such as
+Ubuntu 22.04), X11 or XWayland, and a graphics driver with Vulkan or OpenGL.
+
+Presets and settings of your own are kept in ~/.local/share/Harpulse/ and
+~/.config/Harpulse/.

@@ -32,6 +32,8 @@ export const GLYPHS = {
     'M15 2v2', 'M15 20v2', 'M2 15h2', 'M2 9h2', 'M20 15h2', 'M20 9h2', 'M9 2v2', 'M9 20v2'],
   // Ferrozyn: a harmonic spectrum, the additive synth's own picture (drawn here).
   harmonics: ['M3 21h18', 'M5 21V4', 'M9 21V9', 'M13 21v-8', 'M17 21v-5', 'M21 21v-3'],
+  // Harpulse: pillar, neck, soundboard and strings (drawn here).
+  harp: ['M4 2.5v19', 'M4 2.5c5.5 0 7 6.5 16 7', 'M4 21.5l16-6.5V9.5', 'M8 3.8v16.1', 'M12 6.7v11.5', 'M16 8.8v7.8'],
   // Platform and UI glyphs
   linux: ['m4 17 6-6-6-6', 'M12 19h8'],
   windows: ['M3 3h8v8H3z', 'M13 3h8v8h-8z', 'M3 13h8v8H3z', 'M13 13h8v8h-8z'],

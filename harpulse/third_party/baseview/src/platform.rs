@@ -1,3 +1,6 @@
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+mod shift;
+
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "macos")]

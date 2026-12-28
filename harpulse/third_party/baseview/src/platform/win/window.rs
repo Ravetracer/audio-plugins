@@ -233,6 +233,7 @@ pub struct BaseviewWindow {
 
     handler_builder: Cell<Option<WindowHandlerBuilder>>,
     handler: OnceCell<Box<dyn WindowHandler>>,
+    shift: crate::platform::shift::ShiftSync,
     host: Host,
 
     // Workaround some VST3 hosts (e.g. Bitwig) not allowing request_resize before show() occurs
@@ -275,6 +276,7 @@ impl BaseviewWindow {
                     initial_size: init.settings.size,
                     handler_builder: Cell::new(Some(init.builder)),
                     handler: OnceCell::new(),
+                    shift: Default::default(),
                     shared_state,
                     host: init.host,
                     host_needs_new_size_notified_on_show: None.into(),
@@ -364,6 +366,9 @@ impl BaseviewWindow {
             return EventStatus::Ignored;
         };
 
+        if let Some(shift) = self.shift.before(&event) {
+            handler.on_event(shift);
+        }
         handler.on_event(event)
     }
 
@@ -524,6 +529,11 @@ unsafe fn wnd_proc_inner(
         }
 
         WM_MOUSELEAVE => {
+            // The window keeps the pointer while a button is held; it is told on
+            // release if the pointer is still outside.
+            if window_state.mouse_button_counter.get() > 0 {
+                return Some(0);
+            }
             window_bv.handle_event(Event::Mouse(MouseEvent::CursorLeft));
 
             window_state.mouse_was_outside_window.set(true);
@@ -608,6 +618,10 @@ unsafe fn wnd_proc_inner(
 
                 window_state.mouse_button_counter.set(mouse_button_counter);
                 window_bv.handle_event(Event::Mouse(event));
+                if mouse_button_counter == 0 {
+                    // Outside, this posts the WM_MOUSELEAVE that was held back.
+                    let _ = window.start_cursor_leave_tracking();
+                }
             }
 
             None
@@ -617,8 +631,10 @@ unsafe fn wnd_proc_inner(
                 NonNull::new(lparam as _).map(|p| unsafe { HWnd::from_raw(p) });
 
             if window_gaining_capture != Some(window) {
+                // Nothing to release: the pointer is another window's by now, and
+                // releasing it here takes it from that one. A drag and drop, which
+                // starts by taking it, ended at once.
                 let previous_counter = window_state.mouse_button_counter.replace(0);
-                HWnd::release_capture();
 
                 if previous_counter == 0 {
                     window_bv.handle_event(Event::Mouse(MouseEvent::CursorLeft));

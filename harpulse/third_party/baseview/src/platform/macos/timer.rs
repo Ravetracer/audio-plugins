@@ -41,6 +41,21 @@ impl TimerManager {
         handle
     }
 
+    /// Draws the frames asked for, sixty times a second at most.
+    pub fn create_frame_timer(&self, view: Weak<View<BaseviewView>>) {
+        let block = RcBlock::new(move |_| {
+            let Some(view) = view.load() else { return };
+            let Some(view) = view.inner_ref() else { return };
+
+            BaseviewView::frame_timer_fired(view);
+        });
+
+        // SAFETY: block does not need to be sendable
+        self.add_timer(unsafe {
+            NSTimer::scheduledTimerWithTimeInterval_repeats_block(1.0 / 60.0, true, &block)
+        });
+    }
+
     fn add_timer(&self, timer: Retained<NSTimer>) {
         self.timers.borrow_mut().push(timer);
     }

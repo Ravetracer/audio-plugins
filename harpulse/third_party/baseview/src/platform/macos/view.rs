@@ -72,6 +72,7 @@ pub(crate) struct BaseviewView {
     notification_center_observer: Cell<Option<NotificationCenterObserver>>,
 
     keyboard_state: KeyboardState,
+    shift: crate::platform::shift::ShiftSync,
 
     parenting: RefCell<ViewParentingType>,
     pub(crate) lifetime_tied_to_app: Cell<Option<Weak<NSApplication>>>,
@@ -106,6 +107,7 @@ impl BaseviewView {
             state: Rc::clone(&state),
 
             keyboard_state: KeyboardState::new(),
+            shift: Default::default(),
             display_link: OnceCell::new(),
             display_link_started: false.into(),
             window_handler: WindowHandlerContainer::new(),
@@ -150,9 +152,12 @@ impl BaseviewView {
             let ns_filenames_pboard_type = unsafe { NSFilenamesPboardType };
             view.view.registerForDraggedTypes(&NSArray::from_slice(&[ns_filenames_pboard_type]));
 
-            let display_link = view.view.setup_display_link();
-            display_link.setPaused(true);
-            let Ok(()) = view.display_link.set(display_link) else { unreachable!() };
+            if let Some(display_link) = view.view.setup_display_link() {
+                display_link.setPaused(true);
+                let Ok(()) = view.display_link.set(display_link) else { unreachable!() };
+            } else {
+                view.timers.create_frame_timer(Weak::new(view.view));
+            }
 
             let notifier_view = Weak::new(view.view);
             let observer = NotificationCenterObserver::register_window_key_change(move |n| {
@@ -199,10 +204,17 @@ impl BaseviewView {
             return;
         };
 
-        let Some(display_link) = self.display_link.get() else { return };
-
-        display_link.setPaused(!needed);
+        if let Some(display_link) = self.display_link.get() {
+            display_link.setPaused(!needed);
+        }
         self.display_link_started.set(needed);
+    }
+
+    /// Stands in for the display link where there is none.
+    pub(crate) fn frame_timer_fired(this: ViewRef<Self>) {
+        if this.display_link_started.get() {
+            Self::trigger_frame(this);
+        }
     }
 
     pub fn close(this: ViewRef<Self>, from_host: bool) {
@@ -275,6 +287,9 @@ impl BaseviewView {
 
     /// Trigger the event immediately and return the event status.
     fn trigger_event(this: ViewRef<Self>, event: Event) -> EventStatus {
+        if let Some(shift) = this.shift.before(&event) {
+            this.window_handler.use_handler(|h| h.on_event(shift));
+        }
         this.window_handler.use_handler(|h| h.on_event(event)).unwrap_or(EventStatus::Ignored)
     }
 
@@ -649,6 +664,9 @@ impl ViewImpl for BaseviewView {
     }
 
     fn mouse_down(this: ViewRef<Self>, event: &NSEvent) {
+        // A press has no position of its own, and moves only come while the window is
+        // the key one: the first click into it would land where the pointer last was.
+        Self::mouse_moved(this, event);
         Self::trigger_event(
             this,
             Event::Mouse(ButtonPressed {
@@ -666,9 +684,16 @@ impl ViewImpl for BaseviewView {
                 modifiers: make_modifiers(event.modifierFlags()),
             }),
         );
+        // If the pointer left the view during the drag, the handler is told now
+        // (see `mouse_exited`).
+        let point = this.view.convertPoint_fromView(event.locationInWindow(), None);
+        if !NSPointInRect(point, this.view.bounds()) {
+            Self::mouse_exited(this);
+        }
     }
 
     fn right_mouse_down(this: ViewRef<Self>, event: &NSEvent) {
+        Self::mouse_moved(this, event);
         Self::trigger_event(
             this,
             Event::Mouse(ButtonPressed {
@@ -715,7 +740,10 @@ impl ViewImpl for BaseviewView {
 
     fn mouse_exited(this: ViewRef<Self>) {
         this.cursor_manager.set_is_inside(false);
-        Self::trigger_event(this, Event::Mouse(MouseEvent::CursorLeft));
+        // A view keeps the pointer while a button is held.
+        if NSEvent::pressedMouseButtons() & 1 == 0 {
+            Self::trigger_event(this, Event::Mouse(MouseEvent::CursorLeft));
+        }
     }
 
     fn cursor_update(this: ViewRef<Self>, event: Option<&NSEvent>) -> bool {

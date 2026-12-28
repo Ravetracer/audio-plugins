@@ -8,7 +8,7 @@
     "other": {
       "title": "Beyond nature",
       "eyebrow": "More free plugins",
-      "text": "Machines, effects and experiments that don't belong in a forest: an acid bass box, a drum machine, a reverb, a kick designer, a drawing effects rack, a whole home computer and a classic software synthesizer."
+      "text": "Machines, effects and experiments that don't belong in a forest: an acid bass box, a drum machine, a reverb, a kick designer, a drawing effects rack, a whole home computer, a classic software synthesizer and a harp that plays polyrhythms."
     }
   },
   "plugins": [
@@ -891,6 +891,67 @@
         "09-Wah-Bass.flac": "The same bass line through an envelope-driven wah filter.",
         "10-Plucked-1.flac": "A plucked string, chords and a melody."
       }
+    },
+    {
+      "slug": "harpulse",
+      "name": "Harpulse",
+      "wordmark": [
+        "Harp",
+        "ulse"
+      ],
+      "group": "other",
+      "icon": "harp",
+      "accent": "#B4D6C4",
+      "tagline": "A harp that plays polyrhythms.",
+      "card": "Beads climb the strings, frets pluck them: a MIDI generator you can see and touch.",
+      "intro": "A bead climbs every string of a harp, and each fret it passes plucks the string. When all the beads are level, you hear a chord. Lean the row and the chord becomes a run; lean it further and the run folds into a pattern, then into another one. You bend the rhythm with the mouse, right on the strings, and watch it as it plays. Harpulse makes MIDI, not sound: put it in front of any instrument you like.",
+      "highlights": [
+        {
+          "title": "Bend it by hand",
+          "text": "Lean, swing, drift and turn the beads on the strings, pluck them, or sweep along the soundboard."
+        },
+        {
+          "title": "Always in tune",
+          "text": "Up to 96 strings in 64 tunings and 60 scales, or tuned to the keys you hold."
+        },
+        {
+          "title": "Out as MIDI",
+          "text": "Locked to your DAW's tempo. Up to sixteen frets with a channel and an octave each, and a recording you can drag onto a track."
+        }
+      ],
+      "images": [
+        {
+          "file": "images/harpulse-window.png",
+          "alt": "The Harpulse window: a harp with 24 strings, a bead on each, and the pattern written out as a sentence."
+        },
+        {
+          "file": "images/harpulse-tuning.png",
+          "alt": "The Tuning page beside the harp, with the collection, scale and range of the strings."
+        },
+        {
+          "file": "images/harpulse-frets.png",
+          "alt": "The table of frets, each with a MIDI channel and an octave."
+        },
+        {
+          "file": "images/harpulse-look.png",
+          "alt": "The bar of looks: light and dark ones to choose from, and four colours to mix."
+        },
+        {
+          "file": "images/harpulse-presets.png",
+          "alt": "The preset browser with the factory presets."
+        }
+      ],
+      "presets": 24,
+      "formats": ["CLAP", "VST3"],
+      "release": {
+        "tag": "harpulse-v",
+        "asset": "Harpulse"
+      },
+      "source": "https://github.com/Ravetracer/audio-plugins/tree/main/harpulse",
+      "license": "GPL",
+      "aliases": [
+        "harpulse"
+      ]
     }
   ]
 }

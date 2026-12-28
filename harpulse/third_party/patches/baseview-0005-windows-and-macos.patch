@@ -1,0 +1,276 @@
+--- a/src/platform/macos/timer.rs	2026-12-28 08:11:23.695870217 +0100
++++ b/src/platform/macos/timer.rs	2026-12-28 08:35:43.058705070 +0100
+@@ -41,6 +41,21 @@
+         handle
+     }
+ 
++    /// Draws the frames asked for, sixty times a second at most.
++    pub fn create_frame_timer(&self, view: Weak<View<BaseviewView>>) {
++        let block = RcBlock::new(move |_| {
++            let Some(view) = view.load() else { return };
++            let Some(view) = view.inner_ref() else { return };
++
++            BaseviewView::frame_timer_fired(view);
++        });
++
++        // SAFETY: block does not need to be sendable
++        self.add_timer(unsafe {
++            NSTimer::scheduledTimerWithTimeInterval_repeats_block(1.0 / 60.0, true, &block)
++        });
++    }
++
+     fn add_timer(&self, timer: Retained<NSTimer>) {
+         self.timers.borrow_mut().push(timer);
+     }
+--- a/src/platform/macos/view.rs	2026-12-28 08:11:23.695870217 +0100
++++ b/src/platform/macos/view.rs	2026-12-28 08:35:43.058539544 +0100
+@@ -72,6 +72,7 @@
+     notification_center_observer: Cell<Option<NotificationCenterObserver>>,
+ 
+     keyboard_state: KeyboardState,
++    shift: crate::platform::shift::ShiftSync,
+ 
+     parenting: RefCell<ViewParentingType>,
+     pub(crate) lifetime_tied_to_app: Cell<Option<Weak<NSApplication>>>,
+@@ -106,6 +107,7 @@
+             state: Rc::clone(&state),
+ 
+             keyboard_state: KeyboardState::new(),
++            shift: Default::default(),
+             display_link: OnceCell::new(),
+             display_link_started: false.into(),
+             window_handler: WindowHandlerContainer::new(),
+@@ -150,9 +152,12 @@
+             let ns_filenames_pboard_type = unsafe { NSFilenamesPboardType };
+             view.view.registerForDraggedTypes(&NSArray::from_slice(&[ns_filenames_pboard_type]));
+ 
+-            let display_link = view.view.setup_display_link();
+-            display_link.setPaused(true);
+-            let Ok(()) = view.display_link.set(display_link) else { unreachable!() };
++            if let Some(display_link) = view.view.setup_display_link() {
++                display_link.setPaused(true);
++                let Ok(()) = view.display_link.set(display_link) else { unreachable!() };
++            } else {
++                view.timers.create_frame_timer(Weak::new(view.view));
++            }
+ 
+             let notifier_view = Weak::new(view.view);
+             let observer = NotificationCenterObserver::register_window_key_change(move |n| {
+@@ -199,12 +204,19 @@
+             return;
+         };
+ 
+-        let Some(display_link) = self.display_link.get() else { return };
+-
+-        display_link.setPaused(!needed);
++        if let Some(display_link) = self.display_link.get() {
++            display_link.setPaused(!needed);
++        }
+         self.display_link_started.set(needed);
+     }
+ 
++    /// Stands in for the display link where there is none.
++    pub(crate) fn frame_timer_fired(this: ViewRef<Self>) {
++        if this.display_link_started.get() {
++            Self::trigger_frame(this);
++        }
++    }
++
+     pub fn close(this: ViewRef<Self>, from_host: bool) {
+         this.state.closed.set(true);
+         this.view.removeFromSuperview();
+@@ -275,6 +287,9 @@
+ 
+     /// Trigger the event immediately and return the event status.
+     fn trigger_event(this: ViewRef<Self>, event: Event) -> EventStatus {
++        if let Some(shift) = this.shift.before(&event) {
++            this.window_handler.use_handler(|h| h.on_event(shift));
++        }
+         this.window_handler.use_handler(|h| h.on_event(event)).unwrap_or(EventStatus::Ignored)
+     }
+ 
+@@ -649,6 +664,9 @@
+     }
+ 
+     fn mouse_down(this: ViewRef<Self>, event: &NSEvent) {
++        // A press has no position of its own, and moves only come while the window is
++        // the key one: the first click into it would land where the pointer last was.
++        Self::mouse_moved(this, event);
+         Self::trigger_event(
+             this,
+             Event::Mouse(ButtonPressed {
+@@ -666,9 +684,16 @@
+                 modifiers: make_modifiers(event.modifierFlags()),
+             }),
+         );
++        // If the pointer left the view during the drag, the handler is told now
++        // (see `mouse_exited`).
++        let point = this.view.convertPoint_fromView(event.locationInWindow(), None);
++        if !NSPointInRect(point, this.view.bounds()) {
++            Self::mouse_exited(this);
++        }
+     }
+ 
+     fn right_mouse_down(this: ViewRef<Self>, event: &NSEvent) {
++        Self::mouse_moved(this, event);
+         Self::trigger_event(
+             this,
+             Event::Mouse(ButtonPressed {
+@@ -715,7 +740,10 @@
+ 
+     fn mouse_exited(this: ViewRef<Self>) {
+         this.cursor_manager.set_is_inside(false);
+-        Self::trigger_event(this, Event::Mouse(MouseEvent::CursorLeft));
++        // A view keeps the pointer while a button is held.
++        if NSEvent::pressedMouseButtons() & 1 == 0 {
++            Self::trigger_event(this, Event::Mouse(MouseEvent::CursorLeft));
++        }
+     }
+ 
+     fn cursor_update(this: ViewRef<Self>, event: Option<&NSEvent>) -> bool {
+--- a/src/platform/shift.rs	1970-01-01 01:00:00.000000000 +0100
++++ b/src/platform/shift.rs	2026-12-28 08:35:43.058754274 +0100
+@@ -0,0 +1,37 @@
++use crate::{Event, MouseEvent};
++use keyboard_types::{Code, Key, KeyState, KeyboardEvent, Location, Modifiers, NamedKey};
++use std::cell::Cell;
++
++/// Shift, as pointer events report it. Key events only come while the window has
++/// the keyboard, and in a host it often does not; so a change is passed on as the
++/// key it was.
++#[derive(Default)]
++pub struct ShiftSync(Cell<bool>);
++
++impl ShiftSync {
++    /// The key event to deliver before `event`, if Shift has changed since the
++    /// last one.
++    pub fn before(&self, event: &Event) -> Option<Event> {
++        let modifiers = match event {
++            Event::Mouse(
++                MouseEvent::CursorMoved { modifiers, .. }
++                | MouseEvent::ButtonPressed { modifiers, .. }
++                | MouseEvent::ButtonReleased { modifiers, .. }
++                | MouseEvent::WheelScrolled { modifiers, .. },
++            ) => *modifiers,
++            _ => return None,
++        };
++        let down = modifiers.contains(Modifiers::SHIFT);
++        (self.0.replace(down) != down).then(|| {
++            Event::Keyboard(KeyboardEvent {
++                state: if down { KeyState::Down } else { KeyState::Up },
++                key: Key::Named(NamedKey::Shift),
++                code: Code::ShiftLeft,
++                location: Location::Left,
++                modifiers,
++                repeat: false,
++                is_composing: false,
++            })
++        })
++    }
++}
+--- a/src/platform/win/window.rs	2026-12-28 08:11:23.695613375 +0100
++++ b/src/platform/win/window.rs	2026-12-28 08:35:43.058473351 +0100
+@@ -233,6 +233,7 @@
+ 
+     handler_builder: Cell<Option<WindowHandlerBuilder>>,
+     handler: OnceCell<Box<dyn WindowHandler>>,
++    shift: crate::platform::shift::ShiftSync,
+     host: Host,
+ 
+     // Workaround some VST3 hosts (e.g. Bitwig) not allowing request_resize before show() occurs
+@@ -275,6 +276,7 @@
+                     initial_size: init.settings.size,
+                     handler_builder: Cell::new(Some(init.builder)),
+                     handler: OnceCell::new(),
++                    shift: Default::default(),
+                     shared_state,
+                     host: init.host,
+                     host_needs_new_size_notified_on_show: None.into(),
+@@ -364,6 +366,9 @@
+             return EventStatus::Ignored;
+         };
+ 
++        if let Some(shift) = self.shift.before(&event) {
++            handler.on_event(shift);
++        }
+         handler.on_event(event)
+     }
+ 
+@@ -524,6 +529,11 @@
+         }
+ 
+         WM_MOUSELEAVE => {
++            // The window keeps the pointer while a button is held; it is told on
++            // release if the pointer is still outside.
++            if window_state.mouse_button_counter.get() > 0 {
++                return Some(0);
++            }
+             window_bv.handle_event(Event::Mouse(MouseEvent::CursorLeft));
+ 
+             window_state.mouse_was_outside_window.set(true);
+@@ -608,6 +618,10 @@
+ 
+                 window_state.mouse_button_counter.set(mouse_button_counter);
+                 window_bv.handle_event(Event::Mouse(event));
++                if mouse_button_counter == 0 {
++                    // Outside, this posts the WM_MOUSELEAVE that was held back.
++                    let _ = window.start_cursor_leave_tracking();
++                }
+             }
+ 
+             None
+@@ -617,8 +631,10 @@
+                 NonNull::new(lparam as _).map(|p| unsafe { HWnd::from_raw(p) });
+ 
+             if window_gaining_capture != Some(window) {
++                // Nothing to release: the pointer is another window's by now, and
++                // releasing it here takes it from that one. A drag and drop, which
++                // starts by taking it, ended at once.
+                 let previous_counter = window_state.mouse_button_counter.replace(0);
+-                HWnd::release_capture();
+ 
+                 if previous_counter == 0 {
+                     window_bv.handle_event(Event::Mouse(MouseEvent::CursorLeft));
+--- a/src/platform.rs	2026-12-28 08:11:23.695870217 +0100
++++ b/src/platform.rs	2026-12-28 08:35:43.058849727 +0100
+@@ -1,3 +1,6 @@
++#[cfg(any(target_os = "macos", target_os = "windows"))]
++mod shift;
++
+ #[cfg(target_os = "macos")]
+ mod macos;
+ #[cfg(target_os = "macos")]
+--- a/src/wrappers/appkit/view.rs	2026-12-28 08:11:23.694738075 +0100
++++ b/src/wrappers/appkit/view.rs	2026-12-28 08:35:43.057508984 +0100
+@@ -5,7 +5,7 @@
+ use objc2::{msg_send, sel, Encoding, Message, RefEncode};
+ use objc2_app_kit::{NSDragOperation, NSDraggingInfo, NSEvent, NSView, NSWindow};
+ use objc2_core_foundation::CGRect;
+-use objc2_foundation::{NSNotification, NSPoint, NSRect, NSRunLoop, NSRunLoopCommonModes};
++use objc2_foundation::{NSNotification, NSObjectProtocol, NSPoint, NSRect, NSRunLoop, NSRunLoopCommonModes};
+ use objc2_quartz_core::CADisplayLink;
+ use raw_window_handle::{AppKitWindowHandle, WindowHandle};
+ use std::ffi::{c_void, CStr};
+@@ -121,7 +121,12 @@
+         ns_window.backingScaleFactor()
+     }
+ 
+-    pub fn setup_display_link(&self) -> Retained<CADisplayLink> {
++    /// `None` before macOS 14, which has no display link for views.
++    pub fn setup_display_link(&self) -> Option<Retained<CADisplayLink>> {
++        if !self.respondsToSelector(sel![displayLinkWithTarget:selector:]) {
++            return None;
++        }
++
+         let display_link =
+             unsafe { self.displayLinkWithTarget_selector(self, sel![displayLinkFired:]) };
+ 
+@@ -131,7 +136,7 @@
+ 
+         unsafe { display_link.addToRunLoop_forMode(&run_loop, loop_mode) };
+ 
+-        display_link
++        Some(display_link)
+     }
+ }
+ 

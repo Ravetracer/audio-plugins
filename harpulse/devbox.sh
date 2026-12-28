@@ -36,6 +36,13 @@ esac
 
 mkdir -p "${here}/.devbox-cache/cargo"
 
+# The machine is shared with other work: a build gets four cores and gives way to
+# everything else. DEVBOX_JOBS=16 ./devbox.sh ... for more, DEVBOX_JOBS=all for no
+# limit (GitHub's runners, where nothing else runs).
+jobs="${DEVBOX_JOBS:-4}"
+limit=(--cpus "$jobs" -e "CARGO_BUILD_JOBS=$jobs")
+[ "$jobs" = all ] && limit=()
+
 tty=()
 [ -t 0 ] && [ -t 1 ] && tty=(-it)
 
@@ -44,7 +51,8 @@ tty=()
 # keep-id maps the container user onto the caller, so nothing written is owned
 # by someone else; label=disable lets the mount be read without relabelling the
 # repository under SELinux.
-exec podman run --rm "${tty[@]}" --init \
+exec nice -n 15 podman run --rm "${tty[@]}" --init \
+   "${limit[@]}" \
    --userns=keep-id --user "$(id -u):$(id -g)" \
    --security-opt label=disable \
    --tmpfs "/home/dev:mode=1777,exec,size=4g" \

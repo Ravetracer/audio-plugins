@@ -3,13 +3,15 @@
 `harpulse/` is a polyrhythmic MIDI generator played as a harp, in Rust on AURA.
 Not built on `shared/`, not CMake: the *Rule for a shared change* does not cover
 it and `release.sh` does not find it. `docs/PLAN.md` is the source of truth.
-CLAP on Linux only so far; other formats and systems are to be discussed with
-the user first.
+CLAP and VST3 for Linux, Windows and macOS since 0.4.0 (user, 2026-12-28).
 
 - **GPL-3.0-or-later** (AURA is GPL-3). Never copy its code into an MIT plugin.
 - **Its own build container, Podman**: `harpulse/devbox.sh`. AURA is pinned to a
-  git revision in `Cargo.toml`; baseview is vendored with four patches in
-  `third_party/`.
+  git revision in `Cargo.toml`; baseview (five patches) and AURA's VST3 crate (one) are
+  vendored in `third_party/`. **A build takes four cores** and gives way to other
+  work (user, 2026-12-28: other agents share the machine); run heavy builds one
+  after another. Windows has a Rust of its own there, 1.96: what 1.101 builds crashes
+  under wine (thread-locals).
 - **`engine/`, `plugin/src/core/`, `plugin/ui/core/` and `tools/selftest` must
   not know about the harp.** Names, looks and wording come from
   `src/product.rs`, the parameter table from `src/table.rs`, the UI's words from
@@ -21,9 +23,15 @@ the user first.
   host does not know the project changed.
 - **Tests:** `./install.sh` runs all of them: unit tests, `selftest` (a CLAP
   host: timing, block sizes, hanging notes, keyboard mode, bypass, controllers,
-  state) and every factory preset. The editor is driven and photographed by
-  `tools/editor-shot.sh` on a private Xvfb with the GL build; wgpu shows nothing
+  state) and every factory preset, then the VST3, which must play what the CLAP plays.
+  `tools/windows-test.sh` does the same for Windows under wine. The editor is driven and photographed by
+  `tools/editor-shot.sh` on a private Xvfb with the GL build (`SHOT_VST3=1`,
+  `SHOT_WINE=1`); wgpu shows nothing
   there.
+- **Release:** notes in `docs/releases/<version>.md`, commit, push, then push the tag
+  `harpulse-v<version>`: `.github/workflows/harpulse.yml` builds and tests all
+  systems and publishes. A push to the branch `harpulse-ci` is a trial that leaves
+  its logs in the branch `harpulse-ci-results`; delete both afterwards.
 - `scene.rs` works in the window's coordinates (1280 x 800). A `Path` in Slint
   is fitted into its element with room for its pen, which `Drawn` in
   `harp.slint` undoes: draw through it.

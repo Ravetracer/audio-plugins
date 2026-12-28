@@ -5,11 +5,15 @@
 //!
 //!   selftest Plugin.clap --presets folder     every preset plays
 //!   selftest Plugin.clap --params             the parameters, as Markdown
+//!   selftest Plugin.vst3 --vst3 folder        plays as the CLAP in the same file
+//!   selftest Plugin.vst3 --vst3-gui seconds [state] [--state out] [--stopped]
 //!
-//! `--gui` opens the editor in an X11 window while the transport
-//! runs, for a private Xvfb (see `gui.rs`).
+//! A plugin is given as its library file, on macOS and for VST3 the one inside the
+//! bundle. `--gui` opens the editor in a window while the transport runs, for a
+//! private display (see `gui/`).
 
 mod gui;
+mod vst3host;
 
 use std::collections::HashMap;
 use std::ffi::{CStr, CString, c_void};
@@ -39,6 +43,11 @@ pub fn fail(msg: &str) -> ! {
     eprintln!("FAIL: {msg}");
     exit(1);
 }
+
+macro_rules! check {
+    ($ok:expr, $($why:tt)*) => { if !$ok { $crate::fail(&format!($($why)*)); } };
+}
+pub(crate) use check;
 
 // ---- host ---------------------------------------------------------------
 
@@ -274,7 +283,7 @@ impl Plugin {
         }
     }
 
-    fn param(&self, id: u32) -> f64 {
+    pub fn param(&self, id: u32) -> f64 {
         let mut v = f64::NAN;
         let ext = self.ext::<clap_plugin_params>(CLAP_EXT_PARAMS);
         if !unsafe { (ext.get_value.unwrap())(self.p, id, &raw mut v) } {
@@ -364,27 +373,27 @@ impl Drop for Plugin {
     }
 }
 
-const RATE: f64 = 48_000.0;
+pub const RATE: f64 = 48_000.0;
 
 /// Drives a plugin along and keeps everything it plays.
-struct Session<'a> {
+pub struct Session<'a> {
     p: &'a Plugin,
     frame: u64,
     beat: f64,
     tempo: f64,
-    playing: bool,
+    pub playing: bool,
     size: usize,
     got: Vec<(u64, [u8; 3])>,
 }
 
 impl<'a> Session<'a> {
-    fn new(p: &'a Plugin, size: usize) -> Self {
+    pub fn new(p: &'a Plugin, size: usize) -> Self {
         p.activate(RATE, 4096);
         Self { p, frame: 0, beat: 0.0, tempo: 120.0, playing: true, size, got: Vec::new() }
     }
 
     /// `frames` more, with events at frames counted from here.
-    fn run(&mut self, frames: usize, events: &[(usize, In)]) -> &mut Self {
+    pub fn run(&mut self, frames: usize, events: &[(usize, In)]) -> &mut Self {
         let mut done = 0;
         while done < frames {
             let n = self.size.min(frames - done);
@@ -406,7 +415,7 @@ impl<'a> Session<'a> {
         self
     }
 
-    fn take(&mut self) -> Vec<(u64, [u8; 3])> {
+    pub fn take(&mut self) -> Vec<(u64, [u8; 3])> {
         std::mem::take(&mut self.got)
     }
 }
@@ -429,9 +438,6 @@ fn hanging(events: &[(u64, [u8; 3])]) -> Vec<(u8, u8, i32)> {
     on.into_iter().filter(|(_, n)| *n != 0).map(|((c, k), n)| (c, k, n)).collect()
 }
 
-macro_rules! check {
-    ($ok:expr, $($why:tt)*) => { if !$ok { fail(&format!($($why)*)); } };
-}
 
 /// What the tests start from, as plugins differ in their defaults: sixteen
 /// notes a sixteenth apart, one turn to the bar, minor pentatonic from C2.
@@ -753,7 +759,12 @@ fn main() {
     }
     let f = unsafe { &*f };
     if args.get(1).is_some_and(|a| a == "--gui") {
-        gui::run(f, &args[2..]);
+        gui::clap(f, &args[2..]);
+    } else if args.get(1).is_some_and(|a| a == "--vst3") {
+        vst3host::tests(&lib, f, args.get(2).map_or("plugin/presets", String::as_str));
+        println!("all good");
+    } else if args.get(1).is_some_and(|a| a == "--vst3-gui") {
+        vst3host::gui(&lib, &args[2..]);
     } else if args.get(1).is_some_and(|a| a == "--params") {
         params(f);
     } else if args.get(1).is_some_and(|a| a == "--record") {

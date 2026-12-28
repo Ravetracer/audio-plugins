@@ -1,7 +1,7 @@
 ---
 accent: #C2301F
 tagline: A harp that plays polyrhythms
-subtitle: CLAP MIDI generator for Linux
+subtitle: MIDI generator for Linux, Windows and macOS
 ---
 
 # {{PLUGIN}} — manual
@@ -29,15 +29,26 @@ folds into a pattern, and a little further into another one.
 
 ## 2. Setting it up
 
-Harpulse is a CLAP note effect: notes go in, notes come out, audio passes
-through untouched.
+Harpulse comes as CLAP and as VST3. Take the CLAP if your host can load it.
+Copy the file or folder to its place and let the host scan for plugins:
 
-- **Install:** copy `Harpulse.clap` to `~/.clap`, and let the host scan for
-  plugins.
-- **Bitwig Studio:** put Harpulse on an instrument track, before the
-  instrument.
-- **Other hosts:** put it before the instrument in the same chain, or on a
-  track of its own and send that track's MIDI to the instrument.
+| System | CLAP | VST3 |
+|---|---|---|
+| Linux | `~/.clap/` | `~/.vst3/` |
+| Windows | `C:\Program Files\Common Files\CLAP\` | `C:\Program Files\Common Files\VST3\` |
+| macOS | `~/Library/Audio/Plug-Ins/CLAP/` | `~/Library/Audio/Plug-Ins/VST3/` |
+
+On macOS the download has to be cleared in the Terminal once, as `INSTALL.txt`
+explains.
+
+**The CLAP** is a note effect: notes go in, notes come out, audio passes through
+untouched. In Bitwig Studio, put it on an instrument track, before the
+instrument. In other hosts, put it before the instrument in the same chain, or on
+a track of its own and send that track's MIDI to the instrument.
+
+**The VST3** is loaded as an instrument that stays silent. Give it a track of its
+own, and let the instrument that should play take its MIDI from that track. The
+VST3 gets notes but no controllers, so *MIDI learn* works in the CLAP only.
 
 Then press play. Harpulse follows the host's transport and tempo from the
 start. To play without the transport, switch *Follow host* off and press *Play*.
@@ -206,6 +217,8 @@ corner brings the colours, and with them the eye, back.
 ![Only the harp](images/focus.png)
 
 ## 12. MIDI controllers
+
+This chapter is about the CLAP; the VST3 gets no controllers.
 
 Right-click a value, choose *Learn a MIDI controller*, and move the controller. A
 small dot marks rows that have one. Controllers that are not bound to anything

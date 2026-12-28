@@ -12,7 +12,7 @@ macro_rules! core {
     )* };
 }
 core! {
-    "core/dnd.rs" dnd
+    "core/dnd/mod.rs" dnd
     "core/editor/mod.rs" editor
     "core/glue.rs" glue
     "core/library.rs" library
@@ -31,3 +31,5 @@ use glue::Plugin;
 
 #[cfg(feature = "clap")]
 aura::export!(Plugin);
+#[cfg(feature = "vst3")]
+aura::export_vst3!(Plugin<true>);

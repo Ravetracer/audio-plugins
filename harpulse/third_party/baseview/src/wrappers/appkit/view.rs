@@ -5,7 +5,7 @@ use objc2::runtime::{AnyObject, Ivar};
 use objc2::{msg_send, sel, Encoding, Message, RefEncode};
 use objc2_app_kit::{NSDragOperation, NSDraggingInfo, NSEvent, NSView, NSWindow};
 use objc2_core_foundation::CGRect;
-use objc2_foundation::{NSNotification, NSPoint, NSRect, NSRunLoop, NSRunLoopCommonModes};
+use objc2_foundation::{NSNotification, NSObjectProtocol, NSPoint, NSRect, NSRunLoop, NSRunLoopCommonModes};
 use objc2_quartz_core::CADisplayLink;
 use raw_window_handle::{AppKitWindowHandle, WindowHandle};
 use std::ffi::{c_void, CStr};
@@ -121,7 +121,12 @@ impl<V: ViewImpl> View<V> {
         ns_window.backingScaleFactor()
     }
 
-    pub fn setup_display_link(&self) -> Retained<CADisplayLink> {
+    /// `None` before macOS 14, which has no display link for views.
+    pub fn setup_display_link(&self) -> Option<Retained<CADisplayLink>> {
+        if !self.respondsToSelector(sel![displayLinkWithTarget:selector:]) {
+            return None;
+        }
+
         let display_link =
             unsafe { self.displayLinkWithTarget_selector(self, sel![displayLinkFired:]) };
 
@@ -131,7 +136,7 @@ impl<V: ViewImpl> View<V> {
 
         unsafe { display_link.addToRunLoop_forMode(&run_loop, loop_mode) };
 
-        display_link
+        Some(display_link)
     }
 }
 

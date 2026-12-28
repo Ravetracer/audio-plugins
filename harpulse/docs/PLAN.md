@@ -1,6 +1,7 @@
 # Harpulse -- design and status
 
-Version 0.3.0, CLAP for Linux. 0.3.0 made Shift work everywhere: for
+Version 0.4.0, CLAP and VST3 for Linux, Windows and macOS. 0.4.0 added the VST3 and
+the two other systems; 0.3.0 made Shift work everywhere: for
 scrolling, in the middle of a drag, and while the host has the keyboard. 0.2.0 added the light/dark switch, the list of
 looks and looks of one's own; 0.1.0 was the first version.
 
@@ -55,4 +56,13 @@ one.
   left (`Settings::switch`), and new instances start on that side
 - [x] Manual
 - [x] Tried in a DAW by the user (0.2.0, 2026-12-28)
-- [ ] Other formats and systems: to be decided
+- [x] VST3, held to the CLAP by the self-test: the same notes for every preset
+- [x] Windows (tested under wine) and macOS (built and tested by GitHub)
+- [ ] Tried in a DAW on Windows and on macOS
+
+## The VST3
+
+One library holds both formats. VST3 has no note effects as CLAP has them, so
+there Harpulse is an instrument with a silent output, or hosts would not offer it.
+AURA's VST3 layer passes notes and parameters, no controllers: MIDI learn and
+passing controllers on need the CLAP. The class id is a hash of the plugin id.

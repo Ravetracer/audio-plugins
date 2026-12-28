@@ -20,6 +20,7 @@ Vibe coded with Claude.
 | **[Shapeau](shapeau/)** | 0.6.1 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a multiband drawing rack: a chain of effects (volume, filter, drive, crush, time, width, pan) in any order, each driven by a shape drawn per frequency band, locked to the beat or restarted by a MIDI note or a hit in the sidechain, with the audio and the sidechain drawn behind the shape as it plays |
 | **[ReSIDent](resident/)** (formerly SidMidi) | 1.2.1 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a Commodore 64 that runs the original C64 MIDI programs (Cynthcart, Station64, SID-Wizard, SID Synth …): DAW notes go in through an emulated MIDI cartridge, up to eight SID chips (6581/8580 revisions, on reSIDfp or a light engine for slower computers) play out, the C64's screen and keyboard are in the window; GPL, unlike the rest of the repository |
 | **[Ferrozyn](ferrozyn/)** | 0.9.0 | Linux, Windows, macOS | CLAP, VST3 | ZynAddSubFX 3.0.7 ported to Rust with the Zyn-Fusion interface: sound and presets compatible with the original (`.xiz` instruments, `.xmz` projects, banks, program change, the sixteen automation slots), with ZynAddSubFX's instrument bank of about 1300 instruments; GPL |
+| **[Harpulse](harpulse/)** | 0.4.0 | Linux, Windows, macOS | CLAP, VST3 | a MIDI generator played as a harp: a bead climbs every string, and each fret it passes plucks the string; leaning, swinging and drifting the row of beads turns a chord into a run and a run into a polyrhythm, in 64 tunings and 60 scales, with MIDI recording; GPL |
 
 ## Build
 
@@ -71,6 +72,7 @@ audio-plugins/
 ├── shapeau/          Shapeau
 ├── resident/         ReSIDent (GPL-2.0-or-later)
 ├── ferrozyn/         Ferrozyn (GPL-3.0-or-later, Rust)
+├── harpulse/         Harpulse (GPL-3.0-or-later, Rust)
 ├── release.sh         builds every plugin and packs the archives
 ├── setup-winbuild.sh  one-time Windows cross-build setup
 ├── devbox.sh          the build container; devbox/Dockerfile is its image
@@ -85,7 +87,8 @@ Every plugin builds for Linux and Windows, as CLAP and as VST3, and
 `./release.sh <version>` packs them, one archive per plugin and system. Windows is cross-compiled with
 mingw-w64 against a Cairo built once by `./setup-winbuild.sh`, and the Windows
 self-tests run under wine -- both work inside `devbox.sh`. The Windows builds
-have been tested under wine only.
+have been tested under wine only. Ferrozyn and Harpulse, in Rust, have build
+containers and release scripts of their own.
 
 ## Verdalis
 

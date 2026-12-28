@@ -11,7 +11,10 @@ use crate::params::PluginParams;
 use crate::shared::{self, CAPTURE_EVENTS};
 use crate::{library, product, state, window};
 
-pub struct Plugin;
+/// In the VST3 it is an instrument that plays no sound: VST3 has no kind for
+/// plugins that make MIDI, and as an effect several hosts give it none and take
+/// none from it.
+pub struct Plugin<const VST3: bool = false>;
 
 pub struct DspState {
     sample_rate: f64,
@@ -31,7 +34,7 @@ pub struct DspState {
 const MAX_INPUT: usize = 1024;
 const MAX_PENDING: usize = 16_384;
 
-impl PluginLogic for Plugin {
+impl<const VST3: bool> PluginLogic for Plugin<VST3> {
     type Params = PluginParams;
     type DspState = DspState;
 
@@ -39,12 +42,16 @@ impl PluginLogic for Plugin {
         let mut info = PluginInfo::new(product::NAME, "Ravetracer", env!("CARGO_PKG_VERSION"), product::KEY);
         info.clap_id = product::ID;
         info.url = "https://github.com/Ravetracer/audio-plugins";
-        info.category = PluginCategory::NoteEffect;
+        info.category = if VST3 { PluginCategory::Instrument } else { PluginCategory::NoteEffect };
         info.accepts_midi_in = true;
         info.emits_midi = true;
         info.midi_input_dialect = MidiDialect::Midi1;
         info.midi_output_dialect = MidiDialect::Midi1;
         info
+    }
+
+    fn bus_layouts() -> Vec<BusLayout> {
+        vec![if VST3 { BusLayout::output_only(ChannelConfig::Stereo) } else { BusLayout::stereo() }]
     }
 
     fn init(_params: &Self::Params, sample_rate: f64) -> DspState {

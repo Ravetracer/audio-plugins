@@ -82,7 +82,8 @@ audio-plugins/
 ├── substrike/        Substrike — a kick drum designer, NOT built on shared/
 ├── shapeau/          Shapeau — a multiband drawing rack, see *Shapeau* below
 ├── resident/         ReSIDent — a C64 emulator for C64 MIDI programs, GPL, see *ReSIDent* below
-└── ferrozyn/         Ferrozyn — ZynAddSubFX in Rust, GPL, see *Ferrozyn* below
+├── ferrozyn/         Ferrozyn — ZynAddSubFX in Rust, GPL, see *Ferrozyn* below
+└── harpulse/         Harpulse — a harp that plays polyrhythms (MIDI), GPL, see *Harpulse* below
 ```
 
 ## The plugins
@@ -96,6 +97,7 @@ audio-plugins/
 | 5 | **Shapeau** | `shapeau/` | 0.6.1 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a multiband drawing rack: a reorderable chain of shape-driven effects per band, beat-synced or triggered by MIDI or a sidechain hit, with the audio drawn behind the shape; see *Shapeau* below |
 | 6 | **ReSIDent** | `resident/` | 1.2.1 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a Commodore 64 running the original C64 MIDI programs, played from the DAW through an emulated MIDI cartridge, with up to eight SIDs on reSIDfp or the light SIDLite engine; GPL, standalone, see *ReSIDent* below |
 | 7 | **Ferrozyn** | `ferrozyn/` | 0.9.0 | Linux, Windows, macOS | CLAP, VST3 | ZynAddSubFX 3.0.7 ported to Rust on AURA with the Zyn-Fusion editor, sound- and preset-compatible, ships Zyn's banks; GPL, Rust, see *Ferrozyn* below |
+| 8 | **Harpulse** | `harpulse/` | 0.4.0 | Linux, Windows, macOS | CLAP, VST3 | a polyrhythmic MIDI generator played as a harp; makes no sound of its own; GPL, Rust, see *Harpulse* below |
 
 Naming follows the plugin, not a pattern: the CMake project, the installed
 artifact and the display name are CamelCase (`SaeureKiste`), the folder is
@@ -882,6 +884,25 @@ not find it yet. `docs/PLAN.md` is the source of truth (design, phases).
   allocator may allocate (on windows-gnu the flag is a raw TLS slot for
   that reason).
 
+## Harpulse
+
+`harpulse/` is a MIDI generator in Rust on AURA, played as a harp: beads climb the
+strings and frets pluck them. Not built on `shared/`, not CMake: the *Rule for a
+shared change* does not cover it, and `release.sh` does not find it.
+`harpulse/CLAUDE.md` has its rules, `harpulse/docs/PLAN.md` its design and status.
+
+- **GPL-3.0-or-later**, as AURA is. Never copy its code into an MIT plugin.
+- **CLAP and VST3 for Linux, Windows and macOS** since 0.4.0. The VST3 is an
+  instrument for the host and gets no controllers (AURA passes notes only).
+- Its own Podman container (`harpulse/devbox.sh`, four cores at most). `./install.sh`
+  builds, tests and installs.
+- **GitHub makes the release:** pushing a tag `harpulse-v<version>` starts
+  `.github/workflows/harpulse.yml`, which builds and tests all three systems and
+  publishes one archive each, the manual, and the notes from
+  `harpulse/docs/releases/<version>.md`.
+- It makes no sound, so it has no demos. The name was checked on 2026-12-28: no
+  trademark in TMview, no music software of that name.
+
 ## WCLAP (WebCLAP) builds
 
 Every plugin is being given a second target: a **WCLAP**, CLAP compiled to
@@ -1032,6 +1053,9 @@ them (`git clone --branch AudioUnitSDK-1.1.0 https://github.com/apple/AudioUnitS
 only the GitHub workflows use it.
 
 ### macOS builds
+
+Harpulse's is part of `harpulse.yml`, which makes its whole release (see
+*Harpulse*); the rest of this section is about the others.
 
 Every plugin builds for macOS, each through its own workflow on GitHub's
 macOS runners (`.github/workflows/<name>-macos.yml`): ReSIDent (1.1.0, see

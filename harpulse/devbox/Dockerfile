@@ -1,6 +1,6 @@
 # The build and test toolchain for Harpulse (Rust, on the AURA framework), in
 # one image, so the host needs nothing but Podman. Built and entered through
-# ../devbox.sh. Linux only: no mingw and no wine, unlike Ferrozyn's.
+# ../devbox.sh.
 #
 #   rustup (stable) + rustfmt clippy     the plugin; AURA needs 1.95+
 #   libx11/xcb/xkbcommon/gl/egl/vulkan   baseview + Slint (FemtoVG on wgpu)
@@ -9,6 +9,9 @@
 #   xvfb xdotool imagemagick             GUI tests on a private display
 #   clap-validator (lxndrbe fork)        does not hang on preset discovery
 #   python3-markdown wkhtmltopdf         the manual (shared/tools/manual.py)
+#   mingw-w64 wine64                     the Windows build and its tests
+#   the Apple targets                    `cargo check` of the macOS code; it is
+#                                        built on GitHub's macOS runners only
 FROM docker.io/library/ubuntu:24.04
 
 ENV DEBIAN_FRONTEND=noninteractive \
@@ -45,8 +48,23 @@ RUN curl -sSf https://sh.rustup.rs \
  && rm -rf /opt/rust/cargo/registry /opt/rust/cargo/git \
  && chmod -R a+rX /opt/rust
 
+# Layers of their own, so that adding them did not rebuild the ones above.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends mingw-w64 wine64 \
+ && rm -rf /var/lib/apt/lists/*
+# Windows has a Rust of its own: later ones (1.101 does) keep thread-locals the way
+# Windows does it, which wine 9 gets wrong for a plugin loaded by a running host. It
+# crashes at once, here in the tests and for anyone who runs the plugin in wine.
+ENV WINDOWS_RUST=1.96.0
+RUN export CARGO_HOME=/opt/rust/cargo \
+ && rustup target add aarch64-apple-darwin x86_64-apple-darwin \
+ && rustup toolchain install "$WINDOWS_RUST" --profile minimal --target x86_64-pc-windows-gnu \
+ && chmod -R a+rX /opt/rust
+
 RUN mkdir -m 1777 /home/dev
-ENV HOME=/home/dev
+ENV HOME=/home/dev \
+    WINEDEBUG=-all \
+    WINEPREFIX=/home/dev/.wine
 
 WORKDIR /work
 CMD ["bash"]

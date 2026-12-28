@@ -1326,7 +1326,7 @@ impl Model {
             d.rows.iter().map(|(p, folder)| FileRow { name: files::name(p).into(), folder: *folder }).collect();
         self.with(|ui| {
             let f = ui.global::<Files>();
-            f.set_folder(d.dir.to_string_lossy().as_ref().into());
+            f.set_folder(if d.at_drives() { "Drives".into() } else { d.dir.to_string_lossy().as_ref().into() });
             f.set_rows(ModelRc::new(VecModel::from(rows)));
             #[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)]
             f.set_selected(d.selected.map_or(-1, |n| n as i32));
@@ -1351,6 +1351,10 @@ impl Model {
     fn file_ok(&mut self) {
         let Some(d) = &self.dialog else { return };
         let picked = d.selected.and_then(|n| d.rows.get(n)).map(|r| r.0.clone());
+        if d.at_drives() {
+            self.say("Open a drive first.");
+            return;
+        }
         let (purpose, dir) = (d.purpose.clone(), d.dir.clone());
         let typed = self.ui.upgrade().map(|ui| ui.global::<Files>().get_name().to_string()).unwrap_or_default();
         let result = match &purpose {

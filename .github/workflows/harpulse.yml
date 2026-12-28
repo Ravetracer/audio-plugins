@@ -1,0 +1,235 @@
+# Harpulse for Linux, Windows and macOS, and its releases.
+#
+# Pushing a tag harpulse-v<version> builds and tests all three and, when all of
+# them pass, creates the GitHub release: one archive per system, the manual, and
+# the notes in harpulse/docs/releases/<version>.md. Started by hand or from a
+# pull request it builds and tests only; the archives are then artifacts of the run.
+#
+# Linux and Windows are built in Harpulse's own container, as on the development
+# machine, the Windows build tested under wine. The macOS build needs Apple's SDK
+# and so Apple hardware, which GitHub's macOS runners are. It is universal, for
+# macOS 10.15 or later, and signed ad hoc, not notarized: INSTALL.txt in the
+# archive has the command that clears the quarantine.
+#
+# A push to the branch harpulse-ci is a trial: the logs and the macOS pictures go
+# to the branch harpulse-ci-results, to be read without a GitHub login.
+
+name: Harpulse
+
+on:
+  push:
+    tags: ["harpulse-v*"]
+    branches: [harpulse-ci]
+  pull_request:
+    paths:
+      - "harpulse/**"
+      - ".github/workflows/harpulse.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: harpulse-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  # First, since it goes into every archive.
+  manual:
+    runs-on: ubuntu-24.04
+    env:
+      DEVBOX_JOBS: all
+    defaults:
+      run:
+        shell: bash
+        working-directory: harpulse
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag is the version
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          [ "$GITHUB_REF_NAME" = "harpulse-v$version" ]
+          [ -s "docs/releases/$version.md" ]
+      - name: Manual
+        run: ./devbox.sh tools/make-manual.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manual
+          path: dist/manuals/Harpulse-*.pdf
+          if-no-files-found: error
+
+  linux-windows:
+    needs: manual
+    runs-on: ubuntu-24.04
+    env:
+      DEVBOX_JOBS: all
+    defaults:
+      run:
+        shell: bash
+        working-directory: harpulse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: manual
+          path: dist/manuals
+      - uses: actions/cache@v4
+        with:
+          path: |
+            harpulse/.devbox-cache/cargo/registry
+            harpulse/.devbox-cache/cargo/git
+          key: harpulse-crates-${{ hashFiles('harpulse/Cargo.lock') }}
+      - name: The container
+        run: ./devbox.sh true
+      - name: Unit tests
+        run: mkdir -p build/log; ./devbox.sh cargo test --release -q 2>&1 | tee build/log/unit.txt
+      - name: Linux
+        run: ./devbox.sh tools/release.sh linux 2>&1 | tee build/log/linux.txt
+      - name: Windows
+        run: ./devbox.sh tools/release.sh windows 2>&1 | tee build/log/windows.txt
+      - name: clap-validator
+        run: ./devbox.sh clap-validator validate build/ship/linux/Harpulse.clap 2>&1 | tee build/log/validator.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-windows
+          path: dist/Harpulse-*.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-linux-windows
+          path: |
+            harpulse/build/log
+            harpulse/build/ship/*/test*.txt
+
+  macos:
+    needs: manual
+    # An Intel Mac: jobs for Apple Silicon ones are often cancelled after waiting a
+    # quarter of an hour for a machine (2026-12). The build is universal either way.
+    runs-on: macos-15-intel
+    defaults:
+      run:
+        shell: bash
+        working-directory: harpulse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: manual
+          path: dist/manuals
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal \
+            --target aarch64-apple-darwin --target x86_64-apple-darwin
+          rustup default stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: harpulse-macos-crates-${{ hashFiles('harpulse/Cargo.lock') }}
+      - name: Unit tests
+        run: |
+          mkdir -p build/log
+          host=$(rustc -vV | sed -n 's/^host: //p')
+          cargo test --release -q --target "$host" --target-dir target/ship 2>&1 | tee build/log/unit-macos.txt
+      - name: Build, test and pack
+        run: tools/release.sh macos 2>&1 | tee build/log/macos.txt
+      - name: The editor
+        run: tools/macos-editor.sh 2>&1 | tee build/log/editor-macos.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/Harpulse-*-macOS.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-selftest
+          path: harpulse/build/ship/macos/selftest
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-macos
+          path: |
+            harpulse/build/log
+            harpulse/build/ship/*/test*.txt
+
+  # The other half of the archive. A release does not go out if this fails, but it
+  # does if GitHub had no machine for it, which the summary then says.
+  apple-silicon:
+    needs: macos
+    runs-on: macos-15
+    defaults:
+      run:
+        shell: bash
+        working-directory: harpulse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-selftest
+          path: harpulse/build/ship/macos
+      - name: Test the archive
+        run: mkdir -p build/log; tools/macos-test.sh ../dist/Harpulse-*-macOS.zip 2>&1 | tee build/log/apple-silicon.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-apple-silicon
+          path: harpulse/build/log
+
+  results:
+    if: always() && github.ref_name == 'harpulse-ci'
+    needs: [linux-windows, macos, apple-silicon]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: log-*
+          path: results
+      - env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd results
+          git init -q -b harpulse-ci-results
+          git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Results of ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" harpulse-ci-results
+
+  release:
+    if: >-
+      always() && github.event_name == 'push' && github.ref_type == 'tag'
+      && needs.linux-windows.result == 'success' && needs.macos.result == 'success'
+      && needs.apple-silicon.result != 'failure'
+    needs: [linux-windows, macos, apple-silicon]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "{manual,linux-windows,macos}"
+          path: files
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTED: ${{ needs.apple-silicon.result }}
+        run: |
+          version="${GITHUB_REF_NAME#harpulse-v}"
+          [ "$TESTED" = success ] || echo "Not tested on Apple Silicon: $TESTED" >> "$GITHUB_STEP_SUMMARY"
+          ls -l files
+          for f in Linux.zip Windows.zip macOS.zip Manual.pdf; do test -s "files/Harpulse-${version}-${f}"; done
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Harpulse ${version}" \
+            --notes-file "harpulse/docs/releases/${version}.md" files/Harpulse-*

@@ -3,7 +3,7 @@ resolver = "3"
 members = ["engine", "plugin", "tools/selftest"]
 
 [workspace.package]
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 
@@ -18,6 +18,9 @@ lx-aura-clap-sys = { git = "https://github.com/LX-Audiolabs/aura", rev = "64a427
 # Patched third-party crates; see third_party/README.md.
 [patch.crates-io]
 baseview = { path = "third_party/baseview" }
+
+[patch."https://github.com/LX-Audiolabs/aura"]
+lx-aura-vst3 = { path = "third_party/aura-vst3" }
 
 [profile.release]
 debug = 1

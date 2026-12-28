@@ -1,6 +1,6 @@
 [package]
 name = "harpulse"
-description = "Harpulse: polyrhythms on strings, a MIDI generator as a CLAP plugin"
+description = "Harpulse: polyrhythms on strings, a MIDI generator as a CLAP and VST3 plugin"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -10,8 +10,9 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [features]
-default = ["clap", "backend-wgpu"]
+default = ["clap", "vst3", "backend-wgpu"]
 clap = ["lx-aura/clap"]
+vst3 = ["lx-aura/vst3"]
 # The editor's renderer. GL is for the tests: wgpu shows nothing under Xvfb.
 backend-wgpu = ["lx-aura-editor/backend-femtovg-wgpu"]
 backend-gl = ["lx-aura-editor/backend-femtovg-gl", "lx-aura/backend-gl"]
@@ -25,7 +26,30 @@ raw-window-handle = "0.6"
 slint = { version = "=1.19.1", default-features = false, features = ["std", "raw-window-handle-06", "compat-1-2"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 log = "0.4"
+
+# Dragging files out of the window, and the screen's scale.
+[target.'cfg(target_os = "linux")'.dependencies]
 x11rb = "0.13"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-core = "0.62"
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Ole",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = "0.3"
+objc2-foundation = "0.3"
 
 [build-dependencies]
 lx-aura-build = { workspace = true }

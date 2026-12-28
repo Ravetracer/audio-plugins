@@ -10,10 +10,7 @@ use aura_editor::slint_window::SlintWindow;
 use aura_editor::{EditorScale, RequestResizeFn, SizePolicy, SlintParentedWindow, to_physical_px};
 use baseview::WindowSettings;
 use baseview::dpi::{PhysicalSize, Size};
-use raw_window_handle::{
-    DisplayHandle, HandleError, HasDisplayHandle, HasWindowHandle, RawDisplayHandle, RawWindowHandle as Handle,
-    WindowHandle, XlibDisplayHandle, XlibWindowHandle,
-};
+use raw_window_handle::{HandleError, HasWindowHandle, RawWindowHandle as Handle, WindowHandle};
 
 use crate::editor::{self, AppWindow};
 use crate::params::PluginParams;
@@ -60,7 +57,27 @@ impl Zoom {
     }
 }
 
+/// The host's window, as the window library wants it.
 struct Parent(Handle);
+
+impl Parent {
+    fn new(from: RawWindowHandle) -> Option<Self> {
+        let handle = match from {
+            #[cfg(target_os = "linux")]
+            RawWindowHandle::X11(id) if id != 0 => Handle::Xlib(raw_window_handle::XlibWindowHandle::new(id)),
+            #[cfg(target_os = "windows")]
+            RawWindowHandle::Win32(p) => {
+                Handle::Win32(raw_window_handle::Win32WindowHandle::new(std::num::NonZero::new(p as isize)?))
+            }
+            #[cfg(target_os = "macos")]
+            RawWindowHandle::AppKit(p) => {
+                Handle::AppKit(raw_window_handle::AppKitWindowHandle::new(std::ptr::NonNull::new(p)?))
+            }
+            _ => return None,
+        };
+        Some(Self(handle))
+    }
+}
 
 impl HasWindowHandle for Parent {
     fn window_handle(&self) -> Result<WindowHandle<'_>, HandleError> {
@@ -69,10 +86,23 @@ impl HasWindowHandle for Parent {
     }
 }
 
-impl HasDisplayHandle for Parent {
-    fn display_handle(&self) -> Result<DisplayHandle<'_>, HandleError> {
-        // SAFETY: no display is passed; baseview opens its own connection.
-        Ok(unsafe { DisplayHandle::borrow_raw(RawDisplayHandle::Xlib(XlibDisplayHandle::new(None, 0))) })
+/// The scale of the screen the host's view is on. macOS sizes windows in points
+/// and hosts there never pass a scale, but the editor draws and is sized in
+/// pixels: without this it is half as large on a Retina screen.
+#[cfg(target_os = "macos")]
+#[derive(Clone, Copy)]
+struct Backing(usize);
+
+#[cfg(target_os = "macos")]
+impl Backing {
+    fn new(from: RawWindowHandle) -> Self {
+        Self(if let RawWindowHandle::AppKit(p) = from { p as usize } else { 0 })
+    }
+    fn get(self) -> f64 {
+        // SAFETY: called on the main thread while the editor is open, for which
+        // time the host keeps its view.
+        let view = unsafe { (self.0 as *const objc2_app_kit::NSView).as_ref() };
+        view.and_then(|v| v.window()).map_or(1.0, |w| w.backingScaleFactor())
     }
 }
 
@@ -80,6 +110,8 @@ pub struct PluginEditor {
     params: Arc<PluginParams>,
     zoom: Zoom,
     window: Option<SlintParentedWindow>,
+    /// The host has told its scale.
+    scaled: bool,
 }
 
 // SAFETY: the window is only touched from the host's main thread, as CLAP asks.
@@ -87,7 +119,7 @@ unsafe impl Send for PluginEditor {}
 
 impl PluginEditor {
     pub fn new(params: Arc<PluginParams>) -> Self {
-        Self { params, zoom: Zoom::new(crate::settings::load().zoom), window: None }
+        Self { params, zoom: Zoom::new(crate::settings::load().zoom), window: None, scaled: false }
     }
 }
 
@@ -98,11 +130,11 @@ impl Editor for PluginEditor {
 
     fn open(&mut self, parent: RawWindowHandle, context: PluginContext) {
         self.close();
-        let RawWindowHandle::X11(xid) = parent else { return };
-        if xid == 0 {
-            return;
-        }
-        let parent = Parent(Handle::Xlib(XlibWindowHandle::new(xid)));
+        #[cfg(target_os = "macos")]
+        let backing = Backing::new(parent);
+        #[cfg(target_os = "macos")]
+        self.zoom.set_host(backing.get());
+        let Some(parent) = Parent::new(parent) else { return };
         let scale = self.zoom.scale.get();
         let size = PhysicalSize::new(to_physical_px(DESIGN.0, scale), to_physical_px(DESIGN.1, scale));
         let options = WindowSettings::new().with_title(crate::product::NAME).with_size(size);
@@ -128,13 +160,23 @@ impl Editor for PluginEditor {
             }) as RequestResizeFn
         });
         let (params, zoom) = (Arc::clone(&self.params), self.zoom.clone());
+        #[cfg(target_os = "windows")]
+        let host = bridge.clone();
+        #[cfg(target_os = "macos")]
+        let screen = self.zoom.clone();
+        let tick = move |ui: &AppWindow, (): &mut ()| {
+            // The window may have gone to another screen.
+            #[cfg(target_os = "macos")]
+            screen.set_host(backing.get());
+            ui.invoke_tick();
+        };
         let open = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             SlintWindow::open_parented_with_policy(
                 &parent,
                 options,
                 (),
                 move |(): &mut ()| editor::build(&params, bridge.clone(), zoom.clone()),
-                |ui: &AppWindow, (): &mut ()| ui.invoke_tick(),
+                tick,
                 policy,
                 resize,
             )
@@ -142,6 +184,17 @@ impl Editor for PluginEditor {
         match open {
             Ok(Ok(w)) => {
                 let _ = w.resize(Size::Physical(size));
+                // Some hosts on Windows never tell the scale; the window knows it.
+                #[cfg(target_os = "windows")]
+                if !self.scaled && w.size().scale_factor > 1.0 {
+                    let by = w.size().scale_factor;
+                    self.zoom.set_host(by);
+                    if let Some(b) = &host {
+                        b.set_scale_hint(by);
+                        let (w, h) = self.zoom.size();
+                        let _ = b.request_resize(w, h);
+                    }
+                }
                 self.window = Some(w);
             }
             Ok(Err(e)) => log::error!("{}: the editor could not be opened: {e}", crate::product::NAME),
@@ -188,7 +241,8 @@ impl Editor for PluginEditor {
     }
 
     fn set_scale(&mut self, factor: f64) {
-        if factor.is_finite() && factor > 0.0 {
+        if cfg!(not(target_os = "macos")) && factor.is_finite() && factor > 0.0 {
+            self.scaled = true;
             self.zoom.set_host(factor);
         }
     }
@@ -210,12 +264,14 @@ mod tests {
 
     #[test]
     fn a_size_from_the_host_sets_the_zoom() {
-        let mut e = PluginEditor { params: Arc::default(), zoom: Zoom::new(1.0), window: None };
+        let mut e = PluginEditor { params: Arc::default(), zoom: Zoom::new(1.0), window: None, scaled: false };
         let (w, h) = (DESIGN.0 * 3 / 2, DESIGN.1 * 3 / 2);
         assert!(e.set_size(w, h + 200));
         assert_eq!(e.size(), (w, h));
+        // macOS counts in points and scales by itself.
         e.set_scale(2.0);
-        assert!((e.zoom.scale.get() - 3.0).abs() < 1e-9);
+        let scale = if cfg!(target_os = "macos") { 1.5 } else { 3.0 };
+        assert!((e.zoom.scale.get() - scale).abs() < 1e-9);
         assert!(!e.set_size(0, 5));
         e.set_size(10, 10);
         assert_eq!(e.size(), e.min_size());

@@ -7,7 +7,7 @@ MIDI to an instrument.
 
 ![Harpulse](docs/images/main.png)
 
-**CLAP, Linux.** 0.3.0.
+**CLAP and VST3 for Linux, Windows and macOS.** 0.4.0.
 
 - 1 to 96 strings in 64 tunings, with 60 scales and one you draw on a keyboard;
   or tuned to the keys you hold
@@ -30,25 +30,33 @@ The manual is [docs/manual.md](docs/manual.md), design and status are in
 Everything runs in a Podman container (`devbox/Dockerfile`):
 
 ```sh
-./install.sh                       # build, test, install to ~/.clap
+./install.sh                       # build, test, install to ~/.clap and ~/.vst3
 ./devbox.sh cargo test --release   # any command inside
 ```
 
 | Script | What it does |
 |---|---|
-| `tools/bundle.sh` | builds `build/Harpulse.clap`; `--gl` the variant for Xvfb |
+| `tools/bundle.sh` | builds `build/Harpulse.clap` and `.vst3`; `--windows` for Windows, `--gl` the variant for Xvfb |
+| `tools/windows-test.sh` | tests the Windows build under wine |
 | `tools/editor-shot.sh` | opens the editor on a private Xvfb, drives and photographs it |
 | `tools/make-screenshots.sh` | the manual's pictures |
 | `tools/make-manual.sh` | the manual as PDF and HTML |
+| `tools/release.sh` | the archive for one system, `dist/Harpulse-<version>-Linux.zip` |
+
+A build takes four cores; `DEVBOX_JOBS=16 ./devbox.sh ...` gives it more.
+
+macOS can only be built on a Mac. `.github/workflows/harpulse.yml` does it, and
+makes the releases: a pushed tag `harpulse-v<version>` builds and tests all three
+systems and publishes them with the notes in `docs/releases/<version>.md`.
 
 ## Layout
 
 - `engine/` -- the sequencer: tunings, scales, timing, MIDI file. No plugin
   code, no dependencies.
-- `plugin/` -- the CLAP plugin on [AURA](https://github.com/LX-Audiolabs/aura)
+- `plugin/` -- the plugin, CLAP and VST3 in one library, on [AURA](https://github.com/LX-Audiolabs/aura)
   and its Slint editor. `src/core/` and `ui/core/` know nothing of a harp;
   `src/scene.rs` and `ui/harp.slint` are the harp.
-- `tools/selftest/` -- a small CLAP host that tests the built plugin.
+- `tools/selftest/` -- a small CLAP and VST3 host that tests the built plugin.
 
 ## Licence
 
