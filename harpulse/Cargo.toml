@@ -3,7 +3,7 @@ resolver = "3"
 members = ["engine", "plugin", "tools/selftest"]
 
 [workspace.package]
-version = "0.8.1"
+version = "0.9.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 
@@ -21,6 +21,7 @@ baseview = { path = "third_party/baseview" }
 
 [patch."https://github.com/LX-Audiolabs/aura"]
 lx-aura-vst3 = { path = "third_party/aura-vst3" }
+lx-aura-baseview = { path = "third_party/aura-baseview" }
 
 [profile.release]
 debug = 1

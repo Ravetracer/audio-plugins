@@ -122,6 +122,27 @@ the notes of the tuning, the lowest at the bottom.
 - Rows go up from *Lowest*; *Highest* has no say, a board has as many rows as it has.
 - Left out for now: other rules than Conway's, edges that are not joined, a channel per age.
 
+## Patterns (`engine/src/patterns.rs`, `plugin/src/core/bank.rs`)
+
+Asked for by the user on 2026-12-29: a pattern is everything, notes of one's own switch them, they
+can follow each other, and it can be chosen whether things start over.
+
+- **The pattern that plays is the live state**, so there is nothing to store and an edit cannot be
+  lost. Up to 0.8 a pattern was a stored copy; the first of the old kind that is loaded puts what
+  plays into an empty place.
+- **Notes do not switch in keyboard mode or while tuned to the keys held**, by the pattern that
+  plays. A note that calls is swallowed. The notes are the project's, not a preset's.
+- **The way is worked out from the start of the song** (`Conductor`), Random included, so the same
+  bar has the same pattern. A pick holds until a stop or a jump.
+- The block is split at a change: a note right on the bar plays the new pattern on that frame.
+- **Running on**, drops, flakes and cells are carried over (`carry`) and meet the new settings;
+  another mode joins where the song is. **Starting over** counts beats from the change.
+- The clipboard is a file beside the settings, so that it reaches other instances. AURA's window
+  kept Ctrl+V for itself, hence the patch in `third_party/aura-baseview`.
+
+- **Init** (user, 2026-12-29) is a new instance: bank, notes and session parameters, one undo step
+  (`Step::Project`). Look, controllers, dice and *Bypass* stay. *Reset* is only the pattern that plays.
+
 ## Structure
 
 `engine/` is the sequencer without any plugin code. `plugin/src/core` holds
@@ -151,6 +172,8 @@ one, `rain.rs` and `ui/rain.slint` the rain, `snow.rs` and `ui/snow.slint` the s
 - [x] Audio Unit (user, 2026-12-29: producers on Logic Pro), held to the CLAP as the VST3 is
 - [x] Life, 15 presets
 - [x] Life tried in a DAW by the user
+- [x] Patterns with notes, order and starting over (user, 2026-12-29), 2 presets
+- [ ] Patterns tried in a DAW by the user
 - [ ] Audio Unit tried in Logic Pro
 - [ ] Tried in a DAW on Windows and on macOS
 

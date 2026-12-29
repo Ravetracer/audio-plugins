@@ -1,0 +1,128 @@
+{
+  "harpulse": 1,
+  "name": "Four Seasons",
+  "author": "Ravetracer",
+  "description": "Life, the harp, rain and snow, four bars each, all in A minor. What is in the air when a season ends still lands.",
+  "mode": "life",
+  "board": [
+    "..###",
+    "....#",
+    "...#",
+    "",
+    ""
+  ],
+  "params": {
+    "tuning": 0,
+    "ring": 0.35,
+    "lowest": 45,
+    "columns": 8
+  },
+  "patterns": [
+    {
+      "mode": "life",
+      "board": [
+        "..###",
+        "....#",
+        "...#",
+        "",
+        ""
+      ],
+      "params": {
+        "tuning": 0,
+        "ring": 0.35,
+        "lowest": 45,
+        "columns": 8
+      },
+      "bars": 4
+    },
+    {
+      "params": {
+        "lowest": 33
+      },
+      "bars": 4
+    },
+    {
+      "mode": "rain",
+      "seed": 1,
+      "taps": [
+        {
+          "x": 0.27
+        },
+        {
+          "x": 0.7,
+          "drops": [
+            2,
+            3
+          ]
+        }
+      ],
+      "lines": [
+        {
+          "x": 0.24,
+          "y": 0.2,
+          "length": 0.17,
+          "angle": 14
+        },
+        {
+          "x": 0.72,
+          "y": 0.27,
+          "length": 0.12,
+          "angle": -18
+        },
+        {
+          "x": 0.45,
+          "y": 0.35,
+          "length": 0.09,
+          "angle": -12
+        },
+        {
+          "x": 0.463,
+          "y": 0.434,
+          "length": 0.2,
+          "angle": 20
+        },
+        {
+          "x": 0.249,
+          "y": 0.44,
+          "length": 0.24,
+          "angle": 12
+        },
+        {
+          "x": 0.768,
+          "y": 0.548,
+          "length": 0.14,
+          "angle": -18
+        },
+        {
+          "x": 0.697,
+          "y": 0.661,
+          "length": 0.3,
+          "angle": -8
+        },
+        {
+          "x": 0.446,
+          "y": 0.68,
+          "length": 0.07,
+          "angle": 26
+        }
+      ],
+      "params": {
+        "ring": 0.8,
+        "lowest": 45
+      },
+      "bars": 4
+    },
+    {
+      "mode": "snow",
+      "snow-seed": 1,
+      "params": {
+        "ring": 1.2,
+        "lowest": 45
+      },
+      "bars": 4
+    }
+  ],
+  "pattern": 0,
+  "bank": 1,
+  "advance": true
+}

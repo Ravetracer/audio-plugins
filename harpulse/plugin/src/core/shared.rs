@@ -3,18 +3,19 @@
 //! recording runs, a lock it never waits for.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicU64, Ordering::Relaxed};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicU64, AtomicUsize, Ordering::Relaxed};
 use std::sync::{Mutex, MutexGuard};
 
 use harpulse_engine::life::{Board, Show};
+use harpulse_engine::patterns::{Conductor, PATTERNS, Plan, Then, Turn};
 use harpulse_engine::rain::{Layout, MAX_DROPS, Sky};
 use harpulse_engine::seq::Mode;
 use harpulse_engine::smf::Timed;
 use harpulse_engine::snow::{Scenery, Touch};
 use harpulse_engine::{BARS, MAX_NOTES};
 
+use crate::bank::Step;
 
-pub const PATTERNS: usize = 8;
 /// Undo steps kept.
 const HISTORY: usize = 200;
 
@@ -81,9 +82,6 @@ pub struct PresetInfo {
 /// The part of the state that only the main and the editor thread use.
 #[derive(Clone, Debug)]
 pub struct Doc {
-    pub patterns: [Option<Snapshot>; PATTERNS],
-    /// The pattern last stored or loaded.
-    pub pattern: Option<usize>,
     /// Parameters the big dice may change.
     pub randomize: BTreeSet<u32>,
     /// Parameters a preset leaves alone.
@@ -92,15 +90,13 @@ pub struct Doc {
     pub excluded: BTreeMap<u32, BTreeSet<usize>>,
     pub look: Look,
     pub preset: Option<PresetInfo>,
-    pub undo: Vec<Snapshot>,
-    pub redo: Vec<Snapshot>,
+    pub undo: Vec<Step>,
+    pub redo: Vec<Step>,
 }
 
 impl Default for Doc {
     fn default() -> Self {
         Self {
-            patterns: Default::default(),
-            pattern: None,
             randomize: crate::product::RANDOMIZE.iter().copied().collect(),
             keep: BTreeSet::new(),
             excluded: BTreeMap::new(),
@@ -125,6 +121,29 @@ pub struct Capture {
 pub const CAPTURE_EVENTS: usize = 200_000;
 
 pub struct Shared {
+    /// See [`crate::bank`]. The place of the pattern that plays is out of date.
+    pub bank: Mutex<Vec<Snapshot>>,
+    /// Which one plays.
+    current: AtomicUsize,
+    /// Which one the editor shows the settings of.
+    marked: AtomicUsize,
+    /// How each goes on, see [`Self::turn`].
+    turns: [AtomicU32; PATTERNS],
+    /// The key that calls each of them and one more, 0 for none.
+    pub notes: [AtomicU8; PATTERNS],
+    /// The pattern waiting to be given a note, from 1, 0 for none.
+    pub learn_note: AtomicUsize,
+    /// Goes up when one was given a note.
+    pub learned: AtomicU32,
+    /// The pattern that comes next, from 1, 0 if none was picked.
+    pub wanted: AtomicUsize,
+    /// How much of its bars the pattern has played, 0..1.
+    progress: AtomicU32,
+    /// Whether the patterns go by time now, rather than changing at once.
+    pub moving: AtomicBool,
+    /// Goes up with every block.
+    pub blocks: AtomicU32,
+
     mode: AtomicU8,
     snow_seed: AtomicU32,
     /// The audio thread's picture of the snow, while `watched`.
@@ -132,13 +151,13 @@ pub struct Shared {
     /// What was done to the snow by hand since the last block.
     pub touches: Mutex<Vec<Touch>>,
     /// The painting, the first generation of the Game of Life.
-    board: Mutex<Board>,
+    pub board: Mutex<Board>,
     /// Goes up with every change of it.
     pub board_serial: AtomicU32,
     /// The audio thread's picture of the board, while `watched`.
     pub life: Mutex<Show>,
     style: AtomicU8,
-    layout: Mutex<Layout>,
+    pub layout: Mutex<Layout>,
     /// Goes up with every change of the layout.
     pub layout_serial: AtomicU32,
     /// What the editor has selected in the rain: strings, and taps from
@@ -194,6 +213,17 @@ impl Default for Shared {
     fn default() -> Self {
         let doc = Doc { look: crate::settings::load().look, ..Doc::default() };
         Self {
+            bank: Mutex::new(vec![crate::state::default_snapshot(); PATTERNS]),
+            current: AtomicUsize::new(0),
+            marked: AtomicUsize::new(0),
+            turns: std::array::from_fn(|n| AtomicU32::new(packed(Turn { used: n == 0, ..Turn::default() }))),
+            notes: Default::default(),
+            learn_note: AtomicUsize::new(0),
+            learned: AtomicU32::new(0),
+            wanted: AtomicUsize::new(0),
+            progress: AtomicU32::new(0),
+            moving: AtomicBool::new(false),
+            blocks: AtomicU32::new(0),
             mode: AtomicU8::new(0),
             snow_seed: AtomicU32::new(0),
             scenery: Mutex::default(),
@@ -246,7 +276,56 @@ fn store128(a: &[AtomicU64; 2], v: u128) {
     a[1].store((v >> 64) as u64, Relaxed);
 }
 
+fn packed(t: Turn) -> u32 {
+    u32::from(t.used) << 31 | (t.then as u32) << 16 | u32::from(t.bars.clamp(1, harpulse_engine::patterns::MOST_BARS))
+}
+
 impl Shared {
+    pub fn current(&self) -> usize {
+        self.current.load(Relaxed)
+    }
+    /// The editor shows the settings of the one that plays unless it was told to stay
+    /// with another.
+    pub fn set_current(&self, n: usize) {
+        let was = self.current.swap(n.min(PATTERNS - 1), Relaxed);
+        let _ = self.marked.compare_exchange(was, n, Relaxed, Relaxed);
+    }
+    pub fn marked(&self) -> usize {
+        self.marked.load(Relaxed)
+    }
+    pub fn mark(&self, n: usize) {
+        self.marked.store(n.min(PATTERNS - 1), Relaxed);
+    }
+    pub fn turn(&self, n: usize) -> Turn {
+        let v = self.turns[n].load(Relaxed);
+        Turn { used: v >> 31 == 1, bars: v as u16, then: Then::ALL[(v >> 16 & 3) as usize] }
+    }
+    pub fn set_turn(&self, n: usize, t: Turn) {
+        self.turns[n].store(packed(t), Relaxed);
+    }
+    /// The pattern a key calls.
+    pub fn called_by(&self, key: u8) -> Option<usize> {
+        let n = self.notes.iter().position(|n| n.load(Relaxed) == key + 1)?;
+        self.turn(n).used.then_some(n)
+    }
+    /// One key calls one pattern.
+    pub fn assign(&self, n: usize, key: Option<u8>) {
+        let to = key.map_or(0, |k| k.min(127) + 1);
+        for slot in self.notes.iter().filter(|_| to != 0) {
+            let _ = slot.compare_exchange(to, 0, Relaxed, Relaxed);
+        }
+        self.notes[n].store(to, Relaxed);
+    }
+    pub fn publish_patterns(&self, c: &Conductor, plan: &Plan) {
+        self.wanted.store(c.wanted().map_or(0, |n| n + 1), Relaxed);
+        #[allow(clippy::cast_possible_truncation)]
+        self.progress.store((c.progress(plan) as f32).to_bits(), Relaxed);
+        self.moving.store(c.moving(), Relaxed);
+        self.blocks.fetch_add(1, Relaxed);
+    }
+    pub fn progress(&self) -> f32 {
+        f32::from_bits(self.progress.load(Relaxed))
+    }
     pub fn doc(&self) -> MutexGuard<'_, Doc> {
         self.doc.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
     }
@@ -431,32 +510,31 @@ impl Shared {
 }
 
 impl Doc {
-    /// Remembers `now` as something to come back to.
-    pub fn checkpoint(&mut self, now: Snapshot) {
-        if self.undo.last() != Some(&now) {
-            self.undo.push(now);
+    /// Remembers how something was.
+    pub fn checkpoint(&mut self, was: Step) {
+        if self.undo.last() != Some(&was) {
+            self.undo.push(was);
             if self.undo.len() > HISTORY {
                 self.undo.remove(0);
             }
         }
         self.redo.clear();
     }
+}
 
-    /// The step before `now`, which moves to the redo side.
-    pub fn undo(&mut self, now: Snapshot) -> Option<Snapshot> {
-        // An edit that ended where it began left a step equal to `now`.
-        while let Some(s) = self.undo.pop() {
-            if s != now {
-                self.redo.push(now);
-                return Some(s);
-            }
+/// Takes the last step back, or with `again` the last that was taken back.
+pub fn step_back(p: &crate::params::PluginParams, again: bool) -> bool {
+    loop {
+        let mut doc = p.shared.doc();
+        let Some(s) = (if again { doc.redo.pop() } else { doc.undo.pop() }) else { return false };
+        drop(doc);
+        let now = s.now(p);
+        // An edit that ended where it began left a step that changes nothing.
+        if now != s {
+            s.go_back(p);
+            let mut doc = p.shared.doc();
+            if again { doc.undo.push(now) } else { doc.redo.push(now) }
+            return true;
         }
-        None
-    }
-
-    pub fn redo(&mut self, now: Snapshot) -> Option<Snapshot> {
-        let s = self.redo.pop()?;
-        self.undo.push(now);
-        Some(s)
     }
 }

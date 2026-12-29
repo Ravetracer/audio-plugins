@@ -477,6 +477,25 @@ impl Life {
         }
     }
 
+    /// Another painting and other rules, for what lives now: the cells stay, and the
+    /// painting is where they begin again.
+    pub fn carry(&mut self, b: &Board, serial: u32, r: &Rules) {
+        if !self.running {
+            return self.set_board(b, serial);
+        }
+        self.serial = serial;
+        self.painting = *b;
+        self.salt = b.hash() ^ self.start;
+        self.rules = r.put_right();
+        let r = self.rules;
+        #[allow(clippy::cast_possible_truncation)]
+        let number = (((self.time + EPS) / r.step).floor() as i64).div_euclid(r.pass()).max(0);
+        self.world.number = number;
+        for b in [&mut self.world.cells, &mut self.world.before].into_iter().chain(&mut self.world.age) {
+            *b = b.cut(r.rows, r.columns);
+        }
+    }
+
     pub fn show(&self, s: &mut Show) {
         *s = Show {
             time: self.time,

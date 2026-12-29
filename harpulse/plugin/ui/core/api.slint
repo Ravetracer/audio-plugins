@@ -3,7 +3,17 @@
 // Parameters are addressed by id. The read functions take `Api.serial` only
 // so that a binding is worked out again when it goes up.
 
-export struct PatternView { stored: bool, current: bool }
+export struct PatternView {
+    letter: string,
+    // The key that calls it.
+    note: string,
+    stored: bool,
+    current: bool,
+    // Its settings are shown.
+    marked: bool,
+    // It comes next.
+    wanted: bool,
+}
 export struct PianoKey { x: length, w: length, black: bool, key: int, colour: color }
 export struct Entry { text: string, current: bool, included: bool }
 export struct PresetRow { name: string, author: string, favourite: bool, own: bool }
@@ -106,7 +116,12 @@ export global View {
     in property <bool> capturing;
     in property <bool> has-capture;
     in property <bool> pinned;
-    in property <bool> clearing;
+    // How much of its bars the pattern has played.
+    in property <float> progress;
+    in property <string> marked;
+    // The marked pattern waits for a note.
+    in property <bool> learning;
+    in property <bool> any-notes;
     in property <bool> looping;
     in property <string> message;
 

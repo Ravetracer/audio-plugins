@@ -394,6 +394,12 @@ impl Snow {
         s.drift = WIND * self.weather.wind * self.air(self.time) + self.puff;
     }
 
+    /// Goes on under another weather: what is in the air stays, and what comes is the other's.
+    pub fn carry(&mut self, w: &Weather, salt: u64) {
+        self.seed = w.seed;
+        self.salt = mix(u64::from(w.seed) ^ if w.fresh { salt } else { 0 });
+    }
+
     /// Takes away what was in the air of itself, and leaves what was let go by hand and
     /// the snow that lies.
     pub fn hush(&mut self) {

@@ -4,7 +4,8 @@
 //! description, and a snapshot: `params` by name, the notes that are switched
 //! off, the scale keyboard and the octaves the bars choose from.
 //! The mode, if it is not the first, how it is drawn, and its `taps` and `lines`
-//! are part of a snapshot. A preset may carry `patterns`, each a snapshot of its own. The **state** is the same object
+//! are part of a snapshot. A preset may carry `patterns`, each a snapshot of its own with its
+//! `bars` and what comes `then`; `pattern` is the one that plays. The **state** is the same object
 //! with `"state": true` and what only a project needs: the session
 //! parameters, MIDI controllers, dice settings and the look. Whatever is
 //! missing keeps its default, whatever is unknown is ignored.
@@ -20,7 +21,10 @@ use serde_json::{Map, Value, json};
 
 use crate::params::{PluginParams, id, infos, is_session, key};
 use crate::product::{KEY, LOOK_MARK, MODES, STYLES, first_board, first_rain};
-use crate::shared::{DEFAULT_POOL, Doc, Look, PATTERNS, PresetInfo, Snapshot};
+use harpulse_engine::patterns::{MOST_BARS, PATTERNS, Then, Turn};
+
+use crate::bank::{self, Bank, Slot, Step};
+use crate::shared::{DEFAULT_POOL, Doc, Look, PresetInfo, Snapshot};
 
 const VERSION: u64 = 1;
 
@@ -55,6 +59,19 @@ pub fn default_snapshot() -> Snapshot {
 }
 
 pub fn apply(p: &PluginParams, s: &Snapshot) {
+    apply_plain(p, s);
+    if p.shared.board() != s.board {
+        p.shared.set_board(&s.board);
+    }
+    let same = *p.shared.layout() == *s.layout;
+    if !same {
+        p.shared.set_layout(&s.layout);
+        p.shared.select(0);
+    }
+}
+
+/// All but the painting and the layout, which need a lock.
+pub fn apply_plain(p: &PluginParams, s: &Snapshot) {
     for (id, v) in &s.values {
         p.set_plain(*id, *v);
     }
@@ -66,14 +83,6 @@ pub fn apply(p: &PluginParams, s: &Snapshot) {
     p.shared.set_mode(s.mode);
     p.shared.set_style(s.style);
     p.shared.set_snow_seed(s.snow_seed);
-    if p.shared.board() != s.board {
-        p.shared.set_board(&s.board);
-    }
-    let same = *p.shared.layout() == *s.layout;
-    if !same {
-        p.shared.set_layout(&s.layout);
-        p.shared.select(0);
-    }
     p.snap_smoothers();
 }
 
@@ -275,14 +284,63 @@ fn snapshot_from(v: &Value) -> Snapshot {
     s
 }
 
-fn patterns_json(doc: &Doc) -> Option<Value> {
-    doc.patterns.iter().any(Option::is_some).then(|| {
-        doc.patterns.iter().map(|p| p.as_ref().map_or(Value::Null, |s| Value::Object(snapshot_json(s)))).collect()
-    })
+const THENS: [&str; 4] = ["next", "first", "random", "stay"];
+
+/// One pattern by itself, as it goes to the clipboard.
+pub fn slot_json(s: &Slot) -> Value {
+    let Some(what) = &s.what else { return Value::Null };
+    let mut m = snapshot_json(what);
+    if s.turn.bars != Turn::default().bars {
+        m.insert("bars".into(), json!(s.turn.bars));
+    }
+    if s.turn.then != Turn::default().then {
+        m.insert("then".into(), json!(THENS[s.turn.then as usize]));
+    }
+    Value::Object(m)
 }
 
-fn patterns_from(v: &Value) -> [Option<Snapshot>; PATTERNS] {
-    std::array::from_fn(|i| Some(&v["patterns"][i]).filter(|p| p.is_object()).map(snapshot_from))
+pub fn slot_from(v: &Value) -> Slot {
+    if !v.is_object() {
+        return Slot::default();
+    }
+    let bars = v["bars"].as_u64().and_then(|n| u16::try_from(n).ok()).map_or(Turn::default().bars, |n| n.clamp(1, MOST_BARS));
+    let then = THENS.iter().position(|t| v["then"] == *t).map_or(Then::default(), |n| Then::ALL[n]);
+    Slot { what: Some(snapshot_from(v)), turn: Turn { used: true, bars, then } }
+}
+
+/// Written as soon as there is more to it than one pattern.
+fn bank_json(b: &Bank, m: &mut Map<String, Value>) {
+    let first = &b.slots[0];
+    let alone = b.slots[1..].iter().all(|s| s.what.is_none()) && first.turn == Turn { used: true, ..Turn::default() };
+    if alone {
+        return;
+    }
+    m.insert("patterns".into(), b.slots.iter().map(slot_json).collect());
+    m.insert("pattern".into(), json!(b.current));
+    // Up to 0.8 a pattern was a copy that what was played later did not change.
+    m.insert("bank".into(), json!(1));
+}
+
+/// The patterns, `now` being the one that plays.
+fn bank_from(v: &Value, now: &Snapshot) -> Option<Bank> {
+    let list = v["patterns"].as_array()?;
+    let mut slots: Vec<Slot> = (0..PATTERNS).map(|n| list.get(n).map_or_else(Slot::default, slot_from)).collect();
+    if v["bank"].as_u64().is_none() && slots.iter().all(|s| s.what.is_none()) {
+        return None;
+    }
+    let said = v["pattern"].as_u64().and_then(|n| usize::try_from(n).ok()).filter(|n| *n < PATTERNS);
+    let current = if v["bank"].as_u64().is_some() {
+        said.unwrap_or(0)
+    } else {
+        // Of old, what plays may be in none of them, and none of them may be lost.
+        said.filter(|n| slots[*n].what.as_ref() == Some(now))
+            .or_else(|| slots.iter().position(|s| s.what.is_none()))
+            .unwrap_or(0)
+    };
+    slots[current].what = Some(now.clone());
+    slots[current].turn.used = true;
+    let on = |k: &str| v[k].as_bool().unwrap_or(false);
+    Some(Bank { slots, current, advance: on("advance"), start_over: on("start-over") })
 }
 
 // ---- looks ---------------------------------------------------------------
@@ -318,7 +376,7 @@ pub fn read_look(data: &[u8]) -> Option<Look> {
 pub struct Preset {
     pub info: PresetInfo,
     pub snapshot: Snapshot,
-    pub patterns: Option<[Option<Snapshot>; PATTERNS]>,
+    pub bank: Option<Bank>,
 }
 
 pub fn write_preset(p: &PluginParams, info: &PresetInfo) -> Vec<u8> {
@@ -328,8 +386,12 @@ pub fn write_preset(p: &PluginParams, info: &PresetInfo) -> Vec<u8> {
     m.insert("author".into(), json!(info.author));
     m.insert("description".into(), json!(info.description));
     m.extend(snapshot_json(&snapshot(p)));
-    if let Some(v) = patterns_json(&p.shared.doc()) {
-        m.insert("patterns".into(), v);
+    let b = bank::all(p);
+    bank_json(&b, &mut m);
+    if m.contains_key("patterns") {
+        for (key, on) in [("advance", b.advance), ("start-over", b.start_over)].into_iter().filter(|k| k.1) {
+            m.insert(key.into(), json!(on));
+        }
     }
     serde_json::to_vec_pretty(&Value::Object(m)).unwrap_or_default()
 }
@@ -341,10 +403,11 @@ fn text(v: &Value) -> String {
 fn preset_from(v: &Value) -> Option<Preset> {
     v[KEY].as_u64().filter(|n| *n <= VERSION)?;
     v["params"].as_object()?;
+    let snapshot = snapshot_from(v);
     Some(Preset {
+        bank: bank_from(v, &snapshot),
         info: PresetInfo { name: text(&v["name"]), author: text(&v["author"]), description: text(&v["description"]) },
-        snapshot: snapshot_from(v),
-        patterns: v["patterns"].is_array().then(|| patterns_from(v)),
+        snapshot,
     })
 }
 
@@ -360,31 +423,40 @@ pub fn rename_preset(data: &[u8], name: &str) -> Option<Vec<u8>> {
     serde_json::to_vec_pretty(&v).ok()
 }
 
+/// A preset with patterns replaces them all; any other goes into the one that plays.
 pub fn apply_preset(p: &PluginParams, mut preset: Preset) {
+    let was = if preset.bank.is_some() { Step::All(Box::new(bank::all(p))) } else { bank::here(p) };
     let mut doc = p.shared.doc();
-    doc.checkpoint(snapshot(p));
-    for (id, v) in &mut preset.snapshot.values {
-        if doc.keep.contains(id)
-            && let Some(now) = p.get_plain(*id)
-        {
-            *v = now;
+    let kept = |s: &mut Snapshot| {
+        for (id, v) in &mut s.values {
+            if doc.keep.contains(id)
+                && let Some(now) = p.get_plain(*id)
+            {
+                *v = now;
+            }
         }
+        if doc.keep.contains(&id::SCALE) {
+            s.scale = p.shared.custom_scale();
+        }
+    };
+    match &mut preset.bank {
+        Some(b) => b.slots.iter_mut().filter_map(|s| s.what.as_mut()).for_each(kept),
+        None => kept(&mut preset.snapshot),
     }
-    if doc.keep.contains(&id::SCALE) {
-        preset.snapshot.scale = p.shared.custom_scale();
-    }
-    // A preset without patterns has none: the old ones belong to the old one.
-    doc.patterns = preset.patterns.unwrap_or_default();
-    doc.pattern = None;
+    doc.checkpoint(was);
     doc.preset = Some(preset.info);
     drop(doc);
-    apply(p, &preset.snapshot);
+    match &preset.bank {
+        Some(b) => bank::put_all(p, b),
+        None => apply(p, &preset.snapshot),
+    }
 }
 
 // ---- the state -----------------------------------------------------------
 
 pub fn save(p: &PluginParams) -> Vec<u8> {
     let s = &p.shared;
+    let b = bank::all(p);
     let doc = s.doc();
     let mut m = Map::new();
     m.insert(KEY.into(), json!(VERSION));
@@ -395,8 +467,10 @@ pub fn save(p: &PluginParams) -> Vec<u8> {
             params.insert(key(i), json!(p.get_plain(i.id)));
         }
     }
-    if let Some(v) = patterns_json(&doc) {
-        m.insert("patterns".into(), v);
+    bank_json(&b, &mut m);
+    if s.notes.iter().any(|n| n.load(Relaxed) > 0) {
+        let key = |n: &std::sync::atomic::AtomicU8| n.load(Relaxed).checked_sub(1);
+        m.insert("pattern-notes".into(), json!(s.notes.iter().map(key).collect::<Vec<_>>()));
     }
     let name = |id: &u32| infos().iter().find(|i| i.id == *id).map(key);
     let cc: Map<String, Value> = (0..128)
@@ -410,9 +484,6 @@ pub fn save(p: &PluginParams) -> Vec<u8> {
         Value::Object(doc.excluded.iter().filter_map(|(id, e)| Some((name(id)?, json!(e)))).collect()),
     );
     m.insert("look".into(), look_json(&doc.look));
-    if let Some(n) = doc.pattern {
-        m.insert("pattern".into(), json!(n));
-    }
     if let Some(i) = &doc.preset {
         m.insert("preset".into(), json!({ "name": i.name, "author": i.author, "description": i.description }));
     }
@@ -432,8 +503,6 @@ pub fn load(p: &PluginParams, data: &[u8]) -> bool {
     let ids = |v: &Value| v.as_array().map(|a| a.iter().filter_map(|k| id_of(k.as_str()?)).collect());
     let old = Doc::default();
     let doc = Doc {
-        patterns: preset.patterns.unwrap_or_default(),
-        pattern: v["pattern"].as_u64().and_then(|n| usize::try_from(n).ok()).filter(|n| *n < PATTERNS),
         randomize: ids(&v["randomize"]).unwrap_or(old.randomize),
         keep: ids(&v["keep"]).unwrap_or(old.keep),
         excluded: v["excluded"]
@@ -461,11 +530,22 @@ pub fn load(p: &PluginParams, data: &[u8]) -> bool {
         slot.store(v["controllers"][n.to_string()].as_str().and_then(id_of).unwrap_or(0), Relaxed);
     }
     p.shared.learn.store(0, Relaxed);
-    for i in infos().iter().filter(|i| is_session(i.id)) {
+    p.shared.learn_note.store(0, Relaxed);
+    for (n, slot) in p.shared.notes.iter().enumerate() {
+        let key = v["pattern-notes"][n].as_u64().and_then(|k| u8::try_from(k).ok()).filter(|k| *k < 128);
+        slot.store(key.map_or(0, |k| k + 1), Relaxed);
+    }
+    let bank = preset.bank.unwrap_or_else(|| {
+        let mut slots = vec![Slot::default(); PATTERNS];
+        slots[0] = Slot { what: Some(preset.snapshot), turn: Turn { used: true, ..Turn::default() } };
+        Bank { slots, current: 0, advance: false, start_over: false }
+    });
+    bank::put_all(p, &bank);
+    p.shared.mark(bank.current);
+    for i in infos().iter().filter(|i| is_session(i.id) && i.id != id::PATTERN) {
         let value = v["params"][key(i)].as_f64().and_then(|x| valid(i, x)).unwrap_or(i.default_plain);
         p.set_plain(i.id, value);
     }
-    apply(p, &preset.snapshot);
     p.shared.loaded.fetch_add(1, Relaxed);
     true
 }
@@ -486,17 +566,21 @@ mod tests {
         a.shared.cc[74].store(id::FREE, Relaxed);
         {
             let mut d = a.shared.doc();
-            d.patterns[2] = Some(snapshot(&a));
-            d.pattern = Some(2);
             d.keep.insert(id::LOOP);
             d.randomize.clear();
             d.excluded.insert(id::SCALE, [3, 5].into());
             d.look.inner = 0x12_3456;
             d.preset = Some(PresetInfo { name: "Ä \"x\"".into(), ..PresetInfo::default() });
         }
+        bank::go(&a, 2);
+        a.set_plain(id::COUNT, 11.0);
+        a.shared.assign(2, Some(0));
+        a.shared.assign(7, Some(127));
+        a.shared.set_turn(2, Turn { used: true, bars: 7, then: Then::Random });
         let blob = save(&a);
         let b = PluginParams::default();
         assert!(load(&b, &blob));
+        assert_eq!((b.shared.current(), bank::all(&a)), (2, bank::all(&b)));
         assert_eq!(snapshot(&a).values, snapshot(&b).values);
         for i in infos() {
             assert_eq!(a.get_plain(i.id).map(f64::to_bits), b.get_plain(i.id).map(f64::to_bits), "{}", i.name);
@@ -545,16 +629,14 @@ mod tests {
         a.shared.set_mode(Mode::Rain);
         a.shared.set_style(1);
         a.shared.set_layout(&rainy());
-        a.shared.doc().patterns[0] = Some(snapshot(&a));
+        bank::go(&a, 1);
         // Nothing at all is something too, and not what a new one starts with.
         a.shared.set_layout(&Layout::default());
-        a.shared.doc().patterns[1] = Some(snapshot(&a));
         let b = PluginParams::default();
         assert!(load(&b, &save(&a)));
         assert_eq!(snapshot(&a), snapshot(&b));
         assert_eq!(save(&a), save(&b));
-        let patterns = b.shared.doc().patterns.clone();
-        let layout = |n: usize| *patterns[n].as_ref().unwrap().layout;
+        let layout = |n: usize| *bank::get(&b, n).what.unwrap().layout;
         assert_eq!((layout(0), layout(1)), (rainy(), Layout::default()));
         // What it starts with is written down where it plays.
         a.shared.set_layout(&first_rain());
@@ -627,8 +709,7 @@ mod tests {
         assert!(load(&p, &harp) && p.shared.mode() == Mode::Rings);
         assert!(load(&p, &rain) && p.shared.mode() == Mode::Rain);
         assert_eq!(*p.shared.layout(), rainy());
-        let step = p.shared.doc().undo(snapshot(&p)).unwrap();
-        apply(&p, &step);
+        assert!(crate::shared::step_back(&p, false));
         assert_eq!(p.shared.mode(), Mode::Rings);
     }
 
@@ -671,7 +752,88 @@ mod tests {
         assert_eq!((p.get_plain(id::COUNT), p.get_plain(id::ROOT), p.get_plain(id::FREE)), (Some(96.0), Some(2.0), PluginParams::default().get_plain(id::FREE)));
         assert_eq!(p.shared.enabled(), !1);
         assert_eq!((p.shared.custom_scale(), p.shared.octave_pool(0), p.shared.octave_pool(1)), (1, DEFAULT_POOL, 1));
-        assert!(p.shared.doc().patterns[0].is_none() && p.shared.doc().patterns[1].is_some());
+        // Nothing in the first, so what plays is there.
+        assert!(p.shared.current() == 0 && p.shared.turn(1).used && !p.shared.turn(2).used);
+    }
+
+    #[test]
+    fn patterns_of_old_are_all_still_there() {
+        let old = |now: u32, said: &str| {
+            let p = PluginParams::default();
+            let count = key(crate::params::info(id::COUNT).unwrap());
+            let one = |n: u32| format!("{{\"params\":{{{count:?}:{n}}}}}");
+            let v = format!("{{{KEY:?}:1,\"state\":true,\"params\":{{{count:?}:{now}}},\"patterns\":[{},{},null]{said}}}", one(5), one(6));
+            assert!(load(&p, v.as_bytes()));
+            let counts: Vec<_> = (0..4)
+                .map(|n| bank::get(&p, n).what.map_or(0.0, |s| s.values.iter().find(|v| v.0 == id::COUNT).unwrap().1))
+                .collect();
+            (p.shared.current(), counts)
+        };
+        assert_eq!(old(6, ",\"pattern\":1"), (1, vec![5.0, 6.0, 0.0, 0.0]));
+        // Changed since it was stored: that is one more.
+        assert_eq!(old(7, ",\"pattern\":1"), (2, vec![5.0, 6.0, 7.0, 0.0]));
+        assert_eq!(old(7, ""), (2, vec![5.0, 6.0, 7.0, 0.0]));
+    }
+
+    #[test]
+    fn a_change_belongs_to_the_pattern_that_plays() {
+        let p = PluginParams::default();
+        let count = |n: f64| p.set_plain(id::COUNT, n);
+        let is = || p.get_plain(id::COUNT).unwrap();
+        count(20.0);
+        bank::go(&p, 3);
+        assert_eq!(is(), 20.0);
+        count(30.0);
+        p.shared.set_mode(Mode::Life);
+        // Whoever changes it, the one left is kept as it was.
+        let mut told = 0.0;
+        assert!(bank::change(&p, 0, |s| told = s.values.iter().find(|v| v.0 == id::COUNT).unwrap().1));
+        assert_eq!((is(), told, p.shared.mode(), p.get_plain(id::PATTERN)), (20.0, 20.0, Mode::Rings, Some(1.0)));
+        bank::go(&p, 3);
+        assert_eq!((is(), p.shared.mode()), (30.0, Mode::Life));
+        // Nobody waits.
+        let held = p.shared.bank.lock().unwrap();
+        assert!(!bank::change(&p, 0, |_| {}));
+        drop(held);
+        // An undo is for the pattern something was done to, wherever one is now.
+        p.shared.doc().checkpoint(bank::here(&p));
+        count(31.0);
+        bank::go(&p, 0);
+        assert!(crate::shared::step_back(&p, false));
+        assert_eq!(is(), 20.0);
+        bank::go(&p, 3);
+        assert_eq!(is(), 30.0);
+        // The last one there is cannot be emptied.
+        bank::put(&p, 3, &Slot::default());
+        assert_eq!((p.shared.current(), p.shared.turn(3).used), (0, false));
+        bank::put(&p, 0, &Slot::default());
+        assert!(p.shared.turn(0).used);
+    }
+
+    #[test]
+    fn a_preset_goes_into_the_pattern_that_plays() {
+        let a = PluginParams::default();
+        a.set_plain(id::COUNT, 40.0);
+        let one = write_preset(&a, &PresetInfo::default());
+        assert!(!String::from_utf8(one.clone()).unwrap().contains("pattern"));
+        bank::go(&a, 1);
+        a.set_plain(id::COUNT, 41.0);
+        a.set_plain(id::ADVANCE, 1.0);
+        let two = write_preset(&a, &PresetInfo::default());
+
+        let p = PluginParams::default();
+        bank::go(&p, 5);
+        assert!(load(&p, &one));
+        assert_eq!((p.shared.current(), p.get_plain(id::COUNT)), (5, Some(40.0)));
+        assert_ne!(bank::get(&p, 0), bank::get(&p, 5));
+        let before = bank::all(&p);
+        // One that has patterns brings them all, and an undo takes them all back.
+        assert!(load(&p, &two));
+        assert_eq!(bank::all(&p), bank::all(&a));
+        assert!(crate::shared::step_back(&p, false));
+        assert_eq!(bank::all(&p), before);
+        assert!(crate::shared::step_back(&p, true));
+        assert_eq!(bank::all(&p), bank::all(&a));
     }
 
     #[test]
@@ -688,8 +850,7 @@ mod tests {
         assert_eq!((q.get_plain(id::COUNT), q.get_plain(id::LOOP), q.get_plain(id::PLAY)), (Some(40.0), Some(9.0), Some(0.0)));
         assert_eq!(q.shared.doc().preset.as_ref().unwrap().name, "A");
         // And can be undone.
-        let step = q.shared.doc().undo(snapshot(&q)).unwrap();
-        apply(&q, &step);
+        assert!(crate::shared::step_back(&q, false));
         assert_eq!(q.get_plain(id::COUNT), PluginParams::default().get_plain(id::COUNT));
     }
 
@@ -700,5 +861,25 @@ mod tests {
         assert_eq!(parse_hex("#12345"), None);
         assert_eq!(parse_hex("+12345"), None);
         assert_eq!(read_look(b"{\"look\":{}}"), None);
+    }
+
+    #[test]
+    fn init_leaves_nothing_and_undo_brings_all_of_it_back() {
+        let new = save(&PluginParams::default());
+        let p = PluginParams::default();
+        for i in infos().iter().filter(|i| !matches!(i.id, id::REVISION | id::BYPASS | id::PATTERN)) {
+            p.set_plain(i.id, i.range.denormalize(0.7));
+        }
+        p.shared.set_mode(Mode::Snow);
+        p.shared.set_enabled(5);
+        p.shared.assign(2, Some(40));
+        bank::go(&p, 3);
+        p.shared.set_mode(Mode::Life);
+        let was = save(&p);
+        let step = bank::project(&p);
+        bank::init(&p);
+        assert_eq!(String::from_utf8(save(&p)), String::from_utf8(new));
+        step.go_back(&p);
+        assert_eq!(String::from_utf8(save(&p)), String::from_utf8(was));
     }
 }

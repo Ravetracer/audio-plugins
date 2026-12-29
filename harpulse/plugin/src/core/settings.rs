@@ -90,6 +90,11 @@ fn file() -> PathBuf {
     base("XDG_CONFIG_HOME", ".config").join("settings.json")
 }
 
+/// Where a copied pattern is, for all instances.
+pub fn clipboard() -> PathBuf {
+    base("XDG_CONFIG_HOME", ".config").join("copied-pattern.json")
+}
+
 pub fn default_presets() -> PathBuf {
     base("XDG_DATA_HOME", ".local/share").join("Presets")
 }

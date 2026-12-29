@@ -57,6 +57,16 @@ AURA's VST3 layer, from the revision the workspace is pinned to.
 - `aura-vst3-0002-read-all-of-a-state.patch`: a state was cut off, and so refused, when
   the host handed it out in pieces smaller than asked for. Ferrozyn has this one too.
 
+## lx-aura-baseview 0.18.3 (MIT)
+
+AURA's window around Slint, from the same revision.
+
+- `aura-baseview-0001-pass-paste-on-as-a-key.patch`: Ctrl+V never arrived as a key.
+  The window pressed Ctrl+A and typed the clipboard's text instead, whatever had the
+  focus, so a pattern could not be pasted with it, and in the rain it would have
+  selected everything. The key is now passed on, one frame later as before; text
+  fields paste by themselves.
+
 To update a crate: copy the new published source over its folder and
 apply its patches again (`patch -p1 -d third_party/<crate> < ...`),
 dropping any that upstream has made unnecessary.

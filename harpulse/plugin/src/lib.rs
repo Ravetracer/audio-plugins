@@ -13,6 +13,7 @@ macro_rules! core {
     )* };
 }
 core! {
+    "core/bank.rs" bank
     "core/dnd/mod.rs" dnd
     "core/editor/mod.rs" editor
     "core/glue.rs" glue

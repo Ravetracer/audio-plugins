@@ -11,6 +11,7 @@ use std::sync::OnceLock;
 use aura::prelude::*;
 use harpulse_engine::BARS;
 use harpulse_engine::life;
+use harpulse_engine::patterns::{Plan, When};
 use harpulse_engine::rain::{Answer, Resonance, Weather};
 use harpulse_engine::seq::{Bar, Length, Settings};
 use harpulse_engine::snow::{self, Plough};
@@ -19,6 +20,7 @@ use harpulse_engine::tables::{
     REPEATS, SCALES, STEPS,
 };
 
+use crate::bank;
 pub use crate::table::PluginParams;
 
 #[allow(dead_code)]
@@ -93,6 +95,10 @@ pub mod id {
     pub const LIFE_END: u32 = 129;
     pub const LIFE_REPEAT: u32 = 130;
     pub const LIFE_CHANNEL: u32 = 134;
+    pub const PATTERN: u32 = 200;
+    pub const ADVANCE: u32 = 201;
+    pub const WHEN: u32 = 202;
+    pub const START_OVER: u32 = 203;
 }
 
 /// Bar `b`'s parameter of the kind that starts at `first` (`id::BAR_ON`, ...):
@@ -308,6 +314,20 @@ impl PluginParams {
         }
         self.parse_num(t.trim_end_matches('s'))
     }
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    pub fn fmt_pattern(&self, v: f64) -> String {
+        bank::letter((v.round() as usize).max(1) - 1)
+    }
+    #[allow(clippy::cast_precision_loss)]
+    pub fn parse_pattern(&self, t: &str) -> Option<f64> {
+        bank::parse_letter(t).map(|n| (n + 1) as f64)
+    }
+    pub fn fmt_when(&self, v: f64) -> String {
+        WHENS[list(v, WHENS.len())].into()
+    }
+    pub fn parse_when(&self, t: &str) -> Option<f64> {
+        find(&WHENS, t, |w| (*w).into())
+    }
     pub fn fmt_note(&self, v: f64) -> String {
         #[allow(clippy::cast_possible_truncation)]
         tables::note_name(list(v, 128) as u8)
@@ -481,6 +501,22 @@ impl PluginParams {
     }
 }
 
+impl PluginParams {
+    /// How the patterns follow each other, with this many beats to the bar. Audio thread: no
+    /// locks.
+    pub fn plan(&self, bar: f64) -> Plan {
+        Plan {
+            turns: std::array::from_fn(|n| self.shared.turn(n)),
+            advance: self.advance.value(),
+            when: When::ALL[self.when.value_usize().min(When::ALL.len() - 1)],
+            start_over: self.start_over.value(),
+            bar,
+        }
+    }
+}
+
+const WHENS: [&str; 4] = ["At once", "On the next beat", "On the next bar", "At its end"];
+
 /// A bar's octave from its parameter: the nearest of [`OCTAVES`].
 pub fn octave(v: f64) -> i16 {
     #[allow(clippy::cast_possible_truncation)]
@@ -494,13 +530,38 @@ pub fn infos() -> &'static [ParamInfo] {
 }
 
 pub fn info(id: u32) -> Option<&'static ParamInfo> {
-    if is_prop(id) { crate::scene::info(id) } else { infos().iter().find(|i| i.id == id) }
+    if is_prop(id) { prop::info(id) } else { infos().iter().find(|i| i.id == id) }
 }
 
 /// Not a parameter but a setting of something selected in the picture. The
 /// editor treats them alike; the host knows nothing of these.
 pub fn is_prop(id: u32) -> bool {
     id >= crate::scene::PROPS
+}
+
+/// Those settings: the patterns' own, or what the picture has.
+pub mod prop {
+    use super::{ParamInfo, PluginParams, bank};
+    use crate::scene;
+
+    pub fn info(id: u32) -> Option<&'static ParamInfo> {
+        if bank::is_ours(id) { bank::info(id) } else { scene::info(id) }
+    }
+    pub fn value(p: &PluginParams, id: u32) -> f64 {
+        if bank::is_ours(id) { bank::value(p, id) } else { scene::value(p, id) }
+    }
+    pub fn text(p: &PluginParams, id: u32) -> String {
+        if bank::is_ours(id) { bank::text(p, id) } else { scene::text(p, id) }
+    }
+    pub fn parse(id: u32, text: &str) -> Option<f64> {
+        if bank::is_ours(id) { bank::parse(id, text) } else { scene::parse(id, text) }
+    }
+    pub fn put(p: &PluginParams, id: u32, v: f64) {
+        if bank::is_ours(id) { bank::set(p, id, v) } else { scene::put(p, id, v) }
+    }
+    pub fn entries(id: u32) -> Vec<(f64, String)> {
+        if bank::is_ours(id) { bank::entries(id) } else { scene::entries(id) }
+    }
 }
 
 /// A parameter's name in presets and states: "Free Offset" is `free-offset`.
@@ -511,14 +572,14 @@ pub fn key(info: &ParamInfo) -> String {
 /// Not part of a preset, a pattern or an undo step: what belongs to the
 /// session rather than to the music.
 pub fn is_session(id: u32) -> bool {
-    matches!(id, id::BYPASS | id::PLAY | id::LINK | id::REVISION)
+    matches!(id, id::BYPASS | id::PLAY | id::LINK | id::REVISION) || (id::PATTERN..=id::START_OVER).contains(&id)
 }
 
 /// The entries of a list parameter, in the parameter's order from its
 /// minimum, or nothing for a plain number.
 pub fn entries(p: &PluginParams, id: u32) -> Vec<(f64, String)> {
     if is_prop(id) {
-        return crate::scene::entries(id);
+        return prop::entries(id);
     }
     let count = match id {
         id::COLLECTION
@@ -541,7 +602,9 @@ pub fn entries(p: &PluginParams, id: u32) -> Vec<(f64, String)> {
         | id::LIFE_STEP
         | id::LIFE_END
         | id::LIFE_REPEAT
-        | id::LIFE_CHANNEL => {
+        | id::LIFE_CHANNEL
+        | id::PATTERN
+        | id::WHEN => {
             let Some(i) = info(id) else { return Vec::new() };
             #[allow(clippy::cast_possible_truncation)]
             let (a, b) = (i.range.min() as i32, i.range.max() as i32);

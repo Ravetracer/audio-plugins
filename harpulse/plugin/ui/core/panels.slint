@@ -2,7 +2,8 @@ import { Words, Theme, Api, View, Popup, Menu, Library, Files, Picker, Entry, Ti
 import { Icons } from "icons.slint";
 import { Icon, IconButton, TextButton, Label, Heading, Check, Field, Sheet, Row } from "controls.slint";
 
-// A list that scrolls, with a thin bar that shows where it is.
+// A list that scrolls, with a thin bar that shows where it is. The bar can be dragged, and a
+// click beside it goes there.
 component Scroller inherits Rectangle {
     in property <length> content;
     in-out property <length> at <=> f.content-y;
@@ -16,12 +17,37 @@ component Scroller inherits Rectangle {
         @children
     }
     if root.content > root.height: Rectangle {
-        x: root.width - 4px;
-        y: -f.content-y / root.content * root.height;
-        width: 3px;
-        height: root.height * (root.height / root.content);
-        border-radius: 1.5px;
-        background: Theme.soft;
+        property <length> beyond: root.content - root.height;
+        property <length> thumb: max(root.height * (root.height / root.content), 28px);
+        property <length> way: self.height - self.thumb;
+        property <length> top: -f.content-y / self.beyond * self.way;
+        // Where the thumb was taken.
+        property <length> held;
+        x: root.width - self.width;
+        y: 0px;
+        width: 12px;
+        height: root.height;
+        Rectangle {
+            x: parent.width - self.width - 1px;
+            y: parent.top;
+            width: bar.has-hover || bar.pressed ? 6px : 3px;
+            height: parent.thumb;
+            border-radius: self.width / 2;
+            background: bar.pressed ? Theme.main : Theme.soft;
+        }
+        bar := TouchArea {
+            pointer-event(e) => {
+                if e.kind == PointerEventKind.down && e.button == PointerEventButton.left {
+                    if self.mouse-y < parent.top || self.mouse-y > parent.top + parent.thumb {
+                        parent.held = parent.thumb / 2;
+                        f.content-y = -clamp(self.mouse-y - parent.held, 0px, parent.way) / parent.way * parent.beyond;
+                    } else {
+                        parent.held = self.mouse-y - parent.top;
+                    }
+                }
+            }
+            moved => { f.content-y = -clamp(self.mouse-y - parent.held, 0px, parent.way) / parent.way * parent.beyond; }
+        }
     }
 }
 
@@ -467,16 +493,30 @@ export component BrowserPanel inherits Sheet {
     TextButton { x: 0px; y: root.inner-h - 34px; width: 190px; text: "Import presets"; clicked => { Api.cmd("import"); } }
 
     Rectangle { x: 208px; y: 0px; width: 1px; background: Theme.rule; }
-    if Library.rows.length == 0: Label { x: 236px; y: 20px; width: 360px; height: 30px; text: "Nothing here matches."; }
-    Scroller {
+    if Library.rows.length == 0: Label { x: 236px; y: 54px; width: 360px; height: 30px; text: "Nothing here matches."; }
+    // Always there, whatever is searched for.
+    Rectangle {
         x: 222px;
         y: 0px;
+        width: 384px;
+        height: 34px;
+        border-radius: 5px;
+        background: init-ta.has-hover ? Theme.hover : transparent;
+        Text { x: 12px; width: 60px; height: 100%; text: "Init"; color: Theme.main; font-size: 15px + Theme.larger; font-weight: 700; vertical-alignment: center; }
+        Label { x: 72px; width: 300px; height: 100%; text: "Start from scratch, all patterns included"; font-size: 13px + Theme.larger; }
+        init-ta := TouchArea { mouse-cursor: pointer; clicked => { Api.cmd("init"); } }
+    }
+    Rectangle { x: 222px; y: 37px; width: 384px; height: 1px; background: Theme.rule; }
+    Scroller {
+        x: 222px;
+        y: 41px;
         width: 392px;
-        height: 100%;
+        height: root.inner-h - 41px;
         content: Library.rows.length * 34px;
         for r[i] in Library.rows: Rectangle {
+            x: 0px;
             y: i * 34px;
-            width: parent.width - 8px;
+            width: parent.width - 14px;
             height: 34px;
             border-radius: 5px;
             background: Library.selected == i ? Theme.rule : rt.has-hover ? Theme.hover : transparent;

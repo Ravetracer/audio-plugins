@@ -27,7 +27,7 @@ folds into a pattern, and a little further into another one.
 
 The switch *Harp | Rain | Snow | Life* under the name turns it into something else: drops
 that fall on strings and bounce off, flakes that play as they reach the ground, or a board
-of notes that lives by the rules of the Game of Life. Chapters 9 to 11 are about those; most
+of notes that lives by the rules of the Game of Life. Chapters 10 to 12 are about those; most
 of the others are true for all four.
 
 ![The window, playing the preset Slow Wave](images/main.png)
@@ -166,7 +166,7 @@ expects of C and F. Where a tuning has no fifths, the fourths are blue.
   before lean is added: at 1/16, sixteen strings fill the climb.
 - **Snap to a grid** — lean, swing and turn move in steps of the *Grid*.
 
-## 8. Transport and patterns
+## 8. Transport
 
 - **Follow host** — plays and stops with the transport. The beads are locked to
   the song position: the same bar always plays the same.
@@ -186,11 +186,54 @@ While keys matter, in keyboard mode or when the strings are tuned to the keys
 held, a small keyboard appears under the sentence. It shows what sounds and can
 be played with the mouse.
 
-**Patterns.** The buttons A to H store the whole setting. Click an empty one to
-store, a full one to go back to it, and Shift-click to store over it. While the bin
-is on, a click empties one. Patterns are saved with the preset and the project.
+## 9. Patterns
 
-## 9. Rain
+![The page Patterns, with the preset Four Chords](images/patterns.png)
+
+A pattern holds everything: the mode, the tuning, the strings or taps or cells, and all the
+other settings. There are sixteen, A to P. They are in the bar at the bottom and, with all that
+belongs to them, on the page *Patterns* of each mode. Projects and presets keep them.
+
+**What you change belongs to the pattern that plays**, the one with the red frame. There is
+nothing to store.
+
+- **Click** a pattern to go there. An empty one begins as a copy of what plays.
+- **Right-click** one to see and set what is on the page for it, without going there.
+- **Copy** by dragging a pattern onto another, with the buttons, or with *Ctrl+C* and *Ctrl+V*
+  after a click or a right-click on one. This also works from one open Harpulse to another.
+- **Clear** (or *Delete*) empties a pattern. *Undo* brings it back.
+
+**Called by a note.** Every pattern can have a MIDI note that changes to it. Press *Learn* and
+play the note, or double-click *is called by* and type it. The button with the keys gives all
+sixteen patterns a note, one after the other, from that of A or from C1. The cross takes all of
+them away. A note that calls a pattern does nothing else.
+
+> **Notes do not change patterns in *Keyboard* mode or while the strings are tuned to the keys
+> held.** There the keys you play are the music. This goes by the pattern that plays: once you are
+> in one like that, leave it with the mouse, by automation or with *One after another*.
+
+**Change** says when a pattern you call takes over while something plays: *At once*, *On the next
+beat*, *On the next bar*, or *At its end*, when the one that plays has had all its bars. Until
+then its frame blinks.
+
+**Start over** says what happens to what is under way:
+
+- *Off*: everything runs on. The beads are where the song is, drops and flakes in the air keep
+  falling, and Life's cells live on, all with the settings of the new pattern. A drop that was
+  let go in one pattern plays a string of the next.
+- *On*: the new pattern begins from its start, with a clear sky, the beads at the soundboard,
+  or the board as you painted it.
+
+**One after another** lets patterns follow each other by themselves. Each plays for its number of
+bars; *Then comes* the next one, the first one, one at random, or none: *Stay here*. The song always
+begins with the first pattern that is not empty, and the same bar always plays the same pattern,
+wherever you start. If you pick another one while it plays, it goes on from there until you stop
+or jump.
+
+Your host can automate all of this: *Pattern*, *Advance Patterns*, *Change Pattern* and *Start Over*
+are parameters.
+
+## 10. Rain
 
 ![Rain, playing the preset First Drops](images/rain.png)
 
@@ -281,7 +324,7 @@ arrangement in which most strings are hit.
 
 ![Bars and faucets, with a bar selected](images/bars.png)
 
-## 10. Snow
+## 11. Snow
 
 ![Snow, with the plough on its way](images/snow.png)
 
@@ -340,7 +383,7 @@ the keys held* it snows your chord.
 *New snow* rolls the dice for every flake to come and leaves the settings alone. The dice at
 the top right does both.
 
-## 11. Life
+## 12. Life
 
 ![Life, swept by its playhead](images/life.png)
 
@@ -408,16 +451,21 @@ see the painting, and *Get the last* brings back the generation that played last
 *Tuning* and *Playing* hold what the harp has too. The bottom row is *Lowest*, and the rows go up
 from there through the tuning. With *Tune to the keys held* the rows are your chord.
 
-## 12. MIDI recording
+## 13. MIDI recording
 
 *Record MIDI* records what Harpulse plays while it plays. Press it again to
 stop. Then drag *Drag MIDI* onto a track or into a folder, or save the file with
 the button beside it. The recording starts on a bar line of the song, so it lands
 where it was played.
 
-## 13. Presets
+## 14. Presets
 
 ![The preset browser](images/presets.png)
+
+**Init**, in the bar at the top and at the head of the preset list, starts from scratch: everything is
+as in a new Harpulse, with a single pattern, no notes that call patterns, and the harp. Your colours
+and learned MIDI controllers stay, and so does what you set for the dice. The arrow beside *Init* only
+resets the pattern that plays and stays in its mode. *Undo* takes either of them back.
 
 A click on the name opens the browser; a click on a preset loads it. Search looks
 at names, authors and descriptions; *Harp*, *Rain*, *Snow* and *Life* show the presets of one mode. A
@@ -430,7 +478,7 @@ in the settings. Presets are text files ending in `.harpulse`.
 
 {{PRESET_LIBRARY}}
 
-## 14. Colours and the harp alone
+## 15. Colours and the harp alone
 
 ![Colours](images/look.png)
 
@@ -455,7 +503,7 @@ corner brings the colours, and with them the eye, back.
 
 ![Only the harp](images/focus.png)
 
-## 15. MIDI controllers
+## 16. MIDI controllers
 
 This chapter is about the CLAP and the Audio Unit; the VST3 gets no controllers.
 
@@ -464,13 +512,13 @@ small dot marks rows that have one. Controllers that are not bound to anything
 pass through to the instrument, as do pitch bend and pressure. *Bypass*, beside
 the name, passes everything through and plays nothing.
 
-## 16. Parameters
+## 17. Parameters
 
 These are the parameters the host sees and can automate.
 
 {{PARAMETER_REFERENCE}}
 
-## 17. Licence
+## 18. Licence
 
 Harpulse is free software under the GNU General Public License, version 3 or
 later. It is built on the AURA framework by LX Audiolabs, with the user interface

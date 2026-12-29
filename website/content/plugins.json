@@ -923,6 +923,10 @@
           "text": "The Game of Life on a board where every row is a note. Paint cells, throw them at random or stamp gliders; a playhead sweeps across, and every pass is a new generation."
         },
         {
+          "title": "Sixteen patterns",
+          "text": "Each holds everything, mode and tuning included. Call them with MIDI notes or let them follow each other; drops in the air play on in the next one."
+        },
+        {
           "title": "Always in tune",
           "text": "Up to 96 strings in 64 tunings and 60 scales, or tuned to the keys you hold."
         },
@@ -949,6 +953,10 @@
           "alt": "Life: cells on a board of notes, and the playhead lighting up those that play."
         },
         {
+          "file": "images/harpulse-patterns.png",
+          "alt": "The Patterns page: sixteen patterns, the notes that call them, and what comes after each."
+        },
+        {
           "file": "images/harpulse-bars.png",
           "alt": "The other look of Rain: three faucets over a roof of coloured bars."
         },
@@ -969,7 +977,7 @@
           "alt": "The preset browser with the factory presets."
         }
       ],
-      "presets": 68,
+      "presets": 70,
       "formats": ["CLAP", "VST3", "AU"],
       "release": {
         "tag": "harpulse-v",

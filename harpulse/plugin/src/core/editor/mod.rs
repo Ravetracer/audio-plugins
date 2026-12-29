@@ -12,19 +12,21 @@ use std::time::Instant;
 
 use aura::EditorBridge;
 use aura::prelude::*;
+use harpulse_engine::patterns::PATTERNS;
 use harpulse_engine::seq::{self, Mode};
-use harpulse_engine::tables::{OCTAVES, SCALE_CUSTOM};
+use harpulse_engine::tables::{OCTAVES, SCALE_CUSTOM, note_name};
 use harpulse_engine::{BARS, MAX_NOTES};
 use slint::{Color, ComponentHandle, Model as _, ModelRc, SharedString, VecModel, Weak};
 
 use crate::product;
 use crate::scene::Scene;
+use crate::bank::{self, Slot, Step};
 use crate::{paint, scene};
 use crate::library::{self, Entry as LibEntry, Source};
-use crate::params::{PluginParams, bar_id, bar_of, entries, id, info, infos, is_prop, octave};
+use crate::params::{PluginParams, bar_id, bar_of, entries, id, info, infos, is_prop, octave, prop};
 use crate::settings::{self, Settings, write_file};
-use crate::shared::{LOOKS, Look, PATTERNS, PresetInfo, Snapshot};
-use crate::state::{self, snapshot};
+use crate::shared::{LOOKS, Look, PresetInfo, Snapshot, step_back};
+use crate::state;
 use crate::window::Zoom;
 use files::{Dialog, Purpose};
 
@@ -53,7 +55,7 @@ pub fn build(params: &Arc<PluginParams>, bridge: Bridge, zoom: Zoom) -> AppWindo
     api.on_norm(move |id, _| {
         let id = id.cast_unsigned();
         if is_prop(id) {
-            return to_f32(info(id).map_or(0.0, |i| i.range.normalize(scene::value(&p, id))));
+            return to_f32(info(id).map_or(0.0, |i| i.range.normalize(prop::value(&p, id))));
         }
         to_f32(p.get_normalized(id).unwrap_or(0.0))
     });
@@ -61,14 +63,14 @@ pub fn build(params: &Arc<PluginParams>, bridge: Bridge, zoom: Zoom) -> AppWindo
     api.on_text(move |id, _| {
         let id = id.cast_unsigned();
         if is_prop(id) {
-            return scene::text(&p, id).into();
+            return prop::text(&p, id).into();
         }
         p.format_value(id, p.get_plain(id).unwrap_or(0.0)).unwrap_or_default().into()
     });
     let p = Arc::clone(params);
     api.on_on(move |id, _| {
         let id = id.cast_unsigned();
-        (if is_prop(id) { scene::value(&p, id) } else { p.get_plain(id).unwrap_or(0.0) }) > 0.5
+        (if is_prop(id) { prop::value(&p, id) } else { p.get_plain(id).unwrap_or(0.0) }) > 0.5
     });
     let p = Arc::clone(params);
     api.on_marks(move |id, _| {
@@ -193,7 +195,7 @@ enum Action {
 pub struct Grab {
     id: u32,
     from: f64,
-    before: Snapshot,
+    before: Step,
 }
 
 /// What there is to draw.
@@ -243,7 +245,13 @@ pub struct Model {
 
     pub selected: u128,
     pinned: bool,
-    clearing: bool,
+    /// The pattern last seen playing.
+    pattern: usize,
+    /// The audio thread's blocks, and when there was a new one.
+    blocks: (u32, Instant),
+    learned: u32,
+    /// The pattern last copied, should the file it goes to not work.
+    copied: Option<Slot>,
     grab: Option<Grab>,
     list: Option<(u32, Vec<f64>)>,
     menu: Option<(u32, Vec<Action>)>,
@@ -300,7 +308,10 @@ impl Model {
             bar_glow: [0.0; BARS],
             selected: 0,
             pinned: false,
-            clearing: false,
+            pattern: shared.current(),
+            blocks: (shared.blocks.load(Relaxed), Instant::now()),
+            learned: shared.learned.load(Relaxed),
+            copied: None,
             grab: None,
             list: None,
             menu: None,
@@ -342,7 +353,7 @@ impl Model {
 
     pub fn get(&self, id: u32) -> f64 {
         if is_prop(id) {
-            return scene::value(&self.p, id);
+            return prop::value(&self.p, id);
         }
         self.p.get_plain(id).unwrap_or(0.0)
     }
@@ -371,7 +382,11 @@ impl Model {
         let Some(i) = info(id) else { return };
         let v = v.clamp(i.range.min(), i.range.max());
         if is_prop(id) {
-            scene::put(&self.p, id, v);
+            prop::put(&self.p, id, v);
+            if id == bank::prop::NOTE {
+                // Not something an undo brings back, so nobody else tells the host.
+                self.touch();
+            }
             return;
         }
         if id == id::NOTE_MIN || id == id::NOTE_MAX {
@@ -414,14 +429,26 @@ impl Model {
 
     /// Runs a change as one undo step.
     pub fn edit(&mut self, f: impl FnOnce(&mut Self)) {
-        let before = snapshot(&self.p);
+        let before = bank::here(&self.p);
         f(self);
         self.done(before);
     }
 
-    pub fn done(&mut self, before: Snapshot) {
-        let now = snapshot(&self.p);
-        if now != before {
+    /// How things are where a setting belongs: in the pattern that plays, or the one that
+    /// is marked.
+    fn before(&self, id: u32) -> Step {
+        if bank::is_ours(id) { bank::at(&self.p, self.p.shared.marked()) } else { bank::here(&self.p) }
+    }
+
+    /// Sets a value as one undo step.
+    fn set_alone(&mut self, id: u32, v: f64) {
+        let before = self.before(id);
+        self.set(id, v);
+        self.done(before);
+    }
+
+    pub fn done(&mut self, before: Step) {
+        if before.now(&self.p) != before {
             self.p.shared.doc().checkpoint(before);
             self.touch();
         }
@@ -449,7 +476,7 @@ impl Model {
 
     pub fn begin(&mut self, id: u32) {
         let from = info(id).map_or(0.0, |i| i.range.normalize(self.get(id)));
-        self.grab = Some(Grab { id, from, before: snapshot(&self.p) });
+        self.grab = Some(Grab { id, from, before: self.before(id) });
         self.gesture(id, true);
     }
 
@@ -481,18 +508,18 @@ impl Model {
         } else {
             self.get(id).round() + by
         };
-        self.edit(|m| m.set(id, v));
+        self.set_alone(id, v);
     }
 
     pub fn toggle(&mut self, id: u32) {
         let v = if self.is_on(id) { 0.0 } else { 1.0 };
-        self.edit(|m| m.set(id, v));
+        self.set_alone(id, v);
     }
 
     pub fn enter(&mut self, id: u32, text: &str) {
-        let v = if is_prop(id) { scene::parse(id, text) } else { self.p.parse_value(id, text) };
+        let v = if is_prop(id) { prop::parse(id, text) } else { self.p.parse_value(id, text) };
         match v.filter(|v| v.is_finite()) {
-            Some(v) => self.edit(|m| m.set(id, v)),
+            Some(v) => self.set_alone(id, v),
             None => self.say(&format!("\u{201C}{text}\u{201D} is not a value for this")),
         }
     }
@@ -590,7 +617,7 @@ impl Model {
             && let Some(v) = v.get(n).copied()
         {
             let id = *id;
-            self.edit(|m| m.set(id, v));
+            self.set_alone(id, v);
         }
         self.with(|ui| ui.global::<Popup>().set_open(false));
     }
@@ -662,7 +689,7 @@ impl Model {
         match action {
             Action::Reset => {
                 let v = info(id).map_or(0.0, |i| i.default_plain);
-                self.edit(|m| m.set(id, v));
+                self.set_alone(id, v);
                 return;
             }
             Action::Learn => {
@@ -691,15 +718,23 @@ impl Model {
                 self.p.shared.doc().preset = None;
                 self.current = None;
                 self.selected = 0;
-                self.say("Everything is back to its default. Undo brings it back.");
+                self.say("This pattern is back to its default. Undo brings it back.");
+            }
+            "init" => {
+                let before = bank::project(&self.p);
+                scene::release(self);
+                self.grab = None;
+                bank::init(&self.p);
+                self.done(before);
+                self.p.shared.doc().preset = Some(PresetInfo { name: "Init".into(), ..PresetInfo::default() });
+                self.current = None;
+                self.selected = 0;
+                self.rescan();
+                self.say("Everything is new, the patterns too. Undo brings it all back.");
             }
             "undo" | "redo" => {
-                let now = snapshot(&self.p);
-                let mut doc = self.p.shared.doc();
-                let to = if c == "undo" { doc.undo(now) } else { doc.redo(now) };
-                drop(doc);
-                if let Some(s) = to {
-                    self.apply(&s);
+                if step_back(&self.p, c == "redo") {
+                    self.rescan();
                 }
             }
             "dice" => {
@@ -752,7 +787,29 @@ impl Model {
             "notes-reset" => self.edit(|m| m.p.shared.set_enabled(u128::MAX)),
             "notes-all" => self.selected = if self.selected == 0 { (1 << self.count()) - 1 } else { 0 },
             "pin" => self.pinned = !self.pinned,
-            "clearing" => self.clearing = !self.clearing,
+            "pattern-copy" => self.copy_pattern(),
+            "pattern-paste" => self.paste_pattern(),
+            "pattern-clear" => self.clear_pattern(),
+            "pattern-learn" => {
+                let (l, to) = (&self.p.shared.learn_note, self.p.shared.marked() + 1);
+                l.store(if l.load(Relaxed) == to { 0 } else { to }, Relaxed);
+                self.bump();
+            }
+            "pattern-row" => {
+                let shared = &self.p.shared;
+                let from = shared.notes[0].load(Relaxed).checked_sub(1).unwrap_or(36).min(112);
+                for (n, key) in (0..PATTERNS).zip(from..) {
+                    shared.assign(n, Some(key));
+                }
+                self.touch();
+                self.bump();
+            }
+            "pattern-notes-off" => {
+                self.p.shared.notes.iter().for_each(|n| n.store(0, Relaxed));
+                self.p.shared.learn_note.store(0, Relaxed);
+                self.touch();
+                self.bump();
+            }
 
             "capture" => {
                 let on = !self.p.shared.capturing.load(Relaxed);
@@ -934,7 +991,20 @@ impl Model {
                     m.set(id::SCALE, SCALE_CUSTOM as f64);
                 });
             }
-            "pattern" | "pattern-store" => self.pattern(n.min(PATTERNS - 1), c == "pattern-store"),
+            "pattern" => self.pattern(n.min(PATTERNS - 1)),
+            "pattern-mark" => {
+                self.p.shared.mark(n);
+                self.bump();
+            }
+            // From one to the other.
+            "pattern-drop" => {
+                let (from, to) = (n / PATTERNS % PATTERNS, n % PATTERNS);
+                if self.p.shared.turn(from).used {
+                    let s = bank::get(&self.p, from);
+                    self.put_pattern(to, &s);
+                    self.say(&format!("{} is now a copy of {}.", bank::letter(to), bank::letter(from)));
+                }
+            }
             "zoom" => {
                 #[allow(clippy::cast_precision_loss)]
                 let z = n as f64 / 100.0;
@@ -1063,24 +1133,75 @@ impl Model {
         });
     }
 
-    fn pattern(&mut self, n: usize, store: bool) {
-        let now = snapshot(&self.p);
-        let mut doc = self.p.shared.doc();
-        if self.clearing {
-            doc.patterns[n] = None;
-            doc.pattern = doc.pattern.filter(|p| *p != n);
-        } else if let Some(s) = doc.patterns[n].clone().filter(|_| !store) {
-            doc.pattern = Some(n);
-            doc.checkpoint(now);
-            drop(doc);
-            self.apply(&s);
-            return;
-        } else {
-            doc.patterns[n] = Some(now);
-            doc.pattern = Some(n);
+    /// Goes to a pattern: when it is time if anything plays, or else now. An empty one
+    /// becomes a copy of the one that plays.
+    fn pattern(&mut self, n: usize) {
+        let shared = Arc::clone(&self.p.shared);
+        // Without blocks nobody would make the change.
+        let moving = shared.moving.load(Relaxed) && self.blocks.1.elapsed().as_secs_f64() < 0.5;
+        let empty = !shared.turn(n).used;
+        if empty {
+            shared.doc().checkpoint(bank::at(&self.p, n));
         }
-        drop(doc);
-        self.touch();
+        if moving {
+            bank::copy_here(&self.p, n);
+            // The one that plays takes back what was picked.
+            #[allow(clippy::cast_precision_loss)]
+            self.set(id::PATTERN, (n + 1) as f64);
+        } else {
+            bank::go(&self.p, n);
+            self.rescan();
+        }
+        shared.mark(n);
+        if empty {
+            self.touch();
+        }
+        self.bump();
+    }
+
+    fn put_pattern(&mut self, n: usize, s: &Slot) {
+        let before = bank::at(&self.p, n);
+        bank::put(&self.p, n, s);
+        self.done(before);
+        self.rescan();
+    }
+
+    fn copy_pattern(&mut self) {
+        let n = self.p.shared.marked();
+        if !self.p.shared.turn(n).used {
+            return self.say("There is nothing in this pattern.");
+        }
+        let s = bank::get(&self.p, n);
+        // A file, so that it can be pasted into another instance.
+        let v = serde_json::json!({ product::KEY: 1, "pattern": state::slot_json(&s) });
+        let kept = serde_json::to_vec(&v).is_ok_and(|v| write_file(&settings::clipboard(), &v).is_ok());
+        self.copied = Some(s).filter(|_| !kept);
+        self.say(&format!("Copied {}.", bank::letter(n)));
+    }
+
+    fn paste_pattern(&mut self) {
+        let file = std::fs::read(settings::clipboard()).ok();
+        let file = file.and_then(|d| serde_json::from_slice::<serde_json::Value>(&d).ok()).map(|v| state::slot_from(&v["pattern"]));
+        let Some(s) = self.copied.clone().or(file).filter(|s| s.what.is_some()) else {
+            return self.say("Copy a pattern first.");
+        };
+        let n = self.p.shared.marked();
+        self.put_pattern(n, &s);
+        self.say(&format!("Pasted into {}.", bank::letter(n)));
+    }
+
+    fn clear_pattern(&mut self) {
+        let shared = &self.p.shared;
+        let n = shared.marked();
+        if !shared.turn(n).used {
+            return;
+        }
+        if (0..PATTERNS).filter(|n| shared.turn(*n).used).count() < 2 {
+            return self.say("One pattern has to stay.");
+        }
+        self.put_pattern(n, &Slot::default());
+        self.p.shared.mark(n);
+        self.say(&format!("{} is empty. Undo brings it back.", bank::letter(n)));
     }
 
     // ---- looks -------------------------------------------------------------
@@ -1530,10 +1651,42 @@ impl Model {
         #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
         values.extend([f64::from(shared.layout_serial.load(Relaxed)), selected as u64 as f64, (selected >> 64) as f64]);
         values.push(f64::from(shared.board_serial.load(Relaxed)));
+        // And of the patterns.
+        #[allow(clippy::cast_precision_loss)]
+        {
+            values.extend([shared.marked() as f64, shared.learn_note.load(Relaxed) as f64]);
+            for n in 0..PATTERNS {
+                let t = shared.turn(n);
+                values.push(f64::from(t.bars) + f64::from(t.then as u8) / 4.0 + f64::from(shared.notes[n].load(Relaxed)) * 1e3);
+            }
+        }
         // A string's name comes back from the audio thread.
         values.push(shared.pitch.iter().map(|k| f64::from(k.load(Relaxed))).fold(0.0, |a, k| a * 1.000_1 + k));
         if values != self.values {
             self.values = values;
+            self.bump();
+        }
+        let blocks = shared.blocks.load(Relaxed);
+        if blocks != self.blocks.0 {
+            self.blocks = (blocks, now);
+        }
+        if shared.current() != self.pattern {
+            // What is in the hand belongs to the pattern that is gone.
+            self.pattern = shared.current();
+            scene::release(self);
+            if let Some(g) = self.grab.take() {
+                self.done(g.before);
+            }
+            self.selected = 0;
+            if let Some(b) = &self.bridge {
+                b.request_param_rescan();
+            }
+            self.bump();
+        }
+        let learned = shared.learned.load(Relaxed);
+        if learned != self.learned {
+            self.learned = learned;
+            self.touch();
             self.bump();
         }
         let loaded = shared.loaded.load(Relaxed);
@@ -1562,9 +1715,20 @@ impl Model {
         sync(
             &self.patterns,
             (0..PATTERNS)
-                .map(|n| PatternView { stored: doc.patterns[n].is_some(), current: doc.pattern == Some(n) })
+                .map(|n| PatternView {
+                    letter: bank::letter(n).into(),
+                    note: shared.notes[n].load(Relaxed).checked_sub(1).map(note_name).unwrap_or_default().into(),
+                    stored: shared.turn(n).used,
+                    current: shared.current() == n,
+                    marked: shared.marked() == n,
+                    wanted: shared.wanted.load(Relaxed) == n + 1,
+                })
                 .collect(),
         );
+        view.set_progress(shared.progress());
+        view.set_marked(bank::letter(shared.marked()).into());
+        view.set_learning(shared.learn_note.load(Relaxed) == shared.marked() + 1);
+        view.set_any_notes(shared.notes.iter().any(|n| n.load(Relaxed) > 0));
         let look = doc.look;
         drop(doc);
         if self.look != Some(look) {
@@ -1583,7 +1747,6 @@ impl Model {
         view.set_capturing(shared.capturing.load(Relaxed));
         view.set_has_capture(shared.capture.try_lock().map_or(true, |c| !c.events.is_empty()));
         view.set_pinned(self.pinned);
-        view.set_clearing(self.clearing);
         view.set_any_selected(self.selected != 0);
         #[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)]
         {

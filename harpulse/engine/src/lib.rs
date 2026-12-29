@@ -7,6 +7,7 @@
 //! the whole rhythm.
 
 pub mod life;
+pub mod patterns;
 pub mod pitch;
 pub mod rain;
 pub mod seq;

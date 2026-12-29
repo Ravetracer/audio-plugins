@@ -192,6 +192,8 @@ export component Rain inherits Rectangle {
             if e.text == Key.Escape { Api.cmd("rain-none"); return accept; }
             if e.modifiers.control && e.text == "a" { Api.cmd("rain-all"); return accept; }
             if e.modifiers.control && e.text == "d" { Api.cmd("rain-duplicate"); return accept; }
+            if (e.modifiers.control || e.modifiers.meta) && e.text == "c" { Api.cmd("pattern-copy"); return accept; }
+            if (e.modifiers.control || e.modifiers.meta) && e.text == "v" { Api.cmd("pattern-paste"); return accept; }
             reject
         }
     }

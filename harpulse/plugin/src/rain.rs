@@ -22,8 +22,7 @@ use slint::{ComponentHandle, ModelRc, VecModel};
 use crate::editor::ui::{Curve, Handle, LineName, Rainfall, TapView};
 use crate::editor::{AppWindow, Frame, Model, Rng, colour, sync, to_f32};
 use crate::params::{PluginParams, infos};
-use crate::shared::Snapshot;
-use crate::state::snapshot;
+use crate::bank::{self, Step};
 
 // The field in the window.
 const LEFT: f64 = 46.0;
@@ -339,11 +338,11 @@ enum At {
 
 enum Hold {
     /// Drawing a string from here; it is there once it is long enough.
-    Draw { from: P, line: Option<usize>, before: Snapshot },
+    Draw { from: P, line: Option<usize>, before: Step },
     /// Everything selected, from where it was.
-    Move { from: P, layout: Box<Layout>, moved: bool, before: Snapshot },
+    Move { from: P, layout: Box<Layout>, moved: bool, before: Step },
     /// One end of a string, the other staying where it is.
-    Stretch { line: usize, fixed: P, end: usize, before: Snapshot },
+    Stretch { line: usize, fixed: P, end: usize, before: Step },
 }
 
 #[derive(Default)]
@@ -765,7 +764,7 @@ fn select(m: &mut Model, bit: usize, add: bool) {
 pub fn press(m: &mut Model, x: f32, y: f32, shift: bool) {
     let l = *m.p.shared.layout();
     let at = m.scene.rain.at(&l, x, y);
-    let before = snapshot(&m.p);
+    let before = bank::here(&m.p);
     let from = field(x, y);
     let mv = |before| Some(Hold::Move { from, layout: Box::new(l), moved: false, before });
     m.scene.rain.hold = match at {

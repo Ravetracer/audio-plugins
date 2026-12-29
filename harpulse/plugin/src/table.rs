@@ -349,6 +349,16 @@ pub struct PluginParams {
     #[param(id = 134, name = "Life Channel", group = "Life", range = "discrete(1, 16)", default = 1)]
     pub life_channel: IntParam,
 
+    /// Which pattern plays, or shall play next.
+    #[param(id = 200, name = "Pattern", group = "Patterns", range = "discrete(1, 16)", default = 1, format = "fmt_pattern", parse = "parse_pattern")]
+    pub pattern: IntParam,
+    #[param(id = 201, name = "Advance Patterns", group = "Patterns", default = false)]
+    pub advance: BoolParam,
+    #[param(id = 202, name = "Change Pattern", group = "Patterns", range = "discrete(0, 3)", default = 2, format = "fmt_when", parse = "parse_when")]
+    pub when: IntParam,
+    #[param(id = 203, name = "Start Over", group = "Patterns", default = false)]
+    pub start_over: BoolParam,
+
     /// Goes up whenever something that is not a parameter changes (a pattern,
     /// the notes that are switched off, a look), because the host is told of
     /// no other change and would not offer to save the project.

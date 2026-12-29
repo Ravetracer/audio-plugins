@@ -21,6 +21,7 @@ shot rain    25-first-drops click:234,293 move:860,400 sleep:2 & d=117
 shot bars    29-tin-roof click:526,275 move:860,400 sleep:1 & d=118
 shot resonance 38-sympathy click:1172,77 move:860,700 sleep:2 & d=119
 shot snow    41-ploughman sleep:1 click:346,71 move:860,700 sleep:0.5 & d=120
-shot life    55-colony sleep:4 move:860,700 sleep:0.5 &
+shot life    55-colony sleep:4 move:860,700 sleep:0.5 & d=121
+shot patterns 69-four-chords click:1053,38 click:892,161 move:300,790 sleep:1 &
 wait
 ls -la docs/images

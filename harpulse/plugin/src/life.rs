@@ -21,8 +21,7 @@ use crate::editor::{AppWindow, Frame, Model, colour, sync, to_f32};
 use crate::paint::mix;
 use crate::params::{PluginParams, id};
 use crate::scene::{line_kinds, string_colour};
-use crate::shared::Snapshot;
-use crate::state::snapshot;
+use crate::bank::{self, Step};
 
 type P = [f64; 2];
 
@@ -83,7 +82,7 @@ impl Field {
 
 enum Hold {
     /// Cells painted, or taken away; the last one, and what there was before.
-    Paint { on: bool, last: (usize, usize), before: Snapshot },
+    Paint { on: bool, last: (usize, usize), before: Step },
     /// Played on the names.
     Play { row: usize },
 }
@@ -496,7 +495,7 @@ pub fn press(m: &mut Model, x: f32, y: f32) {
         }
         1 => {
             let on = !seen(&m.p).has(at.0, at.1);
-            let before = snapshot(&m.p);
+            let before = bank::here(&m.p);
             paint(m, &[at], on);
             Some(Hold::Paint { on, last: at, before })
         }

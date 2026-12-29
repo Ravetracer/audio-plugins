@@ -4,10 +4,12 @@
 use std::sync::atomic::Ordering::Relaxed;
 
 use aura::prelude::*;
+use harpulse_engine::patterns::{Change, Conductor, Time};
 use harpulse_engine::seq::{Clock, Input, Output, Sequencer};
 use harpulse_engine::smf::Timed;
 
-use crate::params::PluginParams;
+use crate::bank;
+use crate::params::{PluginParams, id};
 use crate::shared::{self, CAPTURE_EVENTS};
 use crate::{library, product, state, window};
 
@@ -21,6 +23,11 @@ pub struct DspState {
     seq: Sequencer,
     out: Output,
     input: Vec<Input>,
+    /// Those of them that belong to a part of the block.
+    part: Vec<Input>,
+    conductor: Conductor,
+    /// The pattern parameter as last seen.
+    asked: usize,
     /// The number of the layout last taken over.
     layout: u32,
     /// And of the painting.
@@ -68,6 +75,9 @@ impl<const VST3: bool> PluginLogic for Plugin<VST3> {
             seq: Sequencer::new(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15)),
             out: Output::default(),
             input: Vec::with_capacity(MAX_INPUT),
+            part: Vec::with_capacity(MAX_INPUT),
+            conductor: Conductor::default(),
+            asked: usize::MAX,
             layout: 0,
             board: 0,
             keys: 0,
@@ -80,6 +90,7 @@ impl<const VST3: bool> PluginLogic for Plugin<VST3> {
     fn reset(state: &mut DspState, _params: &Self::Params, config: &AudioConfig) {
         state.sample_rate = config.sample_rate;
         state.seq.reset();
+        state.conductor = Conductor::default();
         state.passed = [0; 16];
         state.keys = 0;
     }
@@ -119,7 +130,10 @@ impl<const VST3: bool> PluginLogic for Plugin<VST3> {
                 state.seq.touch_snow(&settings, t);
             }
         }
-        state.seq.process(&settings, &clock, n, &state.input, &mut state.out);
+        let bar = t.and_then(|t| t.time_signature).map_or(4.0, |(n, d)| f64::from(n) * 4.0 / f64::from(d.max(1)));
+        if play(state, params, &clock, if bar > 0.0 { bar } else { 4.0 }, n) {
+            context.request_param_rescan();
+        }
 
         #[allow(clippy::cast_possible_truncation)]
         for e in &state.out.events {
@@ -215,6 +229,14 @@ fn incoming(state: &mut DspState, params: &PluginParams, context: &mut ProcessCo
     for e in context.midi.iter() {
         let m = e.message;
         let (on, off) = (m.is_note_on(), m.is_note_off());
+        if on && !bypass {
+            let n = shared.learn_note.swap(0, Relaxed);
+            if n > 0 {
+                shared.assign(n - 1, Some(m.data1 & 127));
+                shared.learned.fetch_add(1, Relaxed);
+                continue;
+            }
+        }
         if on || off {
             add_input(
                 state,
@@ -249,6 +271,122 @@ fn incoming(state: &mut DspState, params: &PluginParams, context: &mut ProcessCo
     if moved {
         context.request_param_rescan();
     }
+}
+
+/// Plays the block, in as many parts as there are changes of the pattern. Whether there
+/// were any.
+fn play(state: &mut DspState, params: &PluginParams, clock: &Clock, bar: f64, n: usize) -> bool {
+    let shared = &params.shared;
+    let plan = params.plan(bar);
+    let c = &mut state.conductor;
+    c.set_current(shared.current());
+    let asked = params.pattern.value_usize().max(1) - 1;
+    if asked != state.asked {
+        state.asked = asked;
+        c.pick(asked);
+    }
+    let rate = state.sample_rate.max(1.0);
+    let per_frame = |tempo: f64| tempo / 60.0 / rate;
+    let host = per_frame(clock.tempo.filter(|t| *t > 0.0).unwrap_or(state.seq.tempo()));
+    let time = match (params.link.value(), clock.playing) {
+        (true, true) => clock.position.filter(|p| p.is_finite()).map_or(Time::Free, Time::Song),
+        (true, false) => Time::Still,
+        (false, _) => if params.play.value() { Time::Free } else { Time::Still },
+    };
+    c.follow(&plan, time);
+
+    let (mut at, mut next, mut back) = (0, 0, 0.0);
+    let (mut changed, mut stuck) = (false, false);
+    #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    loop {
+        let settings = params.settings();
+        let step = match time {
+            Time::Song(_) => host,
+            _ => per_frame(settings.tempo.or(clock.tempo).filter(|t| *t > 0.0).unwrap_or(state.seq.tempo())),
+        };
+        let frames = |beats: f64| (beats / step + 1e-3) as usize;
+        // Where the keys mean notes they call no patterns.
+        let deaf = settings.bypass || settings.keyboard || settings.use_input;
+        let call = state.input[next..]
+            .iter()
+            .position(|i| !deaf && i.velocity > 0 && shared.called_by(i.key).is_some())
+            .map(|i| next + i);
+        let mut to = n;
+        if let Some(i) = call {
+            // A host puts a note on the frame before or after its beat, and it is meant for that.
+            let until = state.input[i].frame.clamp(at, n);
+            to = at + frames(state.conductor.line(&plan, (until - at) as f64 * step, 2.0 * step)).min(until - at);
+        }
+        let due = if stuck { None } else { state.conductor.next(&plan) };
+        let due = due.map(|(after, to)| (at + frames(after).min(n), to)).filter(|d| d.0 < n.max(1) && d.0 <= to);
+        if let Some(d) = due {
+            to = d.0;
+        }
+
+        // Up to there under the settings there are.
+        let last = match (due, call) {
+            (Some(_), _) => next + state.input[next..call.unwrap_or(state.input.len())].partition_point(|i| i.frame < to),
+            (None, call) => call.unwrap_or(state.input.len()),
+        };
+        state.part.clear();
+        state.part.extend(state.input[next..last].iter().map(|i| Input { frame: i.frame.max(at) - at, ..*i }));
+        next = last;
+        if to > at || !state.part.is_empty() || (due.is_none() && call.is_none()) {
+            let origin = state.conductor.origin() + back;
+            let part = Clock { position: clock.position.map(|p| p + at as f64 * host - origin), ..*clock };
+            let first = state.out.events.len();
+            state.seq.process(&settings, &part, to - at, &state.part, &mut state.out);
+            for e in &mut state.out.events[first..] {
+                e.frame += at;
+            }
+        }
+        if to > at {
+            state.conductor.go_on((to - at) as f64 * step);
+            (at, back) = (to, 0.0);
+        }
+
+        if let Some((_, to)) = due {
+            if let Some(b) = go(state, params, &to, plan.start_over, 2.5 * step) {
+                (back, changed) = (b, true);
+            } else {
+                // Someone else is at the patterns: as soon as they are done.
+                state.conductor.insist(to);
+                stuck = true;
+            }
+        } else if let Some(i) = call {
+            if let Some(p) = shared.called_by(state.input[i].key) {
+                state.conductor.pick(p);
+            }
+            next = i + 1;
+        } else {
+            break;
+        }
+    }
+    if state.conductor.wanted().is_none() && state.asked != state.conductor.current() && !stuck {
+        // It asked for one that is empty.
+        state.asked = state.conductor.current();
+        #[allow(clippy::cast_precision_loss)]
+        params.set_plain(id::PATTERN, (state.asked + 1) as f64);
+        changed = true;
+    }
+    shared.publish_patterns(&state.conductor, &plan);
+    changed
+}
+
+/// Makes a change, unless someone else is at the patterns. Tells how far its beginning lies
+/// back, if by less than `least` beats: then it still plays what belongs there.
+fn go(state: &mut DspState, params: &PluginParams, to: &Change, over: bool, least: f64) -> Option<f64> {
+    let DspState { seq, conductor, layout, board, .. } = state;
+    let done = bank::change(params, to.to, |s| {
+        conductor.arrive(*to);
+        let settings = params.settings();
+        *layout = params.shared.layout_serial.load(Relaxed);
+        *board = params.shared.board_serial.load(Relaxed);
+        let start = over.then(|| conductor.time() - conductor.origin());
+        seq.change(&settings, &s.layout, &s.board, *board, start);
+    });
+    state.asked = to.to;
+    done.then(|| Some(state.conductor.late()).filter(|b| (0.0..least).contains(b)).unwrap_or(0.0))
 }
 
 /// Adds the block to a running recording.

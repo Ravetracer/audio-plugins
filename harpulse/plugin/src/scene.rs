@@ -19,8 +19,8 @@ use crate::editor::{AppWindow, Frame, Model, colour, sync, to_f32};
 use crate::paint::mix;
 use crate::params::{PluginParams, bar_id, id};
 use crate::{life, rain};
-use crate::shared::{Look, Snapshot};
-use crate::state::snapshot;
+use crate::bank::{self, Step};
+use crate::shared::Look;
 
 /// What is selected has settings of its own, see there.
 pub use crate::rain::{PROPS, entries};
@@ -212,7 +212,7 @@ enum Hold {
     /// parts of its string, whether it has moved.
     Shape { id: u32, from: f64, i: usize, start: f32, y: f32, up: f64, moved: bool },
     /// Switching strings on or off along the neck.
-    Pins { on: bool, i: usize, before: Snapshot },
+    Pins { on: bool, i: usize, before: Step },
     /// Playing on the soundboard.
     Play { i: usize },
 }
@@ -516,7 +516,7 @@ pub fn press(m: &mut Model, x: f32, y: f32, shift: bool) {
         }
         Zone::Pins => {
             let on = m.p.shared.enabled() & (1 << i) == 0;
-            let before = snapshot(&m.p);
+            let before = bank::here(&m.p);
             paint(m, 1 << i, on);
             Some(Hold::Pins { on, i, before })
         }

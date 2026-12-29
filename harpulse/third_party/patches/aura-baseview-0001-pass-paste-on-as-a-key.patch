@@ -1,0 +1,56 @@
+--- a/src/slint_window.rs
++++ b/src/slint_window.rs
+@@ -813,10 +813,15 @@
+         feature = "backend-software"
+     ))]
+     fn flush_pending_clipboard_paste(&self) {
+-        if self.pending_clipboard_paste.replace(false)
+-            && let Some(clip) = crate::platform::clipboard_get_retry()
+-        {
+-            inject_clipboard_text(self.slint_window_ref(), &clip);
++        if self.pending_clipboard_paste.replace(false) {
++            // As the key it is: a `TextInput` pastes through the Platform hooks, and
++            // whatever else has the focus gets its Ctrl+V.
++            use slint::platform::Key as SK;
++            let win = self.slint_window_ref();
++            win.dispatch_event(WindowEvent::KeyPressed { text: SK::Control.into() });
++            win.dispatch_event(WindowEvent::KeyPressed { text: "v".into() });
++            win.dispatch_event(WindowEvent::KeyReleased { text: "v".into() });
++            win.dispatch_event(WindowEvent::KeyReleased { text: SK::Control.into() });
+         }
+     }
+ 
+@@ -1290,33 +1295,6 @@
+     }
+ }
+ 
+-/// Paste into the focused `TextInput` without `Platform::clipboard_text`:
+-/// clear Control, Select-All, then type each character.
+-fn inject_clipboard_text(win: &slint::Window, text: &str) {
+-    use slint::platform::Key as SK;
+-    // Ensure Control is not held (would turn letters into shortcuts).
+-    win.dispatch_event(WindowEvent::KeyReleased {
+-        text: SK::Control.into(),
+-    });
+-    // Select all so we replace the current field contents (path fields).
+-    win.dispatch_event(WindowEvent::KeyPressed {
+-        text: SK::Control.into(),
+-    });
+-    win.dispatch_event(WindowEvent::KeyPressed { text: "a".into() });
+-    win.dispatch_event(WindowEvent::KeyReleased {
+-        text: SK::Control.into(),
+-    });
+-    for ch in text.chars() {
+-        // Skip control chars (CR/LF from multi-line copies).
+-        if ch.is_control() {
+-            continue;
+-        }
+-        let t: slint::SharedString = ch.to_string().into();
+-        win.dispatch_event(WindowEvent::KeyPressed { text: t.clone() });
+-        win.dispatch_event(WindowEvent::KeyReleased { text: t });
+-    }
+-}
+-
+ // --- wgpu surface creation ---
+ 
+ #[cfg(feature = "backend-software")]

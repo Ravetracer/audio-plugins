@@ -3,7 +3,7 @@ import "fonts/AlegreyaSans-Medium.ttf";
 import "fonts/AlegreyaSans-Bold.ttf";
 import { Theme, Api, View, Words, Popup, Menu, Library, Files, Picker, Tip } from "core/api.slint";
 import { Icons } from "core/icons.slint";
-import { IconButton, Switch, TextButton, Label, Heading, Row, ToggleRow, ScaleKeys, BarCount, Patterns, Mode, DragMidi, Piano } from "core/controls.slint";
+import { IconButton, Switch, TextButton, Label, Heading, Row, ToggleRow, ScaleKeys, BarCount, PatternCells, PatternPanel, Mode, DragMidi, Piano } from "core/controls.slint";
 import { LookBar, LookList, ColourPicker, Overlays } from "core/panels.slint";
 import { Harp, Picture } from "harp.slint";
 import { Rain, Rainfall, RainTools, RainTuning, RainPlaying, RainResonance, Weather, Picked, Choice } from "rain.slint";
@@ -174,13 +174,14 @@ component Sentence inherits Rectangle {
 component Tab inherits Rectangle {
     in property <string> text;
     in property <bool> lit;
+    in property <length> pad: 22px;
     callback clicked();
-    width: t.preferred-width + 22px;
+    width: t.preferred-width + root.pad;
     height: 34px;
     accessible-role: tab;
     accessible-label: text;
     t := Text { text: root.text; color: root.lit || ta.has-hover ? Theme.main : Theme.dim; font-size: 17px; font-weight: root.lit ? 700 : 500; }
-    if root.lit: Rectangle { y: root.height - 4px; width: root.width - 22px; height: 2px; background: Theme.inner; }
+    if root.lit: Rectangle { y: root.height - 4px; width: root.width - root.pad; height: 2px; background: Theme.inner; }
     ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
 }
 
@@ -289,11 +290,12 @@ export component AppWindow inherits Window {
         x: 876px; y: 60px; width: 374px; height: 680px;
         HorizontalLayout {
             x: -11px; y: 0px; height: 34px; alignment: start;
-            for name[i] in ["Board", "Tuning", "Playing"]: Tab { text: name; lit: root.life-tab == i; clicked => { root.life-tab = i; } }
+            for name[i] in ["Board", "Tuning", "Playing", "Patterns"]: Tab { text: name; lit: root.life-tab == i; clicked => { root.life-tab = i; } }
         }
         if root.life-tab == 0: LifeBoard { y: 40px; width: 100%; }
         if root.life-tab == 1: RainTuning { y: 40px; width: 100%; life: true; }
         if root.life-tab == 2: RainPlaying { y: 40px; width: 100%; life: true; }
+        if root.life-tab == 3: PatternPanel { y: 46px; width: 100%; }
         Text {
             x: 6px; y: root.keyed ? 624px : 612px; width: parent.width - 6px; height: root.keyed ? 24px : 60px;
             color: Theme.dim; font-size: 15.5px; wrap: word-wrap; vertical-alignment: root.keyed ? center : bottom; overflow: elide;
@@ -309,12 +311,13 @@ export component AppWindow inherits Window {
         x: 876px; y: 60px; width: 374px; height: 680px;
         HorizontalLayout {
             x: -11px; y: 0px; height: 34px; alignment: start;
-            for name[i] in ["Snow", "Ground", "Tuning", "Playing"]: Tab { text: name; lit: root.snow-tab == i; clicked => { root.snow-tab = i; } }
+            for name[i] in ["Snow", "Ground", "Tuning", "Playing", "Patterns"]: Tab { text: name; lit: root.snow-tab == i; clicked => { root.snow-tab = i; } }
         }
         if root.snow-tab == 0: SnowFlakes { y: 40px; width: 100%; }
         if root.snow-tab == 1: SnowGround { y: 40px; width: 100%; }
         if root.snow-tab == 2: RainTuning { y: 40px; width: 100%; snow: true; }
         if root.snow-tab == 3: RainPlaying { y: 40px; width: 100%; snow: true; }
+        if root.snow-tab == 4: PatternPanel { y: 46px; width: 100%; }
         Text {
             x: 6px; y: root.keyed ? 648px : 612px; width: parent.width - 6px; height: root.keyed ? 24px : 60px;
             color: Theme.dim; font-size: 15.5px; wrap: word-wrap; vertical-alignment: root.keyed ? center : bottom; overflow: elide;
@@ -329,13 +332,14 @@ export component AppWindow inherits Window {
         x: 876px; y: 60px; width: 374px; height: 680px;
         HorizontalLayout {
             x: -11px; y: 0px; height: 34px; alignment: start;
-            for name[i] in ["Weather", "Tuning", "Playing", "Resonance"]: Tab { text: name; lit: root.rain-tab == i; clicked => { root.rain-tab = i; } }
+            for name[i] in ["Weather", "Tuning", "Playing", "Resonance", "Patterns"]: Tab { pad: 16px; text: name; lit: root.rain-tab == i; clicked => { root.rain-tab = i; } }
         }
         if root.rain-tab == 0: Weather { y: 40px; width: 100%; }
         if root.rain-tab == 1: RainTuning { y: 40px; width: 100%; }
         if root.rain-tab == 2: RainPlaying { y: 40px; width: 100%; }
         if root.rain-tab == 3: RainResonance { y: 40px; width: 100%; }
-        Picked { y: 366px; width: 100%; height: 230px; }
+        if root.rain-tab == 4: PatternPanel { y: 46px; width: 100%; }
+        if root.rain-tab != 4: Picked { y: 366px; width: 100%; height: 230px; }
         Text {
             x: 6px; y: root.keyed ? 648px : 612px; width: parent.width - 6px; height: root.keyed ? 24px : 60px;
             color: Theme.dim; font-size: 15.5px; wrap: word-wrap; vertical-alignment: root.keyed ? center : bottom; overflow: elide;
@@ -355,18 +359,19 @@ export component AppWindow inherits Window {
         Text { x: 46px; height: 100%; text: "Harpulse"; color: Theme.main; font-size: 25px; font-weight: 700; vertical-alignment: center; }
         TouchArea { x: 46px; width: 96px; mouse-cursor: pointer; clicked => { View.panel = "about"; } }
         Switch { x: 148px; id: 32; glyph: Icons.power; tip: "Bypass: incoming MIDI goes straight through"; }
-        IconButton { x: 200px; glyph: Icons.prev; tip: "Previous preset"; clicked => { Api.cmd("prev"); } }
+        IconButton { x: 190px; glyph: Icons.prev; tip: "Previous preset"; clicked => { Api.cmd("prev"); } }
         Rectangle {
-            x: 236px; width: 190px; height: 34px; border-radius: 6px;
+            x: 225px; width: 180px; height: 34px; border-radius: 6px;
             background: pt.has-hover ? Theme.hover : transparent;
             Text { width: parent.width - 16px; height: 100%; text: View.preset; color: Theme.main; font-size: 18px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
             pt := TouchArea { mouse-cursor: pointer; clicked => { Api.cmd("browser"); } }
         }
-        IconButton { x: 426px; glyph: Icons.next; tip: "Next preset"; clicked => { Api.cmd("next"); } }
-        IconButton { x: 464px; glyph: Icons.save; tip: "Save as a preset"; clicked => { Api.cmd("save-panel"); } }
-        IconButton { x: 500px; glyph: Icons.reset; tip: "Reset everything"; clicked => { Api.cmd("reset"); } }
-        IconButton { x: 550px; glyph: Icons.undo; tip: "Undo"; enabled: View.can-undo; clicked => { Api.cmd("undo"); } }
-        IconButton { x: 586px; glyph: Icons.redo; tip: "Redo"; enabled: View.can-redo; clicked => { Api.cmd("redo"); } }
+        IconButton { x: 406px; glyph: Icons.next; tip: "Next preset"; clicked => { Api.cmd("next"); } }
+        IconButton { x: 442px; glyph: Icons.save; tip: "Save as a preset"; clicked => { Api.cmd("save-panel"); } }
+        IconButton { x: 477px; glyph: Icons.reset; tip: "Reset this pattern"; clicked => { Api.cmd("reset"); } }
+        TextButton { x: 515px; y: 4px; width: 46px; height: 30px; text: "Init"; tip: "Start from scratch: everything back to its default, all patterns included"; clicked => { Api.cmd("init"); } }
+        IconButton { x: 572px; glyph: Icons.undo; tip: "Undo"; enabled: View.can-undo; clicked => { Api.cmd("undo"); } }
+        IconButton { x: 607px; glyph: Icons.redo; tip: "Redo"; enabled: View.can-redo; clicked => { Api.cmd("redo"); } }
     }
 
     if !View.focus-mode: Rectangle {
@@ -376,12 +381,14 @@ export component AppWindow inherits Window {
             visible: root.harp;
             for name[i] in ["In words", "Tuning", "Playing", "Shape"]: Tab { text: name; lit: root.tab == i && !View.look-bar; clicked => { root.tab = i; View.look-bar = false; Picker.open = -1; } }
             Tab { text: "Frets"; clicked => { View.panel = "bars"; } }
+            Tab { text: "Patterns"; lit: root.tab == 4 && !View.look-bar; clicked => { root.tab = 4; View.look-bar = false; Picker.open = -1; } }
         }
         IconButton { x: 458px; y: 3px; glyph: Theme.dark ? Icons.sun : Icons.moon; tip: "Light or dark"; clicked => { Api.cmd("light"); } }
         IconButton { x: 420px; y: 3px; glyph: Icons.dice; tip: "Roll the dice: every control whose dice is coloured"; clicked => { Api.cmd("dice"); } }
         IconButton { x: 496px; y: 3px; glyph: Icons.drop; tip: "Colours and looks"; lit: View.look-bar; clicked => { View.look-bar = !View.look-bar; Picker.open = -1; } }
         IconButton { x: 534px; y: 3px; glyph: Icons.sliders; tip: "Settings"; clicked => { View.panel = "settings"; } }
 
+        if root.harp && !View.look-bar && root.tab == 4: PatternPanel { y: 46px; width: 100%; wide: true; }
         if root.harp && !View.look-bar && root.tab == 0: Sentence { x: 0px; y: 58px; width: 100%; height: 180px; }
         if root.harp && !View.look-bar && root.tab == 1: Rectangle {
             y: 46px; height: 220px;
@@ -483,7 +490,7 @@ export component AppWindow inherits Window {
             Mode { y: 2px; id: 24; glyph: Icons.keys; text: "Keyboard"; tip: "Plays while a key is held, from that key up"; }
             Mode { y: 2px; id: 25; glyph: Icons.start; text: "Restart"; tip: root.life ? "Starts from the painting with every start, or with every key" : root.snow ? "Starts from the first flake with every start, or with every key" : root.rain ? "Starts dry with every start, or with every key" : "Starts from the soundboard with every start, or with every key"; }
         }
-        Patterns { x: 640px; y: 4px; width: 304px; names: ["A", "B", "C", "D", "E", "F", "G", "H"]; each: 29px; spacing: 4px; }
+        PatternCells { x: 640px; y: 4px; }
         HorizontalLayout {
             x: 956px; width: 294px; alignment: end; spacing: 2px;
             TextButton { y: 2px; height: 36px; width: 126px; text: View.capturing ? "Stop recording" : "Record MIDI"; tip: "Records what Harpulse plays, while it plays"; lit: View.capturing; clicked => { Api.cmd("capture"); } }

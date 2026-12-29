@@ -21,7 +21,7 @@ use std::time::{Duration, Instant};
 use clap_sys::ext::gui::{CLAP_EXT_GUI, clap_plugin_gui, clap_window, clap_window_handle};
 use clap_sys::factory::plugin_factory::clap_plugin_factory;
 
-use crate::{InList, Plugin, RESIZE, Song, fail};
+use crate::{In, InList, Plugin, RESIZE, Song, fail};
 
 /// What the command line asks for.
 pub struct Options {
@@ -29,17 +29,20 @@ pub struct Options {
     pub state: Option<String>,
     pub out: Option<String>,
     pub playing: bool,
+    /// Pressed once a second (CLAP only).
+    pub key: Option<u8>,
 }
 
 impl Options {
     pub fn new(args: &[String]) -> Self {
         let seconds = args.first().and_then(|s| s.parse().ok()).unwrap_or(5.0);
-        let mut o = Self { seconds, state: None, out: None, playing: true };
+        let mut o = Self { seconds, state: None, out: None, playing: true, key: None };
         let mut it = args.iter().skip(1);
         while let Some(a) = it.next() {
             match a.as_str() {
                 "--state" => o.out = it.next().cloned(),
                 "--stopped" => o.playing = false,
+                "--key" => o.key = it.next().and_then(|k| k.parse().ok()),
                 _ => o.state = Some(a.clone()),
             }
         }
@@ -122,6 +125,7 @@ pub fn run(plugin: &dyn Embedded, options: &Options) {
 struct Clap<'a> {
     plugin: &'a Plugin,
     gui: &'a clap_plugin_gui,
+    key: Option<u8>,
 }
 
 impl Embedded for Clap<'_> {
@@ -162,7 +166,13 @@ impl Embedded for Clap<'_> {
         }
     }
     fn play(&self, frames: usize, playing: bool, beat: f64) {
-        self.plugin.block(frames, Song { tempo: 120.0, playing, beat }, &InList::new(&[]), None);
+        // At 120, 24000 frames to the beat.
+        let new = beat % 2.0 < frames as f64 / 24_000.0;
+        let events: Vec<_> = match self.key {
+            Some(k) if playing && new => vec![(0, In::Midi([0x90, k, 100])), (100, In::Midi([0x80, k, 0]))],
+            _ => Vec::new(),
+        };
+        self.plugin.block(frames, Song { tempo: 120.0, playing, beat }, &InList::new(&events), None);
     }
 }
 
@@ -180,6 +190,6 @@ pub fn clap(factory: &clap_plugin_factory, args: &[String]) {
             fail("no embedded window");
         }
     }
-    run(&Clap { plugin: &plugin, gui }, &options);
+    run(&Clap { plugin: &plugin, gui, key: options.key }, &options);
     options.write_state(&plugin.save());
 }

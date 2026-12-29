@@ -8,7 +8,7 @@ since 0.7.0 (user, 2026-12-29).
 
 - **GPL-3.0-or-later** (AURA is GPL-3). Never copy its code into an MIT plugin.
 - **Its own build container, Podman**: `harpulse/devbox.sh`. AURA is pinned to a
-  git revision in `Cargo.toml`; baseview (five patches) and AURA's VST3 crate (two) are
+  git revision in `Cargo.toml`; baseview (five patches), AURA's VST3 crate (two) and its window (one) are
   vendored in `third_party/`. **A build takes four cores** and gives way to other
   work (user, 2026-12-28: other agents share the machine); run heavy builds one
   after another. Windows has a Rust of its own there, 1.96: what 1.101 builds crashes
@@ -28,6 +28,9 @@ since 0.7.0 (user, 2026-12-29).
 - **`flags` in a `#[param]` replace the default**, which is `automatable`: name it with the others
   (`automatable | modulatable`), or a host cannot automate the parameter and the Audio Unit leaves
   it out. That was so for 21 of them up to 0.8.0; the self-test looks at every one now.
+- **Patterns (0.9.0, `core/bank.rs`, `engine/src/patterns.rs`):** the pattern that plays *is* the live
+  state; its place in the bank is filled when another takes over. Parameters 200-203 belong to the
+  project, not to a pattern. An undo step is one pattern or the whole bank. Locks go bank, layout, board.
 - **State that is not a parameter must bump *Edits*** (`Model::touch`), or the
   host does not know the project changed.
 - **Never run `cargo fmt`** on the sources: they are laid out by hand (about 120 wide), and it

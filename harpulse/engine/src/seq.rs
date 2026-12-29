@@ -315,6 +315,8 @@ pub struct Sequencer {
     last_valid: bool,
     /// Song position the next block should start at.
     expected: Option<f64>,
+    /// Where to begin from without a song, once something else plays from its start.
+    begin: Option<f64>,
     tempo: f64,
     sounding: Vec<Sounding>,
     /// Held keys, the newest last.
@@ -355,6 +357,7 @@ impl Sequencer {
             last: [0.0; MAX_NOTES],
             last_valid: false,
             expected: None,
+            begin: None,
             tempo: 120.0,
             sounding: Vec::with_capacity(MAX_SOUNDING),
             held: Vec::with_capacity(128),
@@ -399,6 +402,25 @@ impl Sequencer {
     /// Another painting, by its number.
     pub fn set_board(&mut self, b: &life::Board, serial: u32) {
         self.life.set_board(b, serial);
+    }
+
+    /// Other settings with all that belongs to them. What moves goes on under them, or
+    /// with a `start` begins anew, that many beats after its beginning.
+    pub fn change(&mut self, s: &Settings, l: &Layout, b: &life::Board, serial: u32, start: Option<f64>) {
+        self.set_layout(l);
+        if start.is_none() && s.mode == self.mode {
+            self.life.carry(b, serial, &s.life);
+            let salt = self.rng;
+            self.snow.carry(&s.snow, salt);
+            return;
+        }
+        self.life.set_board(b, serial);
+        if start.is_some() {
+            self.begin = start;
+            self.running = false;
+            self.last_valid = false;
+            self.expected = None;
+        }
     }
 
     /// Rows go on where the keys end, in the highest octave there is.
@@ -489,6 +511,7 @@ impl Sequencer {
         self.running = false;
         self.last_valid = false;
         self.expected = None;
+        self.begin = None;
         self.sounding.clear();
         self.held.clear();
         self.chord = 0;
@@ -656,6 +679,10 @@ impl Sequencer {
             }
             self.running = false;
             self.rate = 0.0;
+            if self.begin.take().is_some() {
+                self.rain.clear();
+                self.snow.clear();
+            }
             // What was in the air falls on and is heard, or is gone at once (user,
             // 2026-12-29); never does it fall in silence. What was let go by hand is heard.
             if !s.tails {
@@ -678,7 +705,8 @@ impl Sequencer {
             let jumped = song.is_some_and(|p| from == 0 && self.expected.is_none_or(|e| (e - p).abs() > 1e-3));
             let again = s.retrigger && (!self.running || (s.keyboard && !self.last_valid));
             if again || jumped || !self.running {
-                let start = if again { 0.0 } else { at.unwrap_or_else(|| self.phase()) };
+                let begin = self.begin.take();
+                let start = if again { 0.0 } else { at.or(begin).unwrap_or_else(|| self.phase()) };
                 let salt = self.rng;
                 self.random();
                 if rain {
@@ -707,6 +735,11 @@ impl Sequencer {
         self.running = true;
 
         let dir = if s.invert { -1.0 } else { 1.0 };
+        if let Some(b) = self.begin.take()
+            && !s.retrigger
+        {
+            self.phase = dir * b / loop_beats;
+        }
         self.rate = dir * beats_per_frame * clock.sample_rate / loop_beats;
         if to <= from {
             return;

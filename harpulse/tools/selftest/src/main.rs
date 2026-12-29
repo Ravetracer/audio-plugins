@@ -821,6 +821,120 @@ fn life_tests(f: &clap_plugin_factory) {
 }
 
 /// The parameters a host shows.
+/// A project with patterns, called by C1 and the keys after it. `more` goes to its
+/// parameters.
+fn banked(f: &clap_plugin_factory, patterns: &[String], more: &[(u32, f64)]) -> String {
+    let p = Plugin::new(f);
+    let first = &patterns[0];
+    let more: Vec<_> = more.iter().map(|(id, v)| format!("{:?}:{v},", param_key(&p, *id))).collect();
+    let notes: Vec<_> = (36..36 + patterns.len()).map(|k| k.to_string()).collect();
+    format!(
+        "{},\"state\":true,\"bank\":1,\"pattern\":0,\"patterns\":[{}],\"pattern-notes\":[{}]}}",
+        first[..first.len() - 1].replacen("\"params\":{", &format!("\"params\":{{{}", more.concat()), 1),
+        patterns.join(","),
+        notes.join(",")
+    )
+}
+
+fn pattern_tests(f: &clap_plugin_factory) {
+    const ADVANCE: u32 = 201;
+    const WHEN: u32 = 202;
+    const OVER: u32 = 203;
+    if !has_param(f, ADVANCE) {
+        return;
+    }
+    let timed = |params: &[(u32, f64)], bars: u32| {
+        let p = preset(f, params);
+        format!("{},\"bars\":{bars}}}", &p[..p.len() - 1])
+    };
+    // Sixteen to the bar both, and no note in common.
+    let two = [timed(&[], 1), timed(&[(26, 91.0), (28, 127.0)], 2)];
+    let starts = |e: &[(u64, [u8; 3])], key: u8| -> Vec<u64> { e.iter().filter(|e| is_on(&e.1) && e.1[1] == key).map(|e| e.0).collect() };
+    let near = |a: &[u64], b: &[u64]| a.len() == b.len() && a.iter().zip(b).all(|(a, b)| a.abs_diff(*b) <= 1);
+
+    for size in [32, 333, 1000] {
+        // A note before the bar, and one right on it, a frame early or late.
+        for at in [60_000, 95_999, 96_000, 96_001] {
+            let p = Plugin::new(f);
+            p.load(&banked(f, &two, &[]));
+            let mut s = Session::new(&p, size);
+            s.run(192_000, &[(at, In::Midi([0x90, 37, 90])), (at + 50, In::Midi([0x80, 37, 0]))]);
+            let e = s.take();
+            let (a, b) = (starts(&e, 48), starts(&e, 91));
+            // On the very frame before a block both have played.
+            check!(near(&b, &[96_000]) && a[0] == 0 && a.len() <= 1 + usize::from(at > 95_999), "called at {at}, blocks of {size}: {a:?} {b:?}");
+        }
+    }
+    // One after another, in blocks of any size and from any place.
+    let chain = banked(f, &two, &[(ADVANCE, 1.0)]);
+    let play = |size: usize, bar: usize, bars: usize| {
+        let p = Plugin::new(f);
+        p.load(&chain);
+        let mut s = Session::new(&p, size);
+        s.beat = bar as f64 * 4.0;
+        s.run(bars * 96_000, &[]);
+        s.playing = false;
+        s.run(48_000, &[]);
+        s.take()
+    };
+    let all = play(256, 0, 6);
+    check!(near(&starts(&all, 48), &[0, 288_000]) && near(&starts(&all, 91), &[96_000, 192_000, 384_000, 480_000]), "patterns come at {:?} {:?}", starts(&all, 48), starts(&all, 91));
+    check!(hanging(&all).is_empty(), "patterns: hanging {:?}", hanging(&all));
+    for size in [32, 333, 1000] {
+        let b = play(size, 0, 6);
+        check!(b.len() == all.len() && b.iter().zip(&all).all(|(a, b)| a.0.abs_diff(b.0) <= 2 && a.1 == b.1), "patterns: blocks of {size} differ");
+    }
+    for bar in 1..6 {
+        let from = bar as u64 * 96_000;
+        let want: Vec<_> = all.iter().filter(|e| is_on(&e.1) && (from..from + 96_000 - 10).contains(&e.0)).map(|e| e.1[1]).collect();
+        let got: Vec<_> = play(256, bar, 1).iter().filter(|e| is_on(&e.1) && e.0 < 96_000 - 10).map(|e| e.1[1]).collect();
+        check!(want == got, "bar {bar}: {got:?}, not {want:?}");
+    }
+
+    // Keys that mean notes call nothing.
+    for id in [2, 24] {
+        let p = Plugin::new(f);
+        p.load(&banked(f, &[preset(f, &[(id, 1.0)]), two[1].clone()], &[]));
+        let mut s = Session::new(&p, 256);
+        s.run(200_000, &[(0, In::Midi([0x90, 37, 90]))]);
+        check!((p.param(200) - 1.0).abs() < 1e-9 && !s.take().is_empty(), "parameter {id}: a key changed the pattern");
+    }
+    // The host can change it, and hears of it when a note does.
+    {
+        let p = Plugin::new(f);
+        p.load(&banked(f, &two, &[(WHEN, 0.0)]));
+        let mut s = Session::new(&p, 256);
+        s.run(96_000, &[(48_000, In::Param(200, 2.0))]);
+        let first = s.take().iter().find(|e| is_on(&e.1) && e.1[1] >= 85).map(|e| e.0);
+        check!(first.is_some_and(|t| t.abs_diff(48_000) < 6100), "automated: {first:?}");
+        s.run(4096, &[(0, In::Midi([0x90, 36, 90]))]);
+        check!((p.param(200) - 1.0).abs() < 1e-9 && (p.param(26) - 48.0).abs() < 1e-9, "the host sees another pattern: {}", p.param(200));
+        // A change goes with the pattern, and is there again later.
+        s.run(4096, &[(0, In::Param(26, 50.0)), (512, In::Midi([0x90, 37, 90])), (1024, In::Midi([0x90, 36, 90]))]);
+        check!((p.param(26) - 50.0).abs() < 1e-9, "a change is lost: {}", p.param(26));
+        // An empty one is no choice.
+        s.run(4096, &[(0, In::Param(200, 9.0))]);
+        check!((p.param(200) - 1.0).abs() < 1e-9, "went to an empty pattern: {}", p.param(200));
+    }
+
+    // Drops in the air fall on and play as the new pattern has it, or are gone.
+    if has_param(f, 100) {
+        let far = |key: u8| wet(f, &[], r#"{"x":0.5,"drops":4,"beats":1}"#, &format!(r#"{{"x":0.5,"y":0.8,"length":0.2,"key":{key}}}"#));
+        let late = |over: f64| {
+            let p = Plugin::new(f);
+            p.load(&banked(f, &[far(60), far(70)], &[(OVER, over)]));
+            let mut s = Session::new(&p, 256);
+            s.run(192_000, &[(1000, In::Midi([0x90, 37, 90]))]);
+            let e = s.take();
+            check!(starts(&e, 60).iter().all(|t| *t < 96_010), "the old pattern plays on");
+            starts(&e, 70)[0]
+        };
+        let (on, over) = (late(0.0), late(1.0));
+        check!(on < 102_100 && over > on + 6000, "drops after a change: first at {on}, starting over at {over}");
+    }
+    println!("ok   patterns: by note, one after another, automated, running on and starting over");
+}
+
 fn visible(p: &Plugin) -> Vec<clap_param_info> {
     let ext = p.ext::<clap_plugin_params>(CLAP_EXT_PARAMS);
     let mut all = Vec::new();
@@ -1041,7 +1155,8 @@ fn tests(f: &clap_plugin_factory) {
         rain_tests(f);
     }
     if has_param(f, 110) {
-        snow_tests(f);
+        pattern_tests(f);
+    snow_tests(f);
     }
     if has_param(f, 124) {
         life_tests(f);

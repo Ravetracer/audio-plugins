@@ -1,0 +1,63 @@
+{
+  "harpulse": 1,
+  "name": "Four Chords",
+  "author": "Ravetracer",
+  "description": "A minor, F, C, G: four patterns that retune the harp, one bar each. The beads climb on through all of them.",
+  "params": {
+    "tuning": 9,
+    "lowest": 45,
+    "strings": 12,
+    "lean": 0.125,
+    "climb": 7,
+    "ring": 0.6
+  },
+  "patterns": [
+    {
+      "params": {
+        "tuning": 9,
+        "lowest": 45,
+        "strings": 12,
+        "lean": 0.125,
+        "climb": 7,
+        "ring": 0.6
+      },
+      "bars": 1
+    },
+    {
+      "params": {
+        "tuning": 8,
+        "lowest": 41,
+        "strings": 12,
+        "lean": 0.125,
+        "climb": 7,
+        "ring": 0.6
+      },
+      "bars": 1
+    },
+    {
+      "params": {
+        "tuning": 8,
+        "lowest": 48,
+        "strings": 12,
+        "lean": 0.125,
+        "climb": 7,
+        "ring": 0.6
+      },
+      "bars": 1
+    },
+    {
+      "params": {
+        "tuning": 8,
+        "lowest": 43,
+        "strings": 12,
+        "lean": 0.125,
+        "climb": 7,
+        "ring": 0.6
+      },
+      "bars": 1
+    }
+  ],
+  "pattern": 0,
+  "bank": 1,
+  "advance": true
+}

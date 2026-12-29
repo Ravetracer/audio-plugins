@@ -75,6 +75,8 @@ export component Life inherits Rectangle {
             if e.text == Key.UpArrow { Api.cmd-n("life-nudge", 2); return accept; }
             if e.text == Key.DownArrow { Api.cmd-n("life-nudge", 3); return accept; }
             if e.text == Key.Escape && Living.tool > 0 { Api.cmd-n("life-tool", 0); return accept; }
+            if (e.modifiers.control || e.modifiers.meta) && e.text == "c" { Api.cmd("pattern-copy"); return accept; }
+            if (e.modifiers.control || e.modifiers.meta) && e.text == "v" { Api.cmd("pattern-paste"); return accept; }
             reject
         }
     }

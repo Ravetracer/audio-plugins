@@ -526,38 +526,154 @@ export component BarCount inherits Rectangle {
     }
 }
 
-export component Patterns inherits Rectangle {
-    in property <[string]> names: ["1", "2", "3", "4", "5", "6", "7", "8"];
-    in property <length> each: 40px;
-    in property <length> spacing: 7px;
-    height: 32px;
-    HorizontalLayout {
-        alignment: center;
-        spacing: root.spacing;
-        for p[i] in View.patterns: Rectangle {
-            width: root.each;
-            border-radius: 6px;
-            border-width: 1px;
-            border-color: p.current ? Theme.inner : View.clearing && p.stored ? Theme.outer : p.stored ? Theme.soft : Theme.rule;
-            background: pt.has-hover ? Theme.rule : p.stored ? Theme.main.with-alpha(12%) : transparent;
-            Text { text: root.names[i]; color: p.stored ? Theme.main : Theme.soft; font-size: 14px + Theme.larger; font-weight: p.stored ? 600 : 400; }
-            pt := TouchArea {
-                mouse-cursor: pointer;
-                pointer-event(e) => {
-                    if e.kind == PointerEventKind.down && e.button == PointerEventButton.left {
-                        Api.cmd-n(e.modifiers.shift ? "pattern-store" : "pattern", i);
-                    }
-                }
-                changed has-hover => {
-                    if self.has-hover {
-                        Tip.x = parent.absolute-position.x;
-                        Tip.y = parent.absolute-position.y + parent.height;
-                        Tip.text = View.clearing ? "Click to clear it" : p.stored ? "Click to play it, Shift-click to store over it" : "Click to store what is set now";
-                    } else { Tip.text = ""; }
+// The patterns side by side. A click goes to one, a right-click shows its settings, a drag
+// copies it to another, and the keys copy, paste and clear.
+export component PatternCells inherits Rectangle {
+    in property <int> columns: 16;
+    in property <length> each: 17px;
+    in property <length> tall: 32px;
+    in property <length> gap: 2px;
+    // Show which key calls each.
+    in property <bool> notes;
+    property <int> from: -1;
+    property <int> over: -1;
+    property <bool> on: mod(animation-tick() / 1ms, 500) < 250;
+    width: root.columns * (root.each + root.gap) - root.gap;
+    height: ceil(16 / root.columns) * (root.tall + root.gap) - root.gap;
+
+    fs := FocusScope {
+        x: 0px; y: 0px; width: 0px; height: 0px;
+        key-pressed(e) => {
+            if (e.modifiers.control || e.modifiers.meta) && e.text == "c" { Api.cmd("pattern-copy"); return accept; }
+            if (e.modifiers.control || e.modifiers.meta) && e.text == "v" { Api.cmd("pattern-paste"); return accept; }
+            if e.text == Key.Delete || e.text == Key.Backspace { Api.cmd("pattern-clear"); return accept; }
+            reject
+        }
+    }
+    for p[i] in View.patterns: cell := Rectangle {
+        property <bool> target: root.from >= 0 && root.over == i && root.from != i;
+        x: mod(i, root.columns) * (root.each + root.gap);
+        y: floor(i / root.columns) * (root.tall + root.gap);
+        width: root.each;
+        height: root.tall;
+        border-radius: 5px;
+        border-width: p.current || target || (p.marked && root.notes) ? 2px : 1px;
+        border-color: target ? Theme.outer : p.current || (p.wanted && root.on) ? Theme.inner : p.marked && root.notes ? Theme.main : p.stored ? Theme.soft : Theme.rule;
+        background: target ? Theme.outer.with-alpha(25%) : ta.has-hover ? Theme.rule : p.current ? Theme.inner.with-alpha(16%) : p.stored ? Theme.main.with-alpha(12%) : transparent;
+        accessible-role: button;
+        accessible-label: "Pattern " + p.letter;
+        Text {
+            y: 0px;
+            height: root.notes && p.note != "" ? parent.height - 13px : parent.height;
+            text: p.letter;
+            color: p.stored ? Theme.main : Theme.soft;
+            font-size: (root.notes ? 15px : 12.5px) + Theme.larger;
+            font-weight: p.stored ? 600 : 400;
+            vertical-alignment: center;
+        }
+        if root.notes && p.note != "": Text {
+            y: parent.height - 17px;
+            height: 14px;
+            text: p.note;
+            color: Theme.dim;
+            font-size: 11px + Theme.larger;
+            vertical-alignment: center;
+        }
+        if p.current && Api.on(201, Api.serial): Rectangle {
+            x: 3px;
+            y: parent.height - 4px;
+            width: (parent.width - 6px) * View.progress;
+            height: 2px;
+            background: Theme.inner;
+        }
+        // Below all of them, or it hides the next row.
+        Hint {
+            x: 0px;
+            y: -cell.y;
+            height: root.height;
+            shown: ta.has-hover && root.from < 0;
+            text: (p.current ? "It plays. Drag it onto another to copy it" : p.stored ? "Click to go there, right-click for its settings, drag to copy it" : "Click to go on here with a copy of what plays") + (p.note != "" ? ". " + p.note + " calls it." : ".");
+        }
+        ta := TouchArea {
+            mouse-cursor: root.from >= 0 ? grabbing : pointer;
+            pointer-event(e) => {
+                if e.kind == PointerEventKind.down {
+                    fs.focus();
+                    if e.button == PointerEventButton.right { Api.cmd-n("pattern-mark", i); }
+                    if e.button == PointerEventButton.left { root.from = i; root.over = i; }
+                } else if e.kind == PointerEventKind.up && e.button == PointerEventButton.left && root.from == i {
+                    root.from = -1;
+                    if root.over == i { Api.cmd-n("pattern", i); }
+                    else if root.over >= 0 { Api.cmd-n("pattern-drop", i * 16 + root.over); }
+                } else if e.kind == PointerEventKind.cancel { root.from = -1; }
+            }
+            moved => {
+                if root.from == i {
+                    root.over = self.mouse-x + cell.x < 0px || self.mouse-x + cell.x >= root.width || self.mouse-y + cell.y < 0px || self.mouse-y + cell.y >= root.height ? -1
+                        : floor((self.mouse-x + cell.x) / (root.each + root.gap)) + root.columns * floor((self.mouse-y + cell.y) / (root.tall + root.gap));
                 }
             }
         }
-        IconButton { height: 32px; glyph: Icons.trash; icon: 18px; tip: "Clear patterns: while this is on, a click empties one"; lit: View.clearing; accent: Theme.outer; clicked => { Api.cmd("clearing"); } }
+    }
+}
+
+// Everything about the patterns: `wide` for two columns.
+export component PatternPanel inherits Rectangle {
+    in property <bool> wide;
+    property <bool> keyed: Api.on(24, Api.serial);
+    property <bool> held: Api.on(2, Api.serial);
+    property <bool> alone: Api.on(201, Api.serial);
+    height: wide ? 226px : 560px;
+    PatternCells {
+        x: 0px; y: 0px;
+        columns: 8;
+        notes: true;
+        each: root.wide ? 31px : 41px;
+        tall: root.wide ? 36px : 40px;
+        gap: root.wide ? 4px : 6px;
+    }
+    HorizontalLayout {
+        x: 0px;
+        y: root.wide ? 82px : 94px;
+        height: 34px;
+        alignment: start;
+        spacing: 4px;
+        TextButton { height: 30px; text: "Copy"; tip: "Copy pattern " + View.marked + " (Ctrl+C)"; clicked => { Api.cmd("pattern-copy"); } }
+        TextButton { height: 30px; text: "Paste"; tip: "Paste into pattern " + View.marked + " (Ctrl+V)"; clicked => { Api.cmd("pattern-paste"); } }
+        TextButton { height: 30px; text: "Clear"; tip: "Empty pattern " + View.marked + " (Delete)"; clicked => { Api.cmd("pattern-clear"); } }
+        IconButton { glyph: Icons.keys; tip: "Give all patterns a note, side by side from that of A or from C1"; clicked => { Api.cmd("pattern-row"); } }
+        IconButton { glyph: Icons.close; tip: "Take all notes away"; enabled: View.any-notes; clicked => { Api.cmd("pattern-notes-off"); } }
+    }
+    Text {
+        x: 6px;
+        y: root.wide ? 120px : 436px;
+        width: root.wide ? 262px : parent.width - 12px;
+        height: root.wide ? 104px : 118px;
+        color: Theme.dim;
+        font-size: 14px + Theme.larger;
+        wrap: word-wrap;
+        overflow: elide;
+        text: View.learning ? "Play the note that shall call pattern " + View.marked + "."
+            : root.keyed ? "This pattern is in Keyboard mode. The keys you play are its notes and change no pattern."
+            : root.held ? "This pattern is tuned to the keys held. The keys you play are its tuning and change no pattern."
+            : root.alone ? "The song starts with the first pattern. One you pick while it plays goes on from there, until you stop or jump."
+            : "What you change belongs to the pattern that plays. Notes change patterns, but not in Keyboard mode or while tuned to the keys held.";
+    }
+    VerticalLayout {
+        x: root.wide ? 295px : 0px;
+        y: root.wide ? 0px : 138px;
+        width: root.wide ? 275px : parent.width;
+        alignment: start;
+        Rectangle {
+            height: 36px;
+            Row { width: parent.width - 74px; x: 0px; id: 1902; dice: false; label: View.marked + " is called by"; tip: "The note that changes to this pattern. Double-click to type it."; }
+            TextButton { x: parent.width - 68px; y: 2px; width: 68px; height: 30px; text: View.learning ? "Stop" : "Learn"; lit: View.learning; tip: "Then play the note"; clicked => { Api.cmd("pattern-learn"); } }
+        }
+        Row { id: 202; dice: false; list: true; label: "Change"; tip: "When a pattern you pick takes over, while something plays"; }
+        ToggleRow { id: 203; label: "Start over"; tip: "On: a new pattern begins from its start. Off: everything runs on, and what is in the air plays with the new settings."; }
+        ToggleRow { id: 201; label: "One after another"; tip: "Patterns follow each other by themselves"; }
+        Row { id: 1900; dice: false; enabled: root.alone || Api.norm(202, Api.serial) > 0.9; label: View.marked + " plays"; tip: "How long it plays before the next one"; }
+        Row { id: 1901; dice: false; list: true; enabled: root.alone; label: "Then comes"; tip: "What follows this pattern"; }
     }
 }
 

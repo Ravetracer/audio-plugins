@@ -38,9 +38,11 @@ makes the next bar out of this one.
 - Life: a board of 8 to 32 rows and columns, swept by a playhead or played as cells are born,
   with gliders and other shapes to stamp; held still, it is a step sequencer
 - Keyboard mode: the harp plays from the key you hold
-- Eight patterns, undo, dice for every value with lists of what they may roll
+- Sixteen patterns that hold everything, called by MIDI notes or following each other by
+  themselves, running on or starting over
+- Undo, dice for every value with lists of what they may roll
 - MIDI recording, to a file or dragged straight onto a track
-- MIDI learn, 68 presets, a window of any size
+- MIDI learn, 70 presets, a window of any size
 - Light and dark at a click, twelve looks, and colours of your own
 
 The manual is [docs/manual.md](docs/manual.md), design and status are in
