@@ -1,6 +1,6 @@
 ---
 accent: #C2301F
-tagline: A harp that plays polyrhythms, and rain that does
+tagline: A harp that plays polyrhythms, and rain and snow that do
 subtitle: MIDI generator for Linux, Windows and macOS
 ---
 
@@ -25,9 +25,9 @@ If all beads are level, the strings sound together. Let the row lean, and they
 sound one after the other. Lean it further and the beads wrap around: the run
 folds into a pattern, and a little further into another one.
 
-The switch *Harp | Rain* under the name turns it into something else: drops that
-fall on strings and bounce off. Chapter 9 is about that; most of the others are true
-for both.
+The switch *Harp | Rain | Snow* under the name turns it into something else: drops that
+fall on strings and bounce off, or flakes that play as they reach the ground. Chapters 9
+and 10 are about those; most of the others are true for all three.
 
 ![The window, playing the preset Slow Wave](images/main.png)
 
@@ -265,19 +265,78 @@ arrangement in which most strings are hit.
 
 ![Bars and faucets, with a bar selected](images/bars.png)
 
-## 10. MIDI recording
+## 10. Snow
+
+![Snow, with the plough on its way](images/snow.png)
+
+Flakes sink from the sky, and each plays a note when it reaches the ground. **Its size is
+its note**: big flakes are low, small ones high. **Its speed is its loudness**: the
+faster it lands, the louder. Flakes that play the root are drawn in the colour of the
+root, those of the fifth in that of the fifth.
+
+**Snow piles up.** Where flakes land, hills grow, and in deep snow a note is softer than on
+the bare road.
+
+**The plough** comes by from time to time and clears it all away. Every hill sounds once
+more as the blade gets to it, with the note that fell there last, so its way across is a
+run made of what you have just heard. Afterwards the road is bare and the notes are clear.
+
+**With the mouse:**
+
+- **Click** in the sky to let a small flake go. **Hold** the button and it grows, to a
+  lower and lower note, which is written above it; let go and it falls.
+- **Drag** through the sky for a gust of wind.
+- **Scroll** over the picture to change the steady wind, with Shift finely.
+- **Click the plough** to send it out, or press *Send the plough*.
+
+All of this works, and is heard, while nothing runs, too.
+
+**Snow** is what falls:
+
+- **Snowfall** — how many flakes land in a beat, more or less.
+- **Flake size** — whether there are more small flakes or more big ones.
+- **Repeat** — the same flakes come again every 4, 8, 16 or 32 beats. Hills, wind
+  and the plough still make a difference to how they sound.
+- **Quantize** and **Grid** — how far landings move to the grid, and to which. *Auto*
+  is 1/16, or 1/32 for more than four flakes a beat.
+- **Other snow every time** — off, the same place in the song always plays the same,
+  however you get there. On, every start brings other snow.
+- **Fall speed** — at 100 % a flake sinks for about four beats.
+- **Some faster** — how much flakes differ in speed, and so in loudness.
+- **Flutter** — how far they sway on the way down.
+- **Wind** — to the left below zero, to the right above.
+- **Gusts** — it snows harder and louder when it blows, and less in between.
+
+**Ground** is what becomes of it:
+
+- **Plough** — *Only by hand*, *By chance*, or every 8 to 128 beats. By chance it sets
+  out at about one in three of the places it could, which are 16 beats apart.
+- **Takes** — how many beats it needs from one side to the other.
+- **Plays what lies there** — off, it clears the road in silence.
+- **Snow muffles** — how much softer notes get in deep snow.
+- **MIDI channels** — one for the flakes and one for the plough, which can have an
+  instrument of its own.
+
+*Tuning* and *Playing* hold what the harp has too. *Lowest* is what the biggest flake plays
+and *Highest* the smallest. In keyboard mode it snows while a key is held; with *Tune to
+the keys held* it snows your chord.
+
+*New snow* rolls the dice for every flake to come and leaves the settings alone. The dice at
+the top right does both.
+
+## 11. MIDI recording
 
 *Record MIDI* records what Harpulse plays while it plays. Press it again to
 stop. Then drag *Drag MIDI* onto a track or into a folder, or save the file with
 the button beside it. The recording starts on a bar line of the song, so it lands
 where it was played.
 
-## 11. Presets
+## 12. Presets
 
 ![The preset browser](images/presets.png)
 
 A click on the name opens the browser; a click on a preset loads it. Search looks
-at names, authors and descriptions; *Harp* and *Rain* show the presets of one mode. A
+at names, authors and descriptions; *Harp*, *Rain* and *Snow* show the presets of one mode. A
 preset switches to its own. Presets of your own can be renamed,
 duplicated, exported and removed; removed ones move to a folder `.removed` inside
 the preset folder, and nothing is deleted.
@@ -287,7 +346,7 @@ in the settings. Presets are text files ending in `.harpulse`.
 
 {{PRESET_LIBRARY}}
 
-## 12. Colours and the harp alone
+## 13. Colours and the harp alone
 
 ![Colours](images/look.png)
 
@@ -307,12 +366,12 @@ right-click it and then click *Remove?*.
 Looks can also be exported and imported (`.harpulselook`), and the pin makes the
 present one the look of every new instance. A project keeps its own.
 
-The eye hides everything but the harp, which can still be played. The drop in the
+The eye hides everything but the harp, the rain or the snow, which can still be played. The drop in the
 corner brings the colours, and with them the eye, back.
 
 ![Only the harp](images/focus.png)
 
-## 13. MIDI controllers
+## 14. MIDI controllers
 
 This chapter is about the CLAP; the VST3 gets no controllers.
 
@@ -321,13 +380,13 @@ small dot marks rows that have one. Controllers that are not bound to anything
 pass through to the instrument, as do pitch bend and pressure. *Bypass*, beside
 the name, passes everything through and plays nothing.
 
-## 14. Parameters
+## 15. Parameters
 
 These are the parameters the host sees and can automate.
 
 {{PARAMETER_REFERENCE}}
 
-## 15. Licence
+## 16. Licence
 
 Harpulse is free software under the GNU General Public License, version 3 or
 later. It is built on the AURA framework by LX Audiolabs, with the user interface

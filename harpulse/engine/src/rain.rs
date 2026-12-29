@@ -317,9 +317,13 @@ impl Ladder {
     /// The key of a string of this length.
     #[must_use]
     pub fn key(&self, length: f64) -> u8 {
-        let u = 1.0 - (length.clamp(SHORTEST, LONGEST) / SHORTEST).ln() / (LONGEST / SHORTEST).ln();
+        self.at(1.0 - (length.clamp(SHORTEST, LONGEST) / SHORTEST).ln() / (LONGEST / SHORTEST).ln())
+    }
+    /// The key at a place from the lowest, 0, to the highest, 1.
+    #[must_use]
+    pub fn at(&self, u: f64) -> u8 {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::cast_precision_loss)]
-        let i = (u * self.count.saturating_sub(1) as f64).round() as usize;
+        let i = (u.max(0.0) * self.count.saturating_sub(1) as f64).round() as usize;
         self.keys[i.min(self.count.saturating_sub(1))]
     }
     /// The length in the middle of those with the `i`th key.
@@ -601,7 +605,7 @@ fn loudness(speed: f64) -> f64 {
     (speed / LOUD).clamp(0.0, 1.0).powf(0.6)
 }
 
-fn mix(mut x: u64) -> u64 {
+pub(crate) fn mix(mut x: u64) -> u64 {
     x = x.wrapping_add(0x9E37_79B9_7F4A_7C15);
     x = (x ^ x >> 30).wrapping_mul(0xBF58_476D_1CE4_E5B9);
     x = (x ^ x >> 27).wrapping_mul(0x94D0_49BB_1331_11EB);
@@ -609,7 +613,7 @@ fn mix(mut x: u64) -> u64 {
 }
 
 #[allow(clippy::cast_precision_loss)]
-fn unit(x: u64) -> f64 {
+pub(crate) fn unit(x: u64) -> f64 {
     (x >> 11) as f64 / (1u64 << 53) as f64
 }
 

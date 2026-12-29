@@ -34,6 +34,7 @@ pub fn snapshot(p: &PluginParams) -> Snapshot {
         mode: p.shared.mode(),
         style: p.shared.style(),
         layout: Box::new(*p.shared.layout()),
+        snow_seed: p.shared.snow_seed(),
     }
 }
 
@@ -46,6 +47,7 @@ pub fn default_snapshot() -> Snapshot {
         mode: Mode::default(),
         style: 0,
         layout: Box::new(first_rain()),
+        snow_seed: 0,
     }
 }
 
@@ -60,6 +62,7 @@ pub fn apply(p: &PluginParams, s: &Snapshot) {
     }
     p.shared.set_mode(s.mode);
     p.shared.set_style(s.style);
+    p.shared.set_snow_seed(s.snow_seed);
     let same = *p.shared.layout() == *s.layout;
     if !same {
         p.shared.set_layout(&s.layout);
@@ -95,8 +98,11 @@ fn snapshot_json(s: &Snapshot) -> Map<String, Value> {
     if s.pools != [DEFAULT_POOL; BARS] {
         m.insert("octave-pools".into(), json!(s.pools));
     }
-    if s.mode == Mode::Rain {
-        m.insert("mode".into(), json!(MODES[1].to_lowercase()));
+    if s.mode != Mode::default() {
+        m.insert("mode".into(), json!(MODES[s.mode as usize].to_lowercase()));
+    }
+    if s.snow_seed != 0 {
+        m.insert("snow-seed".into(), json!(s.snow_seed));
     }
     if s.style != 0 {
         m.insert("style".into(), json!(STYLES[s.style].to_lowercase()));
@@ -235,9 +241,9 @@ fn snapshot_from(v: &Value) -> Snapshot {
         }
     }
     let is = |v: &Value, name: &str| v.as_str().is_some_and(|t| t.eq_ignore_ascii_case(name));
-    if is(&v["mode"], MODES[1]) {
-        s.mode = Mode::Rain;
-    }
+    // A mode from a later version is the first one, too.
+    s.mode = MODES.iter().position(|n| is(&v["mode"], n)).map_or(Mode::default(), |n| Mode::ALL[n]);
+    s.snow_seed = v["snow-seed"].as_u64().and_then(|n| u32::try_from(n).ok()).unwrap_or(0);
     s.style = STYLES.iter().position(|n| is(&v["style"], n)).unwrap_or(0);
     if let (Some(taps), Some(lines)) = (v["taps"].as_array(), v["lines"].as_array()) {
         let taps: Vec<_> = taps.iter().take(harpulse_engine::rain::MAX_TAPS).map(tap_from).collect();
@@ -532,6 +538,20 @@ mod tests {
         // What it starts with is written down where it plays.
         a.shared.set_layout(&first_rain());
         assert!(String::from_utf8(save(&a)).unwrap().contains("\"taps\":[{"));
+    }
+
+    #[test]
+    fn snow_round_trip() {
+        let a = PluginParams::default();
+        a.shared.set_mode(Mode::Snow);
+        a.shared.set_snow_seed(u32::MAX);
+        let blob = save(&a);
+        // Nothing of the rain in it.
+        assert!(!String::from_utf8(blob.clone()).unwrap().contains("taps"));
+        let b = PluginParams::default();
+        assert!(load(&b, &blob));
+        assert_eq!((b.shared.mode(), b.shared.snow_seed()), (Mode::Snow, u32::MAX));
+        assert_eq!(save(&b), blob);
     }
 
     #[test]

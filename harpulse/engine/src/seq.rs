@@ -10,6 +10,7 @@
 
 use crate::pitch::{PitchKey, Pitches, pitches};
 use crate::rain::{Hit, Ladder, Layout, MAX_LINES, MAX_TAPS, Rain, Weather};
+use crate::snow::{self, Snow, Touch};
 use crate::tables::OCTAVES;
 use crate::{BARS, MAX_NOTES, bar_at};
 
@@ -41,6 +42,12 @@ pub enum Mode {
     Rings,
     /// Drops that fall on strings, see [`crate::rain`].
     Rain,
+    /// Flakes that land, see [`crate::snow`].
+    Snow,
+}
+
+impl Mode {
+    pub const ALL: [Self; 3] = [Self::Rings, Self::Rain, Self::Snow];
 }
 
 /// One block's settings, read from the parameters.
@@ -48,6 +55,9 @@ pub enum Mode {
 pub struct Settings {
     pub mode: Mode,
     pub weather: Weather,
+    pub snow: snow::Weather,
+    /// The channels of flakes and of the plough, 0..16.
+    pub snow_channels: [u8; 2],
     pub bypass: bool,
     pub play: bool,
     /// Play and stop with the host's transport.
@@ -103,6 +113,8 @@ impl Default for Settings {
         Self {
             mode: Mode::Rings,
             weather: Weather::default(),
+            snow: snow::Weather::default(),
+            snow_channels: [0, 0],
             bypass: false,
             play: false,
             link: true,
@@ -207,8 +219,8 @@ pub const NO_BAR: u8 = u8::MAX;
 pub const NO_NOTE: u8 = u8::MAX;
 /// Plucking this note or one of those after it opens a tap for one drop.
 pub const FIRST_TAP: usize = MAX_NOTES;
-/// What a part of the loop is a part of when it rains, in beats.
-const RAIN_LOOP: f64 = 4.0;
+/// What a part of the loop is a part of when it rains or snows, in beats.
+const SKY_LOOP: f64 = 4.0;
 
 /// Which note played, for the display. In the rain notes are strings and bars
 /// are taps.
@@ -306,6 +318,8 @@ pub struct Sequencer {
     ladder: Ladder,
     line_keys: [u8; MAX_LINES],
     hits: Vec<Hit>,
+    snow: Snow,
+    flakes: Vec<snow::Hit>,
 }
 
 impl Default for Sequencer {
@@ -339,13 +353,34 @@ impl Sequencer {
             ladder: Ladder::new(&[60; MAX_NOTES]),
             line_keys: [60; MAX_LINES],
             hits: Vec::with_capacity(MAX_EVENTS / 2),
+            snow: Snow::default(),
+            flakes: Vec::with_capacity(MAX_EVENTS / 2),
         }
     }
 
-    /// Turns, or beats when it rains.
+    /// Turns, or beats when it rains or snows.
     #[must_use]
     pub fn phase(&self) -> f64 {
-        if self.mode == Mode::Rain { self.rain.time() } else { self.phase }
+        match self.mode {
+            Mode::Rings => self.phase,
+            Mode::Rain => self.rain.time(),
+            Mode::Snow => self.snow.time(),
+        }
+    }
+    #[must_use]
+    pub fn snow(&self) -> &Snow {
+        &self.snow
+    }
+    /// The notes there are, from the lowest up.
+    #[must_use]
+    pub fn ladder(&self) -> &Ladder {
+        &self.ladder
+    }
+    /// Something done to the snow by hand. Heard whether or not anything runs.
+    pub fn touch_snow(&mut self, s: &Settings, what: Touch) {
+        if s.mode == Mode::Snow && !s.bypass {
+            self.snow.touch(&s.snow, what);
+        }
     }
     #[must_use]
     pub fn rain(&self) -> &Rain {
@@ -416,6 +451,7 @@ impl Sequencer {
         self.chord = 0;
         self.plucked = 0;
         self.rain.clear();
+        self.snow.clear();
     }
 
     /// Plays these notes at the start of the next block, whether or not the
@@ -538,7 +574,7 @@ impl Sequencer {
             self.running = false;
             self.last_valid = false;
         }
-        let rain = s.mode == Mode::Rain;
+        let (rain, snow) = (s.mode == Mode::Rain, s.mode == Mode::Snow);
         let loop_beats = s.loop_beats.max(1e-3);
         let mut plucked = if s.bypass { 0 } else { std::mem::take(&mut self.plucked) };
         while plucked != 0 {
@@ -547,7 +583,7 @@ impl Sequencer {
             plucked &= plucked - 1;
             if rain {
                 self.touch(s, clock, beats_per_frame, from, usize::from(note), out);
-            } else if !self.pitches.silent && usize::from(note) < MAX_NOTES {
+            } else if !snow && !self.pitches.silent && usize::from(note) < MAX_NOTES {
                 self.sound(s, clock, beats_per_frame, loop_beats, from, note, NO_BAR, out);
             }
         }
@@ -566,14 +602,16 @@ impl Sequencer {
             }
             self.running = false;
             self.rate = 0.0;
+            // What was in the air falls on, and what was let go by hand is
+            // heard.
             if rain && !s.bypass && to > from && !self.rain.dry() {
-                // What was in the air falls on, and what was let go by hand is
-                // heard.
                 self.fall(s, clock, beats_per_frame, from, to, false, out);
+            } else if snow && !s.bypass && to > from && !self.snow.still() {
+                self.sink(s, clock, beats_per_frame, from, to, false, out);
             }
             return;
         }
-        if rain {
+        if rain || snow {
             if to <= from {
                 return;
             }
@@ -582,14 +620,22 @@ impl Sequencer {
             let jumped = song.is_some_and(|p| from == 0 && self.expected.is_none_or(|e| (e - p).abs() > 1e-3));
             let again = s.retrigger && (!self.running || (s.keyboard && !self.last_valid));
             if again || jumped || !self.running {
-                let start = if again { 0.0 } else { at.unwrap_or_else(|| self.rain.time()) };
+                let start = if again { 0.0 } else { at.unwrap_or_else(|| self.phase()) };
                 let salt = self.rng;
                 self.random();
-                self.rain.seek(&s.weather, start, salt);
+                if rain {
+                    self.rain.seek(&s.weather, start, salt);
+                } else {
+                    self.snow.seek(&s.snow, start, salt);
+                }
             }
             self.running = true;
             self.last_valid = true;
-            self.fall(s, clock, beats_per_frame, from, to, true, out);
+            if rain {
+                self.fall(s, clock, beats_per_frame, from, to, true, out);
+            } else {
+                self.sink(s, clock, beats_per_frame, from, to, true, out);
+            }
             return;
         }
         if !self.running && s.retrigger && !s.keyboard {
@@ -737,7 +783,49 @@ impl Sequencer {
         let key = i16::from(self.line_keys[usize::from(h.line)]) + s.transpose;
         let bar = if h.by_hand { NO_BAR } else { h.tap };
         let note = Play { frame, key, channel, velocity, fired: Fired { note: h.line, bar }, by_hand: h.by_hand };
-        self.play(s, clock, beats_per_frame, RAIN_LOOP, note, out);
+        self.play(s, clock, beats_per_frame, SKY_LOOP, note, out);
+    }
+
+    /// Frames `from..to` of the snow.
+    #[allow(clippy::too_many_arguments)]
+    fn sink(
+        &mut self,
+        s: &Settings,
+        clock: &Clock,
+        beats_per_frame: f64,
+        from: usize,
+        to: usize,
+        open: bool,
+        out: &mut Output,
+    ) {
+        self.rate = beats_per_frame * clock.sample_rate;
+        #[allow(clippy::cast_precision_loss)]
+        let (start, n) = (self.snow.time(), (to - from) as f64);
+        self.flakes.clear();
+        self.snow.run(&s.snow, open, start + n * beats_per_frame, &mut self.flakes);
+        let (lo, hi) = (s.vel_min.min(s.vel_max).max(1), s.vel_max.max(s.vel_min).clamp(1, 127));
+        let hi = if s.keyboard { self.held.last().map_or(hi, |k| k.1).clamp(lo, hi) } else { hi };
+        for i in 0..self.flakes.len() {
+            let h = self.flakes[i];
+            if self.pitches.silent || !(open || h.by_hand) || !(h.dice[0] < s.probability || h.by_hand) {
+                continue;
+            }
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let frame = (from + ((h.t - start) / beats_per_frame + 1e-3).max(0.0) as usize).min(to - 1);
+            let loud = if s.random_velocity { h.dice[1] } else { h.loud };
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let velocity = lo + (f64::from(hi - lo) * loud).round() as u8;
+            let note = Play {
+                frame,
+                key: i16::from(self.ladder.at(1.0 - h.size)) + s.transpose,
+                channel: s.snow_channels[usize::from(h.plough)] & 15,
+                velocity,
+                fired: Fired { note: NO_NOTE, bar: NO_BAR },
+                by_hand: h.by_hand,
+            };
+            self.play(s, clock, beats_per_frame, SKY_LOOP, note, out);
+        }
+        self.release(from, to, out);
     }
 
     /// Every active bar note `i` passes on its way from `x0` to `x1`.

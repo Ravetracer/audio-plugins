@@ -1,0 +1,11 @@
+{
+  "harpulse": 1,
+  "name": "First Snow",
+  "author": "Ravetracer",
+  "description": "Small flakes and a few big ones. The plough comes when it likes.",
+  "mode": "snow",
+  "snow-seed": 1,
+  "params": {
+    "ring": 1.2
+  }
+}

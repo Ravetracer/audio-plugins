@@ -206,6 +206,13 @@ pub const ANSWERS: &[(u16, u16)] = &[
     (1, 6), (3, 16), (1, 4), (1, 3), (3, 8), (1, 2), (3, 4), (1, 1),
 ];
 
+/// When the snow plough comes: never, by chance, or every so many beats.
+pub const PLOUGHS: &[u16] = &[0, 1, 8, 16, 32, 64, 128];
+/// Beats it takes across.
+pub const PLOUGH_TIMES: &[u16] = &[1, 2, 4, 8];
+/// Beats after which the same snow falls again; 0 is never.
+pub const REPEATS: &[u16] = &[0, 4, 8, 16, 32];
+
 /// Octave shifts of a trigger bar, in semitones.
 pub const OCTAVES: &[i16] = &[-36, -24, -12, 0, 12, 24, 36];
 

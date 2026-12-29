@@ -907,12 +907,12 @@ impl Model {
     fn cmd_n(&mut self, c: &str, n: usize) {
         match c {
             "mode" => {
-                let to = if n == 0 { Mode::Rings } else { Mode::Rain };
+                let to = Mode::ALL[n.min(Mode::ALL.len() - 1)];
                 self.edit(|m| m.p.shared.set_mode(to));
             }
             "style" => self.edit(|m| m.p.shared.set_style(n)),
             "library-mode" => {
-                self.only_mode = [None, Some(Mode::Rings), Some(Mode::Rain)][n.min(2)];
+                self.only_mode = n.checked_sub(1).and_then(|n| Mode::ALL.get(n)).copied();
                 self.filter();
             }
             "bar-toggle" => {
@@ -1600,7 +1600,7 @@ impl Model {
             self.phase += shared.rate() * dt;
             let off = truth - self.phase;
             // Turns, or beats.
-            let far = if settings.mode == Mode::Rain { 0.2 } else { 0.04 };
+            let far = if settings.mode == Mode::Rings { 0.04 } else { 0.2 };
             self.phase += if off.abs() > far { off } else { off * 0.12 };
         } else {
             self.phase = truth;

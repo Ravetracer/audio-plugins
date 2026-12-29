@@ -12,8 +12,10 @@ use aura::prelude::*;
 use harpulse_engine::BARS;
 use harpulse_engine::rain::{Answer, Resonance, Weather};
 use harpulse_engine::seq::{Bar, Length, Settings};
+use harpulse_engine::snow::{self, Plough};
 use harpulse_engine::tables::{
-    self, ANSWERS, COLLECTIONS, GRIDS, LENGTHS, LOOPS, NOTE_GRIDS, NOTE_NAMES, OCTAVES, SCALES, STEPS,
+    self, ANSWERS, COLLECTIONS, GRIDS, LENGTHS, LOOPS, NOTE_GRIDS, NOTE_NAMES, OCTAVES, PLOUGH_TIMES, PLOUGHS,
+    REPEATS, SCALES, STEPS,
 };
 
 pub use crate::table::PluginParams;
@@ -68,6 +70,20 @@ pub mod id {
     pub const ANSWER: u32 = 107;
     pub const ANSWER_TIME: u32 = 108;
     pub const ANSWER_STRENGTH: u32 = 109;
+    pub const SNOWFALL: u32 = 110;
+    pub const FLAKE_SIZE: u32 = 111;
+    pub const FALL_SPEED: u32 = 112;
+    pub const SPEED_SPREAD: u32 = 113;
+    pub const FLUTTER: u32 = 114;
+    pub const SNOW_WIND: u32 = 115;
+    pub const GUSTS: u32 = 116;
+    pub const MUFFLE: u32 = 117;
+    pub const PLOUGH: u32 = 118;
+    pub const PLOUGH_TIME: u32 = 119;
+    pub const PLOUGH_PLAYS: u32 = 120;
+    pub const SNOW_REPEAT: u32 = 121;
+    pub const SNOW_CHANNEL: u32 = 122;
+    pub const PLOUGH_CHANNEL: u32 = 123;
 }
 
 /// Bar `b`'s parameter of the kind that starts at `first` (`id::BAR_ON`, ...):
@@ -176,6 +192,39 @@ impl PluginParams {
     pub fn parse_answer_time(&self, t: &str) -> Option<f64> {
         find(ANSWERS, &t.replace(' ', ""), |(n, of)| note_value(*n, *of).replace(' ', ""))
     }
+    pub fn fmt_flakes(&self, v: f64) -> String {
+        format!("{v:.2} a beat")
+    }
+    pub fn parse_flakes(&self, t: &str) -> Option<f64> {
+        self.parse_num(t.trim().trim_end_matches("a beat"))
+    }
+    pub fn fmt_plough(&self, v: f64) -> String {
+        match PLOUGHS[list(v, PLOUGHS.len())] {
+            0 => "Only by hand".into(),
+            1 => "By chance".into(),
+            n => format!("Every {n} beats"),
+        }
+    }
+    #[allow(clippy::cast_precision_loss)]
+    pub fn parse_plough(&self, t: &str) -> Option<f64> {
+        find(&(0..PLOUGHS.len()).collect::<Vec<_>>(), t, |i| self.fmt_plough(*i as f64))
+    }
+    pub fn fmt_plough_time(&self, v: f64) -> String {
+        beats(PLOUGH_TIMES[list(v, PLOUGH_TIMES.len())].into())
+    }
+    pub fn parse_plough_time(&self, t: &str) -> Option<f64> {
+        find(PLOUGH_TIMES, t, |n| beats(f64::from(*n)))
+    }
+    pub fn fmt_repeat(&self, v: f64) -> String {
+        match REPEATS[list(v, REPEATS.len())] {
+            0 => "Never".into(),
+            n => format!("Every {n} beats"),
+        }
+    }
+    #[allow(clippy::cast_precision_loss)]
+    pub fn parse_repeat(&self, t: &str) -> Option<f64> {
+        find(&(0..REPEATS.len()).collect::<Vec<_>>(), t, |i| self.fmt_repeat(*i as f64))
+    }
     pub fn fmt_degrees(&self, v: f64) -> String {
         format!("{v:.1}\u{b0}").replace("-0.0", "0.0")
     }
@@ -278,6 +327,10 @@ impl PluginParams {
                 pool: self.shared.octave_pool(b),
             }
         });
+        let note_grid = match NOTE_GRIDS[pick(&self.note_grid, NOTE_GRIDS.len())] {
+            0 => None,
+            n => Some(4.0 / f64::from(n)),
+        };
         #[allow(clippy::cast_possible_truncation)]
         Settings {
             mode: self.shared.mode(),
@@ -287,10 +340,7 @@ impl PluginParams {
                 wind: self.wind.effective_target() / 100.0,
                 bounce: self.bounce.effective_target() / 100.0,
                 quantize: self.quantize.effective_target() / 100.0,
-                grid: match NOTE_GRIDS[pick(&self.note_grid, NOTE_GRIDS.len())] {
-                    0 => None,
-                    n => Some(4.0 / f64::from(n)),
-                },
+                grid: note_grid,
                 fresh: self.fresh.value(),
                 resonance: Resonance {
                     answer: match pick(&self.answer, ANSWER.len()) {
@@ -306,6 +356,29 @@ impl PluginParams {
                     strength: self.answer_strength.effective_target() / 100.0,
                 },
             },
+            snow: snow::Weather {
+                seed: self.shared.snow_seed(),
+                rate: self.snowfall.effective_target(),
+                size: self.flake_size.effective_target() / 100.0,
+                fall: self.fall_speed.effective_target() / 100.0,
+                spread: self.speed_spread.effective_target() / 100.0,
+                flutter: self.flutter.effective_target() / 100.0,
+                wind: self.snow_wind.effective_target() / 100.0,
+                gusts: self.gusts.effective_target() / 100.0,
+                quantize: self.quantize.effective_target() / 100.0,
+                grid: note_grid,
+                repeat: Some(REPEATS[pick(&self.snow_repeat, REPEATS.len())]).filter(|n| *n > 0),
+                fresh: self.fresh.value(),
+                muffle: self.muffle.effective_target() / 100.0,
+                plough: match PLOUGHS[pick(&self.plough, PLOUGHS.len())] {
+                    0 => Plough::Never,
+                    1 => Plough::Chance,
+                    n => Plough::Every(n),
+                },
+                time: PLOUGH_TIMES[pick(&self.plough_time, PLOUGH_TIMES.len())].into(),
+                plays: self.plough_plays.value(),
+            },
+            snow_channels: [&self.snow_channel, &self.plough_channel].map(|c| c.value_u8().clamp(1, 16) - 1),
             bypass: self.bypass.value(),
             play: self.play.value(),
             link: self.link.value(),
@@ -395,7 +468,12 @@ pub fn entries(p: &PluginParams, id: u32) -> Vec<(f64, String)> {
         | id::TRANSPOSE
         | id::NOTE_GRID
         | id::ANSWER
-        | id::ANSWER_TIME => {
+        | id::ANSWER_TIME
+        | id::PLOUGH
+        | id::PLOUGH_TIME
+        | id::SNOW_REPEAT
+        | id::SNOW_CHANNEL
+        | id::PLOUGH_CHANNEL => {
             let Some(i) = info(id) else { return Vec::new() };
             #[allow(clippy::cast_possible_truncation)]
             let (a, b) = (i.range.min() as i32, i.range.max() as i32);
@@ -425,6 +503,9 @@ mod tests {
             (id::NOTE_GRID, NOTE_GRIDS.len()),
             (id::ANSWER, ANSWER.len()),
             (id::ANSWER_TIME, ANSWERS.len()),
+            (id::PLOUGH, PLOUGHS.len()),
+            (id::PLOUGH_TIME, PLOUGH_TIMES.len()),
+            (id::SNOW_REPEAT, REPEATS.len()),
         ] {
             assert_eq!(info(id).unwrap().range.max(), (len - 1) as f64, "parameter {id}");
         }

@@ -9,6 +9,7 @@ use std::sync::{Mutex, MutexGuard};
 use harpulse_engine::rain::{Layout, MAX_DROPS, Sky};
 use harpulse_engine::seq::Mode;
 use harpulse_engine::smf::Timed;
+use harpulse_engine::snow::{Scenery, Touch};
 use harpulse_engine::{BARS, MAX_NOTES};
 
 
@@ -29,6 +30,8 @@ pub struct Snapshot {
     /// One of `product::STYLES`.
     pub style: usize,
     pub layout: Box<Layout>,
+    /// What is random about the snow comes from this.
+    pub snow_seed: u32,
 }
 
 /// The four colours everything is drawn from, as 0xRRGGBB.
@@ -119,7 +122,12 @@ pub struct Capture {
 pub const CAPTURE_EVENTS: usize = 200_000;
 
 pub struct Shared {
-    rain: AtomicBool,
+    mode: AtomicU8,
+    snow_seed: AtomicU32,
+    /// The audio thread's picture of the snow, while `watched`.
+    pub scenery: Mutex<Scenery>,
+    /// What was done to the snow by hand since the last block.
+    pub touches: Mutex<Vec<Touch>>,
     style: AtomicU8,
     layout: Mutex<Layout>,
     /// Goes up with every change of the layout.
@@ -157,6 +165,8 @@ pub struct Shared {
     pub pitch: [AtomicU8; MAX_NOTES],
     /// The lowest note there is, whether something plays it or not.
     pub lowest: AtomicU8,
+    /// How many different notes there are; when it snows, `pitch` holds them.
+    pub rungs: AtomicU8,
     held: [AtomicU64; 2],
     sounding: [AtomicU64; 2],
 
@@ -165,13 +175,19 @@ pub struct Shared {
     pub loaded: AtomicU32,
 }
 
+/// The most that can be done by hand in a block; the rest is lost.
+const TOUCHES: usize = 64;
+
 const ALL: u64 = u64::MAX;
 
 impl Default for Shared {
     fn default() -> Self {
         let doc = Doc { look: crate::settings::load().look, ..Doc::default() };
         Self {
-            rain: AtomicBool::new(false),
+            mode: AtomicU8::new(0),
+            snow_seed: AtomicU32::new(0),
+            scenery: Mutex::default(),
+            touches: Mutex::new(Vec::with_capacity(TOUCHES)),
             style: AtomicU8::new(0),
             layout: Mutex::new(crate::product::first_rain()),
             layout_serial: AtomicU32::new(1),
@@ -196,6 +212,7 @@ impl Default for Shared {
             bar_fired: Default::default(),
             pitch: std::array::from_fn(|_| AtomicU8::new(60)),
             lowest: AtomicU8::new(60),
+            rungs: AtomicU8::new(1),
             held: Default::default(),
             sounding: Default::default(),
             doc: Mutex::new(doc),
@@ -222,10 +239,23 @@ impl Shared {
     }
 
     pub fn mode(&self) -> Mode {
-        if self.rain.load(Relaxed) { Mode::Rain } else { Mode::Rings }
+        Mode::ALL[usize::from(self.mode.load(Relaxed)).min(Mode::ALL.len() - 1)]
     }
     pub fn set_mode(&self, m: Mode) {
-        self.rain.store(m == Mode::Rain, Relaxed);
+        self.mode.store(m as u8, Relaxed);
+    }
+    pub fn snow_seed(&self) -> u32 {
+        self.snow_seed.load(Relaxed)
+    }
+    pub fn set_snow_seed(&self, v: u32) {
+        self.snow_seed.store(v, Relaxed);
+    }
+    /// For the next block. Not for the audio thread.
+    pub fn touch_snow(&self, t: Touch) {
+        let mut all = self.touches.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        if all.len() < TOUCHES {
+            all.push(t);
+        }
     }
     pub fn style(&self) -> usize {
         usize::from(self.style.load(Relaxed))
@@ -301,15 +331,26 @@ impl Shared {
         self.rate.store(seq.rate().to_bits(), Relaxed);
         self.tempo.store(seq.tempo().to_bits(), Relaxed);
         self.running.store(seq.running(), Relaxed);
-        let keys: &[u8] = if self.mode() == Mode::Rain { seq.line_keys() } else { &seq.pitches().key };
+        let mode = self.mode();
+        let keys: &[u8] = match mode {
+            Mode::Rings => &seq.pitches().key,
+            Mode::Rain => seq.line_keys(),
+            Mode::Snow => seq.ladder().keys(),
+        };
+        #[allow(clippy::cast_possible_truncation)]
+        self.rungs.store(seq.ladder().keys().len() as u8, Relaxed);
         for (p, k) in self.pitch.iter().zip(keys) {
             p.store(*k, Relaxed);
         }
         self.lowest.store(seq.lowest_key(), Relaxed);
-        if self.watched.load(Relaxed)
-            && let Ok(mut s) = self.sky.try_lock()
-        {
-            seq.rain().show(&mut s);
+        if self.watched.load(Relaxed) {
+            if mode == Mode::Snow {
+                if let Ok(mut s) = self.scenery.try_lock() {
+                    seq.snow().show(&mut s);
+                }
+            } else if let Ok(mut s) = self.sky.try_lock() {
+                seq.rain().show(&mut s);
+            }
         }
         store128(&self.held, seq.held());
         store128(&self.sounding, seq.sounding());

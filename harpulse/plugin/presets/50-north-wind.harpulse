@@ -1,0 +1,18 @@
+{
+  "harpulse": 1,
+  "name": "North Wind",
+  "author": "Ravetracer",
+  "description": "All of it comes from the right, in squalls, and lands a little beside the beat.",
+  "mode": "snow",
+  "snow-seed": 19,
+  "params": {
+    "tuning": 2,
+    "snowfall": 2.5,
+    "snow-wind": -100,
+    "gusts": 100,
+    "flutter": 100,
+    "quantize": 45,
+    "ring": 0.9,
+    "flake-size": 45
+  }
+}

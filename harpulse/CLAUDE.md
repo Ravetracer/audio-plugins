@@ -16,7 +16,8 @@ CLAP and VST3 for Linux, Windows and macOS since 0.4.0 (user, 2026-12-28).
   not know about the harp.** Names, looks and wording come from
   `src/product.rs`, the parameter table from `src/table.rs`, the UI's words from
   the `Words` global; what is drawn and touched is `src/scene.rs` and
-  `ui/harp.slint`, for the rain `src/rain.rs` and `ui/rain.slint`.
+  `ui/harp.slint`, for the rain `src/rain.rs` and `ui/rain.slint`,
+  for the snow `src/snow.rs` and `ui/snow.slint`.
 - **Permanent:** the plugin id, parameter ids and names, the order of the lists
   in `engine/src/tables.rs`, and the defaults (presets list only what differs).
 - **State that is not a parameter must bump *Edits*** (`Model::touch`), or the
@@ -34,8 +35,9 @@ CLAP and VST3 for Linux, Windows and macOS since 0.4.0 (user, 2026-12-28).
   `harpulse-v<version>`: `.github/workflows/harpulse.yml` builds and tests all
   systems and publishes. A push to the branch `harpulse-ci` is a trial that leaves
   its logs in the branch `harpulse-ci-results`; delete both afterwards.
-- **Two modes, Harp and Rain** (0.5.0), more may follow. The mode and the rain's layout
-  are state in `Snapshot`, not parameters; `scene.rs` passes on to `rain.rs`. Ids from
+- **Three modes, Harp, Rain (0.5.0) and Snow (0.6.0)**, more may follow. The mode, the rain's
+  layout and the snow's seed are state in `Snapshot`, not parameters; `scene.rs` passes on to
+  `rain.rs` and `snow.rs`. In the snow, whatever is seen is heard (user, 2026-12-29). Ids from
   1000 are settings of what is selected, never parameters. Never name the plugin that
   Rain is modelled on. `docs/PLAN.md` has the rest.
 - `scene.rs` works in the window's coordinates (1280 x 800). A `Path` in Slint

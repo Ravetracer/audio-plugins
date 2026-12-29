@@ -108,6 +108,11 @@ impl<const VST3: bool> PluginLogic for Plugin<VST3> {
             state.seq.set_layout(&l);
         }
         state.seq.pluck(shared.take_plucked());
+        if let Ok(mut touches) = shared.touches.try_lock() {
+            for t in touches.drain(..) {
+                state.seq.touch_snow(&settings, t);
+            }
+        }
         state.seq.process(&settings, &clock, n, &state.input, &mut state.out);
 
         #[allow(clippy::cast_possible_truncation)]

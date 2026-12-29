@@ -221,7 +221,7 @@ export component Rain inherits Rectangle {
     }
 }
 
-// Two words, one of which is on.
+// Some words, one of which is on.
 export component Choice inherits Rectangle {
     in property <[string]> names;
     in property <int> at;
@@ -298,8 +298,9 @@ export component Weather inherits VerticalLayout {
 }
 
 export component RainTuning inherits VerticalLayout {
+    in property <bool> snow;
     alignment: start;
-    Row { id: 1; label: "Tuning"; list: true; enabled: !Api.on(2, Api.serial); tip: "The notes strings can have, from the lowest up"; }
+    Row { id: 1; label: "Tuning"; list: true; enabled: !Api.on(2, Api.serial); tip: root.snow ? "The notes flakes can have, from the lowest up" : "The notes strings can have, from the lowest up"; }
     ToggleRow { id: 2; label: "Tune to the keys held"; tip: "The keys you hold are the tuning"; }
     Pair {
         Row { horizontal-stretch: 2; id: 3; label: "Key"; list: true; dice: false; tip: "The scale's first note"; }
@@ -307,14 +308,15 @@ export component RainTuning inherits VerticalLayout {
     }
     Rectangle { height: 66px; ScaleKeys { x: 6px; y: 4px; width: parent.width - 12px; } }
     Pair {
-        Row { id: 26; label: "Lowest"; dice: false; enabled: !Api.on(24, Api.serial); tip: "What the longest string plays. In keyboard mode it is the key you play."; }
-        Row { id: 28; label: "Highest"; dice: false; tip: "What the shortest string plays"; }
+        Row { id: 26; label: "Lowest"; dice: false; enabled: !Api.on(24, Api.serial); tip: (root.snow ? "What the biggest flake plays." : "What the longest string plays.") + " In keyboard mode it is the key you play."; }
+        Row { id: 28; label: "Highest"; dice: false; tip: root.snow ? "What the smallest flake plays" : "What the shortest string plays"; }
     }
     ToggleRow { id: 27; label: "Move both together"; tip: "Keeps the distance between lowest and highest"; }
     Row { id: 20; label: "Octaves"; list: true; tip: "Everything up or down by octaves"; }
 }
 
 export component RainPlaying inherits VerticalLayout {
+    in property <bool> snow;
     alignment: start;
     ToggleRow { id: 18; label: "Tempo from the host"; }
     Row { id: 19; label: "Tempo"; enabled: !Api.on(18, Api.serial); tip: "Beats per minute, when it does not come from the host"; }
@@ -322,11 +324,11 @@ export component RainPlaying inherits VerticalLayout {
     if !Api.on(14, Api.serial): Row { id: 13; label: "Ring"; tip: "How long a note is held"; }
     ToggleRow { id: 14; label: "Ring in parts of four beats"; }
     Pair {
-        Row { id: 30; label: "Softest"; dice: false; tip: "A drop that hardly falls"; }
-        Row { id: 31; label: "Hardest"; dice: false; tip: "A drop from high up"; }
+        Row { id: 30; label: "Softest"; dice: false; tip: root.snow ? "A slow flake in deep snow" : "A drop that hardly falls"; }
+        Row { id: 31; label: "Hardest"; dice: false; tip: root.snow ? "A fast flake on bare ground" : "A drop from high up"; }
     }
-    ToggleRow { id: 29; label: "Any touch in between"; tip: "Not by how hard drops hit"; }
-    Row { id: 17; label: "Chance"; tip: "How often a hit plays"; }
+    ToggleRow { id: 29; label: "Any touch in between"; tip: root.snow ? "Not by how hard flakes land" : "Not by how hard drops hit"; }
+    Row { id: 17; label: "Chance"; tip: root.snow ? "How often a flake is heard" : "How often a hit plays"; }
 }
 
 // How a hit goes on from string to string.

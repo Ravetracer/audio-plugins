@@ -1,0 +1,20 @@
+{
+  "harpulse": 1,
+  "name": "Powder",
+  "author": "Ravetracer",
+  "description": "Fine and dry, high up and never on the beat.",
+  "mode": "snow",
+  "snow-seed": 9,
+  "params": {
+    "tuning": 14,
+    "snowfall": 4,
+    "flake-size": 12,
+    "lowest": 60,
+    "highest": 96,
+    "quantize": 0,
+    "ring": 0.4,
+    "softest": 15,
+    "hardest": 70,
+    "gusts": 70
+  }
+}

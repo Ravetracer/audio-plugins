@@ -19,6 +19,7 @@ shot focus   13-tide click:1194,34 click:1220,82 move:60,770 sleep:3 &
 d=116
 shot rain    25-first-drops click:234,293 move:860,400 sleep:2 & d=117
 shot bars    29-tin-roof click:526,275 move:860,400 sleep:1 & d=118
-shot resonance 38-sympathy click:1172,77 move:860,700 sleep:2 &
+shot resonance 38-sympathy click:1172,77 move:860,700 sleep:2 & d=119
+shot snow    41-ploughman sleep:1 click:300,71 move:860,700 sleep:0.5 &
 wait
 ls -la docs/images

@@ -1,0 +1,19 @@
+{
+  "harpulse": 1,
+  "name": "Night Shift",
+  "author": "Ravetracer",
+  "description": "The plough every other bar, on MIDI channel 2, so that it can have a bass of its own.",
+  "mode": "snow",
+  "snow-seed": 17,
+  "params": {
+    "tuning": 19,
+    "snowfall": 2,
+    "flake-size": 60,
+    "plough": 2,
+    "plough-time": 1,
+    "plough-channel": 2,
+    "lowest": 31,
+    "highest": 79,
+    "ring": 0.35
+  }
+}

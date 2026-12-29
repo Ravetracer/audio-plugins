@@ -12,7 +12,12 @@ one to the next.
 
 ![Rain](docs/images/rain.png)
 
-**CLAP and VST3 for Linux, Windows and macOS.** 0.5.0.
+Or snow: every flake plays as it reaches the ground, big ones low and small ones high.
+Hills grow and muffle the notes, until a snow plough comes and plays them away.
+
+![Snow](docs/images/snow.png)
+
+**CLAP and VST3 for Linux, Windows and macOS.** 0.6.0.
 
 - 1 to 96 strings in 64 tunings, with 60 scales and one you draw on a keyboard;
   or tuned to the keys you hold
@@ -23,10 +28,12 @@ one to the next.
 - A climb from a quarter beat to 128 beats, locked to the song position
 - Rain: up to 16 taps with rates of their own and 64 strings or bars, with gravity,
   tilt, wind and bounce to automate; the same bar still always plays the same
+- Snow: up to eight flakes a beat, with wind, gusts, hills and a plough; endless, or the
+  same few bars again and again
 - Keyboard mode: the harp plays from the key you hold
 - Eight patterns, undo, dice for every value with lists of what they may roll
 - MIDI recording, to a file or dragged straight onto a track
-- MIDI learn, 39 presets, a window of any size
+- MIDI learn, 53 presets, a window of any size
 - Light and dark at a click, twelve looks, and colours of your own
 
 The manual is [docs/manual.md](docs/manual.md), design and status are in
@@ -63,7 +70,7 @@ systems and publishes them with the notes in `docs/releases/<version>.md`.
 - `plugin/` -- the plugin, CLAP and VST3 in one library, on [AURA](https://github.com/LX-Audiolabs/aura)
   and its Slint editor. `src/core/` and `ui/core/` know nothing of a harp;
   `src/scene.rs` and `ui/harp.slint` are the harp, `src/rain.rs` and `ui/rain.slint`
-  the rain.
+  the rain, `src/snow.rs` and `ui/snow.slint` the snow.
 - `tools/selftest/` -- a small CLAP and VST3 host that tests the built plugin.
 
 ## Licence

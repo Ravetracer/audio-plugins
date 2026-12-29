@@ -361,7 +361,7 @@ pub struct Scene {
     time: f64,
 }
 
-fn circle(d: &mut String, c: P, r: f64) {
+pub fn circle(d: &mut String, c: P, r: f64) {
     let _ = write!(
         d,
         "M{:.1} {:.1}a{r:.1} {r:.1} 0 1 0 {:.1} 0a{r:.1} {r:.1} 0 1 0 {:.1} 0Z",

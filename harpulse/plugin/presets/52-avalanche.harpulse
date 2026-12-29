@@ -1,0 +1,22 @@
+{
+  "harpulse": 1,
+  "name": "Avalanche",
+  "author": "Ravetracer",
+  "description": "As much as there can be, and a plough that needs one beat for all of it.",
+  "mode": "snow",
+  "snow-seed": 23,
+  "params": {
+    "tuning": 43,
+    "snowfall": 8,
+    "flake-size": 55,
+    "fall-speed": 180,
+    "muffle": 85,
+    "plough": 3,
+    "plough-time": 0,
+    "ring": 0.12,
+    "softest": 25,
+    "hardest": 115,
+    "lowest": 36,
+    "highest": 96
+  }
+}

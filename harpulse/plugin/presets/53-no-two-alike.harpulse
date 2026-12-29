@@ -1,0 +1,22 @@
+{
+  "harpulse": 1,
+  "name": "No Two Alike",
+  "author": "Ravetracer",
+  "description": "Other snow with every start, slow and quiet.",
+  "mode": "snow",
+  "snow-seed": 1,
+  "params": {
+    "tuning": 7,
+    "always-new": 1,
+    "snowfall": 1.25,
+    "flake-size": 40,
+    "fall-speed": 70,
+    "quantize": 0,
+    "ring": 3,
+    "softest": 20,
+    "hardest": 75,
+    "flutter": 90,
+    "lowest": 43,
+    "highest": 91
+  }
+}

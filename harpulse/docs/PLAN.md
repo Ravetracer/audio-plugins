@@ -1,7 +1,7 @@
 # Harpulse -- design and status
 
-Version 0.5.0, CLAP and VST3 for Linux, Windows and macOS. 0.5.0 added a second
-mode, Rain; 0.4.0 added the VST3 and
+Version 0.6.0, CLAP and VST3 for Linux, Windows and macOS. 0.6.0 added a third mode,
+Snow; 0.5.0 a second one, Rain; 0.4.0 added the VST3 and
 the two other systems; 0.3.0 made Shift work everywhere: for
 scrolling, in the middle of a drag, and while the host has the keyboard. 0.2.0 added the light/dark switch, the list of
 looks and looks of one's own; 0.1.0 was the first version.
@@ -73,14 +73,37 @@ modes may follow.
   the weather is automated in every block; a jump takes 0.4 ms. Strings that
   a drop cannot reach are ruled out by the box around its path before anything is solved.
 
+## Snow (`engine/src/snow.rs`, `plugin/src/snow.rs`)
+
+The third mode (the user's idea, 2026-12-29): a random generator made of flakes. Everything
+that is seen is heard, and the other way round.
+
+- **Size is the note**, speed the loudness, deep snow muffles. The plough plays the hills:
+  each of 16 patches of ground remembers the flake that fell there last.
+- **The landing comes first.** Flakes have numbers, 16 to a beat; a hash of the seed and
+  the number says when one lands (on the grid or not), how big and how fast it is and
+  whether there is one at all, thinned out by *Snowfall* and the gusts. When it sets out
+  and where it is meanwhile follow from that. So blocks of any size give the same notes.
+- **The same place in the song plays the same.** After a jump the ground is worked out from
+  the last plough that got across (`Snow::since`), or from 144 beats back, when everything
+  older has settled away. That takes 1.5 ms at the very worst (eight flakes a beat at the
+  slowest, without a plough), and less the sooner the plough comes.
+- The seed is state (`snow-seed`), the rest are parameters 110 to 123; *Quantize*,
+  *Note Grid* and *Always New* belong to the rain and the snow.
+- By hand (`Touch`): flakes, gusts and the plough go to the audio thread through a queue
+  and are heard while nothing runs. They are not part of the song.
+- The picture (`Scenery`) is copied out while the editor is open, under `try_lock`.
+  The night is mixed from the look's colours, so it is one in a light look, too.
+- Left out for now: melting, snowmen, clouds.
+
 ## Structure
 
 `engine/` is the sequencer without any plugin code. `plugin/src/core` holds
 parameters, state, presets, recording, window and the editor's logic, and
 `plugin/ui/core` the controls and dialogs; neither knows about the harp.
 `product.rs`, `table.rs`, `scene.rs`, `ui/harp.slint` and `ui/main.slint` make it
-one, `rain.rs` and `ui/rain.slint` the rain. `scene.rs` passes everything on to the
-rain while that is on.
+one, `rain.rs` and `ui/rain.slint` the rain, `snow.rs` and `ui/snow.slint` the snow.
+`scene.rs` passes everything on to whichever is on.
 
 ## Status
 
@@ -96,6 +119,8 @@ rain while that is on.
 - [x] Rain, 15 presets
 - [x] Resonance (user, 2026-12-28)
 - [x] Rain tried in a DAW by the user
+- [x] Snow, 14 presets
+- [ ] Snow tried in a DAW by the user
 - [ ] Tried in a DAW on Windows and on macOS
 
 ## The VST3

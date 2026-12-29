@@ -208,6 +208,7 @@ enum Zone {
 
 pub struct Scene {
     pub rain: crate::rain::Scene,
+    pub snow: crate::snow::Scene,
     beads: Rc<VecModel<Bead>>,
     ends: Rc<VecModel<StringEnd>>,
     frets: Rc<VecModel<Fret>>,
@@ -228,6 +229,7 @@ impl Default for Scene {
     fn default() -> Self {
         Self {
             rain: crate::rain::Scene::default(),
+            snow: crate::snow::Scene::default(),
             beads: Rc::default(),
             ends: Rc::default(),
             frets: Rc::default(),
@@ -259,13 +261,15 @@ impl Scene {
         g.set_neck(neck.into());
         g.set_pillar(pillar.into());
         self.rain.attach(ui);
+        self.snow.attach(ui);
     }
 
     #[allow(clippy::too_many_lines)]
     pub fn draw(&mut self, ui: &AppWindow, f: &Frame) {
-        if f.settings.mode == Mode::Rain {
-            self.rain.draw(ui, f);
-            return;
+        match f.settings.mode {
+            Mode::Rings => {}
+            Mode::Rain => return self.rain.draw(ui, f),
+            Mode::Snow => return self.snow.draw(ui, f),
         }
         let g = ui.global::<Picture>();
         let (s, look, n) = (f.settings, f.look, f.count);
@@ -471,14 +475,12 @@ fn paint(m: &Model, which: u128, on: bool) {
     m.p.shared.set_enabled(if on { now | which } else { now & !which });
 }
 
-fn rains(m: &Model) -> bool {
-    m.p.shared.mode() == Mode::Rain
-}
 
 pub fn press(m: &mut Model, x: f32, y: f32, shift: bool) {
-    if rains(m) {
-        crate::rain::press(m, x, y, shift);
-        return;
+    match m.p.shared.mode() {
+        Mode::Rings => {}
+        Mode::Rain => return crate::rain::press(m, x, y, shift),
+        Mode::Snow => return crate::snow::press(m, x, y),
     }
     let (zone, i) = m.scene.zone(x, y);
     m.scene.hold = match zone {
@@ -502,9 +504,10 @@ pub fn press(m: &mut Model, x: f32, y: f32, shift: bool) {
 }
 
 pub fn move_to(m: &mut Model, x: f32, y: f32, fine: bool) {
-    if rains(m) {
-        crate::rain::move_to(m, x, y, fine);
-        return;
+    match m.p.shared.mode() {
+        Mode::Rings => {}
+        Mode::Rain => return crate::rain::move_to(m, x, y, fine),
+        Mode::Snow => return crate::snow::move_to(m, x, y),
     }
     let count = m.scene.count;
     let i = nearest(x, count);
@@ -564,8 +567,9 @@ fn bent(id: u32, from: f64, up: f64, i: usize) -> f64 {
 }
 
 pub fn release(m: &mut Model) {
-    // Whichever of the two has something in its hand.
+    // Whichever of them has something in its hand.
     crate::rain::release(m);
+    crate::snow::release(m);
     match m.scene.hold.take() {
         Some(Hold::Shape { id, i, moved, .. }) => {
             m.end(id);
@@ -579,9 +583,10 @@ pub fn release(m: &mut Model) {
 }
 
 pub fn pluck(m: &mut Model, x: f32, y: f32) {
-    if rains(m) {
-        crate::rain::pluck(m, x, y);
-        return;
+    match m.p.shared.mode() {
+        Mode::Rings => {}
+        Mode::Rain => return crate::rain::pluck(m, x, y),
+        Mode::Snow => return,
     }
     let (zone, i) = m.scene.zone(x, y);
     if zone != Zone::None {
@@ -609,15 +614,17 @@ pub fn command(m: &mut Model, c: &str, n: usize) -> bool {
             };
             m.edit(|m| m.set(id, v));
         }
-        _ => return crate::rain::command(m, c, n),
+        _ => return crate::rain::command(m, c, n) || crate::snow::command(m, c),
     }
     true
 }
 
 /// What the big dice rolls beside parameters.
 pub fn dice(m: &mut Model) {
-    if rains(m) {
-        crate::rain::dice(m, true, true);
+    match m.p.shared.mode() {
+        Mode::Rings => {}
+        Mode::Rain => crate::rain::dice(m, true, true),
+        Mode::Snow => crate::snow::dice(m),
     }
 }
 

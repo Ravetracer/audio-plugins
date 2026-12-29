@@ -1,0 +1,21 @@
+{
+  "harpulse": 1,
+  "name": "Sleigh Bells",
+  "author": "Ravetracer",
+  "description": "Triplets, high and light.",
+  "mode": "snow",
+  "snow-seed": 2,
+  "params": {
+    "tuning": 1,
+    "snowfall": 3,
+    "flake-size": 25,
+    "note-grid": 3,
+    "lowest": 67,
+    "highest": 103,
+    "ring": 0.25,
+    "snow-repeat": 3,
+    "fall-speed": 150,
+    "plough": 3,
+    "plough-time": 1
+  }
+}

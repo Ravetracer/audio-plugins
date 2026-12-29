@@ -1,0 +1,20 @@
+{
+  "harpulse": 1,
+  "name": "Deep Winter",
+  "author": "Ravetracer",
+  "description": "Snow piles up and swallows the notes, until the plough lays the road bare every sixteen bars.",
+  "mode": "snow",
+  "snow-seed": 13,
+  "params": {
+    "tuning": 3,
+    "snowfall": 2.5,
+    "flake-size": 55,
+    "muffle": 100,
+    "plough": 5,
+    "plough-time": 3,
+    "softest": 10,
+    "hardest": 110,
+    "ring": 1.5,
+    "lowest": 38
+  }
+}

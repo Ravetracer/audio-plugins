@@ -33,13 +33,13 @@ pub const LOOKS: &[(&str, Look)] = &[
     ("Candlelight", look(0x17_130D, 0xE8_DCC0, 0xE3_B341, 0xD0_704E)),
 ];
 
-/// The two modes, in the order of `harpulse_engine::seq::Mode`, and the ways the
+/// The modes, in the order of `harpulse_engine::seq::Mode`, and the ways the
 /// rain is drawn. In lower case they are what presets and projects say.
-pub const MODES: [&str; 2] = ["Harp", "Rain"];
+pub const MODES: [&str; 3] = ["Harp", "Rain", "Snow"];
 pub const STYLES: [&str; 2] = ["Strings", "Bars"];
 
 /// What the big dice rolls until told otherwise.
-pub const RANDOMIZE: &[u32] = &[id::COLLECTION, id::FREE, id::EVEN, id::COUNT, id::LOOP, id::BOUNCE];
+pub const RANDOMIZE: &[u32] = &[id::COLLECTION, id::FREE, id::EVEN, id::COUNT, id::LOOP, id::BOUNCE, id::FLAKE_SIZE, id::GUSTS];
 
 /// Whether a parameter has a say in a mode; the dice leave out the others.
 pub fn plays(mode: Mode, id: u32) -> bool {
@@ -57,8 +57,15 @@ pub fn plays(mode: Mode, id: u32) -> bool {
             | id::INVERT
     ) || (id::SIXTEEN..id::REVISION).contains(&id)
         || (140..180).contains(&id);
-    let rain = (id::GRAVITY..=id::ANSWER_STRENGTH).contains(&id);
-    if mode == Mode::Rain { !harp } else { !rain }
+    // Quantize, Note Grid and Always New belong to both.
+    let sky = (id::QUANTIZE..=id::FRESH).contains(&id);
+    let rain = (id::GRAVITY..=id::ANSWER_STRENGTH).contains(&id) && !sky;
+    let snow = (id::SNOWFALL..=id::PLOUGH_CHANNEL).contains(&id);
+    match mode {
+        Mode::Rings => !sky && !rain && !snow,
+        Mode::Rain => !harp && !snow,
+        Mode::Snow => !harp && !rain,
+    }
 }
 
 /// What is there when it rains for the first time.

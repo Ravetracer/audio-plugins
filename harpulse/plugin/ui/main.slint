@@ -7,8 +7,9 @@ import { IconButton, Switch, TextButton, Label, Heading, Row, ToggleRow, ScaleKe
 import { LookBar, LookList, ColourPicker, Overlays } from "core/panels.slint";
 import { Harp, Picture } from "harp.slint";
 import { Rain, Rainfall, RainTools, RainTuning, RainPlaying, RainResonance, Weather, Picked, Choice } from "rain.slint";
+import { Snow, Winter, SnowTools, SnowFlakes, SnowGround } from "snow.slint";
 
-export { Theme, Api, View, Words, Popup, Menu, Library, Files, Picker, Picture, Rainfall }
+export { Theme, Api, View, Words, Popup, Menu, Library, Files, Picker, Picture, Rainfall, Winter }
 
 // A value inside a sentence: drag, scroll or double-click it, or click it for
 // its list; right-click for more.
@@ -244,33 +245,59 @@ export component AppWindow inherits Window {
     callback tick();
     // Shown while the keys decide something.
     property <bool> keyed: !View.focus-mode && (Api.on(2, Api.serial) || Api.on(24, Api.serial));
-    out property <length> piano-width: !keyed ? 0px : rain ? 374px : 448px;
+    out property <length> piano-width: !keyed ? 0px : harp ? 448px : 374px;
     out property <length> piano-height: 40px;
     property <int> tab: 0;
+    property <bool> harp: View.mode == 0;
     property <bool> rain: View.mode == 1;
+    property <bool> snow: View.mode == 2;
+    property <int> snow-tab: 0;
     property <int> rain-tab: 0;
     init => {
         Theme.larger = 1.5px;
-        Words.about = "A harp that plays polyrhythms. A bead climbs every string, and each fret it passes plucks the string. Lean the row of beads and a chord becomes a run, a run becomes a pattern, and the pattern another one.\n\nHarpulse makes no sound of its own: send its MIDI to an instrument.\n\nMade by Ravetracer. Free software under the GNU General Public License, version 3 or later. Built on AURA by LX Audiolabs, with the user interface in Slint and the typeface Alegreya Sans by Huerta Tipográfica.";
+        Words.about = "A harp that plays polyrhythms. A bead climbs every string, and each fret it passes plucks the string. Lean the row of beads and a chord becomes a run, a run becomes a pattern, and the pattern another one. Or let it rain on strings, or snow.\n\nHarpulse makes no sound of its own: send its MIDI to an instrument.\n\nMade by Ravetracer. Free software under the GNU General Public License, version 3 or later. Built on AURA by LX Audiolabs, with the user interface in Slint and the typeface Alegreya Sans by Huerta Tipográfica.";
         Words.bar = "Fret";
         Words.bars = "Frets";
-        Words.modes = ["Harp", "Rain"];
+        Words.modes = ["Harp", "Rain", "Snow"];
         root.name-picture();
     }
     // What the switches for the picture are called: they are the same three.
     function name-picture() {
-        Words.picture = root.rain ? "In the rain" : "On the harp";
-        Words.notes = root.rain ? "Ripples" : "Beads";
-        Words.lines = root.rain ? "Names of the notes" : "Thread between them";
-        Words.orbits = root.rain ? "Trails" : "Frets that are off";
-        Words.only-picture = root.rain ? "Only the rain" : "Only the harp";
+        Words.picture = root.snow ? "In the snow" : root.rain ? "In the rain" : "On the harp";
+        Words.notes = root.snow ? "Whirls where flakes land" : root.rain ? "Ripples" : "Beads";
+        Words.lines = root.harp ? "Thread between them" : "Names of the notes";
+        Words.orbits = root.snow ? "Lines of the wind" : root.rain ? "Trails" : "Frets that are off";
+        Words.only-picture = root.snow ? "Only the snow" : root.rain ? "Only the rain" : "Only the harp";
     }
     changed rain => { root.name-picture(); }
+    changed snow => { root.name-picture(); }
 
-    if !root.rain: Harp { x: 0px; y: 0px; width: 100%; height: 100%; }
+    if root.harp: Harp { x: 0px; y: 0px; width: 100%; height: 100%; }
     if root.rain: Rain { x: 0px; y: 0px; width: 100%; height: 100%; }
-    if !View.focus-mode: Choice { x: 46px; y: 57px; names: Words.modes; at: View.mode; tips: ["Beads climb the strings, and frets pluck them", "Drops fall on strings and bounce off"]; chosen(n) => { Api.cmd-n("mode", n); } }
+    if root.snow: Snow { x: 0px; y: 0px; width: 100%; height: 100%; }
+    if !View.focus-mode: Choice { x: 46px; y: 57px; each: 46px; names: Words.modes; at: View.mode; tips: ["Beads climb the strings, and frets pluck them", "Drops fall on strings and bounce off", "Flakes play when they reach the ground, until the plough comes"]; chosen(n) => { Api.cmd-n("mode", n); } }
     if root.rain && !View.focus-mode: RainTools { x: 196px; y: 56px; width: 640px; height: 30px; }
+    if root.snow && !View.focus-mode: SnowTools { x: 196px; y: 56px; width: 640px; height: 30px; }
+    if root.snow && !View.focus-mode && !View.look-bar: Rectangle {
+        x: 876px; y: 60px; width: 374px; height: 680px;
+        HorizontalLayout {
+            x: -11px; y: 0px; height: 34px; alignment: start;
+            for name[i] in ["Snow", "Ground", "Tuning", "Playing"]: Tab { text: name; lit: root.snow-tab == i; clicked => { root.snow-tab = i; } }
+        }
+        if root.snow-tab == 0: SnowFlakes { y: 40px; width: 100%; }
+        if root.snow-tab == 1: SnowGround { y: 40px; width: 100%; }
+        if root.snow-tab == 2: RainTuning { y: 40px; width: 100%; snow: true; }
+        if root.snow-tab == 3: RainPlaying { y: 40px; width: 100%; snow: true; }
+        Text {
+            x: 6px; y: root.keyed ? 648px : 612px; width: parent.width - 6px; height: root.keyed ? 24px : 60px;
+            color: Theme.dim; font-size: 15.5px; wrap: word-wrap; vertical-alignment: root.keyed ? center : bottom; overflow: elide;
+            text: Winter.zone == 2 ? "Click to send the plough out."
+                : Winter.zone == 1 && !root.keyed ? "Click to let a flake go. Hold the button and it grows, to a lower note. Drag for a gust of wind, scroll for a steady one."
+                : Winter.zone == 1 ? "Click for a flake, hold for a bigger one, drag for a gust."
+                : !View.running && root.keyed ? "It snows while you hold a key."
+                : !View.running && Api.on(21, Api.serial) ? "It snows while the host plays." : "";
+        }
+    }
     if root.rain && !View.focus-mode && !View.look-bar: Rectangle {
         x: 876px; y: 60px; width: 374px; height: 680px;
         HorizontalLayout {
@@ -319,7 +346,7 @@ export component AppWindow inherits Window {
         x: 680px; y: 14px; width: 570px; height: 276px;
         HorizontalLayout {
             x: -11px; y: 3px; height: 34px; alignment: start;
-            visible: !root.rain;
+            visible: root.harp;
             for name[i] in ["In words", "Tuning", "Playing", "Shape"]: Tab { text: name; lit: root.tab == i && !View.look-bar; clicked => { root.tab = i; View.look-bar = false; Picker.open = -1; } }
             Tab { text: "Frets"; clicked => { View.panel = "bars"; } }
         }
@@ -328,8 +355,8 @@ export component AppWindow inherits Window {
         IconButton { x: 496px; y: 3px; glyph: Icons.drop; tip: "Colours and looks"; lit: View.look-bar; clicked => { View.look-bar = !View.look-bar; Picker.open = -1; } }
         IconButton { x: 534px; y: 3px; glyph: Icons.sliders; tip: "Settings"; clicked => { View.panel = "settings"; } }
 
-        if !root.rain && !View.look-bar && root.tab == 0: Sentence { x: 0px; y: 58px; width: 100%; height: 180px; }
-        if !root.rain && !View.look-bar && root.tab == 1: Rectangle {
+        if root.harp && !View.look-bar && root.tab == 0: Sentence { x: 0px; y: 58px; width: 100%; height: 180px; }
+        if root.harp && !View.look-bar && root.tab == 1: Rectangle {
             y: 46px; height: 220px;
             VerticalLayout {
                 x: 0px; width: 275px; alignment: start;
@@ -348,7 +375,7 @@ export component AppWindow inherits Window {
                 Row { id: 20; label: "Octaves"; list: true; tip: "Everything up or down by octaves"; }
             }
         }
-        if !root.rain && !View.look-bar && root.tab == 2: Rectangle {
+        if root.harp && !View.look-bar && root.tab == 2: Rectangle {
             y: 46px; height: 220px;
             VerticalLayout {
                 x: 0px; width: 275px; alignment: start;
@@ -367,7 +394,7 @@ export component AppWindow inherits Window {
                 Row { id: 17; label: "Chance"; tip: "How often a bead plucks its string at a fret"; }
             }
         }
-        if !root.rain && !View.look-bar && root.tab == 3: Rectangle {
+        if root.harp && !View.look-bar && root.tab == 3: Rectangle {
             y: 46px; height: 220px;
             VerticalLayout {
                 x: 0px; width: 275px; alignment: start;
@@ -395,17 +422,17 @@ export component AppWindow inherits Window {
         }
     }
 
-    if root.keyed && !View.look-bar: Piano { x: root.rain ? 876px : 802px; y: root.rain ? 662px : 278px; width: root.piano-width; height: root.piano-height; }
+    if root.keyed && !View.look-bar: Piano { x: root.harp ? 802px : 876px; y: root.harp ? 278px : 662px; width: root.piano-width; height: root.piano-height; }
 
-    if !root.rain && !View.focus-mode: BarCount { x: 46px; y: 682px; }
-    if !root.rain && !View.focus-mode: Text {
+    if root.harp && !View.focus-mode: BarCount { x: 46px; y: 682px; }
+    if root.harp && !View.focus-mode: Text {
         x: 126px; y: 714px; width: 520px; height: 22px;
         color: Theme.dim; font-size: 15.5px; vertical-alignment: center;
         text: Picture.zone == 1 ? "Drag up or down to bend the row of beads, with Shift ten times finer. Click to pluck."
             : Picture.zone == 2 ? "Click a pin to silence its string. Drag along the neck for several."
             : Picture.zone == 3 ? "Drag along the soundboard to play the strings by hand." : "";
     }
-    if !root.rain && !View.focus-mode: HorizontalLayout {
+    if root.harp && !View.focus-mode: HorizontalLayout {
         x: 654px; y: 676px; width: 596px; height: 42px; spacing: 4px; alignment: end;
         property <string> lines: "M3 2V22M8 2V22M13 2V22M18 2V22M23 2V22";
         Tool { index: 0; id: 7; text: "Lean"; tip: "Drag across the strings: each bead further behind the one before. Double-click to straighten."; strings: parent.lines;
@@ -425,9 +452,9 @@ export component AppWindow inherits Window {
             x: 40px; alignment: start; spacing: 6px;
             Mode { y: 2px; id: 21; glyph: Icons.link; text: "Follow host"; tip: "Plays and stops with the host's transport"; }
             Mode { y: 2px; id: 22; glyph: View.running ? Icons.pause : Icons.play; text: View.running ? "Pause" : "Play"; tip: "Plays without the host"; enabled: !foot.driven; }
-            if !root.rain: Mode { y: 2px; id: 23; glyph: Icons.reverse; text: "Downwards"; tip: "Beads fall instead of climbing"; }
+            if root.harp: Mode { y: 2px; id: 23; glyph: Icons.reverse; text: "Downwards"; tip: "Beads fall instead of climbing"; }
             Mode { y: 2px; id: 24; glyph: Icons.keys; text: "Keyboard"; tip: "Plays while a key is held, from that key up"; }
-            Mode { y: 2px; id: 25; glyph: Icons.start; text: "Restart"; tip: root.rain ? "Starts dry with every start, or with every key" : "Starts from the soundboard with every start, or with every key"; }
+            Mode { y: 2px; id: 25; glyph: Icons.start; text: "Restart"; tip: root.snow ? "Starts from the first flake with every start, or with every key" : root.rain ? "Starts dry with every start, or with every key" : "Starts from the soundboard with every start, or with every key"; }
         }
         Patterns { x: 640px; y: 4px; width: 304px; names: ["A", "B", "C", "D", "E", "F", "G", "H"]; each: 29px; spacing: 4px; }
         HorizontalLayout {

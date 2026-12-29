@@ -1,0 +1,20 @@
+{
+  "harpulse": 1,
+  "name": "Blizzard",
+  "author": "Ravetracer",
+  "description": "Thick, fast and sideways. In a gust it hardly stops, between two it nearly does.",
+  "mode": "snow",
+  "snow-seed": 11,
+  "params": {
+    "tuning": 19,
+    "snowfall": 6,
+    "fall-speed": 260,
+    "speed-spread": 80,
+    "snow-wind": 85,
+    "gusts": 95,
+    "flutter": 70,
+    "ring": 0.15,
+    "plough": 3,
+    "plough-time": 1
+  }
+}

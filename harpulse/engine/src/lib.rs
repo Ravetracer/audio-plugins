@@ -10,6 +10,7 @@ pub mod pitch;
 pub mod rain;
 pub mod seq;
 pub mod smf;
+pub mod snow;
 pub mod tables;
 
 /// The most notes one sequence can have.

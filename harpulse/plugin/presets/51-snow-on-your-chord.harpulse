@@ -1,0 +1,20 @@
+{
+  "harpulse": 1,
+  "name": "Snow on Your Chord",
+  "author": "Ravetracer",
+  "description": "Hold a chord and it snows its notes. A new chord starts from the first flake.",
+  "mode": "snow",
+  "snow-seed": 4,
+  "params": {
+    "held-notes": 1,
+    "keyboard": 1,
+    "restart": 1,
+    "snowfall": 3,
+    "flake-size": 40,
+    "lowest": 36,
+    "highest": 88,
+    "ring": 0.8,
+    "plough": 3,
+    "fall-speed": 200
+  }
+}

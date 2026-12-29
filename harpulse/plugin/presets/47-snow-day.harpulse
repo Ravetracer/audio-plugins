@@ -1,0 +1,19 @@
+{
+  "harpulse": 1,
+  "name": "Snow Day",
+  "author": "Ravetracer",
+  "description": "Open chords in a loop of four bars, in the major.",
+  "mode": "snow",
+  "snow-seed": 21,
+  "params": {
+    "tuning": 58,
+    "snowfall": 1.5,
+    "flake-size": 50,
+    "snow-repeat": 3,
+    "gusts": 30,
+    "lowest": 36,
+    "highest": 88,
+    "ring": 1.8,
+    "plough": 4
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "harpulse": 1,
+  "name": "Ploughman",
+  "author": "Ravetracer",
+  "description": "The plough comes every four bars and plays all the hills in a run.",
+  "mode": "snow",
+  "snow-seed": 7,
+  "params": {
+    "tuning": 31,
+    "snowfall": 2.5,
+    "flake-size": 45,
+    "gusts": 60,
+    "plough": 3,
+    "ring": 0.8,
+    "lowest": 36
+  }
+}

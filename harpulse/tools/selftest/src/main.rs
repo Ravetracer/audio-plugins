@@ -489,13 +489,19 @@ fn wet(f: &clap_plugin_factory, params: &[(u32, f64)], taps: &str, lines: &str) 
 
 /// Blocks of any size, jumps in the song and stops: the same notes, and all end.
 fn rain_story(f: &clap_plugin_factory, what: &str, story: &str) {
+    weather_story(f, what, story, 3, [(100, 150.0), (101, 20.0)]);
+}
+
+/// The same, with notes on the first `channels` channels and two moves of parameters.
+fn weather_story(f: &clap_plugin_factory, what: &str, story: &str, channels: u8, moves: [(u32, f64); 2]) {
     let play = |size: usize| {
         let p = Plugin::new(f);
         p.load(story);
         let mut s = Session::new(&p, size);
         s.run(150_000, &[]);
         s.tempo = 93.0;
-        s.run(40_000, &[(0, In::Param(100, 150.0))]).run(60_000, &[(0, In::Param(101, 20.0))]);
+        let [a, b] = moves.map(|(id, v)| [(0, In::Param(id, v))]);
+        s.run(40_000, &a).run(60_000, &b);
         s.playing = false;
         s.run(400_000, &[]);
         // Which of several at one moment comes first means nothing.
@@ -506,7 +512,7 @@ fn rain_story(f: &clap_plugin_factory, what: &str, story: &str) {
     let a = play(2000);
     check!(a.iter().filter(|e| is_on(&e.1)).count() > 40, "{what}: only {} events", a.len());
     check!(hanging(&a).is_empty(), "{what}: hanging notes {:?}", hanging(&a));
-    for c in 0..3 {
+    for c in 0..channels {
         check!(a.iter().any(|e| is_on(&e.1) && e.1[0] & 15 == c), "{what}: nothing on channel {}", c + 1);
     }
     for size in [32, 333, 1000] {
@@ -544,6 +550,30 @@ fn rain_story(f: &clap_plugin_factory, what: &str, story: &str) {
         check!(hanging(&all).is_empty(), "{what} after jumps: hanging {:?}", hanging(&all));
         println!("ok   {what}: every place in the song plays the same again");
     }
+}
+
+/// The heaviest there is for five seconds, against the clock: load, longest block and
+/// notes a second. `moves` is automated in every block.
+fn heaviest(f: &clap_plugin_factory, most: &str, jumps: bool, moves: Option<u32>) -> (f64, f64, usize) {
+        let p = Plugin::new(f);
+        p.load(most);
+        let mut s = Session::new(&p, 128);
+        let (mut worst, all) = (0.0f64, std::time::Instant::now());
+        for n in 0..1875 {
+            if jumps && n % 188 == 0 {
+                s.beat = 64.0;
+            }
+            let e = moves.map(|id| (0, In::Param(id, f64::from(n % 40))));
+            let t = std::time::Instant::now();
+            s.run(128, e.as_slice());
+            worst = worst.max(t.elapsed().as_secs_f64());
+        }
+        let load = all.elapsed().as_secs_f64() / 5.0;
+        s.playing = false;
+        s.run(48_000 * 20, &[]);
+        let e = s.take();
+        check!(hanging(&e).is_empty(), "heaviest: hanging {:?}", hanging(&e));
+        (load, worst, e.len() / 10)
 }
 
 fn rain_tests(f: &clap_plugin_factory) {
@@ -607,27 +637,6 @@ fn rain_tests(f: &clap_plugin_factory) {
         wet(f, &p, &taps.join(","), &across)
     };
     let (at_once, by_length) = (ringing(1.0, 4.0), ringing(3.0, 10.0));
-    let load = |most: &str, jumps: bool, moves: bool| {
-        let p = Plugin::new(f);
-        p.load(most);
-        let mut s = Session::new(&p, 128);
-        let (mut worst, all) = (0.0f64, std::time::Instant::now());
-        for n in 0..1875 {
-            if jumps && n % 188 == 0 {
-                s.beat = 64.0;
-            }
-            let e = [(0, In::Param(101, f64::from(n % 40)))];
-            let t = std::time::Instant::now();
-            s.run(128, if moves { &e } else { &[] });
-            worst = worst.max(t.elapsed().as_secs_f64());
-        }
-        let load = all.elapsed().as_secs_f64() / 5.0;
-        s.playing = false;
-        s.run(48_000 * 20, &[]);
-        let e = s.take();
-        check!(hanging(&e).is_empty(), "heavy rain: hanging {:?}", hanging(&e));
-        (load, worst, e.len() / 10)
-    };
     for (what, most, jumps, moves) in [
         ("steady", &most, false, false),
         ("in a short loop", &most, true, false),
@@ -635,7 +644,7 @@ fn rain_tests(f: &clap_plugin_factory) {
         ("answering at once", &at_once, true, false),
         ("answering by length", &by_length, true, true),
     ] {
-        let (load, worst, notes) = load(most, jumps, moves);
+        let (load, worst, notes) = heaviest(f, most, jumps, moves.then_some(101));
         println!(
             "     heaviest rain {what}: {notes} notes a second, {:.1} % of a core, longest block {:.2} ms",
             load * 100.0,
@@ -644,6 +653,59 @@ fn rain_tests(f: &clap_plugin_factory) {
         check!(load < 0.25, "heavy rain uses {:.1} % of a core", load * 100.0);
     }
     println!("ok   rain: heaviest");
+}
+
+/// A preset where it snows.
+fn snowy(f: &clap_plugin_factory, params: &[(u32, f64)]) -> String {
+    let p = preset(f, params);
+    format!("{},\"mode\":\"snow\",\"snow-seed\":5}}", &p[..p.len() - 1])
+}
+
+fn snow_tests(f: &clap_plugin_factory) {
+    // Off the grid; the plough every 8 beats, on a channel of its own.
+    let free = [(110, 4.0), (104, 0.0), (115, 80.0), (116, 90.0), (118, 2.0), (119, 1.0), (123, 2.0), (13, 0.4)];
+    weather_story(f, "snow", &snowy(f, &free), 2, [(110, 7.0), (115, -60.0)]);
+    let again = [(110, 4.0), (121, 2.0), (118, 2.0), (123, 2.0), (111, 60.0)];
+    weather_story(f, "snow that repeats", &snowy(f, &again), 2, [(112, 250.0), (117, 0.0)]);
+    {
+        let p = Plugin::new(f);
+        p.load(&snowy(f, &[(24, 1.0), (25, 1.0), (110, 4.0)]));
+        let mut s = Session::new(&p, 256);
+        s.playing = false;
+        s.run(48_000, &[]);
+        check!(s.take().is_empty(), "snows with no key held");
+        s.run(300_000, &[(100, In::Midi([0x90, 65, 90]))]);
+        s.run(600_000, &[(10, In::Midi([0x80, 65, 0]))]);
+        let e = s.take();
+        check!(
+            e.iter().any(|e| is_on(&e.1)) && hanging(&e).is_empty(),
+            "snow by key: {} events, hanging {:?}",
+            e.len(),
+            hanging(&e)
+        );
+        println!("ok   snow: keyboard mode");
+    }
+    {
+        let p = Plugin::new(f);
+        p.load(&snowy(f, &free));
+        let a = p.save();
+        let q = Plugin::new(f);
+        check!(q.try_load(&a) && q.save() == a, "snow: the state changes on a round trip");
+        println!("ok   snow: state, {} bytes", a.len());
+    }
+    for (what, plough, jumps, moves) in
+        [("steady", 0.0, false, None), ("in a short loop", 0.0, true, None), ("ploughed, with automation", 2.0, true, Some(115))]
+    {
+        let most = [(110, 8.0), (112, 50.0), (113, 100.0), (114, 100.0), (116, 100.0), (104, 0.0), (118, plough)];
+        let (load, worst, notes) = heaviest(f, &snowy(f, &most), jumps, moves);
+        println!(
+            "     heaviest snow {what}: {notes} notes a second, {:.1} % of a core, longest block {:.2} ms",
+            load * 100.0,
+            worst * 1000.0
+        );
+        check!(load < 0.25, "heavy snow uses {:.1} % of a core", load * 100.0);
+    }
+    println!("ok   snow: heaviest");
 }
 
 fn tests(f: &clap_plugin_factory) {
@@ -841,6 +903,9 @@ fn tests(f: &clap_plugin_factory) {
     }
     if has_param(f, 100) {
         rain_tests(f);
+    }
+    if has_param(f, 110) {
+        snow_tests(f);
     }
     let _ = CLAP_INVALID_ID;
 }

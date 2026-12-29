@@ -1,0 +1,20 @@
+{
+  "harpulse": 1,
+  "name": "Snow Globe",
+  "author": "Ravetracer",
+  "description": "Two bars that come again and again. The plough stays at home until you click it.",
+  "mode": "snow",
+  "snow-seed": 3,
+  "params": {
+    "tuning": 30,
+    "snowfall": 3,
+    "flake-size": 22,
+    "lowest": 48,
+    "highest": 91,
+    "snow-repeat": 2,
+    "plough": 0,
+    "muffle": 30,
+    "ring": 0.6,
+    "snow-wind": 0
+  }
+}

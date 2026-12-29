@@ -1,0 +1,21 @@
+{
+  "harpulse": 1,
+  "name": "Big Flakes",
+  "author": "Ravetracer",
+  "description": "Few, slow and heavy. For something with a long tail.",
+  "mode": "snow",
+  "snow-seed": 5,
+  "params": {
+    "tuning": 12,
+    "snowfall": 0.75,
+    "flake-size": 70,
+    "fall-speed": 60,
+    "flutter": 80,
+    "lowest": 36,
+    "highest": 79,
+    "ring": 3.5,
+    "softest": 35,
+    "hardest": 85,
+    "quantize": 70
+  }
+}

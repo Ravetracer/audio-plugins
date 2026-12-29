@@ -295,6 +295,36 @@ pub struct PluginParams {
     #[param(id = 109, name = "Resonance Strength", group = "Rain", range = "linear(0, 100)", default = 70.0, unit = "%", flags = "modulatable")]
     pub answer_strength: FloatParam,
 
+    /// Quantize, Note Grid and Always New count for the snow too.
+    #[param(id = 110, name = "Snowfall", group = "Snow", range = "log(0.25, 8)", default = 2.0, flags = "modulatable", format = "fmt_flakes", parse = "parse_flakes")]
+    pub snowfall: FloatParam,
+    #[param(id = 111, name = "Flake Size", group = "Snow", range = "linear(0, 100)", default = 35.0, unit = "%", flags = "modulatable")]
+    pub flake_size: FloatParam,
+    #[param(id = 112, name = "Fall Speed", group = "Snow", range = "log(50, 400)", default = 100.0, unit = "%", flags = "modulatable")]
+    pub fall_speed: FloatParam,
+    #[param(id = 113, name = "Speed Spread", group = "Snow", range = "linear(0, 100)", default = 60.0, unit = "%", flags = "modulatable")]
+    pub speed_spread: FloatParam,
+    #[param(id = 114, name = "Flutter", group = "Snow", range = "linear(0, 100)", default = 50.0, unit = "%", flags = "modulatable")]
+    pub flutter: FloatParam,
+    #[param(id = 115, name = "Snow Wind", group = "Snow", range = "linear(-100, 100)", default = 25.0, unit = "%", flags = "modulatable")]
+    pub snow_wind: FloatParam,
+    #[param(id = 116, name = "Gusts", group = "Snow", range = "linear(0, 100)", default = 40.0, unit = "%", flags = "modulatable")]
+    pub gusts: FloatParam,
+    #[param(id = 117, name = "Muffle", group = "Snow", range = "linear(0, 100)", default = 60.0, unit = "%", flags = "modulatable")]
+    pub muffle: FloatParam,
+    #[param(id = 118, name = "Plough", group = "Snow", range = "discrete(0, 6)", default = 1, format = "fmt_plough", parse = "parse_plough")]
+    pub plough: IntParam,
+    #[param(id = 119, name = "Plough Time", group = "Snow", range = "discrete(0, 3)", default = 2, format = "fmt_plough_time", parse = "parse_plough_time")]
+    pub plough_time: IntParam,
+    #[param(id = 120, name = "Plough Plays", group = "Snow", default = true)]
+    pub plough_plays: BoolParam,
+    #[param(id = 121, name = "Snow Repeat", group = "Snow", range = "discrete(0, 4)", default = 0, format = "fmt_repeat", parse = "parse_repeat")]
+    pub snow_repeat: IntParam,
+    #[param(id = 122, name = "Snow Channel", group = "Snow", range = "discrete(1, 16)", default = 1)]
+    pub snow_channel: IntParam,
+    #[param(id = 123, name = "Plough Channel", group = "Snow", range = "discrete(1, 16)", default = 1)]
+    pub plough_channel: IntParam,
+
     /// Goes up whenever something that is not a parameter changes (a pattern,
     /// the notes that are switched off, a look), because the host is told of
     /// no other change and would not offer to save the project.
