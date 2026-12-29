@@ -1,0 +1,40 @@
+{
+  "harpulse": 1,
+  "name": "Slow Culture",
+  "author": "Ravetracer",
+  "description": "Quarter notes that hold as long as their neighbours, and new cells when it goes quiet.",
+  "mode": "life",
+  "board": [
+    "...##",
+    "..##",
+    "...#",
+    "",
+    "",
+    "",
+    "",
+    "....###",
+    "",
+    "",
+    "",
+    "",
+    "..##",
+    ".##",
+    "..#",
+    "",
+    ""
+  ],
+  "params": {
+    "tuning": 31,
+    "ring": 1.8,
+    "lowest": 33,
+    "life-step": 0,
+    "columns": 8,
+    "rows": 20,
+    "join-neighbours": 1,
+    "when-it-dies": 1,
+    "most-notes": 4,
+    "fade-with-age": 60,
+    "softest": 25,
+    "hardest": 75
+  }
+}

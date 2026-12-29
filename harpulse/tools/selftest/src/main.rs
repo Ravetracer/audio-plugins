@@ -712,6 +712,77 @@ fn snow_tests(f: &clap_plugin_factory) {
     println!("ok   snow: heaviest");
 }
 
+/// A preset with these lines on the board, the highest row first.
+fn alive(f: &clap_plugin_factory, params: &[(u32, f64)], board: &[&str]) -> String {
+    let p = preset(f, params);
+    format!("{},\"mode\":\"life\",\"board\":{board:?}}}", &p[..p.len() - 1])
+}
+
+fn life_tests(f: &clap_plugin_factory) {
+    const BOARD: &[&str] = &[
+        "..........##", ".........##.", "..........#.", "", "....#", "..#.#", "...##", "", "", ".............###", "", "..###", "",
+    ];
+    // Eleven fast steps a pass, joined, new cells when it goes quiet.
+    let sweep = [(125, 6.0), (126, 11.0), (129, 1.0), (133, 1.0), (132, 80.0)];
+    weather_story(f, "life", &alive(f, &sweep, BOARD), 1, [(127, 20.0), (131, 3.0)]);
+    let births = [(124, 1.0), (129, 1.0), (131, 4.0), (133, 1.0), (13, 0.1)];
+    weather_story(f, "life by births", &alive(f, &births, BOARD), 1, [(125, 5.0), (130, 3.0)]);
+    weather_story(f, "life by chance", &alive(f, &[(17, 60.0), (130, 2.0), (125, 6.0)], BOARD), 1, [(128, 1.0), (128, 0.0)]);
+    {
+        // Held, it is a step sequencer: the same bar again and again.
+        let p = Plugin::new(f);
+        p.load(&alive(f, &[(128, 1.0), (4, 0.0)], &["#...#", "", ".#..#"]));
+        let mut s = Session::new(&p, 256);
+        s.run(96_000 * 4, &[]);
+        let ons: Vec<_> = s.take().into_iter().filter(|e| is_on(&e.1)).collect();
+        check!(ons.len() == 16, "held: {} notes in four bars", ons.len());
+        for (n, e) in ons.iter().enumerate() {
+            let at = [0, 1, 4, 4][n % 4] * 6000 + n as u64 / 4 * 96_000;
+            check!(e.0.abs_diff(at) <= 1 && e.1[1] == ons[n % 4].1[1], "held: note {n} at frame {}, key {}", e.0, e.1[1]);
+        }
+        println!("ok   life: held, a step sequencer");
+    }
+    {
+        let p = Plugin::new(f);
+        p.load(&alive(f, &[(24, 1.0), (25, 1.0)], &["#..#", ".#", "#"]));
+        let mut s = Session::new(&p, 256);
+        s.playing = false;
+        s.run(48_000, &[]);
+        check!(s.take().is_empty(), "lives with no key held");
+        s.run(300_000, &[(100, In::Midi([0x90, 65, 90]))]);
+        s.run(100_000, &[(10, In::Midi([0x80, 65, 0]))]);
+        let e = s.take();
+        let first = e.iter().find(|e| is_on(&e.1)).unwrap_or_else(|| fail("a key gives no life"));
+        check!(first.0 == 48_100 && first.1[1] == 65, "life by key: first note {first:?}");
+        check!(hanging(&e).is_empty(), "life by key: hanging {:?}", hanging(&e));
+        println!("ok   life: keyboard mode");
+    }
+    {
+        let p = Plugin::new(f);
+        p.load(&alive(f, &sweep, BOARD));
+        let a = p.save();
+        let q = Plugin::new(f);
+        check!(q.try_load(&a) && q.save() == a, "life: the state changes on a round trip");
+        println!("ok   life: state, {} bytes", a.len());
+    }
+    // The largest board, a generation every thirty-second.
+    let line: String = (0..32).map(|c| if c % 3 == 0 || c % 7 == 2 { '#' } else { '.' }).collect();
+    let full: Vec<_> = (0..32).map(|r| if r % 4 == 1 { "" } else { line.as_str() }).collect();
+    for (what, way, jumps, moves) in
+        [("swept", 0.0, false, None), ("by births", 1.0, false, None), ("in a short loop, with automation", 1.0, true, Some(132))]
+    {
+        let most = [(124, way), (125, 6.0), (126, 32.0), (127, 32.0), (129, 1.0), (131, 16.0), (133, 1.0)];
+        let (load, worst, notes) = heaviest(f, &alive(f, &most, &full), jumps, moves);
+        println!(
+            "     heaviest life {what}: {notes} notes a second, {:.1} % of a core, longest block {:.2} ms",
+            load * 100.0,
+            worst * 1000.0
+        );
+        check!(load < 0.25, "much life uses {:.1} % of a core", load * 100.0);
+    }
+    println!("ok   life: heaviest");
+}
+
 fn tests(f: &clap_plugin_factory) {
     let desc = unsafe { &*(f.get_plugin_descriptor.unwrap())(f, 0) };
     let text = |p| unsafe { CStr::from_ptr(p) }.to_string_lossy().into_owned();
@@ -910,6 +981,9 @@ fn tests(f: &clap_plugin_factory) {
     }
     if has_param(f, 110) {
         snow_tests(f);
+    }
+    if has_param(f, 124) {
+        life_tests(f);
     }
     let _ = CLAP_INVALID_ID;
 }

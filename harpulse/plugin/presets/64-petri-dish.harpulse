@@ -1,0 +1,31 @@
+{
+  "harpulse": 1,
+  "name": "Petri Dish",
+  "author": "Ravetracer",
+  "description": "Twelve triplets to the bar, and what lives there goes round and round.",
+  "mode": "life",
+  "board": [
+    "........##",
+    ".......##",
+    "........#",
+    "",
+    "",
+    "",
+    ".###",
+    "...#",
+    "..#",
+    "",
+    "",
+    "......###",
+    ""
+  ],
+  "params": {
+    "tuning": 39,
+    "ring": 0.22,
+    "lowest": 43,
+    "life-step": 3,
+    "columns": 12,
+    "most-notes": 4,
+    "when-it-dies": 1
+  }
+}

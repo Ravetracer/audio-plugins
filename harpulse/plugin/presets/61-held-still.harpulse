@@ -1,0 +1,22 @@
+{
+  "harpulse": 1,
+  "name": "Held Still",
+  "author": "Ravetracer",
+  "description": "No generations at all: Hold is on, and the board is a step sequencer. Let it go and see.",
+  "mode": "life",
+  "board": [
+    "#",
+    "...#......#",
+    "......#......#",
+    "#.......#",
+    "....#.......#.#",
+    "..#....#",
+    "#...#...#...#"
+  ],
+  "params": {
+    "tuning": 0,
+    "ring": 0.22,
+    "lowest": 45,
+    "hold-generation": 1
+  }
+}

@@ -17,7 +17,12 @@ Hills grow and muffle the notes, until a snow plough comes and plays them away.
 
 ![Snow](docs/images/snow.png)
 
-**CLAP and VST3 for Linux, Windows and macOS, and an Audio Unit for Logic Pro.** 0.7.0.
+Or let it live: paint cells on a board where every row is a note, and Conway's Game of Life
+makes the next bar out of this one.
+
+![Life](docs/images/life.png)
+
+**CLAP and VST3 for Linux, Windows and macOS, and an Audio Unit for Logic Pro.** 0.8.0.
 
 - 1 to 96 strings in 64 tunings, with 60 scales and one you draw on a keyboard;
   or tuned to the keys you hold
@@ -30,10 +35,12 @@ Hills grow and muffle the notes, until a snow plough comes and plays them away.
   tilt, wind and bounce to automate; the same bar still always plays the same
 - Snow: up to eight flakes a beat, with wind, gusts, hills and a plough; endless, or the
   same few bars again and again
+- Life: a board of 8 to 32 rows and columns, swept by a playhead or played as cells are born,
+  with gliders and other shapes to stamp; held still, it is a step sequencer
 - Keyboard mode: the harp plays from the key you hold
 - Eight patterns, undo, dice for every value with lists of what they may roll
 - MIDI recording, to a file or dragged straight onto a track
-- MIDI learn, 53 presets, a window of any size
+- MIDI learn, 68 presets, a window of any size
 - Light and dark at a click, twelve looks, and colours of your own
 
 The manual is [docs/manual.md](docs/manual.md), design and status are in
@@ -70,7 +77,8 @@ systems and publishes them with the notes in `docs/releases/<version>.md`.
 - `plugin/` -- the plugin, CLAP and VST3 in one library, on [AURA](https://github.com/LX-Audiolabs/aura)
   and its Slint editor. `src/core/` and `ui/core/` know nothing of a harp;
   `src/scene.rs` and `ui/harp.slint` are the harp, `src/rain.rs` and `ui/rain.slint`
-  the rain, `src/snow.rs` and `ui/snow.slint` the snow.
+  the rain, `src/snow.rs` and `ui/snow.slint` the snow, `src/life.rs` and
+  `ui/life.slint` the board of Life.
 - `au/` -- the Audio Unit: free-audio's [clap-wrapper](https://github.com/free-audio/clap-wrapper),
   with a patch of ours, around the finished CLAP.
 - `tools/selftest/` -- a small CLAP, VST3 and Audio Unit host that tests the built plugin.

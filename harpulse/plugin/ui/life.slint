@@ -1,0 +1,189 @@
+import { Theme, Api, View, Tip } from "core/api.slint";
+import { TextButton, IconButton, Row, ToggleRow, Heading } from "core/controls.slint";
+import { Icons } from "core/icons.slint";
+import { Curve, Drawn } from "harp.slint";
+import { Drift } from "snow.slint";
+
+// What `life.rs` draws, in the window's coordinates.
+export global Living {
+    in property <length> left: 90px;
+    in property <length> top: 98px;
+    in property <length> wide: 740px;
+    in property <length> high: 636px;
+    in property <length> cell: 46px;
+    in property <string> fine;
+    in property <string> beats;
+    in property <[Curve]> fills;
+    in property <[Curve]> rings;
+    in property <[Drift]> names;
+    // What a click would put there.
+    in property <string> ghost;
+    in property <bool> running;
+    in property <bool> sweeps;
+    // The playhead, and the column it is in.
+    in property <length> head;
+    in property <length> column;
+    in property <string> status;
+    in property <bool> empty;
+    in property <[string]> stamps;
+    in property <[string]> icons;
+    // 0 is the pen, then the stamps.
+    in property <int> tool;
+    // What is under the pointer: 1 the board, 2 the names.
+    in property <int> zone;
+}
+
+export component Life inherits Rectangle {
+    Rectangle { x: Living.left; y: Living.top; width: Living.wide; height: Living.high; background: Theme.main.with-alpha(4%); }
+    if Living.sweeps: Rectangle { x: Living.column; y: Living.top; width: Living.cell; height: Living.high; background: Theme.outer.with-alpha(13%); }
+    if View.show-orbits: Drawn { commands: Living.fine; stroke: Theme.main.with-alpha(11%); stroke-width: 1px; }
+    if View.show-orbits: Drawn { commands: Living.beats; stroke: Theme.main.with-alpha(30%); stroke-width: 1px; }
+    for c in Living.fills: Drawn { commands: c.path; fill: c.colour; }
+    for c in Living.rings: Drawn { commands: c.path; stroke: c.colour; stroke-width: c.width; }
+    if Living.sweeps: Rectangle { x: Living.head - 1px; y: Living.top - 5px; width: 2px; height: Living.high + 10px; background: Theme.outer; }
+    Drawn { commands: Living.ghost; stroke: Theme.main.with-alpha(75%); stroke-width: 1.5px; }
+    for n in Living.names: Text {
+        x: n.x - 48px;
+        y: n.y - 10px;
+        width: 40px;
+        height: 20px;
+        text: n.text;
+        color: n.colour;
+        font-size: 13.5px + Theme.larger;
+        font-weight: n.bold ? 700 : 500;
+        horizontal-alignment: right;
+        vertical-alignment: center;
+    }
+    if Living.empty: Text {
+        x: Living.left;
+        y: Living.top + Living.high / 2 - 40px;
+        width: Living.wide;
+        text: "Click and drag to paint cells. Every row is a note.";
+        color: Theme.dim;
+        font-size: 19px;
+        horizontal-alignment: center;
+    }
+
+    keys := FocusScope {
+        x: 0px;
+        y: 0px;
+        width: 0px;
+        height: 0px;
+        key-pressed(e) => {
+            if e.text == Key.LeftArrow { Api.cmd-n("life-nudge", 0); return accept; }
+            if e.text == Key.RightArrow { Api.cmd-n("life-nudge", 1); return accept; }
+            if e.text == Key.UpArrow { Api.cmd-n("life-nudge", 2); return accept; }
+            if e.text == Key.DownArrow { Api.cmd-n("life-nudge", 3); return accept; }
+            if e.text == Key.Escape && Living.tool > 0 { Api.cmd-n("life-tool", 0); return accept; }
+            reject
+        }
+    }
+    TouchArea {
+        x: 0px;
+        y: Living.top - 4px;
+        width: View.focus-mode ? 1280px : 850px;
+        height: Living.high + 8px;
+        mouse-cursor: Living.zone == 1 ? crosshair : Living.zone == 2 ? pointer : default;
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.move && !self.pressed { Api.move-to(self.mouse-x, self.mouse-y + self.y, false); }
+            if e.kind == PointerEventKind.down {
+                keys.focus();
+                if e.button == PointerEventButton.left { Api.press(self.mouse-x, self.mouse-y + self.y, false); }
+                if e.button == PointerEventButton.right { Api.pluck(self.mouse-x, self.mouse-y + self.y); }
+            }
+            if e.button == PointerEventButton.left && (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) { Api.release(); }
+        }
+        moved => { Api.move-to(self.mouse-x, self.mouse-y + self.y, false); }
+        changed has-hover => { if !self.has-hover && !self.pressed { Api.move-to(-99px, -99px, false); } }
+        scroll-event(e) => {
+            if Living.tool == 0 { return reject; }
+            Api.cmd-n("life-turn", (e.delta-y > 0 || e.delta-x < 0) ? 1 : 0);
+            accept
+        }
+    }
+}
+
+component Stamp inherits Rectangle {
+    in property <string> icon;
+    in property <string> tip;
+    in property <bool> lit;
+    callback clicked();
+    width: 32px;
+    height: 30px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: lit ? Theme.inner : transparent;
+    background: lit ? Theme.inner.with-alpha(16%) : ta.has-hover ? Theme.hover : transparent;
+    accessible-role: button;
+    accessible-label: tip;
+    Path {
+        width: 24px;
+        height: 24px;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        commands: root.icon;
+        fill: root.lit || ta.has-hover ? Theme.main : Theme.dim;
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+        changed has-hover => {
+            if self.has-hover {
+                Tip.x = root.absolute-position.x;
+                Tip.y = root.absolute-position.y + root.height;
+                Tip.text = root.tip;
+            } else { Tip.text = ""; }
+        }
+    }
+}
+
+export component LifeTools inherits Rectangle {
+    HorizontalLayout {
+        alignment: start;
+        spacing: 2px;
+        for s[i] in Living.stamps: Stamp {
+            icon: Living.icons[i];
+            tip: s + ": click the board to put it there, scroll to turn it";
+            lit: Living.tool == i + 1;
+            clicked => { Api.cmd-n("life-tool", i + 1); }
+        }
+        Rectangle { width: 8px; }
+        TextButton { height: 30px; text: "Random"; tip: "Other cells, as many as there are now"; clicked => { Api.cmd("life-random"); } }
+        Rectangle { width: 4px; }
+        TextButton { height: 30px; text: "Clear"; tip: "Takes all cells away"; clicked => { Api.cmd("life-clear"); } }
+        Rectangle { width: 4px; }
+        TextButton {
+            height: 30px;
+            width: 128px;
+            text: Living.running ? "Keep this" : "Get the last";
+            tip: Living.running ? "The generation you see becomes the painting everything starts from" : "Brings back the generation that played last, as the painting everything starts from";
+            clicked => { Api.cmd("life-keep"); }
+        }
+    }
+}
+
+component Pair inherits HorizontalLayout {
+    spacing: 14px;
+}
+
+export component LifeBoard inherits VerticalLayout {
+    // 0 sweeps, 1 plays births.
+    property <bool> births: Api.on(124, Api.serial);
+    alignment: start;
+    Row { id: 124; label: "What plays"; list: true; tip: "Sweep: a playhead goes across the columns, and with every pass comes the next generation. Births: every step is a generation, and newborn cells play."; }
+    Row { id: 125; label: "Step"; list: true; tip: root.births ? "From one generation to the next" : "From one column to the next"; }
+    Pair {
+        Row { id: 126; label: "Columns"; dice: false; tip: root.births ? "How wide the board is" : "Steps in a pass. What does not fit any more is kept."; }
+        Row { id: 127; label: "Rows"; dice: false; tip: "How many notes there are, from the lowest up"; }
+    }
+    Row { id: 1100; label: "Density"; dice: false; tip: "Drag to add cells at random, or to take some away"; }
+    ToggleRow { id: 128; label: "Hold this generation"; tip: root.births ? "Nothing is born, and nothing plays" : "The board stays as it is: a step sequencer"; }
+    Rectangle { height: 34px; Heading { x: 6px; y: 10px; text: "Generations"; } }
+    Row { id: 129; label: "When it dies out"; list: true; tip: "Or when it stands still, or only goes back and forth"; }
+    Row { id: 130; label: "Start over"; list: true; tip: "Brings the painting back after so many generations, whatever is there"; }
+    ToggleRow { id: 106; label: "Other dice every time"; tip: "For new cells and for Chance. Off, the same place in the song always plays the same."; }
+    Rectangle { height: 34px; Heading { x: 6px; y: 10px; text: "Notes"; } }
+    Row { id: 131; label: "At most"; tip: root.births ? "Notes at once. Those with the most newborn cells come first." : "Notes at once. The youngest cells come first."; }
+    Row { id: 132; label: "Softer with age"; enabled: !root.births; tip: "What a cell loses as it grows old"; }
+    ToggleRow { id: 133; label: root.births ? "As long as a cell lives" : "Join neighbours"; tip: root.births ? "A note is held until its cell dies" : "Cells side by side are one long note"; }
+}

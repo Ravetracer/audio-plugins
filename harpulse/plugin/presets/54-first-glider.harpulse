@@ -1,0 +1,20 @@
+{
+  "harpulse": 1,
+  "name": "First Glider",
+  "author": "Ravetracer",
+  "description": "A single glider: five cells that climb through the scale, a step up and a step on every two bars.",
+  "mode": "life",
+  "board": [
+    "..###",
+    "....#",
+    "...#",
+    "",
+    ""
+  ],
+  "params": {
+    "tuning": 0,
+    "ring": 0.35,
+    "lowest": 45,
+    "columns": 8
+  }
+}

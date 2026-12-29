@@ -10,11 +10,12 @@ use std::sync::OnceLock;
 
 use aura::prelude::*;
 use harpulse_engine::BARS;
+use harpulse_engine::life;
 use harpulse_engine::rain::{Answer, Resonance, Weather};
 use harpulse_engine::seq::{Bar, Length, Settings};
 use harpulse_engine::snow::{self, Plough};
 use harpulse_engine::tables::{
-    self, ANSWERS, COLLECTIONS, GRIDS, LENGTHS, LOOPS, NOTE_GRIDS, NOTE_NAMES, OCTAVES, PLOUGH_TIMES, PLOUGHS,
+    self, ANSWERS, COLLECTIONS, GRIDS, LENGTHS, LIFE_REPEATS, LIFE_STEPS, LOOPS, NOTE_GRIDS, NOTE_NAMES, OCTAVES, PLOUGH_TIMES, PLOUGHS,
     REPEATS, SCALES, STEPS,
 };
 
@@ -84,6 +85,14 @@ pub mod id {
     pub const SNOW_REPEAT: u32 = 121;
     pub const SNOW_CHANNEL: u32 = 122;
     pub const PLOUGH_CHANNEL: u32 = 123;
+    pub const LIFE_WAY: u32 = 124;
+    pub const LIFE_STEP: u32 = 125;
+    pub const COLUMNS: u32 = 126;
+    pub const ROWS: u32 = 127;
+    pub const HOLD: u32 = 128;
+    pub const LIFE_END: u32 = 129;
+    pub const LIFE_REPEAT: u32 = 130;
+    pub const LIFE_CHANNEL: u32 = 134;
 }
 
 /// Bar `b`'s parameter of the kind that starts at `first` (`id::BAR_ON`, ...):
@@ -116,6 +125,8 @@ fn part(n: u16, d: u16) -> String {
 }
 
 /// When strings that touch answer, in the engine's order.
+const WAYS: [&str; 2] = ["Sweep", "Births"];
+const ENDS: [&str; 3] = ["Start again", "Sprinkle cells", "Let it end"];
 const ANSWER: [&str; 4] = ["Off", "At once", "After a time", "By length"];
 
 /// A part of a whole note as musicians write it: a twelfth is an eighth triplet.
@@ -224,6 +235,38 @@ impl PluginParams {
     #[allow(clippy::cast_precision_loss)]
     pub fn parse_repeat(&self, t: &str) -> Option<f64> {
         find(&(0..REPEATS.len()).collect::<Vec<_>>(), t, |i| self.fmt_repeat(*i as f64))
+    }
+    pub fn fmt_way(&self, v: f64) -> String {
+        WAYS[list(v, WAYS.len())].into()
+    }
+    pub fn parse_way(&self, t: &str) -> Option<f64> {
+        find(&WAYS, t, |a| (*a).into())
+    }
+    pub fn fmt_life_step(&self, v: f64) -> String {
+        match LIFE_STEPS[list(v, LIFE_STEPS.len())] {
+            n if n % 3 == 0 => format!("1/{} T", n * 2 / 3),
+            n => part(1, n),
+        }
+    }
+    #[allow(clippy::cast_precision_loss)]
+    pub fn parse_life_step(&self, t: &str) -> Option<f64> {
+        find(&(0..LIFE_STEPS.len()).collect::<Vec<_>>(), &t.replace(' ', ""), |i| self.fmt_life_step(*i as f64).replace(' ', ""))
+    }
+    pub fn fmt_end(&self, v: f64) -> String {
+        ENDS[list(v, ENDS.len())].into()
+    }
+    pub fn parse_end(&self, t: &str) -> Option<f64> {
+        find(&ENDS, t, |a| (*a).into())
+    }
+    pub fn fmt_life_repeat(&self, v: f64) -> String {
+        match LIFE_REPEATS[list(v, LIFE_REPEATS.len())] {
+            0 => "Never".into(),
+            n => format!("Every {n}"),
+        }
+    }
+    #[allow(clippy::cast_precision_loss)]
+    pub fn parse_life_repeat(&self, t: &str) -> Option<f64> {
+        find(&(0..LIFE_REPEATS.len()).collect::<Vec<_>>(), t, |i| self.fmt_life_repeat(*i as f64))
     }
     pub fn fmt_degrees(&self, v: f64) -> String {
         format!("{v:.1}\u{b0}").replace("-0.0", "0.0")
@@ -379,6 +422,25 @@ impl PluginParams {
                 plays: self.plough_plays.value(),
             },
             snow_channels: [&self.snow_channel, &self.plough_channel].map(|c| c.value_u8().clamp(1, 16) - 1),
+            life: life::Rules {
+                way: if pick(&self.life_way, WAYS.len()) == 0 { life::Way::Sweep } else { life::Way::Births },
+                step: 4.0 / f64::from(LIFE_STEPS[pick(&self.life_step, LIFE_STEPS.len())]),
+                rows: self.rows.value_usize(),
+                columns: self.columns.value_usize(),
+                hold: self.hold.value(),
+                end: match pick(&self.life_end, ENDS.len()) {
+                    0 => life::End::Again,
+                    1 => life::End::Sprinkle,
+                    _ => life::End::Rest,
+                },
+                repeat: Some(LIFE_REPEATS[pick(&self.life_repeat, LIFE_REPEATS.len())]).filter(|n| *n > 0),
+                most: self.most_notes.value_usize(),
+                fade: self.fade.effective_target() / 100.0,
+                join: self.join.value(),
+                fresh: self.fresh.value(),
+                ..life::Rules::default()
+            },
+            life_channel: self.life_channel.value_u8().clamp(1, 16) - 1,
             bypass: self.bypass.value(),
             play: self.play.value(),
             link: self.link.value(),
@@ -473,7 +535,12 @@ pub fn entries(p: &PluginParams, id: u32) -> Vec<(f64, String)> {
         | id::PLOUGH_TIME
         | id::SNOW_REPEAT
         | id::SNOW_CHANNEL
-        | id::PLOUGH_CHANNEL => {
+        | id::PLOUGH_CHANNEL
+        | id::LIFE_WAY
+        | id::LIFE_STEP
+        | id::LIFE_END
+        | id::LIFE_REPEAT
+        | id::LIFE_CHANNEL => {
             let Some(i) = info(id) else { return Vec::new() };
             #[allow(clippy::cast_possible_truncation)]
             let (a, b) = (i.range.min() as i32, i.range.max() as i32);
@@ -506,6 +573,10 @@ mod tests {
             (id::PLOUGH, PLOUGHS.len()),
             (id::PLOUGH_TIME, PLOUGH_TIMES.len()),
             (id::SNOW_REPEAT, REPEATS.len()),
+            (id::LIFE_WAY, WAYS.len()),
+            (id::LIFE_STEP, LIFE_STEPS.len()),
+            (id::LIFE_END, ENDS.len()),
+            (id::LIFE_REPEAT, LIFE_REPEATS.len()),
         ] {
             assert_eq!(info(id).unwrap().range.max(), (len - 1) as f64, "parameter {id}");
         }

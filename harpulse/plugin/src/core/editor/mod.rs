@@ -402,6 +402,7 @@ impl Model {
             self.send(other, i.range.normalize(v));
             self.gesture(other, false);
         }
+        scene::before(&self.p, id, v);
         self.send(id, i.range.normalize(v));
     }
 
@@ -1526,6 +1527,7 @@ impl Model {
         let selected = shared.selected();
         #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
         values.extend([f64::from(shared.layout_serial.load(Relaxed)), selected as u64 as f64, (selected >> 64) as f64]);
+        values.push(f64::from(shared.board_serial.load(Relaxed)));
         // A string's name comes back from the audio thread.
         values.push(shared.pitch.iter().map(|k| f64::from(k.load(Relaxed))).fold(0.0, |a, k| a * 1.000_1 + k));
         if values != self.values {

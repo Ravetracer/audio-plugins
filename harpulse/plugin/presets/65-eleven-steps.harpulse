@@ -1,0 +1,33 @@
+{
+  "harpulse": 1,
+  "name": "Eleven Steps",
+  "author": "Ravetracer",
+  "description": "A pass is eleven sixteenths long, so it never meets the bar line in the same place.",
+  "mode": "life",
+  "board": [
+    "........#",
+    "........#",
+    "........#",
+    "",
+    "....##",
+    "...##",
+    "....#",
+    "",
+    "",
+    "",
+    ".......###",
+    ".........#",
+    "........#",
+    "",
+    ""
+  ],
+  "params": {
+    "tuning": 31,
+    "ring": 0.2,
+    "lowest": 41,
+    "columns": 11,
+    "most-notes": 4,
+    "fade-with-age": 65,
+    "when-it-dies": 1
+  }
+}

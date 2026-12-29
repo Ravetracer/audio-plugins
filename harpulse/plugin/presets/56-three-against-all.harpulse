@@ -1,0 +1,34 @@
+{
+  "harpulse": 1,
+  "name": "Three Against All",
+  "author": "Ravetracer",
+  "description": "A pulsar comes back every three bars, in long joined chords.",
+  "mode": "life",
+  "board": [
+    "...###...###",
+    "",
+    ".#....#.#....#",
+    ".#....#.#....#",
+    ".#....#.#....#",
+    "...###...###",
+    "",
+    "...###...###",
+    ".#....#.#....#",
+    ".#....#.#....#",
+    ".#....#.#....#",
+    "",
+    "...###...###",
+    "",
+    ""
+  ],
+  "params": {
+    "tuning": 30,
+    "ring": 0.6,
+    "lowest": 36,
+    "join-neighbours": 1,
+    "most-notes": 10,
+    "fade-with-age": 25,
+    "softest": 35,
+    "hardest": 90
+  }
+}

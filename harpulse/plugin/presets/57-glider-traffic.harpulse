@@ -1,0 +1,31 @@
+{
+  "harpulse": 1,
+  "name": "Glider Traffic",
+  "author": "Ravetracer",
+  "description": "Four gliders over two bars. Three climb, one falls, and sooner or later they collide.",
+  "mode": "life",
+  "board": [
+    "...........#",
+    "............#",
+    "..........###",
+    "",
+    "...................###",
+    ".....................#",
+    "....................#",
+    "",
+    "",
+    ".............................###",
+    "..###........................#",
+    "....#.........................#",
+    "...#",
+    "",
+    ""
+  ],
+  "params": {
+    "tuning": 1,
+    "ring": 0.25,
+    "lowest": 48,
+    "columns": 32,
+    "when-it-dies": 1
+  }
+}

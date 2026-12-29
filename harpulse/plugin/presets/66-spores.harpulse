@@ -1,0 +1,34 @@
+{
+  "harpulse": 1,
+  "name": "Spores",
+  "author": "Ravetracer",
+  "description": "One note every thirty-second, from wherever most is born. A swarm that finds its own tune.",
+  "mode": "life",
+  "board": [
+    "..........##",
+    ".........##",
+    "..........#",
+    "",
+    "",
+    "",
+    "",
+    "....#",
+    "......#",
+    "...##..###",
+    "",
+    ""
+  ],
+  "params": {
+    "life-plays": 1,
+    "tuning": 2,
+    "ring": 0.12,
+    "lowest": 45,
+    "life-step": 6,
+    "rows": 20,
+    "columns": 20,
+    "most-notes": 1,
+    "when-it-dies": 1,
+    "softest": 30,
+    "hardest": 105
+  }
+}

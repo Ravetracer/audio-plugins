@@ -23,6 +23,8 @@ pub struct DspState {
     input: Vec<Input>,
     /// The number of the layout last taken over.
     layout: u32,
+    /// And of the painting.
+    board: u32,
     /// The editor keyboard's keys as last seen.
     keys: u128,
     /// Keys passed through while bypassed, by channel.
@@ -67,6 +69,7 @@ impl<const VST3: bool> PluginLogic for Plugin<VST3> {
             out: Output::default(),
             input: Vec::with_capacity(MAX_INPUT),
             layout: 0,
+            board: 0,
             keys: 0,
             passed: [0; 16],
             pending: Vec::with_capacity(MAX_PENDING),
@@ -106,6 +109,9 @@ impl<const VST3: bool> PluginLogic for Plugin<VST3> {
         };
         if let Some(l) = shared.new_layout(&mut state.layout) {
             state.seq.set_layout(&l);
+        }
+        if let Some(b) = shared.new_board(&mut state.board) {
+            state.seq.set_board(&b, state.board);
         }
         state.seq.pluck(shared.take_plucked());
         if let Ok(mut touches) = shared.touches.try_lock() {

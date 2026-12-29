@@ -1,7 +1,7 @@
 # Harpulse -- design and status
 
-Version 0.7.0, CLAP and VST3 for Linux, Windows and macOS, and an Audio Unit. 0.7.0 added
-the Audio Unit; 0.6.0 a third mode, Snow; 0.5.0 a second one, Rain; 0.4.0 added the VST3 and
+Version 0.8.0, CLAP and VST3 for Linux, Windows and macOS, and an Audio Unit. 0.8.0 added a
+fourth mode, Life; 0.7.0 the Audio Unit; 0.6.0 a third mode, Snow; 0.5.0 a second one, Rain; 0.4.0 added the VST3 and
 the two other systems; 0.3.0 made Shift work everywhere: for
 scrolling, in the middle of a drag, and while the host has the keyboard. 0.2.0 added the light/dark switch, the list of
 looks and looks of one's own; 0.1.0 was the first version.
@@ -96,13 +96,36 @@ that is seen is heard, and the other way round.
   The night is mixed from the look's colours, so it is one in a light look, too.
 - Left out for now: melting, snowmen, clouds.
 
+## Life (`engine/src/life.rs`, `plugin/src/life.rs`)
+
+The fourth mode (the user's idea, 2026-12-29): Conway's Game of Life on a board whose rows are
+the notes of the tuning, the lowest at the bottom.
+
+- **Sweep** is the main way: columns are steps, a generation a pass, and the first pass plays
+  exactly the painting. **Births**: a generation a step, and only what is born plays.
+- **The painting is generation 0 and state** (`"board"`, lines of `#` and `.`, the highest row
+  first); the rest are parameters 124 to 134, *Always New* and *Chance*. The generation at a
+  place in the song follows from the painting alone, so the same place plays the same. The dice
+  for new cells and chance are thrown with a hash of the painting.
+- **A jump goes through the generations again.** Rows are bits, so a generation takes some
+  tens of nanoseconds a row, and the painting comes back after 4096 generations at the latest.
+- **Painting while it plays** changes the generation that is seen, and that becomes the
+  painting; cells that stay keep their age. After the next jump the song is what the new
+  painting makes of it.
+- Frozen is: the same as one or two generations before, twice or three times over. A lone glider or
+  a pulsar never is.
+- *Hold* takes what is seen into the painting, so that it is what is heard.
+- Rows go up from *Lowest*; *Highest* has no say, a board has as many rows as it has.
+- Left out for now: other rules than Conway's, edges that are not joined, a channel per age.
+
 ## Structure
 
 `engine/` is the sequencer without any plugin code. `plugin/src/core` holds
 parameters, state, presets, recording, window and the editor's logic, and
 `plugin/ui/core` the controls and dialogs; neither knows about the harp.
 `product.rs`, `table.rs`, `scene.rs`, `ui/harp.slint` and `ui/main.slint` make it
-one, `rain.rs` and `ui/rain.slint` the rain, `snow.rs` and `ui/snow.slint` the snow.
+one, `rain.rs` and `ui/rain.slint` the rain, `snow.rs` and `ui/snow.slint` the snow,
+`life.rs` and `ui/life.slint` the board of Life.
 `scene.rs` passes everything on to whichever is on.
 
 ## Status
@@ -122,6 +145,8 @@ one, `rain.rs` and `ui/rain.slint` the rain, `snow.rs` and `ui/snow.slint` the s
 - [x] Snow, 14 presets
 - [x] Snow tried in a DAW by the user
 - [x] Audio Unit (user, 2026-12-29: producers on Logic Pro), held to the CLAP as the VST3 is
+- [x] Life, 15 presets
+- [x] Life tried in a DAW by the user
 - [ ] Audio Unit tried in Logic Pro
 - [ ] Tried in a DAW on Windows and on macOS
 

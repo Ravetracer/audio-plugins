@@ -9,6 +9,7 @@
 use std::fmt::Write as _;
 use std::rc::Rc;
 
+use aura::prelude::ParamInfo;
 use harpulse_engine::seq::{Length, Mode, Settings};
 use harpulse_engine::{BARS, bar_place, tables};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
@@ -16,12 +17,30 @@ use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use crate::editor::ui::{Bead, Curve, Fret, Picture, StringEnd};
 use crate::editor::{AppWindow, Frame, Model, colour, sync, to_f32};
 use crate::paint::mix;
-use crate::params::{bar_id, id};
+use crate::params::{PluginParams, bar_id, id};
+use crate::{life, rain};
 use crate::shared::{Look, Snapshot};
 use crate::state::snapshot;
 
 /// What is selected has settings of its own, see there.
-pub use crate::rain::{PROPS, entries, info, parse, put, text, value};
+pub use crate::rain::{PROPS, entries};
+pub use crate::life::before;
+
+pub fn info(id: u32) -> Option<&'static ParamInfo> {
+    if id == life::DENSITY { Some(life::info()) } else { rain::info(id) }
+}
+pub fn value(p: &PluginParams, id: u32) -> f64 {
+    if id == life::DENSITY { life::value(p) } else { rain::value(p, id) }
+}
+pub fn text(p: &PluginParams, id: u32) -> String {
+    if id == life::DENSITY { life::text(p) } else { rain::text(p, id) }
+}
+pub fn parse(id: u32, text: &str) -> Option<f64> {
+    if id == life::DENSITY { life::parse(text) } else { rain::parse(id, text) }
+}
+pub fn put(p: &PluginParams, id: u32, v: f64) {
+    if id == life::DENSITY { life::put(p, v) } else { rain::put(p, id, v) }
+}
 
 /// The outermost strings.
 const LEFT: f32 = 196.0;
@@ -209,6 +228,7 @@ enum Zone {
 pub struct Scene {
     pub rain: crate::rain::Scene,
     pub snow: crate::snow::Scene,
+    pub life: life::Scene,
     beads: Rc<VecModel<Bead>>,
     ends: Rc<VecModel<StringEnd>>,
     frets: Rc<VecModel<Fret>>,
@@ -230,6 +250,7 @@ impl Default for Scene {
         Self {
             rain: crate::rain::Scene::default(),
             snow: crate::snow::Scene::default(),
+            life: life::Scene::default(),
             beads: Rc::default(),
             ends: Rc::default(),
             frets: Rc::default(),
@@ -262,6 +283,7 @@ impl Scene {
         g.set_pillar(pillar.into());
         self.rain.attach(ui);
         self.snow.attach(ui);
+        self.life.attach(ui);
     }
 
     #[allow(clippy::too_many_lines)]
@@ -270,6 +292,7 @@ impl Scene {
             Mode::Rings => {}
             Mode::Rain => return self.rain.draw(ui, f),
             Mode::Snow => return self.snow.draw(ui, f),
+            Mode::Life => return self.life.draw(ui, f),
         }
         let g = ui.global::<Picture>();
         let (s, look, n) = (f.settings, f.look, f.count);
@@ -481,6 +504,7 @@ pub fn press(m: &mut Model, x: f32, y: f32, shift: bool) {
         Mode::Rings => {}
         Mode::Rain => return crate::rain::press(m, x, y, shift),
         Mode::Snow => return crate::snow::press(m, x, y),
+        Mode::Life => return life::press(m, x, y),
     }
     let (zone, i) = m.scene.zone(x, y);
     m.scene.hold = match zone {
@@ -508,6 +532,7 @@ pub fn move_to(m: &mut Model, x: f32, y: f32, fine: bool) {
         Mode::Rings => {}
         Mode::Rain => return crate::rain::move_to(m, x, y, fine),
         Mode::Snow => return crate::snow::move_to(m, x, y),
+        Mode::Life => return life::move_to(m, x, y),
     }
     let count = m.scene.count;
     let i = nearest(x, count);
@@ -570,6 +595,7 @@ pub fn release(m: &mut Model) {
     // Whichever of them has something in its hand.
     crate::rain::release(m);
     crate::snow::release(m);
+    life::release(m);
     match m.scene.hold.take() {
         Some(Hold::Shape { id, i, moved, .. }) => {
             m.end(id);
@@ -587,6 +613,7 @@ pub fn pluck(m: &mut Model, x: f32, y: f32) {
         Mode::Rings => {}
         Mode::Rain => return crate::rain::pluck(m, x, y),
         Mode::Snow => return,
+        Mode::Life => return life::pluck(m, x, y),
     }
     let (zone, i) = m.scene.zone(x, y);
     if zone != Zone::None {
@@ -614,7 +641,7 @@ pub fn command(m: &mut Model, c: &str, n: usize) -> bool {
             };
             m.edit(|m| m.set(id, v));
         }
-        _ => return crate::rain::command(m, c, n) || crate::snow::command(m, c),
+        _ => return crate::rain::command(m, c, n) || crate::snow::command(m, c) || life::command(m, c, n),
     }
     true
 }
@@ -625,6 +652,7 @@ pub fn dice(m: &mut Model) {
         Mode::Rings => {}
         Mode::Rain => crate::rain::dice(m, true, true),
         Mode::Snow => crate::snow::dice(m),
+        Mode::Life => life::dice(m),
     }
 }
 

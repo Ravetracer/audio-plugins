@@ -8,6 +8,7 @@
 //!
 //! Nothing here allocates once a [`Sequencer`] and its [`Output`] exist.
 
+use crate::life::{self, Life, MAX_ROWS};
 use crate::pitch::{PitchKey, Pitches, pitches};
 use crate::rain::{Hit, Ladder, Layout, MAX_LINES, MAX_TAPS, Rain, Weather};
 use crate::snow::{self, Snow, Touch};
@@ -44,10 +45,12 @@ pub enum Mode {
     Rain,
     /// Flakes that land, see [`crate::snow`].
     Snow,
+    /// Cells on a board, see [`crate::life`].
+    Life,
 }
 
 impl Mode {
-    pub const ALL: [Self; 3] = [Self::Rings, Self::Rain, Self::Snow];
+    pub const ALL: [Self; 4] = [Self::Rings, Self::Rain, Self::Snow, Self::Life];
 }
 
 /// One block's settings, read from the parameters.
@@ -58,6 +61,8 @@ pub struct Settings {
     pub snow: snow::Weather,
     /// The channels of flakes and of the plough, 0..16.
     pub snow_channels: [u8; 2],
+    pub life: life::Rules,
+    pub life_channel: u8,
     pub bypass: bool,
     pub play: bool,
     /// Play and stop with the host's transport.
@@ -115,6 +120,8 @@ impl Default for Settings {
             weather: Weather::default(),
             snow: snow::Weather::default(),
             snow_channels: [0, 0],
+            life: life::Rules::default(),
+            life_channel: 0,
             bypass: false,
             play: false,
             link: true,
@@ -219,11 +226,11 @@ pub const NO_BAR: u8 = u8::MAX;
 pub const NO_NOTE: u8 = u8::MAX;
 /// Plucking this note or one of those after it opens a tap for one drop.
 pub const FIRST_TAP: usize = MAX_NOTES;
-/// What a part of the loop is a part of when it rains or snows, in beats.
+/// What a part of the loop is a part of without a harp, in beats.
 const SKY_LOOP: f64 = 4.0;
 
 /// Which note played, for the display. In the rain notes are strings and bars
-/// are taps.
+/// are taps, on the board of the Game of Life notes are rows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Fired {
     pub note: u8,
@@ -266,6 +273,8 @@ struct Play {
     key: i16,
     channel: u8,
     velocity: u8,
+    /// Beats, beyond the length notes have.
+    longer: f64,
     fired: Fired,
     by_hand: bool,
 }
@@ -320,6 +329,9 @@ pub struct Sequencer {
     hits: Vec<Hit>,
     snow: Snow,
     flakes: Vec<snow::Hit>,
+    life: Life,
+    row_keys: [u8; MAX_ROWS],
+    cells: Vec<life::Hit>,
 }
 
 impl Default for Sequencer {
@@ -355,16 +367,43 @@ impl Sequencer {
             hits: Vec::with_capacity(MAX_EVENTS / 2),
             snow: Snow::default(),
             flakes: Vec::with_capacity(MAX_EVENTS / 2),
+            life: Life::default(),
+            row_keys: [60; MAX_ROWS],
+            cells: Vec::with_capacity(MAX_EVENTS / 2),
         }
     }
 
-    /// Turns, or beats when it rains or snows.
+    /// Turns, or beats without a harp.
     #[must_use]
     pub fn phase(&self) -> f64 {
         match self.mode {
             Mode::Rings => self.phase,
             Mode::Rain => self.rain.time(),
             Mode::Snow => self.snow.time(),
+            Mode::Life => self.life.time(),
+        }
+    }
+    #[must_use]
+    pub fn life(&self) -> &Life {
+        &self.life
+    }
+    /// The key of every row, from the bottom up.
+    #[must_use]
+    pub fn row_keys(&self) -> &[u8; MAX_ROWS] {
+        &self.row_keys
+    }
+    /// Another painting, by its number.
+    pub fn set_board(&mut self, b: &life::Board, serial: u32) {
+        self.life.set_board(b, serial);
+    }
+
+    /// Rows go on where the keys end, in the highest octave there is.
+    fn name_rows(&mut self) {
+        let keys = self.ladder.keys();
+        let Some(top) = keys.last() else { return };
+        let octave = &keys[keys.partition_point(|k| k + 12 <= *top)..];
+        for (i, key) in self.row_keys.iter_mut().enumerate() {
+            *key = keys.get(i).copied().unwrap_or_else(|| octave[(i - keys.len()) % octave.len()]);
         }
     }
     #[must_use]
@@ -452,6 +491,7 @@ impl Sequencer {
         self.plucked = 0;
         self.rain.clear();
         self.snow.clear();
+        self.life.clear();
     }
 
     /// Plays these notes at the start of the next block, whether or not the
@@ -540,6 +580,10 @@ impl Sequencer {
                 (lo, hi) = (k.lo, k.hi);
             }
         }
+        if s.mode == Mode::Life {
+            // As many as there are rows.
+            hi = 127;
+        }
         let k = PitchKey {
             lo,
             hi: hi.max(lo),
@@ -553,6 +597,7 @@ impl Sequencer {
             self.pitches = pitches(&k);
             self.ladder = Ladder::new(&self.pitches.key);
             self.name_lines();
+            self.name_rows();
         }
     }
 
@@ -574,7 +619,7 @@ impl Sequencer {
             self.running = false;
             self.last_valid = false;
         }
-        let (rain, snow) = (s.mode == Mode::Rain, s.mode == Mode::Snow);
+        let (rain, snow, life) = (s.mode == Mode::Rain, s.mode == Mode::Snow, s.mode == Mode::Life);
         let loop_beats = s.loop_beats.max(1e-3);
         let mut plucked = if s.bypass { 0 } else { std::mem::take(&mut self.plucked) };
         while plucked != 0 {
@@ -583,6 +628,8 @@ impl Sequencer {
             plucked &= plucked - 1;
             if rain {
                 self.touch(s, clock, beats_per_frame, from, usize::from(note), out);
+            } else if life {
+                self.press(s, clock, beats_per_frame, from, usize::from(note), out);
             } else if !snow && !self.pitches.silent && usize::from(note) < MAX_NOTES {
                 self.sound(s, clock, beats_per_frame, loop_beats, from, note, NO_BAR, out);
             }
@@ -600,6 +647,9 @@ impl Sequencer {
                 self.silence(from, s.bypass, out);
                 self.release(from, to, out);
             }
+            if self.running && life {
+                self.life.rest();
+            }
             self.running = false;
             self.rate = 0.0;
             // What was in the air falls on, and what was let go by hand is
@@ -611,7 +661,7 @@ impl Sequencer {
             }
             return;
         }
-        if rain || snow {
+        if rain || snow || life {
             if to <= from {
                 return;
             }
@@ -625,16 +675,20 @@ impl Sequencer {
                 self.random();
                 if rain {
                     self.rain.seek(&s.weather, start, salt);
-                } else {
+                } else if snow {
                     self.snow.seek(&s.snow, start, salt);
+                } else {
+                    self.life.seek(&s.life, start, salt);
                 }
             }
             self.running = true;
             self.last_valid = true;
             if rain {
                 self.fall(s, clock, beats_per_frame, from, to, true, out);
-            } else {
+            } else if snow {
                 self.sink(s, clock, beats_per_frame, from, to, true, out);
+            } else {
+                self.live(s, clock, beats_per_frame, from, to, out);
             }
             return;
         }
@@ -782,7 +836,8 @@ impl Sequencer {
         let velocity = lo + (f64::from(hi - lo) * loud).round() as u8;
         let key = i16::from(self.line_keys[usize::from(h.line)]) + s.transpose;
         let bar = if h.by_hand { NO_BAR } else { h.tap };
-        let note = Play { frame, key, channel, velocity, fired: Fired { note: h.line, bar }, by_hand: h.by_hand };
+        let fired = Fired { note: h.line, bar };
+        let note = Play { frame, key, channel, velocity, longer: 0.0, fired, by_hand: h.by_hand };
         self.play(s, clock, beats_per_frame, SKY_LOOP, note, out);
     }
 
@@ -820,9 +875,52 @@ impl Sequencer {
                 key: i16::from(self.ladder.at(1.0 - h.size)) + s.transpose,
                 channel: s.snow_channels[usize::from(h.plough)] & 15,
                 velocity,
+                longer: 0.0,
                 fired: Fired { note: NO_NOTE, bar: NO_BAR },
                 by_hand: h.by_hand,
             };
+            self.play(s, clock, beats_per_frame, SKY_LOOP, note, out);
+        }
+        self.release(from, to, out);
+    }
+
+    /// What a cell of this row plays.
+    fn row(&self, s: &Settings, frame: usize, row: usize, loud: f64) -> Play {
+        let (lo, hi) = (s.vel_min.min(s.vel_max).max(1), s.vel_max.max(s.vel_min).clamp(1, 127));
+        let hi = if s.keyboard { self.held.last().map_or(hi, |k| k.1).clamp(lo, hi) } else { hi };
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let velocity = lo + (f64::from(hi - lo) * loud).round() as u8;
+        let key = i16::from(self.row_keys[row]) + s.transpose;
+        #[allow(clippy::cast_possible_truncation)]
+        let fired = Fired { note: row as u8, bar: NO_BAR };
+        Play { frame, key, channel: s.life_channel & 15, velocity, longer: 0.0, fired, by_hand: false }
+    }
+
+    /// A row played by hand.
+    fn press(&mut self, s: &Settings, clock: &Clock, beats_per_frame: f64, frame: usize, row: usize, out: &mut Output) {
+        if row < MAX_ROWS && !self.pitches.silent {
+            let note = Play { by_hand: true, ..self.row(s, frame, row, 0.8) };
+            self.play(s, clock, beats_per_frame, SKY_LOOP, note, out);
+        }
+    }
+
+    /// Frames `from..to` of the board.
+    #[allow(clippy::too_many_arguments)]
+    fn live(&mut self, s: &Settings, clock: &Clock, beats_per_frame: f64, from: usize, to: usize, out: &mut Output) {
+        self.rate = beats_per_frame * clock.sample_rate;
+        #[allow(clippy::cast_precision_loss)]
+        let (start, n) = (self.life.time(), (to - from) as f64);
+        self.cells.clear();
+        self.life.run(&life::Rules { chance: s.probability, ..s.life }, start + n * beats_per_frame, &mut self.cells);
+        for i in 0..self.cells.len() {
+            let h = self.cells[i];
+            if self.pitches.silent {
+                continue;
+            }
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let frame = (from + ((h.t - start) / beats_per_frame + 1e-3).max(0.0) as usize).min(to - 1);
+            let loud = if s.random_velocity { h.dice } else { h.loud };
+            let note = Play { longer: h.longer, ..self.row(s, frame, h.row, loud) };
             self.play(s, clock, beats_per_frame, SKY_LOOP, note, out);
         }
         self.release(from, to, out);
@@ -913,14 +1011,14 @@ impl Sequencer {
             clock,
             beats_per_frame,
             loop_beats,
-            Play { frame, key, channel: b.channel, velocity, fired, by_hand },
+            Play { frame, key, channel: b.channel, velocity, longer: 0.0, fired, by_hand },
             out,
         );
     }
 
     /// Sends a note, and ends one that is on the same key.
     fn play(&mut self, s: &Settings, clock: &Clock, beats_per_frame: f64, loop_beats: f64, p: Play, out: &mut Output) {
-        let Play { frame, mut key, channel, velocity, fired, by_hand } = p;
+        let Play { frame, mut key, channel, velocity, longer, fired, by_hand } = p;
         // Out of MIDI's range: the same note in the nearest octave there is.
         while key > 127 {
             key -= 12;
@@ -934,7 +1032,7 @@ impl Sequencer {
         let seconds = match s.length {
             Length::Seconds(v) => v,
             Length::Loop(part) => part * loop_beats / (beats_per_frame * clock.sample_rate),
-        };
+        } + longer / (beats_per_frame * clock.sample_rate);
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let length = (seconds * clock.sample_rate).round().max(1.0) as u64;
 

@@ -3,8 +3,8 @@
 //! `core/` is everything that does not know it is a harp: parameters, state,
 //! presets, recording, the window and the editor's logic. What makes it one is
 //! here: `product.rs` (names and looks), `table.rs` (the parameters as the host
-//! sees them), `scene.rs` (the harp and what the pointer does to it), `rain.rs` and
-//! `snow.rs` (the same for the rain and the snow).
+//! sees them), `scene.rs` (the harp and what the pointer does to it), `rain.rs`,
+//! `snow.rs` and `life.rs` (the same for the other modes).
 
 macro_rules! core {
     ($($file:literal $name:ident)*) => { $(
@@ -24,6 +24,7 @@ core! {
     "core/state.rs" state
     "core/window.rs" window
 }
+mod life;
 mod product;
 mod rain;
 mod scene;

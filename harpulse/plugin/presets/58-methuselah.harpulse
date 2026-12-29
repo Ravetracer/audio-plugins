@@ -1,0 +1,31 @@
+{
+  "harpulse": 1,
+  "name": "Methuselah",
+  "author": "Ravetracer",
+  "description": "Five cells that need a whole song to come to rest. On two octaves and a half of minor.",
+  "mode": "life",
+  "board": [
+    "........##",
+    ".......##",
+    "........#",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ],
+  "params": {
+    "tuning": 38,
+    "ring": 0.2,
+    "lowest": 40,
+    "rows": 24,
+    "most-notes": 4,
+    "fade-with-age": 80
+  }
+}

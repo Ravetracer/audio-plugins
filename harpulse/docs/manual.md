@@ -1,6 +1,6 @@
 ---
 accent: #C2301F
-tagline: A harp that plays polyrhythms, and rain and snow that do
+tagline: A harp that plays polyrhythms, and rain, snow and life that do
 subtitle: MIDI generator for Linux, Windows and macOS
 ---
 
@@ -25,9 +25,10 @@ If all beads are level, the strings sound together. Let the row lean, and they
 sound one after the other. Lean it further and the beads wrap around: the run
 folds into a pattern, and a little further into another one.
 
-The switch *Harp | Rain | Snow* under the name turns it into something else: drops that
-fall on strings and bounce off, or flakes that play as they reach the ground. Chapters 9
-and 10 are about those; most of the others are true for all three.
+The switch *Harp | Rain | Snow | Life* under the name turns it into something else: drops
+that fall on strings and bounce off, flakes that play as they reach the ground, or a board
+of notes that lives by the rules of the Game of Life. Chapters 9 to 11 are about those; most
+of the others are true for all four.
 
 ![The window, playing the preset Slow Wave](images/main.png)
 
@@ -334,19 +335,86 @@ the keys held* it snows your chord.
 *New snow* rolls the dice for every flake to come and leaves the settings alone. The dice at
 the top right does both.
 
-## 11. MIDI recording
+## 11. Life
+
+![Life, swept by its playhead](images/life.png)
+
+A board of cells on which every row is a note, the lowest at the bottom, always in your key.
+You paint the first generation; every one after it follows from John Conway's Game of Life:
+
+- A cell with two or three neighbours lives on.
+- With fewer or more, it dies.
+- Where a free place has exactly three neighbours, a cell is born.
+
+Neighbours are the eight cells around one. The edges are joined: what leaves at the top comes
+in at the bottom, and what leaves on the right comes in on the left.
+
+**What plays** is the first thing to choose:
+
+- **Sweep** — the columns are steps in time. A playhead goes across and plays the cells it
+  meets, and with every pass comes the next generation. The first pass plays just what you
+  painted.
+- **Births** — every step is a generation, and the cells that are born in it play. This is
+  faster and wilder, and shapes that only stand there are silent.
+
+New cells have the colour of the root and turn darker as they grow old; those that play light
+up. Sweep plays new cells loud and old ones softer.
+
+**With the mouse:**
+
+- **Click** or **drag** on the board to paint cells. Start on a cell to take cells away.
+- **The shapes** above the board are stamps: *Glider* and *Spaceship* travel, *Blinker*,
+  *Beacon* and *Pulsar* stay and beat, *R-pentomino* and *Acorn* are small and grow into a
+  great deal. Click one, then the board; scroll to turn it, and press Escape for the pen.
+- **Drag along the names** on the left to play the rows by hand.
+- **Arrow keys** move everything on the board.
+- *Random* throws other cells, as many as there are, and *Clear* takes all of them away.
+
+While it plays you paint into the generation you see, and that becomes the painting
+everything starts from. *Keep this* does the same without a change. When it stands still, you
+see the painting, and *Get the last* brings back the generation that played last.
+
+**Board:**
+
+- **Step** — from one column to the next, or from one generation to the next with *Births*.
+- **Columns** and **Rows** — from 8 to 32. Sixteen columns of 1/16 are a bar; with eleven or
+  twelve, each pass begins somewhere else in it. Cells outside a smaller board are kept.
+- **Density** — drag it to add cells at random, or to take some away.
+- **Hold this generation** — the board stays as it is and is a plain step sequencer. With
+  *Births*, nothing is born, so nothing plays.
+
+**Generations:**
+
+- **When it dies out** — or stands still, or only goes back and forth: *Start again* brings
+  the painting back, *Sprinkle cells* throws in a few new ones, *Let it end* leaves it at that.
+- **Start over** — brings the painting back after so many generations, whatever is there. So
+  you can have the same few bars again and again.
+- **Other dice every time** — for the new cells and for *Chance*. Off, the same place in the
+  song always plays the same.
+
+**Notes:**
+
+- **At most** — how many notes may start at once. The youngest cells come first.
+- **Softer with age** — how much a cell loses as it grows old.
+- **Join neighbours** — cells side by side become one long note. With *Births* it is called
+  *As long as a cell lives*, and that is how long the note is held.
+
+*Tuning* and *Playing* hold what the harp has too. The bottom row is *Lowest*, and the rows go up
+from there through the tuning. With *Tune to the keys held* the rows are your chord.
+
+## 12. MIDI recording
 
 *Record MIDI* records what Harpulse plays while it plays. Press it again to
 stop. Then drag *Drag MIDI* onto a track or into a folder, or save the file with
 the button beside it. The recording starts on a bar line of the song, so it lands
 where it was played.
 
-## 12. Presets
+## 13. Presets
 
 ![The preset browser](images/presets.png)
 
 A click on the name opens the browser; a click on a preset loads it. Search looks
-at names, authors and descriptions; *Harp*, *Rain* and *Snow* show the presets of one mode. A
+at names, authors and descriptions; *Harp*, *Rain*, *Snow* and *Life* show the presets of one mode. A
 preset switches to its own. Presets of your own can be renamed,
 duplicated, exported and removed; removed ones move to a folder `.removed` inside
 the preset folder, and nothing is deleted.
@@ -356,7 +424,7 @@ in the settings. Presets are text files ending in `.harpulse`.
 
 {{PRESET_LIBRARY}}
 
-## 13. Colours and the harp alone
+## 14. Colours and the harp alone
 
 ![Colours](images/look.png)
 
@@ -376,12 +444,12 @@ right-click it and then click *Remove?*.
 Looks can also be exported and imported (`.harpulselook`), and the pin makes the
 present one the look of every new instance. A project keeps its own.
 
-The eye hides everything but the harp, the rain or the snow, which can still be played. The drop in the
+The eye hides everything but the harp, the rain, the snow or the board, which can still be played. The drop in the
 corner brings the colours, and with them the eye, back.
 
 ![Only the harp](images/focus.png)
 
-## 14. MIDI controllers
+## 15. MIDI controllers
 
 This chapter is about the CLAP and the Audio Unit; the VST3 gets no controllers.
 
@@ -390,13 +458,13 @@ small dot marks rows that have one. Controllers that are not bound to anything
 pass through to the instrument, as do pitch bend and pressure. *Bypass*, beside
 the name, passes everything through and plays nothing.
 
-## 15. Parameters
+## 16. Parameters
 
 These are the parameters the host sees and can automate.
 
 {{PARAMETER_REFERENCE}}
 
-## 16. Licence
+## 17. Licence
 
 Harpulse is free software under the GNU General Public License, version 3 or
 later. It is built on the AURA framework by LX Audiolabs, with the user interface

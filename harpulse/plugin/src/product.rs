@@ -1,5 +1,6 @@
 //! What this plugin is called and how it looks.
 
+use harpulse_engine::life::Board;
 use harpulse_engine::rain::{Layout, Line, Tap};
 use harpulse_engine::seq::Mode;
 
@@ -35,7 +36,7 @@ pub const LOOKS: &[(&str, Look)] = &[
 
 /// The modes, in the order of `harpulse_engine::seq::Mode`, and the ways the
 /// rain is drawn. In lower case they are what presets and projects say.
-pub const MODES: [&str; 3] = ["Harp", "Rain", "Snow"];
+pub const MODES: [&str; 4] = ["Harp", "Rain", "Snow", "Life"];
 pub const STYLES: [&str; 2] = ["Strings", "Bars"];
 
 /// What the big dice rolls until told otherwise.
@@ -61,10 +62,13 @@ pub fn plays(mode: Mode, id: u32) -> bool {
     let sky = (id::QUANTIZE..=id::FRESH).contains(&id);
     let rain = (id::GRAVITY..=id::ANSWER_STRENGTH).contains(&id) && !sky;
     let snow = (id::SNOWFALL..=id::PLOUGH_CHANNEL).contains(&id);
+    let life = (id::LIFE_WAY..=id::LIFE_CHANNEL).contains(&id);
     match mode {
-        Mode::Rings => !sky && !rain && !snow,
-        Mode::Rain => !harp && !snow,
-        Mode::Snow => !harp && !rain,
+        Mode::Rings => !sky && !rain && !snow && !life,
+        Mode::Rain => !harp && !snow && !life,
+        Mode::Snow => !harp && !rain && !life,
+        // Its rows go up from the lowest note as far as they go.
+        Mode::Life => !harp && !rain && !snow && !matches!(id, id::QUANTIZE | id::NOTE_GRID | id::NOTE_MAX),
     }
 }
 
@@ -85,6 +89,16 @@ pub fn first_rain() -> Layout {
             line(0.4, 0.68, 0.07, 20.0),
         ],
     )
+}
+
+/// What is on the board before anything is painted on it.
+pub fn first_board() -> Board {
+    let lines = [
+        "................", "................", "..........##....", ".........##.....", "..........#.....", "................",
+        "................", "....#...........", "..#.#...........", "...##...........", "................", "................",
+        "............###.", "................", "..###...........", "................",
+    ];
+    Board::read(lines.into_iter())
 }
 
 pub const COLOURS: [&str; 4] = ["Background", "Wood and beads", "Root strings", "Fifth strings"];

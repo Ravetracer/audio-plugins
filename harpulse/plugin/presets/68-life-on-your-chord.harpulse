@@ -1,0 +1,31 @@
+{
+  "harpulse": 1,
+  "name": "Life on Your Chord",
+  "author": "Ravetracer",
+  "description": "Hold a chord: its notes are the rows, over as many octaves as there is room for.",
+  "mode": "life",
+  "board": [
+    "...#",
+    "...#",
+    "...#",
+    "...........###",
+    "",
+    "",
+    "",
+    "....##",
+    "...##",
+    "....#",
+    "........###",
+    "..........#",
+    ".........#",
+    ""
+  ],
+  "params": {
+    "keyboard": 1,
+    "restart": 1,
+    "held-notes": 1,
+    "ring": 0.2,
+    "most-notes": 5,
+    "when-it-dies": 1
+  }
+}

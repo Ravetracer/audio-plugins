@@ -6,6 +6,7 @@
 //! loop length, and the offsets decide how far apart the notes sit, which is
 //! the whole rhythm.
 
+pub mod life;
 pub mod pitch;
 pub mod rain;
 pub mod seq;

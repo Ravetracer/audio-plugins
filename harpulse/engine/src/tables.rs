@@ -213,6 +213,11 @@ pub const PLOUGH_TIMES: &[u16] = &[1, 2, 4, 8];
 /// Beats after which the same snow falls again; 0 is never.
 pub const REPEATS: &[u16] = &[0, 4, 8, 16, 32];
 
+/// Steps on the board of the Game of Life, as parts of a whole note.
+pub const LIFE_STEPS: &[u16] = &[4, 6, 8, 12, 16, 24, 32];
+/// Generations after which the painting comes back; 0 is never.
+pub const LIFE_REPEATS: &[u16] = &[0, 2, 4, 8, 16, 32, 64];
+
 /// Octave shifts of a trigger bar, in semitones.
 pub const OCTAVES: &[i16] = &[-36, -24, -12, 0, 12, 24, 36];
 

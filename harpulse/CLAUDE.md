@@ -18,7 +18,8 @@ since 0.7.0 (user, 2026-12-29).
   `src/product.rs`, the parameter table from `src/table.rs`, the UI's words from
   the `Words` global; what is drawn and touched is `src/scene.rs` and
   `ui/harp.slint`, for the rain `src/rain.rs` and `ui/rain.slint`,
-  for the snow `src/snow.rs` and `ui/snow.slint`.
+  for the snow `src/snow.rs` and `ui/snow.slint`, for the board of Life `src/life.rs` and
+  `ui/life.slint`.
 - **The Audio Unit** (`au/`) is clap-wrapper v0.18.0 around the finished CLAP, a version of
   its own fetched by `au/fetch.sh` with our patch for the notes' timing, not the root's
   `CLAP/`. `aumi`/`Hrpl`/`Rvtr` are permanent. It is built and tested on GitHub only.
@@ -39,9 +40,9 @@ since 0.7.0 (user, 2026-12-29).
   `harpulse-v<version>`: `.github/workflows/harpulse.yml` builds and tests all
   systems and publishes. A push to the branch `harpulse-ci` is a trial that leaves
   its logs in the branch `harpulse-ci-results`; delete both afterwards.
-- **Three modes, Harp, Rain (0.5.0) and Snow (0.6.0)**, more may follow. The mode, the rain's
-  layout and the snow's seed are state in `Snapshot`, not parameters; `scene.rs` passes on to
-  `rain.rs` and `snow.rs`. In the snow, whatever is seen is heard (user, 2026-12-29). Ids from
+- **Four modes, Harp, Rain (0.5.0), Snow (0.6.0) and Life (0.8.0)**, more may follow. The mode,
+  the rain's layout, the snow's seed and Life's painting are state in `Snapshot`, not parameters;
+  `scene.rs` passes on to `rain.rs`, `snow.rs` and `life.rs`. In the snow, whatever is seen is heard (user, 2026-12-29). Ids from
   1000 are settings of what is selected, never parameters. Never name the plugin that
   Rain is modelled on. `docs/PLAN.md` has the rest.
 - `scene.rs` works in the window's coordinates (1280 x 800). A `Path` in Slint

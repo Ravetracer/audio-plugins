@@ -902,9 +902,9 @@
       "group": "other",
       "icon": "harp",
       "accent": "#B4D6C4",
-      "tagline": "A harp that plays polyrhythms, and rain and snow that do.",
+      "tagline": "A harp that plays polyrhythms, and rain, snow and life that do.",
       "card": "Beads climb strings, drops bounce off them, flakes land and play: a MIDI generator you can see and touch.",
-      "intro": "A bead climbs every string of a harp, and each fret it passes plucks the string. When all the beads are level, you hear a chord. Lean the row and the chord becomes a run; lean it further and the run folds into a pattern, then into another one. You bend the rhythm with the mouse, right on the strings, and watch it as it plays. Or let it rain: taps drip on strings you put up anywhere, and every drop bounces from one to the next. Or snow: flakes play as they reach the ground, hills grow, and a plough plays them away. Harpulse makes MIDI, not sound: put it in front of any instrument you like.",
+      "intro": "A bead climbs every string of a harp, and each fret it passes plucks the string. When all the beads are level, you hear a chord. Lean the row and the chord becomes a run; lean it further and the run folds into a pattern, then into another one. You bend the rhythm with the mouse, right on the strings, and watch it as it plays. Or let it rain: taps drip on strings you put up anywhere, and every drop bounces from one to the next. Or snow: flakes play as they reach the ground, hills grow, and a plough plays them away. Or paint cells on a board of notes, and Conway's Game of Life makes the next bar out of this one. Harpulse makes MIDI, not sound: put it in front of any instrument you like.",
       "highlights": [
         {
           "title": "Bend it by hand",
@@ -917,6 +917,10 @@
         {
           "title": "Let it snow",
           "text": "Big flakes play low notes, small ones high notes. Wind carries them, deep snow muffles them, and the snow plough turns the hills into a run."
+        },
+        {
+          "title": "Let it live",
+          "text": "The Game of Life on a board where every row is a note. Paint cells, throw them at random or stamp gliders; a playhead sweeps across, and every pass is a new generation."
         },
         {
           "title": "Always in tune",
@@ -941,6 +945,10 @@
           "alt": "Snow: flakes sink over firs and hills at night, and a red snow plough clears the road."
         },
         {
+          "file": "images/harpulse-life.png",
+          "alt": "Life: cells on a board of notes, and the playhead lighting up those that play."
+        },
+        {
           "file": "images/harpulse-bars.png",
           "alt": "The other look of Rain: three faucets over a roof of coloured bars."
         },
@@ -961,7 +969,7 @@
           "alt": "The preset browser with the factory presets."
         }
       ],
-      "presets": 53,
+      "presets": 68,
       "formats": ["CLAP", "VST3", "AU"],
       "release": {
         "tag": "harpulse-v",

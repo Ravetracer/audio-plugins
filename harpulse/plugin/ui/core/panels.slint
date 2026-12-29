@@ -433,7 +433,7 @@ export component BrowserPanel inherits Sheet {
     h: 600px;
     Field { x: 0px; y: 0px; width: 190px; text <=> Library.search; hint: "Search"; edited => { Api.set-text("search", self.text); } }
     Check { x: 0px; y: 44px; width: 190px; label: "Favourites only"; value: Library.favourites; clicked => { Api.cmd("favourites"); } }
-    for m[i] in ["All", Words.modes.length > 0 ? Words.modes[0] : "", Words.modes.length > 1 ? Words.modes[1] : "", Words.modes.length > 2 ? Words.modes[2] : ""]: TextButton {
+    for m[i] in ["All", Words.modes.length > 0 ? Words.modes[0] : "", Words.modes.length > 1 ? Words.modes[1] : "", Words.modes.length > 2 ? Words.modes[2] : "", Words.modes.length > 3 ? Words.modes[3] : ""]: TextButton {
         visible: Words.modes.length > 0 && m != "";
         x: mod(i, 2) * 98px;
         y: 82px + floor(i / 2) * 36px;
@@ -443,10 +443,11 @@ export component BrowserPanel inherits Sheet {
         lit: Library.mode == i;
         clicked => { Api.cmd-n("library-mode", i); }
     }
-    Heading { x: 6px; y: Words.modes.length > 0 ? 158px : 88px; text: "Author"; }
+    property <length> modes-end: Words.modes.length > 0 ? 82px + ceil((Words.modes.length + 1) / 2) * 36px : 84px;
+    Heading { x: 6px; y: root.modes-end + 4px; text: "Author"; }
     Scroller {
         x: 0px;
-        y: Words.modes.length > 0 ? 190px : 120px;
+        y: root.modes-end + 36px;
         width: 190px;
         height: root.inner-h - self.y - 50px;
         content: Library.authors.length * 30px;

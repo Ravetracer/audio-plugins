@@ -1,0 +1,31 @@
+{
+  "harpulse": 1,
+  "name": "Space Race",
+  "author": "Ravetracer",
+  "description": "Two spaceships cross the board, and every bar they are two steps further on.",
+  "mode": "life",
+  "board": [
+    ".#..#",
+    ".....#",
+    ".#...#",
+    "..####",
+    "",
+    "",
+    "",
+    "",
+    ".......#..#",
+    "...........#",
+    ".......#...#",
+    "........####",
+    "",
+    "",
+    ""
+  ],
+  "params": {
+    "tuning": 29,
+    "ring": 0.18,
+    "lowest": 48,
+    "join-neighbours": 1,
+    "fade-with-age": 30
+  }
+}

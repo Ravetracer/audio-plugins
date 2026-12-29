@@ -1,0 +1,29 @@
+{
+  "harpulse": 1,
+  "name": "Colony",
+  "author": "Ravetracer",
+  "description": "A painted chord run that grows into a colony and starts again when it has settled.",
+  "mode": "life",
+  "board": [
+    "..........##",
+    ".........##",
+    "..........#",
+    "",
+    "..###",
+    ".....#",
+    "......#",
+    "....###",
+    "",
+    "",
+    "............##",
+    "...........##",
+    "..###.......#",
+    ""
+  ],
+  "params": {
+    "tuning": 31,
+    "ring": 0.4,
+    "lowest": 36,
+    "fade-with-age": 70
+  }
+}

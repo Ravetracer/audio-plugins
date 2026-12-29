@@ -1,0 +1,30 @@
+{
+  "harpulse": 1,
+  "name": "Eight Lives",
+  "author": "Ravetracer",
+  "description": "The painting comes back every eight bars, so the wildest of it is always the same.",
+  "mode": "life",
+  "board": [
+    ".###",
+    "",
+    "",
+    "",
+    ".....#",
+    ".......#",
+    "....##..###",
+    "",
+    "",
+    ".............#",
+    "..##.........#",
+    ".##..........#",
+    "..#",
+    ""
+  ],
+  "params": {
+    "tuning": 43,
+    "ring": 0.2,
+    "lowest": 36,
+    "life-repeat": 3,
+    "most-notes": 5
+  }
+}

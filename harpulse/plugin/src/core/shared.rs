@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicU64, Ordering::Relaxed};
 use std::sync::{Mutex, MutexGuard};
 
+use harpulse_engine::life::{Board, Show};
 use harpulse_engine::rain::{Layout, MAX_DROPS, Sky};
 use harpulse_engine::seq::Mode;
 use harpulse_engine::smf::Timed;
@@ -32,6 +33,8 @@ pub struct Snapshot {
     pub layout: Box<Layout>,
     /// What is random about the snow comes from this.
     pub snow_seed: u32,
+    /// What is painted on the board of the Game of Life.
+    pub board: Board,
 }
 
 /// The four colours everything is drawn from, as 0xRRGGBB.
@@ -128,6 +131,12 @@ pub struct Shared {
     pub scenery: Mutex<Scenery>,
     /// What was done to the snow by hand since the last block.
     pub touches: Mutex<Vec<Touch>>,
+    /// The painting, the first generation of the Game of Life.
+    board: Mutex<Board>,
+    /// Goes up with every change of it.
+    pub board_serial: AtomicU32,
+    /// The audio thread's picture of the board, while `watched`.
+    pub life: Mutex<Show>,
     style: AtomicU8,
     layout: Mutex<Layout>,
     /// Goes up with every change of the layout.
@@ -165,7 +174,8 @@ pub struct Shared {
     pub pitch: [AtomicU8; MAX_NOTES],
     /// The lowest note there is, whether something plays it or not.
     pub lowest: AtomicU8,
-    /// How many different notes there are; when it snows, `pitch` holds them.
+    /// How many different notes there are; when it snows, `pitch` holds them. In the
+    /// Game of Life it holds the notes of the rows.
     pub rungs: AtomicU8,
     held: [AtomicU64; 2],
     sounding: [AtomicU64; 2],
@@ -188,6 +198,9 @@ impl Default for Shared {
             snow_seed: AtomicU32::new(0),
             scenery: Mutex::default(),
             touches: Mutex::new(Vec::with_capacity(TOUCHES)),
+            board: Mutex::new(crate::product::first_board()),
+            board_serial: AtomicU32::new(1),
+            life: Mutex::default(),
             style: AtomicU8::new(0),
             layout: Mutex::new(crate::product::first_rain()),
             layout_serial: AtomicU32::new(1),
@@ -256,6 +269,24 @@ impl Shared {
         if all.len() < TOUCHES {
             all.push(t);
         }
+    }
+    /// Not for the audio thread.
+    pub fn board(&self) -> Board {
+        *self.board.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+    pub fn set_board(&self, b: &Board) {
+        *self.board.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = *b;
+        self.board_serial.fetch_add(1, Relaxed);
+    }
+    /// The painting if it is another one than number `seen` and nobody is at it.
+    pub fn new_board(&self, seen: &mut u32) -> Option<Board> {
+        let now = self.board_serial.load(Relaxed);
+        if now == *seen {
+            return None;
+        }
+        let b = *self.board.try_lock().ok()?;
+        *seen = now;
+        Some(b)
     }
     pub fn style(&self) -> usize {
         usize::from(self.style.load(Relaxed))
@@ -336,6 +367,7 @@ impl Shared {
             Mode::Rings => &seq.pitches().key,
             Mode::Rain => seq.line_keys(),
             Mode::Snow => seq.ladder().keys(),
+            Mode::Life => seq.row_keys(),
         };
         #[allow(clippy::cast_possible_truncation)]
         self.rungs.store(seq.ladder().keys().len() as u8, Relaxed);
@@ -347,6 +379,10 @@ impl Shared {
             if mode == Mode::Snow {
                 if let Ok(mut s) = self.scenery.try_lock() {
                     seq.snow().show(&mut s);
+                }
+            } else if mode == Mode::Life {
+                if let Ok(mut s) = self.life.try_lock() {
+                    seq.life().show(&mut s);
                 }
             } else if let Ok(mut s) = self.sky.try_lock() {
                 seq.rain().show(&mut s);

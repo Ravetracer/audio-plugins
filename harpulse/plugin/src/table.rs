@@ -325,6 +325,30 @@ pub struct PluginParams {
     #[param(id = 123, name = "Plough Channel", group = "Snow", range = "discrete(1, 16)", default = 1)]
     pub plough_channel: IntParam,
 
+    /// Always New counts for the Game of Life too.
+    #[param(id = 124, name = "Life Plays", group = "Life", range = "discrete(0, 1)", default = 0, format = "fmt_way", parse = "parse_way")]
+    pub life_way: IntParam,
+    #[param(id = 125, name = "Life Step", group = "Life", range = "discrete(0, 6)", default = 4, format = "fmt_life_step", parse = "parse_life_step")]
+    pub life_step: IntParam,
+    #[param(id = 126, name = "Columns", group = "Life", range = "discrete(8, 32)", default = 16)]
+    pub columns: IntParam,
+    #[param(id = 127, name = "Rows", group = "Life", range = "discrete(8, 32)", default = 16)]
+    pub rows: IntParam,
+    #[param(id = 128, name = "Hold Generation", group = "Life", default = false)]
+    pub hold: BoolParam,
+    #[param(id = 129, name = "When It Dies", group = "Life", range = "discrete(0, 2)", default = 0, format = "fmt_end", parse = "parse_end")]
+    pub life_end: IntParam,
+    #[param(id = 130, name = "Life Repeat", group = "Life", range = "discrete(0, 6)", default = 0, format = "fmt_life_repeat", parse = "parse_life_repeat")]
+    pub life_repeat: IntParam,
+    #[param(id = 131, name = "Most Notes", group = "Life", range = "discrete(1, 16)", default = 8)]
+    pub most_notes: IntParam,
+    #[param(id = 132, name = "Fade With Age", group = "Life", range = "linear(0, 100)", default = 50.0, unit = "%", flags = "modulatable")]
+    pub fade: FloatParam,
+    #[param(id = 133, name = "Join Neighbours", group = "Life", default = false)]
+    pub join: BoolParam,
+    #[param(id = 134, name = "Life Channel", group = "Life", range = "discrete(1, 16)", default = 1)]
+    pub life_channel: IntParam,
+
     /// Goes up whenever something that is not a parameter changes (a pattern,
     /// the notes that are switched off, a look), because the host is told of
     /// no other change and would not offer to save the project.

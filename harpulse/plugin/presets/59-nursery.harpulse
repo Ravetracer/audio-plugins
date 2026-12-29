@@ -1,0 +1,28 @@
+{
+  "harpulse": 1,
+  "name": "Nursery",
+  "author": "Ravetracer",
+  "description": "Every sixteenth is a generation, and only what is born plays: two notes at most.",
+  "mode": "life",
+  "board": [
+    "......##",
+    ".....##",
+    "......#",
+    "",
+    "",
+    ".###",
+    "",
+    ""
+  ],
+  "params": {
+    "life-plays": 1,
+    "tuning": 3,
+    "ring": 0.3,
+    "lowest": 57,
+    "rows": 12,
+    "columns": 12,
+    "most-notes": 2,
+    "when-it-dies": 1,
+    "softest": 45
+  }
+}

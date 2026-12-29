@@ -8,8 +8,9 @@ import { LookBar, LookList, ColourPicker, Overlays } from "core/panels.slint";
 import { Harp, Picture } from "harp.slint";
 import { Rain, Rainfall, RainTools, RainTuning, RainPlaying, RainResonance, Weather, Picked, Choice } from "rain.slint";
 import { Snow, Winter, SnowTools, SnowFlakes, SnowGround } from "snow.slint";
+import { Life, Living, LifeTools, LifeBoard } from "life.slint";
 
-export { Theme, Api, View, Words, Popup, Menu, Library, Files, Picker, Picture, Rainfall, Winter }
+export { Theme, Api, View, Words, Popup, Menu, Library, Files, Picker, Picture, Rainfall, Winter, Living }
 
 // A value inside a sentence: drag, scroll or double-click it, or click it for
 // its list; right-click for more.
@@ -251,33 +252,58 @@ export component AppWindow inherits Window {
     property <bool> harp: View.mode == 0;
     property <bool> rain: View.mode == 1;
     property <bool> snow: View.mode == 2;
+    property <bool> life: View.mode == 3;
+    property <int> life-tab: 0;
     property <int> snow-tab: 0;
     property <int> rain-tab: 0;
     init => {
         Theme.larger = 1.5px;
-        Words.about = "A harp that plays polyrhythms. A bead climbs every string, and each fret it passes plucks the string. Lean the row of beads and a chord becomes a run, a run becomes a pattern, and the pattern another one. Or let it rain on strings, or snow.\n\nHarpulse makes no sound of its own: send its MIDI to an instrument.\n\nMade by Ravetracer. Free software under the GNU General Public License, version 3 or later. Built on AURA by LX Audiolabs, with the user interface in Slint and the typeface Alegreya Sans by Huerta Tipográfica.";
+        Words.about = "A harp that plays polyrhythms. A bead climbs every string, and each fret it passes plucks the string. Lean the row of beads and a chord becomes a run, a run becomes a pattern, and the pattern another one. Or let it rain on strings, or snow, or play the Game of Life.\n\nHarpulse makes no sound of its own: send its MIDI to an instrument.\n\nMade by Ravetracer. Free software under the GNU General Public License, version 3 or later. Built on AURA by LX Audiolabs, with the user interface in Slint and the typeface Alegreya Sans by Huerta Tipográfica.";
         Words.bar = "Fret";
         Words.bars = "Frets";
-        Words.modes = ["Harp", "Rain", "Snow"];
+        Words.modes = ["Harp", "Rain", "Snow", "Life"];
         root.name-picture();
     }
     // What the switches for the picture are called: they are the same three.
     function name-picture() {
-        Words.picture = root.snow ? "In the snow" : root.rain ? "In the rain" : "On the harp";
-        Words.notes = root.snow ? "Whirls where flakes land" : root.rain ? "Ripples" : "Beads";
+        Words.picture = root.life ? "On the board" : root.snow ? "In the snow" : root.rain ? "In the rain" : "On the harp";
+        Words.notes = root.life ? "Rings where cells play" : root.snow ? "Whirls where flakes land" : root.rain ? "Ripples" : "Beads";
         Words.lines = root.harp ? "Thread between them" : "Names of the notes";
-        Words.orbits = root.snow ? "Lines of the wind" : root.rain ? "Trails" : "Frets that are off";
-        Words.only-picture = root.snow ? "Only the snow" : root.rain ? "Only the rain" : "Only the harp";
+        Words.orbits = root.life ? "Grid" : root.snow ? "Lines of the wind" : root.rain ? "Trails" : "Frets that are off";
+        Words.only-picture = root.life ? "Only the board" : root.snow ? "Only the snow" : root.rain ? "Only the rain" : "Only the harp";
     }
     changed rain => { root.name-picture(); }
     changed snow => { root.name-picture(); }
+    changed life => { root.name-picture(); }
 
     if root.harp: Harp { x: 0px; y: 0px; width: 100%; height: 100%; }
     if root.rain: Rain { x: 0px; y: 0px; width: 100%; height: 100%; }
     if root.snow: Snow { x: 0px; y: 0px; width: 100%; height: 100%; }
-    if !View.focus-mode: Choice { x: 46px; y: 57px; each: 46px; names: Words.modes; at: View.mode; tips: ["Beads climb the strings, and frets pluck them", "Drops fall on strings and bounce off", "Flakes play when they reach the ground, until the plough comes"]; chosen(n) => { Api.cmd-n("mode", n); } }
-    if root.rain && !View.focus-mode: RainTools { x: 196px; y: 56px; width: 640px; height: 30px; }
-    if root.snow && !View.focus-mode: SnowTools { x: 196px; y: 56px; width: 640px; height: 30px; }
+    if root.life: Life { x: 0px; y: 0px; width: 100%; height: 100%; }
+    if !View.focus-mode: Choice { x: 46px; y: 57px; each: 46px; names: Words.modes; at: View.mode; tips: ["Beads climb the strings, and frets pluck them", "Drops fall on strings and bounce off", "Flakes play when they reach the ground, until the plough comes", "Conway's Game of Life: cells live, die and are born on a board of notes"]; chosen(n) => { Api.cmd-n("mode", n); } }
+    if root.rain && !View.focus-mode: RainTools { x: 242px; y: 56px; width: 594px; height: 30px; }
+    if root.snow && !View.focus-mode: SnowTools { x: 242px; y: 56px; width: 594px; height: 30px; }
+    if root.life && !View.focus-mode: LifeTools { x: 242px; y: 56px; width: 594px; height: 30px; }
+    if root.life && !View.focus-mode && !View.look-bar: Rectangle {
+        x: 876px; y: 60px; width: 374px; height: 680px;
+        HorizontalLayout {
+            x: -11px; y: 0px; height: 34px; alignment: start;
+            for name[i] in ["Board", "Tuning", "Playing"]: Tab { text: name; lit: root.life-tab == i; clicked => { root.life-tab = i; } }
+        }
+        if root.life-tab == 0: LifeBoard { y: 40px; width: 100%; }
+        if root.life-tab == 1: RainTuning { y: 40px; width: 100%; life: true; }
+        if root.life-tab == 2: RainPlaying { y: 40px; width: 100%; life: true; }
+        Text {
+            x: 6px; y: root.keyed ? 624px : 612px; width: parent.width - 6px; height: root.keyed ? 24px : 60px;
+            color: Theme.dim; font-size: 15.5px; wrap: word-wrap; vertical-alignment: root.keyed ? center : bottom; overflow: elide;
+            text: root.keyed ? Living.status + "."
+                : Living.zone == 1 && Living.tool > 0 ? "Click to put it there, scroll to turn it. Escape for the pen."
+                : Living.zone == 1 && Living.running ? "Drag to paint. What you see then becomes the painting everything starts from."
+                : Living.zone == 1 ? "Drag to paint, or over cells to take them away. The arrow keys move everything, a right-click plays the note."
+                : Living.zone == 2 ? "Drag along the names to play them by hand."
+                : !View.running && Api.on(21, Api.serial) ? Living.status + ". It lives while the host plays." : Living.status + ".";
+        }
+    }
     if root.snow && !View.focus-mode && !View.look-bar: Rectangle {
         x: 876px; y: 60px; width: 374px; height: 680px;
         HorizontalLayout {
@@ -454,7 +480,7 @@ export component AppWindow inherits Window {
             Mode { y: 2px; id: 22; glyph: View.running ? Icons.pause : Icons.play; text: View.running ? "Pause" : "Play"; tip: "Plays without the host"; enabled: !foot.driven; }
             if root.harp: Mode { y: 2px; id: 23; glyph: Icons.reverse; text: "Downwards"; tip: "Beads fall instead of climbing"; }
             Mode { y: 2px; id: 24; glyph: Icons.keys; text: "Keyboard"; tip: "Plays while a key is held, from that key up"; }
-            Mode { y: 2px; id: 25; glyph: Icons.start; text: "Restart"; tip: root.snow ? "Starts from the first flake with every start, or with every key" : root.rain ? "Starts dry with every start, or with every key" : "Starts from the soundboard with every start, or with every key"; }
+            Mode { y: 2px; id: 25; glyph: Icons.start; text: "Restart"; tip: root.life ? "Starts from the painting with every start, or with every key" : root.snow ? "Starts from the first flake with every start, or with every key" : root.rain ? "Starts dry with every start, or with every key" : "Starts from the soundboard with every start, or with every key"; }
         }
         Patterns { x: 640px; y: 4px; width: 304px; names: ["A", "B", "C", "D", "E", "F", "G", "H"]; each: 29px; spacing: 4px; }
         HorizontalLayout {

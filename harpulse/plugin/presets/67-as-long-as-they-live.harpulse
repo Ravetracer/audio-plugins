@@ -1,0 +1,34 @@
+{
+  "harpulse": 1,
+  "name": "As Long as They Live",
+  "author": "Ravetracer",
+  "description": "Every note lasts until its cell dies: short ones flicker, a few stay for bars.",
+  "mode": "life",
+  "board": [
+    "....##",
+    "...##",
+    "....#",
+    "",
+    "",
+    "",
+    "..###",
+    "",
+    "",
+    "",
+    ""
+  ],
+  "params": {
+    "life-plays": 1,
+    "tuning": 30,
+    "ring": 0.15,
+    "lowest": 41,
+    "life-step": 2,
+    "rows": 18,
+    "columns": 9,
+    "most-notes": 3,
+    "join-neighbours": 1,
+    "when-it-dies": 1,
+    "softest": 35,
+    "hardest": 85
+  }
+}

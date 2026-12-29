@@ -13,12 +13,13 @@ use std::sync::atomic::Ordering::Relaxed;
 
 use aura::prelude::*;
 use harpulse_engine::BARS;
+use harpulse_engine::life::{Board, MAX_ROWS};
 use harpulse_engine::rain::{Layout, Line, Sound, Tap};
 use harpulse_engine::seq::Mode;
 use serde_json::{Map, Value, json};
 
 use crate::params::{PluginParams, id, infos, is_session, key};
-use crate::product::{KEY, LOOK_MARK, MODES, STYLES, first_rain};
+use crate::product::{KEY, LOOK_MARK, MODES, STYLES, first_board, first_rain};
 use crate::shared::{DEFAULT_POOL, Doc, Look, PATTERNS, PresetInfo, Snapshot};
 
 const VERSION: u64 = 1;
@@ -35,6 +36,7 @@ pub fn snapshot(p: &PluginParams) -> Snapshot {
         style: p.shared.style(),
         layout: Box::new(*p.shared.layout()),
         snow_seed: p.shared.snow_seed(),
+        board: p.shared.board(),
     }
 }
 
@@ -48,6 +50,7 @@ pub fn default_snapshot() -> Snapshot {
         style: 0,
         layout: Box::new(first_rain()),
         snow_seed: 0,
+        board: first_board(),
     }
 }
 
@@ -63,6 +66,9 @@ pub fn apply(p: &PluginParams, s: &Snapshot) {
     p.shared.set_mode(s.mode);
     p.shared.set_style(s.style);
     p.shared.set_snow_seed(s.snow_seed);
+    if p.shared.board() != s.board {
+        p.shared.set_board(&s.board);
+    }
     let same = *p.shared.layout() == *s.layout;
     if !same {
         p.shared.set_layout(&s.layout);
@@ -104,6 +110,10 @@ fn snapshot_json(s: &Snapshot) -> Map<String, Value> {
     if s.snow_seed != 0 {
         m.insert("snow-seed".into(), json!(s.snow_seed));
     }
+    // As with the layout, what a new one starts with may change.
+    if s.mode == Mode::Life || s.board != first_board() {
+        m.insert("board".into(), json!(board_lines(&s.board)));
+    }
     if s.style != 0 {
         m.insert("style".into(), json!(STYLES[s.style].to_lowercase()));
     }
@@ -116,6 +126,13 @@ fn snapshot_json(s: &Snapshot) -> Map<String, Value> {
         m.insert("lines".into(), s.layout.lines().iter().map(line_json).collect());
     }
     m
+}
+
+/// As it is seen, the highest row that has a cell first and the lowest of all last.
+fn board_lines(b: &Board) -> Vec<String> {
+    let rows = MAX_ROWS - b.0.iter().rev().take_while(|r| **r == 0).count();
+    let line = |r: &u32| (0..32 - r.leading_zeros()).map(|c| if r >> c & 1 == 1 { '#' } else { '.' }).collect();
+    b.0[..rows].iter().rev().map(line).collect()
 }
 
 /// An object of the entries whose value is not the default.
@@ -244,6 +261,10 @@ fn snapshot_from(v: &Value) -> Snapshot {
     // A mode from a later version is the first one, too.
     s.mode = MODES.iter().position(|n| is(&v["mode"], n)).map_or(Mode::default(), |n| Mode::ALL[n]);
     s.snow_seed = v["snow-seed"].as_u64().and_then(|n| u32::try_from(n).ok()).unwrap_or(0);
+    if let Some(lines) = v["board"].as_array() {
+        let lines: Vec<_> = lines.iter().map(|l| l.as_str().unwrap_or_default()).collect();
+        s.board = Board::read(lines.into_iter());
+    }
     s.style = STYLES.iter().position(|n| is(&v["style"], n)).unwrap_or(0);
     if let (Some(taps), Some(lines)) = (v["taps"].as_array(), v["lines"].as_array()) {
         let taps: Vec<_> = taps.iter().take(harpulse_engine::rain::MAX_TAPS).map(tap_from).collect();
@@ -552,6 +573,47 @@ mod tests {
         assert!(load(&b, &blob));
         assert_eq!((b.shared.mode(), b.shared.snow_seed()), (Mode::Snow, u32::MAX));
         assert_eq!(save(&b), blob);
+    }
+
+    #[test]
+    fn life_round_trip() {
+        let a = PluginParams::default();
+        assert!(!String::from_utf8(save(&a)).unwrap().contains("board"));
+        a.shared.set_mode(Mode::Life);
+        let mut board = Board::default();
+        for b in [
+            Board::default(),
+            Board::read(["..#", "", "#"].into_iter()),
+            Board(std::array::from_fn(|i| 0x9E37_79B9u32.rotate_left(i as u32))),
+        ] {
+            board = b;
+            a.shared.set_board(&b);
+            let blob = save(&a);
+            assert!(!String::from_utf8(blob.clone()).unwrap().contains("taps"));
+            let c = PluginParams::default();
+            assert!(load(&c, &blob));
+            assert_eq!((c.shared.mode(), c.shared.board()), (Mode::Life, b));
+            assert_eq!(save(&c), blob);
+        }
+        // In another mode it is kept, and an undo brings it back.
+        a.shared.set_mode(Mode::Rings);
+        assert!(String::from_utf8(save(&a)).unwrap().contains("board"));
+        let before = snapshot(&a);
+        a.shared.set_board(&first_board());
+        apply(&a, &before);
+        assert_eq!(a.shared.board(), board);
+    }
+
+    #[test]
+    fn odd_boards_are_put_right() {
+        let p = PluginParams::default();
+        let long = "#".repeat(99);
+        let lines = format!("[{}]", vec![format!("{long:?}"); 50].join(",") + ",3,null,\"#\u{e4} .#\"");
+        let v = format!("{{{KEY:?}:1,\"params\":{{\"rows\":900}},\"mode\":\"life\",\"board\":{lines}}}");
+        assert!(load(&p, v.as_bytes()));
+        let b = p.shared.board();
+        assert_eq!((b.0[0], b.0[1], b.0[2], b.0[3], b.0[31]), (0b10011, 0, 0, u32::MAX, u32::MAX));
+        assert_eq!(p.settings().life.rows, 32);
     }
 
     #[test]
