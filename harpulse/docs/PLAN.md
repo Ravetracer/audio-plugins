@@ -1,7 +1,7 @@
 # Harpulse -- design and status
 
-Version 0.6.0, CLAP and VST3 for Linux, Windows and macOS. 0.6.0 added a third mode,
-Snow; 0.5.0 a second one, Rain; 0.4.0 added the VST3 and
+Version 0.7.0, CLAP and VST3 for Linux, Windows and macOS, and an Audio Unit. 0.7.0 added
+the Audio Unit; 0.6.0 a third mode, Snow; 0.5.0 a second one, Rain; 0.4.0 added the VST3 and
 the two other systems; 0.3.0 made Shift work everywhere: for
 scrolling, in the middle of a drag, and while the host has the keyboard. 0.2.0 added the light/dark switch, the list of
 looks and looks of one's own; 0.1.0 was the first version.
@@ -120,12 +120,30 @@ one, `rain.rs` and `ui/rain.slint` the rain, `snow.rs` and `ui/snow.slint` the s
 - [x] Resonance (user, 2026-12-28)
 - [x] Rain tried in a DAW by the user
 - [x] Snow, 14 presets
-- [ ] Snow tried in a DAW by the user
+- [x] Snow tried in a DAW by the user
+- [x] Audio Unit (user, 2026-12-29: producers on Logic Pro), held to the CLAP as the VST3 is
+- [ ] Audio Unit tried in Logic Pro
 - [ ] Tried in a DAW on Windows and on macOS
+
+## The Audio Unit
+
+Logic Pro loads nothing else, and AURA makes none. free-audio's clap-wrapper v0.18.0
+does (`au/`): the component is a thin host with the finished `Harpulse.clap` inside it.
+Built from the outside like that, it needs nothing from the Rust side. Its type is `aumi`,
+a MIDI processor, which Logic lists under *MIDI FX*; subtype `Hrpl`, manufacturer `Rvtr`,
+all three permanent, as songs name them.
+
+- **Our patch:** the wrapper gave every note time stamp 0, that is, the start of the audio
+  buffer. A generator of polyrhythms cannot live with that. `AudioUnitProperties.h` asks
+  for sample offsets, in both ways a host can take MIDI (`MIDIPacketList` and
+  `MIDIEventList`).
+- **Tests:** Apple's `auval`, then `selftest --au`: every preset plays what the CLAP plays,
+  to a frame, half of them through each of the two ways; then the editor. All on GitHub's
+  Macs, Intel and Apple Silicon (`tools/macos-au.sh`).
 
 ## The VST3
 
 One library holds both formats. VST3 has no note effects as CLAP has them, so
 there Harpulse is an instrument with a silent output, or hosts would not offer it.
 AURA's VST3 layer passes notes and parameters, no controllers: MIDI learn and
-passing controllers on need the CLAP. The class id is a hash of the plugin id.
+passing controllers on need the CLAP or the Audio Unit. The class id is a hash of the plugin id.

@@ -1,0 +1,230 @@
+Outgoing MIDI at its place in the block, for clap-wrapper v0.18.0.
+
+The wrapper wrote every MIDI event of a block with time stamp 0, so that notes fell on
+the start of the host's audio buffer: up to 21 ms early at 1024 frames and 48 kHz.
+AudioUnitProperties.h says for kAudioUnitProperty_MIDIOutputCallback and
+kAudioUnitProperty_MIDIOutputEventListCallback that the packets' time stamps are sample
+offsets from the block's own. Events at different times take a packet each, hence the
+larger buffers.
+
+diff --git a/src/detail/auv2/auv2_base_classes.h b/src/detail/auv2/auv2_base_classes.h
+index 123d61c..d9a4532 100644
+--- a/src/detail/auv2/auv2_base_classes.h
++++ b/src/detail/auv2/auv2_base_classes.h
+@@ -185,10 +185,13 @@ class MIDIOutput
+     return _umpList;
+   }
+ #endif
+-  bool addNoteOn(uint8_t channel, uint8_t note, uint8_t velocity);
+-  bool addNoteOff(uint8_t channel, uint8_t note, uint8_t velocity);
+-  bool addMIDI3Byte(const uint8_t *threebytes);
+-  bool addSysEx(const uint8_t *data, uint32_t size);
++  // `time` is the event's sample offset within the block being rendered: what
++  // AudioUnitProperties.h asks for as the packets' time stamp, for the
++  // MIDIPacketList and the MIDIEventList alike.
++  bool addNoteOn(uint32_t time, uint8_t channel, uint8_t note, uint8_t velocity);
++  bool addNoteOff(uint32_t time, uint8_t channel, uint8_t note, uint8_t velocity);
++  bool addMIDI3Byte(uint32_t time, const uint8_t *threebytes);
++  bool addSysEx(uint32_t time, const uint8_t *data, uint32_t size);
+ 
+   void clear();
+   const clap_note_port_info _info;
+@@ -201,7 +204,7 @@ class MIDIOutput
+  private:
+ #if AUSDK_MIDI2_AVAILABLE
+   // wrap a MIDI 1.0 channel-voice message into one MT 0x2 UMP word
+-  void appendUMP1(uint8_t status, uint8_t data1, uint8_t data2)
++  void appendUMP1(uint32_t time, uint8_t status, uint8_t data1, uint8_t data2)
+   {
+     // _umpCurrent is null when running on macOS < 11 (the list is never
+     // initialized there) and once the list is full (MIDIEventListAdd returns
+@@ -210,21 +213,21 @@ class MIDIOutput
+     if (__builtin_available(macOS 11.0, *))
+     {
+       uint32_t word = ClapWrapper::detail::shared::midi1ToUmpWord(status, data1, data2);
+-      _umpCurrent = MIDIEventListAdd(_umpList, sizeof(_umpBuffer), _umpCurrent, 0, 1, &word);
++      _umpCurrent = MIDIEventListAdd(_umpList, sizeof(_umpBuffer), _umpCurrent, time, 1, &word);
+     }
+   }
+   // pack a SysEx payload (0xF0/0xF7 framing stripped) into MT 0x3 SysEx7 packets
+-  void appendUMPSysEx(const uint8_t *data, uint32_t size);
++  void appendUMPSysEx(uint32_t time, const uint8_t *data, uint32_t size);
+ #endif
+ 
+   MIDIPacket *_current = nullptr;
+   MIDIPacketList *_midiPacketList = nullptr;
+-  uint8_t _buffer[2048];
++  alignas(8) uint8_t _buffer[16384];  // events at different times take a packet each
+   uint32_t _numEvents = 0;
+ #if AUSDK_MIDI2_AVAILABLE
+   MIDIEventPacket *_umpCurrent = nullptr;
+   MIDIEventList *_umpList = nullptr;
+-  uint8_t _umpBuffer[2048];
++  alignas(8) uint8_t _umpBuffer[16384];
+ #endif
+ };
+ 
+@@ -256,34 +259,34 @@ void MIDIOutput::clear()
+ #endif
+ }
+ 
+-bool MIDIOutput::addNoteOn(uint8_t channel, uint8_t note, uint8_t velocity)
++bool MIDIOutput::addNoteOn(uint32_t time, uint8_t channel, uint8_t note, uint8_t velocity)
+ {
+   // once the list is full MIDIPacketListAdd returns nullptr; it must never be
+   // called with a null curPacket, so further events this block are dropped
+   if (!_current) return false;
+   uint8_t ev[3] = {static_cast<uint8_t>((uint8_t)0x90u | (channel & 0xF)),
+                    static_cast<uint8_t>((note & 0x7F)), static_cast<uint8_t>((velocity & 0x7F))};
+-  _current = MIDIPacketListAdd(_midiPacketList, sizeof(_buffer), _current, 0, 3, (Byte *)ev);
++  _current = MIDIPacketListAdd(_midiPacketList, sizeof(_buffer), _current, time, 3, (Byte *)ev);
+ #if AUSDK_MIDI2_AVAILABLE
+-  appendUMP1(ev[0], ev[1], ev[2]);
++  appendUMP1(time, ev[0], ev[1], ev[2]);
+ #endif
+   ++_numEvents;
+   return (_current != nullptr);
+ }
+-bool MIDIOutput::addNoteOff(uint8_t channel, uint8_t note, uint8_t velocity)
++bool MIDIOutput::addNoteOff(uint32_t time, uint8_t channel, uint8_t note, uint8_t velocity)
+ {
+   if (!_current) return false;
+   uint8_t ev[3] = {static_cast<uint8_t>((uint8_t)0x80u | (channel & 0xF)),
+                    static_cast<uint8_t>((note & 0x7F)), static_cast<uint8_t>((velocity & 0x7F))};
+-  _current = MIDIPacketListAdd(_midiPacketList, sizeof(_buffer), _current, 0, 3, (Byte *)ev);
++  _current = MIDIPacketListAdd(_midiPacketList, sizeof(_buffer), _current, time, 3, (Byte *)ev);
+ #if AUSDK_MIDI2_AVAILABLE
+-  appendUMP1(ev[0], ev[1], ev[2]);
++  appendUMP1(time, ev[0], ev[1], ev[2]);
+ #endif
+   ++_numEvents;
+   return (_current != nullptr);
+ }
+ 
+-bool MIDIOutput::addMIDI3Byte(const uint8_t *threebytes)
++bool MIDIOutput::addMIDI3Byte(uint32_t time, const uint8_t *threebytes)
+ {
+   if (!_current) return false;
+   auto cmd = (threebytes[0] >> 4) & 0xFu;
+@@ -294,16 +297,16 @@ bool MIDIOutput::addMIDI3Byte(const uint8_t *threebytes)
+     case 0x0A:
+     case 0x0B:
+     case 0x0E:
+-      _current = MIDIPacketListAdd(_midiPacketList, sizeof(_buffer), _current, 0, 3, threebytes);
++      _current = MIDIPacketListAdd(_midiPacketList, sizeof(_buffer), _current, time, 3, threebytes);
+ #if AUSDK_MIDI2_AVAILABLE
+-      appendUMP1(threebytes[0], threebytes[1], threebytes[2]);
++      appendUMP1(time, threebytes[0], threebytes[1], threebytes[2]);
+ #endif
+       break;
+     case 0x0C:
+     case 0x0D:
+-      _current = MIDIPacketListAdd(_midiPacketList, sizeof(_buffer), _current, 0, 2, threebytes);
++      _current = MIDIPacketListAdd(_midiPacketList, sizeof(_buffer), _current, time, 2, threebytes);
+ #if AUSDK_MIDI2_AVAILABLE
+-      appendUMP1(threebytes[0], threebytes[1], 0);
++      appendUMP1(time, threebytes[0], threebytes[1], 0);
+ #endif
+       break;
+     default:
+@@ -314,36 +317,36 @@ bool MIDIOutput::addMIDI3Byte(const uint8_t *threebytes)
+   return (_current != nullptr);
+ }
+ 
+-bool MIDIOutput::addSysEx(const uint8_t *data, uint32_t size)
++bool MIDIOutput::addSysEx(uint32_t time, const uint8_t *data, uint32_t size)
+ {
+   if (!_current || !data || size == 0) return false;
+   // MIDIPacketListAdd splits the payload across packets as needed, but the
+   // whole list is still bounded by our fixed _buffer; very long SysEx that does
+   // not fit is dropped (returns nullptr). The CLAP buffer already contains the
+   // full message including the 0xF0/0xF7 framing.
+-  _current = MIDIPacketListAdd(_midiPacketList, sizeof(_buffer), _current, 0, size, (Byte *)data);
++  _current = MIDIPacketListAdd(_midiPacketList, sizeof(_buffer), _current, time, size, (Byte *)data);
+   if (_current == nullptr) return false;
+ #if AUSDK_MIDI2_AVAILABLE
+-  appendUMPSysEx(data, size);
++  appendUMPSysEx(time, data, size);
+ #endif
+   ++_numEvents;
+   return true;
+ }
+ 
+ #if AUSDK_MIDI2_AVAILABLE
+-void MIDIOutput::appendUMPSysEx(const uint8_t *data, uint32_t size)
++void MIDIOutput::appendUMPSysEx(uint32_t time, const uint8_t *data, uint32_t size)
+ {
+   if (__builtin_available(macOS 11.0, *))
+   {
+     ClapWrapper::detail::shared::packSysEx7(
+         data, size,
+-        [this](uint32_t w0, uint32_t w1)
++        [this, time](uint32_t w0, uint32_t w1)
+         {
+           // stop appending once the list is full or was never initialized
+           // (macOS < 11): MIDIEventListAdd must not be called with a null curPacket
+           if (!_umpCurrent) return;
+           uint32_t words[2] = {w0, w1};
+-          _umpCurrent = MIDIEventListAdd(_umpList, sizeof(_umpBuffer), _umpCurrent, 0, 2, words);
++          _umpCurrent = MIDIEventListAdd(_umpList, sizeof(_umpBuffer), _umpCurrent, time, 2, words);
+         });
+   }
+ }
+diff --git a/src/wrapasauv2.cpp b/src/wrapasauv2.cpp
+index b63ab9d..54e560b 100644
+--- a/src/wrapasauv2.cpp
++++ b/src/wrapasauv2.cpp
+@@ -2927,7 +2927,7 @@ void WrapAsAUV2::send(const Clap::AUv2::clap_multi_event_t &event)
+       {
+         if (i->_info.id == portid)
+         {
+-          i->addNoteOn(event.note.channel, event.note.key, event.note.velocity * 127.f);
++          i->addNoteOn(event.header.time, event.note.channel, event.note.key, event.note.velocity * 127.f);
+           break;
+         }
+       }
+@@ -2940,7 +2940,7 @@ void WrapAsAUV2::send(const Clap::AUv2::clap_multi_event_t &event)
+       {
+         if (i->_info.id == portid)
+         {
+-          i->addNoteOff(event.note.channel, event.note.key, event.note.velocity * 127.f);
++          i->addNoteOff(event.header.time, event.note.channel, event.note.key, event.note.velocity * 127.f);
+           break;
+         }
+       }
+@@ -2953,7 +2953,7 @@ void WrapAsAUV2::send(const Clap::AUv2::clap_multi_event_t &event)
+       {
+         if (i->_info.id == portid)
+         {
+-          i->addMIDI3Byte(event.midi.data);
++          i->addMIDI3Byte(event.header.time, event.midi.data);
+           break;
+         }
+       }
+@@ -2971,7 +2971,7 @@ void WrapAsAUV2::send(const Clap::AUv2::clap_multi_event_t &event)
+         {
+           if (i->_info.id == portid)
+           {
+-            i->addMIDI3Byte(bytes);
++            i->addMIDI3Byte(event.header.time, bytes);
+             break;
+           }
+         }
+@@ -2986,7 +2986,7 @@ void WrapAsAUV2::send(const Clap::AUv2::clap_multi_event_t &event)
+       {
+         if (i->_info.id == portid)
+         {
+-          i->addSysEx(sx.buffer, sx.size);
++          i->addSysEx(event.header.time, sx.buffer, sx.size);
+           break;
+         }
+       }
+@@ -3006,7 +3006,7 @@ void WrapAsAUV2::send(const Clap::AUv2::clap_multi_event_t &event)
+         {
+           if (i->_info.id == portid)
+           {
+-            i->addMIDI3Byte(bytes);
++            i->addMIDI3Byte(event.header.time, bytes);
+             break;
+           }
+         }

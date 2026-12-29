@@ -7,11 +7,15 @@
 //!   selftest Plugin.clap --params             the parameters, as Markdown
 //!   selftest Plugin.vst3 --vst3 folder        plays as the CLAP in the same file
 //!   selftest Plugin.vst3 --vst3-gui seconds [state] [--state out] [--stopped]
+//!   selftest Plugin.clap --au type:subtype:maker folder   the installed Audio Unit plays as it
+//!   selftest Plugin.clap --au-gui type:subtype:maker seconds [state] [--state out] [--stopped]
 //!
 //! A plugin is given as its library file, on macOS and for VST3 the one inside the
 //! bundle. `--gui` opens the editor in a window while the transport runs, for a
 //! private display (see `gui/`).
 
+#[cfg(target_os = "macos")]
+mod auhost;
 mod gui;
 mod vst3host;
 
@@ -994,6 +998,20 @@ fn presets(f: &clap_plugin_factory, dir: &str) {
     }
 }
 
+#[cfg(target_os = "macos")]
+fn audio_unit(f: &clap_plugin_factory, args: &[String]) {
+    let name = args.get(1).unwrap_or_else(|| fail("which Audio Unit? type:subtype:maker"));
+    if args[0] == "--au-gui" {
+        return auhost::gui(name, &args[2..]);
+    }
+    auhost::tests(f, name, args.get(2).map_or("plugin/presets", String::as_str));
+    println!("all good");
+}
+#[cfg(not(target_os = "macos"))]
+fn audio_unit(_: &clap_plugin_factory, _: &[String]) {
+    fail("Audio Units are for macOS");
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let Some(path) = args.first() else {
@@ -1019,6 +1037,8 @@ fn main() {
         println!("all good");
     } else if args.get(1).is_some_and(|a| a == "--vst3-gui") {
         vst3host::gui(&lib, &args[2..]);
+    } else if args.get(1).is_some_and(|a| a.starts_with("--au")) {
+        audio_unit(f, &args[1..]);
     } else if args.get(1).is_some_and(|a| a == "--params") {
         params(f);
     } else if args.get(1).is_some_and(|a| a == "--record") {

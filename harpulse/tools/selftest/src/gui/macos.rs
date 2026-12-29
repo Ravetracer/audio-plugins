@@ -60,6 +60,12 @@ fn steps(text: &str) -> Vec<Step> {
     list
 }
 
+/// The plugin's own view, which an Audio Unit has inside one of the wrapper's.
+fn editor(view: &NSView) -> Option<Retained<NSView>> {
+    let own = |v: &NSView| v.class().name().to_bytes().starts_with(b"BaseviewNSView");
+    view.subviews().iter().find_map(|v| if own(&v) { Some(v) } else { editor(&v) })
+}
+
 impl Frame {
     pub fn new(w: u32, h: u32) -> Self {
         let mtm = MainThreadMarker::new().unwrap();
@@ -122,8 +128,7 @@ impl Frame {
             kind, at, mods, 0.0, self.window.windowNumber(), None, 0, 1, 1.0,
         )
         .unwrap_or_else(|| fail("no event"));
-        let subs = self.view.subviews();
-        let Some(editor) = subs.firstObject() else { fail("the editor has no view") };
+        let Some(editor) = editor(&self.view) else { fail("the editor has no view") };
         match kind {
             NSEventType::MouseMoved => editor.mouseMoved(&event),
             NSEventType::LeftMouseDown => editor.mouseDown(&event),

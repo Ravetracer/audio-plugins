@@ -924,7 +924,7 @@
         },
         {
           "title": "Out as MIDI",
-          "text": "Locked to your DAW's tempo. Up to sixteen frets with a channel and an octave each, and a recording you can drag onto a track."
+          "text": "Locked to your DAW's tempo. Up to sixteen frets with a channel and an octave each, and a recording you can drag onto a track. In Logic Pro it goes into the MIDI FX slot, above the instrument."
         }
       ],
       "images": [
@@ -962,7 +962,7 @@
         }
       ],
       "presets": 53,
-      "formats": ["CLAP", "VST3"],
+      "formats": ["CLAP", "VST3", "AU"],
       "release": {
         "tag": "harpulse-v",
         "asset": "Harpulse"

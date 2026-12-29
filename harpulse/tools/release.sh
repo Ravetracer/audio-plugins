@@ -1,6 +1,7 @@
 #!/bin/bash
-# Builds Harpulse's release archive for one system: CLAP and VST3, the licences,
-# install notes, the manual and a list of the third-party crates compiled in.
+# Builds Harpulse's release archive for one system: CLAP and VST3, on macOS an Audio
+# Unit too, the licences, install notes, the manual and a list of the third-party
+# software compiled in.
 #
 #   ./devbox.sh tools/release.sh linux      # dist/Harpulse-<version>-Linux.zip
 #   ./devbox.sh tools/release.sh windows    # dist/Harpulse-<version>-Windows.zip
@@ -50,6 +51,7 @@ test_clap() { "$@" "$clap" && "$@" "$clap" --presets && "$@" "$vst3" --vst3; }
 
 case "$1" in
 linux)
+   formats="CLAP and VST3"
    os=Linux triples="x86_64-unknown-linux-gnu"
    build $triples
    bin="${out}/Harpulse.clap"
@@ -64,6 +66,7 @@ linux)
    run=(target/ship/$triples/release/selftest)
    ;;
 windows)
+   formats="CLAP and VST3"
    os=Windows triples="x86_64-pc-windows-gnu"
    build $triples "+${WINDOWS_RUST}"
    bin="${out}/Harpulse.clap"
@@ -76,6 +79,7 @@ windows)
    run=(wine target/ship/$triples/release/selftest.exe)
    ;;
 macos)
+   formats="CLAP, VST3 and AU"
    os=macOS triples="aarch64-apple-darwin x86_64-apple-darwin"
    export MACOSX_DEPLOYMENT_TARGET=10.15
    for t in $triples; do build "$t"; done
@@ -116,6 +120,8 @@ PLIST
       codesign --force --deep --sign - "$b"
       codesign --verify --deep --strict "$b"
    done
+   # The Audio Unit is a wrapper with the finished CLAP inside.
+   au/build.sh "$out/Harpulse.clap" "$out" "$version"
    clap="$out/Harpulse.clap/Contents/MacOS/Harpulse" vst3="$out/Harpulse.vst3/Contents/MacOS/Harpulse"
    run=(target/ship/$(uname -m | sed s/arm64/aarch64/)-apple-darwin/release/selftest)
    ;;
@@ -160,6 +166,7 @@ retire "$dir"
 retire "${dir}.zip"
 mkdir -p "$dir"
 cp -R "${here}/${out}/Harpulse.clap" "${here}/${out}/Harpulse.vst3" "$manual" "${here}/LICENSE" "${here}/COPYING" "${dir}/"
+[ "$1" != macos ] || cp -R "${here}/${out}/Harpulse.component" "${dir}/"
 cp "${here}/plugin/ui/fonts/OFL.txt" "${dir}/OFL-Alegreya-Sans.txt"
 sed "s/@VERSION@/${version}/" "${here}/tools/install/$1.txt" > "${dir}/INSTALL.txt"
 {
@@ -173,9 +180,17 @@ sed "s/@VERSION@/${version}/" "${here}/tools/install/$1.txt" > "${dir}/INSTALL.t
    (cd "$here" && cargo tree -p harpulse -e normal --prefix none $(printf -- '--target %s ' $triples) --format '{p}|{l}|{r}') |
       sed 's/ (\*)$//; s/ (proc-macro)//' | grep -v '^harpulse' | sort -u |
       awk -F'|' '{ split($1, a, " "); printf "%-36s %-40s %s\n", a[1] " " a[2], $2, $3 }'
+   if [ "$1" = macos ]; then
+      echo
+      echo "The Audio Unit is made with these as well; the first is patched (harpulse/au):"
+      echo
+      echo "clap-wrapper 0.18.0      MIT          https://github.com/free-audio/clap-wrapper"
+      echo "clap 1.2.10              MIT          https://github.com/free-audio/clap"
+      echo "AudioUnitSDK 1.1.0       Apache-2.0   https://github.com/apple/AudioUnitSDK"
+   fi
 } > "${dir}/THIRD-PARTY.txt"
 {
-   echo "Harpulse ${version} for ${os} (${triples// /, }), CLAP and VST3"
+   echo "Harpulse ${version} for ${os} (${triples// /, }), ${formats}"
    echo "built $(date -u '+%Y-%m-%d %H:%M UTC') from $(git -C "$here" rev-parse --short HEAD)$([ -z "$(git -C "$here" status --porcelain -- .)" ] || echo ' (with uncommitted changes)')"
    echo "rust $(cd "$here" && rustc $([ "$1" = windows ] && echo "+${WINDOWS_RUST}") --version | cut -d' ' -f2), AURA 0.18.3, Slint 1.19.1"
    echo "source: https://github.com/Ravetracer/audio-plugins/tree/main/harpulse"

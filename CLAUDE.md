@@ -97,7 +97,7 @@ audio-plugins/
 | 5 | **Shapeau** | `shapeau/` | 0.6.1 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a multiband drawing rack: a reorderable chain of shape-driven effects per band, beat-synced or triggered by MIDI or a sidechain hit, with the audio drawn behind the shape; see *Shapeau* below |
 | 6 | **ReSIDent** | `resident/` | 1.2.1 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a Commodore 64 running the original C64 MIDI programs, played from the DAW through an emulated MIDI cartridge, with up to eight SIDs on reSIDfp or the light SIDLite engine; GPL, standalone, see *ReSIDent* below |
 | 7 | **Ferrozyn** | `ferrozyn/` | 0.9.0 | Linux, Windows, macOS | CLAP, VST3 | ZynAddSubFX 3.0.7 ported to Rust on AURA with the Zyn-Fusion editor, sound- and preset-compatible, ships Zyn's banks; GPL, Rust, see *Ferrozyn* below |
-| 8 | **Harpulse** | `harpulse/` | 0.6.0 | Linux, Windows, macOS | CLAP, VST3 | a polyrhythmic MIDI generator played as a harp, or as rain falling on strings, or as falling snow; makes no sound of its own; GPL, Rust, see *Harpulse* below |
+| 8 | **Harpulse** | `harpulse/` | 0.7.0 | Linux, Windows, macOS | CLAP, VST3, AU (macOS) | a polyrhythmic MIDI generator played as a harp, or as rain falling on strings, or as falling snow; makes no sound of its own; GPL, Rust, see *Harpulse* below |
 
 Naming follows the plugin, not a pattern: the CMake project, the installed
 artifact and the display name are CamelCase (`SaeureKiste`), the folder is
@@ -894,6 +894,9 @@ shared change* does not cover it, and `release.sh` does not find it.
 - **GPL-3.0-or-later**, as AURA is. Never copy its code into an MIT plugin.
 - **CLAP and VST3 for Linux, Windows and macOS** since 0.4.0. The VST3 is an
   instrument for the host and gets no controllers (AURA passes notes only).
+- **An Audio Unit since 0.7.0**, for Logic Pro's *MIDI FX* slot: clap-wrapper v0.18.0
+  around the finished CLAP, fetched by `harpulse/au/fetch.sh` and patched (upstream puts
+  every outgoing note at the start of the block). It does not use `CLAP/`.
 - Its own Podman container (`harpulse/devbox.sh`, four cores at most). `./install.sh`
   builds, tests and installs.
 - **GitHub makes the release:** pushing a tag `harpulse-v<version>` starts
@@ -1078,6 +1081,7 @@ Audio Unit codes, manufacturer `Rvtr` for all, permanent like the plugin ids:
 | Substrike | `aumu` | `Sbst` |
 | Shapeau | `aumf` | `Shpu` |
 | ReSIDent | `aumu` | `Rsid` |
+| Harpulse | `aumi` | `Hrpl` |
 
 Aurum and Shapeau are music effects (`aumf`) rather than plain effects
 (`aufx`): AU hosts send a plain effect no MIDI, and both take MIDI (MIDI learn,

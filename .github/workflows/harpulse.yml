@@ -139,6 +139,8 @@ jobs:
           cargo test --release -q --target "$host" --target-dir target/ship 2>&1 | tee build/log/unit-macos.txt
       - name: Build, test and pack
         run: tools/release.sh macos 2>&1 | tee build/log/macos.txt
+      - name: The Audio Unit
+        run: tools/macos-au.sh 2>&1 | tee build/log/au-macos.txt
       - name: The editor
         run: tools/macos-editor.sh 2>&1 | tee build/log/editor-macos.txt
       - uses: actions/upload-artifact@v4

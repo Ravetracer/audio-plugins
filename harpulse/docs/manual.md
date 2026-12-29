@@ -33,14 +33,19 @@ and 10 are about those; most of the others are true for all three.
 
 ## 2. Setting it up
 
-Harpulse comes as CLAP and as VST3. Take the CLAP if your host can load it.
-Copy the file or folder to its place and let the host scan for plugins:
+Harpulse comes as CLAP, as VST3 and, on macOS, as an Audio Unit (AU). Take the CLAP if
+your host can load it, and the Audio Unit for Logic Pro. Copy the file or folder to its
+place and let the host scan for plugins:
 
-| System | CLAP | VST3 |
+| System | Format | Folder |
 |---|---|---|
-| Linux | `~/.clap/` | `~/.vst3/` |
-| Windows | `C:\Program Files\Common Files\CLAP\` | `C:\Program Files\Common Files\VST3\` |
-| macOS | `~/Library/Audio/Plug-Ins/CLAP/` | `~/Library/Audio/Plug-Ins/VST3/` |
+| Linux | CLAP | `~/.clap/` |
+| | VST3 | `~/.vst3/` |
+| Windows | CLAP | `C:\Program Files\Common Files\CLAP\` |
+| | VST3 | `C:\Program Files\Common Files\VST3\` |
+| macOS | CLAP | `~/Library/Audio/Plug-Ins/CLAP/` |
+| | VST3 | `~/Library/Audio/Plug-Ins/VST3/` |
+| | AU | `~/Library/Audio/Plug-Ins/Components/` |
 
 On macOS the download has to be cleared in the Terminal once, as `INSTALL.txt`
 explains.
@@ -52,7 +57,12 @@ a track of its own and send that track's MIDI to the instrument.
 
 **The VST3** is loaded as an instrument that stays silent. Give it a track of its
 own, and let the instrument that should play take its MIDI from that track. The
-VST3 gets notes but no controllers, so *MIDI learn* works in the CLAP only.
+VST3 gets notes but no controllers, so *MIDI learn* does not work there.
+
+**The Audio Unit** is a MIDI effect. In Logic Pro, create a software instrument track,
+click the *MIDI FX* slot above the instrument in the channel strip, and choose *Audio
+Units > Ravetracer > Harpulse*. It plays the instrument below it. Harpulse is not among
+Logic's instruments or audio effects. GarageBand has no slot for MIDI effects.
 
 Then press play. Harpulse follows the host's transport and tempo from the
 start. To play without the transport, switch *Follow host* off and press *Play*.
@@ -373,7 +383,7 @@ corner brings the colours, and with them the eye, back.
 
 ## 14. MIDI controllers
 
-This chapter is about the CLAP; the VST3 gets no controllers.
+This chapter is about the CLAP and the Audio Unit; the VST3 gets no controllers.
 
 Right-click a value, choose *Learn a MIDI controller*, and move the controller. A
 small dot marks rows that have one. Controllers that are not bound to anything

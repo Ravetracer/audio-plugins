@@ -17,7 +17,7 @@ Hills grow and muffle the notes, until a snow plough comes and plays them away.
 
 ![Snow](docs/images/snow.png)
 
-**CLAP and VST3 for Linux, Windows and macOS.** 0.6.0.
+**CLAP and VST3 for Linux, Windows and macOS, and an Audio Unit for Logic Pro.** 0.7.0.
 
 - 1 to 96 strings in 64 tunings, with 60 scales and one you draw on a keyboard;
   or tuned to the keys you hold
@@ -71,7 +71,9 @@ systems and publishes them with the notes in `docs/releases/<version>.md`.
   and its Slint editor. `src/core/` and `ui/core/` know nothing of a harp;
   `src/scene.rs` and `ui/harp.slint` are the harp, `src/rain.rs` and `ui/rain.slint`
   the rain, `src/snow.rs` and `ui/snow.slint` the snow.
-- `tools/selftest/` -- a small CLAP and VST3 host that tests the built plugin.
+- `au/` -- the Audio Unit: free-audio's [clap-wrapper](https://github.com/free-audio/clap-wrapper),
+  with a patch of ours, around the finished CLAP.
+- `tools/selftest/` -- a small CLAP, VST3 and Audio Unit host that tests the built plugin.
 
 ## Licence
 

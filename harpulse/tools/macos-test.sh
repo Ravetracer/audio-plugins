@@ -16,9 +16,10 @@ dir=$(ls -d "$work"/Harpulse-*-macOS)
 chmod +x build/ship/macos/selftest
 uname -m
 file "$dir/Harpulse.clap/Contents/MacOS/Harpulse"
-for f in clap vst3; do codesign --verify --deep --strict "$dir/Harpulse.$f"; done
+for f in clap vst3 component; do codesign --verify --deep --strict "$dir/Harpulse.$f"; done
 test=build/ship/macos/selftest
 "$test" "$dir/Harpulse.clap/Contents/MacOS/Harpulse"
 "$test" "$dir/Harpulse.clap/Contents/MacOS/Harpulse" --presets
 "$test" "$dir/Harpulse.vst3/Contents/MacOS/Harpulse" --vst3
+tools/macos-au.sh "$dir"
 tools/macos-editor.sh "$dir"

@@ -3,7 +3,8 @@
 `harpulse/` is a polyrhythmic MIDI generator played as a harp, in Rust on AURA.
 Not built on `shared/`, not CMake: the *Rule for a shared change* does not cover
 it and `release.sh` does not find it. `docs/PLAN.md` is the source of truth.
-CLAP and VST3 for Linux, Windows and macOS since 0.4.0 (user, 2026-12-28).
+CLAP and VST3 for Linux, Windows and macOS since 0.4.0 (user, 2026-12-28), an Audio Unit
+since 0.7.0 (user, 2026-12-29).
 
 - **GPL-3.0-or-later** (AURA is GPL-3). Never copy its code into an MIT plugin.
 - **Its own build container, Podman**: `harpulse/devbox.sh`. AURA is pinned to a
@@ -18,6 +19,9 @@ CLAP and VST3 for Linux, Windows and macOS since 0.4.0 (user, 2026-12-28).
   the `Words` global; what is drawn and touched is `src/scene.rs` and
   `ui/harp.slint`, for the rain `src/rain.rs` and `ui/rain.slint`,
   for the snow `src/snow.rs` and `ui/snow.slint`.
+- **The Audio Unit** (`au/`) is clap-wrapper v0.18.0 around the finished CLAP, a version of
+  its own fetched by `au/fetch.sh` with our patch for the notes' timing, not the root's
+  `CLAP/`. `aumi`/`Hrpl`/`Rvtr` are permanent. It is built and tested on GitHub only.
 - **Permanent:** the plugin id, parameter ids and names, the order of the lists
   in `engine/src/tables.rs`, and the defaults (presets list only what differs).
 - **State that is not a parameter must bump *Edits*** (`Model::touch`), or the

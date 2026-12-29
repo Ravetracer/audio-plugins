@@ -5,18 +5,20 @@ Harpulse @VERSION@ for macOS (10.15 or later, Apple Silicon and Intel)
 
      Harpulse.clap  to  ~/Library/Audio/Plug-Ins/CLAP/
      Harpulse.vst3  to  ~/Library/Audio/Plug-Ins/VST3/
+     Harpulse.component (Audio Unit)
+                    to  ~/Library/Audio/Plug-Ins/Components/
 
    (~/Library is hidden in the Finder: Go > Go to Folder... and type the path.)
 
-   If your DAW can load both, take the CLAP: only that one gets controllers (MIDI
-   learn) and passes audio through. There is no Audio Unit, so Logic Pro and
-   GarageBand cannot load Harpulse.
+   Logic Pro needs the Audio Unit. If your DAW can load the CLAP, take that; the
+   VST3 gets no controllers (MIDI learn).
 
 2. Harpulse is free and not notarized by Apple, so macOS blocks it until you clear
    the mark that downloads get. Open Terminal and run:
 
      xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/CLAP/Harpulse.clap
      xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/Harpulse.vst3
+     xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/Harpulse.component
 
    Without this the DAW does not load the plugin, or reports it as damaged.
 
@@ -24,7 +26,8 @@ Harpulse @VERSION@ for macOS (10.15 or later, Apple Silicon and Intel)
 
 Harpulse makes MIDI, not sound. The CLAP goes before an instrument on the same
 track. The VST3 is loaded as an instrument; let the track of the instrument that
-should play take its MIDI from there. Then press play. The manual is beside this
+should play take its MIDI from there. In Logic Pro, choose the Audio Unit in the MIDI
+FX slot above the instrument, under Audio Units > Ravetracer. Then press play. The manual is beside this
 file.
 
 Presets and settings of your own are kept in
