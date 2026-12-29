@@ -170,6 +170,11 @@ expects of C and F. Where a tuning has no fifths, the fourths are blue.
 
 - **Follow host** — plays and stops with the transport. The beads are locked to
   the song position: the same bar always plays the same.
+- **After a stop**, or when you let go of the key, drops and flakes that are in the air still
+  land and play. If you want silence at once, switch off *Drops and flakes in the air still land
+  and play* in the settings (the sliders at the top right); then they are gone when it stops.
+  This is your own setting for every project. Where a host runs each plugin in a process of its
+  own, other open instances take it over when their window is next opened.
 - **Play** — starts and stops by hand, when neither the host nor the keyboard
   does it.
 - **Downwards** — the beads fall instead.
@@ -358,7 +363,8 @@ in at the bottom, and what leaves on the right comes in on the left.
   faster and wilder, and shapes that only stand there are silent.
 
 New cells have the colour of the root and turn darker as they grow old; those that play light
-up. Sweep plays new cells loud and old ones softer.
+up. Sweep plays new cells loud and old ones softer. Sounds that die away quickly suit all this
+best, plucks above all; for pads, see *Join neighbours* below.
 
 **With the mouse:**
 

@@ -331,7 +331,7 @@ export component AboutPanel inherits Sheet {
 export component SettingsPanel inherits Sheet {
     title: "Settings";
     w: 640px;
-    h: 430px;
+    h: 512px;
     Heading { x: 0px; y: 0px; text: Words.picture; }
     Check { x: 0px; y: 32px; width: 270px; label: Words.notes; value: View.show-notes; clicked => { Api.cmd("show-notes"); } }
     Check { x: 0px; y: 64px; width: 270px; label: Words.lines; value: View.show-lines; clicked => { Api.cmd("show-lines"); } }
@@ -340,29 +340,32 @@ export component SettingsPanel inherits Sheet {
     if Words.keyboard != "": Check { x: 310px; y: 32px; width: 270px; label: Words.keyboard; value: View.show-keys; clicked => { Api.cmd("show-keys"); } }
     Check { x: 310px; y: Words.keyboard != "" ? 64px : 32px; width: 270px; label: "Hints under the pointer"; value: View.show-tips; clicked => { Api.cmd("show-tips"); } }
 
-    Heading { x: 0px; y: 146px; text: "Window size"; }
+    Heading { x: 0px; y: 146px; text: "When it stops"; }
+    Check { x: 0px; y: 178px; width: 590px; label: Words.tails; value: View.tails; clicked => { Api.cmd("tails"); } }
+
+    Heading { x: 0px; y: 228px; text: "Window size"; }
     for z[i] in [75, 100, 125, 150, 200]: TextButton {
         x: i * 78px;
-        y: 178px;
+        y: 260px;
         width: 70px;
         text: z + " %";
         lit: View.zoom == z;
         clicked => { Api.cmd-n("zoom", z); }
     }
-    Label { x: 400px; y: 178px; width: 190px; height: 32px; text: "or drag the corner"; }
+    Label { x: 400px; y: 260px; width: 190px; height: 32px; text: "or drag the corner"; }
 
-    Heading { x: 0px; y: 228px; text: "Presets are kept in"; }
-    TextButton { x: 0px; y: 260px; width: 440px; left: true; text: View.presets-dir; clicked => { Api.cmd("presets-folder"); } }
-    TextButton { x: 450px; y: 260px; width: 142px; text: "Usual folder"; clicked => { Api.cmd("presets-default"); } }
+    Heading { x: 0px; y: 310px; text: "Presets are kept in"; }
+    TextButton { x: 0px; y: 342px; width: 440px; left: true; text: View.presets-dir; clicked => { Api.cmd("presets-folder"); } }
+    TextButton { x: 450px; y: 342px; width: 142px; text: "Usual folder"; clicked => { Api.cmd("presets-default"); } }
 
     Label {
         x: 0px;
-        y: 314px;
+        y: 396px;
         width: 440px;
         height: 32px;
         text: View.controllers == 0 ? "No MIDI controllers learned. Right-click a control to teach it one." : View.controllers == 1 ? "One MIDI controller learned." : View.controllers + " MIDI controllers learned.";
     }
-    TextButton { x: 450px; y: 314px; width: 142px; text: "Forget all"; enabled: View.controllers > 0; clicked => { Api.cmd("forget-controllers"); } }
+    TextButton { x: 450px; y: 396px; width: 142px; text: "Forget all"; enabled: View.controllers > 0; clicked => { Api.cmd("forget-controllers"); } }
 }
 
 component Column inherits Rectangle {

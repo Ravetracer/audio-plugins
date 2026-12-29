@@ -6,7 +6,7 @@
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
 
 use serde_json::{Value, json};
 
@@ -30,8 +30,17 @@ pub struct Settings {
     pub show_orbits: bool,
     pub show_tips: bool,
     pub show_keys: bool,
+    /// What is under way when the transport stops still plays.
+    pub tails: bool,
     /// Window size, 1 being the size it was designed at.
     pub zoom: f64,
+}
+
+/// [`Settings::tails`] as last read or changed, for the audio threads of all instances here.
+static TAILS: AtomicBool = AtomicBool::new(true);
+
+pub fn tails() -> bool {
+    TAILS.load(Relaxed)
 }
 
 impl Default for Settings {
@@ -49,6 +58,7 @@ impl Default for Settings {
             show_orbits: true,
             show_tips: true,
             show_keys: true,
+            tails: true,
             zoom: 1.0,
         }
     }
@@ -103,6 +113,7 @@ impl Settings {
             "show-orbits": self.show_orbits,
             "show-tips": self.show_tips,
             "show-keys": self.show_keys,
+            "tails": self.tails,
             "zoom": self.zoom,
         });
         let _ = write_file(&file(), serde_json::to_string_pretty(&v).unwrap_or_default().as_bytes());
@@ -112,6 +123,12 @@ impl Settings {
 /// The settings as they are on disk now: another instance may have changed
 /// them.
 pub fn load() -> Settings {
+    let s = read();
+    TAILS.store(s.tails, Relaxed);
+    s
+}
+
+fn read() -> Settings {
     let d = Settings::default();
     let Some(v) = std::fs::read(file()).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok()) else {
         return d;
@@ -136,6 +153,7 @@ pub fn load() -> Settings {
         show_orbits: flag("show-orbits", d.show_orbits),
         show_tips: flag("show-tips", d.show_tips),
         show_keys: flag("show-keys", d.show_keys),
+        tails: flag("tails", d.tails),
         zoom: v["zoom"].as_f64().filter(|z| z.is_finite()).unwrap_or(d.zoom).clamp(0.6, 3.0),
     }
 }
@@ -173,6 +191,7 @@ pub const MAX_LOOKS: usize = 7;
 pub fn edit(f: impl FnOnce(&mut Settings)) -> Settings {
     let mut s = load();
     f(&mut s);
+    TAILS.store(s.tails, Relaxed);
     s.save();
     s
 }

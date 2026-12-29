@@ -394,6 +394,13 @@ impl Snow {
         s.drift = WIND * self.weather.wind * self.air(self.time) + self.puff;
     }
 
+    /// Takes away what was in the air of itself, and leaves what was let go by hand and
+    /// the snow that lies.
+    pub fn hush(&mut self) {
+        self.flakes.retain(|f| f.by_hand);
+        self.run = self.run.filter(|r| r.by_hand);
+    }
+
     /// A clear sky over bare ground.
     pub fn clear(&mut self) {
         self.start(0.0);

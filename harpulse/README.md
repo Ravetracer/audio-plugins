@@ -22,7 +22,7 @@ makes the next bar out of this one.
 
 ![Life](docs/images/life.png)
 
-**CLAP and VST3 for Linux, Windows and macOS, and an Audio Unit for Logic Pro.** 0.8.0.
+**CLAP and VST3 for Linux, Windows and macOS, and an Audio Unit for Logic Pro.** 0.8.1.
 
 - 1 to 96 strings in 64 tunings, with 60 scales and one you draw on a keyboard;
   or tuned to the keys you hold

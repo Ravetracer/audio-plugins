@@ -279,6 +279,8 @@ fn notes_are_in_key_and_end() {
     let s = Settings { scale: 0b1010_1011_0101, snow_channels: [2, 5], snow: Weather { plough: Plough::Every(16), ..windy() }, ..Settings::default() };
     let mut h = Host::new(s);
     h.run(48_000 * 20, 333, &[]);
+    let mut there = Scenery::default();
+    h.seq.snow().show(&mut there);
     h.playing = false;
     h.run(48_000 * 10, 512, &[]);
     let e = h.take();
@@ -288,8 +290,24 @@ fn notes_are_in_key_and_end() {
     assert!(ons.iter().any(|e| e.channel == 2) && ons.iter().any(|e| e.channel == 5));
     assert!(ons.iter().all(|e| [2, 5].contains(&e.channel) && (s.vel_min..=s.vel_max).contains(&e.velocity)));
     assert!(ons.iter().map(|e| e.key).collect::<HashSet<_>>().len() > 5);
-    // Once stopped nothing more is heard.
-    assert!(ons.iter().all(|e| e.frame < 48_000 * 20 + 512));
+    // Once stopped, what was in the air is still heard as it lands, and nothing after it.
+    let late = ons.iter().filter(|e| e.channel == 2 && e.frame >= 48_000 * 20).count();
+    assert!(there.flakes.len() > 3 && late > 3 && late <= there.flakes.len(), "{late} of {}", there.flakes.len());
+    assert!(h.seq.snow().still());
+    h.run(48_000 * 4, 512, &[]);
+    assert!(h.take().is_empty());
+    // Or it is gone at once, but for what was let go by hand.
+    h.s.tails = false;
+    h.playing = true;
+    h.run(48_000 * 4, 512, &[]);
+    h.playing = false;
+    h.take();
+    h.run(512, 512, &[]);
+    assert!(h.seq.snow().still() && h.take().iter().all(|e| e.velocity == 0));
+    let s = h.s;
+    h.seq.touch_snow(&s, Touch::Flake { x: 0.5, y: 0.5, size: 0.5 });
+    h.run(48_000 * 4, 512, &[]);
+    assert_eq!(h.take().iter().filter(|e| e.velocity > 0).count(), 1);
 }
 
 #[test]
@@ -329,8 +347,10 @@ fn a_key_makes_it_snow() {
     let key = |frame, velocity| Input { frame, key: 65, velocity };
     h.run(96_000, 256, &[key(100, 90)]);
     let a = h.take();
-    h.run(96_000, 256, &[key(100, 0)]);
-    assert!(hanging(&[a.clone(), h.take()].concat()).is_empty());
+    // What is in the air still lands.
+    h.run(48_000 * 8, 256, &[key(100, 0)]);
+    let late = h.take();
+    assert!(late.iter().any(|e| e.velocity > 0) && hanging(&[a.clone(), late].concat()).is_empty());
     assert!(a.iter().all(|e| e.key >= 65) && a.iter().filter(|e| e.velocity > 0).count() > 5);
     // The same again with the next key.
     let from = h.frame;

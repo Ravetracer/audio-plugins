@@ -21,13 +21,13 @@ pub struct PluginParams {
 
     #[param(id = 6, name = "Step", group = "Shape", range = "discrete(0, 27)", default = 0, format = "fmt_step", parse = "parse_step")]
     pub step: IntParam,
-    #[param(id = 7, name = "Lean", group = "Shape", range = "linear(-0.5, 0.5)", default = 0.0625, flags = "modulatable", format = "fmt_offset", parse = "parse_num")]
+    #[param(id = 7, name = "Lean", group = "Shape", range = "linear(-0.5, 0.5)", default = 0.0625, flags = "automatable | modulatable", format = "fmt_offset", parse = "parse_num")]
     pub free: FloatParam,
-    #[param(id = 8, name = "Swing", group = "Shape", range = "linear(-0.5, 0.5)", default = 0.0, flags = "modulatable", format = "fmt_offset", parse = "parse_num")]
+    #[param(id = 8, name = "Swing", group = "Shape", range = "linear(-0.5, 0.5)", default = 0.0, flags = "automatable | modulatable", format = "fmt_offset", parse = "parse_num")]
     pub even: FloatParam,
-    #[param(id = 9, name = "Turn", group = "Shape", range = "linear(0, 1)", default = 0.0, flags = "modulatable", format = "fmt_offset", parse = "parse_num")]
+    #[param(id = 9, name = "Turn", group = "Shape", range = "linear(0, 1)", default = 0.0, flags = "automatable | modulatable", format = "fmt_offset", parse = "parse_num")]
     pub global: FloatParam,
-    #[param(id = 5, name = "Drift", group = "Shape", range = "linear(-1, 1)", default = 0.0, flags = "modulatable", format = "fmt_offset", parse = "parse_num")]
+    #[param(id = 5, name = "Drift", group = "Shape", range = "linear(-1, 1)", default = 0.0, flags = "automatable | modulatable", format = "fmt_offset", parse = "parse_num")]
     pub speed: FloatParam,
     #[param(id = 10, name = "Snap", group = "Shape", default = false)]
     pub grid_on: BoolParam,
@@ -40,13 +40,13 @@ pub struct PluginParams {
     pub host_tempo: BoolParam,
     #[param(id = 19, name = "Tempo", group = "Time", range = "linear(20, 400)", default = 120.0, format = "fmt_tempo", parse = "parse_num")]
     pub tempo: FloatParam,
-    #[param(id = 13, name = "Ring", group = "Time", range = "log(0.01, 20)", default = 0.5, flags = "modulatable", format = "fmt_seconds", parse = "parse_seconds")]
+    #[param(id = 13, name = "Ring", group = "Time", range = "log(0.01, 20)", default = 0.5, flags = "automatable | modulatable", format = "fmt_seconds", parse = "parse_seconds")]
     pub seconds: FloatParam,
     #[param(id = 14, name = "Ring in Climbs", group = "Time", default = false)]
     pub length_loop: BoolParam,
     #[param(id = 15, name = "Ring Part", group = "Time", range = "discrete(0, 20)", default = 6, format = "fmt_length", parse = "parse_length")]
     pub length: IntParam,
-    #[param(id = 17, name = "Chance", group = "Time", range = "linear(0, 100)", default = 100.0, unit = "%", flags = "modulatable")]
+    #[param(id = 17, name = "Chance", group = "Time", range = "linear(0, 100)", default = 100.0, unit = "%", flags = "automatable | modulatable")]
     pub probability: FloatParam,
 
     #[param(id = 26, name = "Lowest", group = "Tuning", range = "discrete(0, 127)", default = 36, format = "fmt_note", parse = "parse_note")]
@@ -232,7 +232,7 @@ pub struct PluginParams {
         range = "log(10, 400)",
         default = 100.0,
         unit = "%",
-        flags = "modulatable"
+        flags = "automatable | modulatable"
     )]
     pub gravity: FloatParam,
     #[param(
@@ -241,7 +241,7 @@ pub struct PluginParams {
         group = "Rain",
         range = "linear(-90, 90)",
         default = 0.0,
-        flags = "modulatable",
+        flags = "automatable | modulatable",
         format = "fmt_degrees",
         parse = "parse_degrees"
     )]
@@ -253,7 +253,7 @@ pub struct PluginParams {
         range = "linear(0, 100)",
         default = 0.0,
         unit = "%",
-        flags = "modulatable"
+        flags = "automatable | modulatable"
     )]
     pub wind: FloatParam,
     #[param(
@@ -263,7 +263,7 @@ pub struct PluginParams {
         range = "linear(0, 100)",
         default = 60.0,
         unit = "%",
-        flags = "modulatable"
+        flags = "automatable | modulatable"
     )]
     pub bounce: FloatParam,
     #[param(
@@ -273,7 +273,7 @@ pub struct PluginParams {
         range = "linear(0, 100)",
         default = 100.0,
         unit = "%",
-        flags = "modulatable"
+        flags = "automatable | modulatable"
     )]
     pub quantize: FloatParam,
     #[param(
@@ -292,25 +292,25 @@ pub struct PluginParams {
     pub answer: IntParam,
     #[param(id = 108, name = "Resonance Time", group = "Rain", range = "discrete(0, 15)", default = 4, format = "fmt_answer_time", parse = "parse_answer_time")]
     pub answer_time: IntParam,
-    #[param(id = 109, name = "Resonance Strength", group = "Rain", range = "linear(0, 100)", default = 70.0, unit = "%", flags = "modulatable")]
+    #[param(id = 109, name = "Resonance Strength", group = "Rain", range = "linear(0, 100)", default = 70.0, unit = "%", flags = "automatable | modulatable")]
     pub answer_strength: FloatParam,
 
     /// Quantize, Note Grid and Always New count for the snow too.
-    #[param(id = 110, name = "Snowfall", group = "Snow", range = "log(0.25, 8)", default = 2.0, flags = "modulatable", format = "fmt_flakes", parse = "parse_flakes")]
+    #[param(id = 110, name = "Snowfall", group = "Snow", range = "log(0.25, 8)", default = 2.0, flags = "automatable | modulatable", format = "fmt_flakes", parse = "parse_flakes")]
     pub snowfall: FloatParam,
-    #[param(id = 111, name = "Flake Size", group = "Snow", range = "linear(0, 100)", default = 35.0, unit = "%", flags = "modulatable")]
+    #[param(id = 111, name = "Flake Size", group = "Snow", range = "linear(0, 100)", default = 35.0, unit = "%", flags = "automatable | modulatable")]
     pub flake_size: FloatParam,
-    #[param(id = 112, name = "Fall Speed", group = "Snow", range = "log(50, 400)", default = 100.0, unit = "%", flags = "modulatable")]
+    #[param(id = 112, name = "Fall Speed", group = "Snow", range = "log(50, 400)", default = 100.0, unit = "%", flags = "automatable | modulatable")]
     pub fall_speed: FloatParam,
-    #[param(id = 113, name = "Speed Spread", group = "Snow", range = "linear(0, 100)", default = 60.0, unit = "%", flags = "modulatable")]
+    #[param(id = 113, name = "Speed Spread", group = "Snow", range = "linear(0, 100)", default = 60.0, unit = "%", flags = "automatable | modulatable")]
     pub speed_spread: FloatParam,
-    #[param(id = 114, name = "Flutter", group = "Snow", range = "linear(0, 100)", default = 50.0, unit = "%", flags = "modulatable")]
+    #[param(id = 114, name = "Flutter", group = "Snow", range = "linear(0, 100)", default = 50.0, unit = "%", flags = "automatable | modulatable")]
     pub flutter: FloatParam,
-    #[param(id = 115, name = "Snow Wind", group = "Snow", range = "linear(-100, 100)", default = 25.0, unit = "%", flags = "modulatable")]
+    #[param(id = 115, name = "Snow Wind", group = "Snow", range = "linear(-100, 100)", default = 25.0, unit = "%", flags = "automatable | modulatable")]
     pub snow_wind: FloatParam,
-    #[param(id = 116, name = "Gusts", group = "Snow", range = "linear(0, 100)", default = 40.0, unit = "%", flags = "modulatable")]
+    #[param(id = 116, name = "Gusts", group = "Snow", range = "linear(0, 100)", default = 40.0, unit = "%", flags = "automatable | modulatable")]
     pub gusts: FloatParam,
-    #[param(id = 117, name = "Muffle", group = "Snow", range = "linear(0, 100)", default = 60.0, unit = "%", flags = "modulatable")]
+    #[param(id = 117, name = "Muffle", group = "Snow", range = "linear(0, 100)", default = 60.0, unit = "%", flags = "automatable | modulatable")]
     pub muffle: FloatParam,
     #[param(id = 118, name = "Plough", group = "Snow", range = "discrete(0, 6)", default = 1, format = "fmt_plough", parse = "parse_plough")]
     pub plough: IntParam,
@@ -342,7 +342,7 @@ pub struct PluginParams {
     pub life_repeat: IntParam,
     #[param(id = 131, name = "Most Notes", group = "Life", range = "discrete(1, 16)", default = 8)]
     pub most_notes: IntParam,
-    #[param(id = 132, name = "Fade With Age", group = "Life", range = "linear(0, 100)", default = 50.0, unit = "%", flags = "modulatable")]
+    #[param(id = 132, name = "Fade With Age", group = "Life", range = "linear(0, 100)", default = 50.0, unit = "%", flags = "automatable | modulatable")]
     pub fade: FloatParam,
     #[param(id = 133, name = "Join Neighbours", group = "Life", default = false)]
     pub join: BoolParam,

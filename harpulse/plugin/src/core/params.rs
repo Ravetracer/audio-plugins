@@ -443,6 +443,7 @@ impl PluginParams {
             life_channel: self.life_channel.value_u8().clamp(1, 16) - 1,
             bypass: self.bypass.value(),
             play: self.play.value(),
+            tails: crate::settings::tails(),
             link: self.link.value(),
             keyboard: self.keyboard.value(),
             retrigger: self.retrigger.value(),

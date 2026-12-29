@@ -468,6 +468,9 @@ struct Drop {
     seed: u64,
     /// Its own push sideways, -1..1.
     wind: f64,
+    /// What its notes move to: that of the moment it fell, or a tap that is set to
+    /// another rate would move all it has let go onto a grid that is not theirs.
+    grid: f64,
     contacts: u32,
     by_hand: bool,
     path: Path,
@@ -784,8 +787,7 @@ impl Rain {
             let s = &self.layout.lines[usize::from(i)];
             let speed = -dot(path.speed(d.until), n);
             if s.sound == Sound::On && speed >= QUIET && turn(s, d.number) {
-                let grid = self.grid(d.tap);
-                let to = (d.until / grid).round() * grid;
+                let to = (d.until / d.grid).round() * d.grid;
                 // Not before it is known.
                 d.sound = (d.until + (to - d.until) * self.weather.quantize.clamp(0.0, 1.0)).max(path.t);
             }
@@ -804,7 +806,7 @@ impl Rain {
             let dice = [32, 33].map(|n| unit(mix(d.seed ^ (u64::from(d.contacts) << 8 | n))));
             let h = Hit { t: d.sound, line, tap: d.tap, loud: loudness(speed), dice, by_hand: d.by_hand };
             self.sound(h);
-            self.pass_on(&h, d.number);
+            self.pass_on(&h, d.number, d.grid);
         }
     }
 
@@ -820,17 +822,17 @@ impl Rain {
     /// Plucks a string for those that it touches; its own note is the caller's.
     pub fn pluck(&mut self, w: &Weather, h: &Hit) {
         self.weather.resonance = w.resonance;
-        self.pass_on(&Hit { t: self.time, ..*h }, 0);
+        self.pass_on(&Hit { t: self.time, ..*h }, 0, self.grid(h.tap));
     }
 
     /// Lets the strings that touch the one that was hit answer, then those that
     /// touch these, and so on: each once, the first time it is reached.
-    fn pass_on(&mut self, h: &Hit, number: i64) {
+    fn pass_on(&mut self, h: &Hit, number: i64, grid: f64) {
         let r = self.weather.resonance;
         if r.answer == Answer::Never || self.touching[usize::from(h.line)] == 0 {
             return;
         }
-        let (grid, quantize) = (self.grid(h.tap), self.weather.quantize.clamp(0.0, 1.0));
+        let quantize = self.weather.quantize.clamp(0.0, 1.0);
         // When each is reached, how much is left by then, and from where.
         let mut at = [(f64::INFINITY, 0.0, h.line); MAX_LINES];
         at[usize::from(h.line)] = (h.t, 1.0, h.line);
@@ -973,6 +975,8 @@ impl Rain {
             contacts: 0,
             by_hand,
             wind: 2.0 * unit(mix(seed ^ 3)) - 1.0,
+            #[allow(clippy::cast_possible_truncation)]
+            grid: self.grid(tap as u8),
             path: Path { t: born, p: [t.x, t.y], v: [s * speed, c * speed], a: [0.0; 2] },
             on: None,
             until: born,
@@ -995,6 +999,12 @@ impl Rain {
             }
         }
         there
+    }
+
+    /// Takes away what the taps let go, and leaves what was let go by hand.
+    pub fn hush(&mut self) {
+        self.drops.retain(|d| d.by_hand);
+        self.hits.retain(|h| h.by_hand);
     }
 
     /// When a tap's drops fall: the time between two, and of number 0.
@@ -1208,6 +1218,47 @@ mod tests {
                 part.iter().zip(rest).all(|(a, b)| (a.t - b.t).abs() < 1e-6 && a.line == b.line && a.dice == b.dice)
             );
         }
+    }
+
+    #[test]
+    fn another_rate_leaves_what_is_in_the_air_alone() {
+        // Thirty-seconds that bounce on one string, until the tap is set to quarters or
+        // the notes to a coarser grid.
+        let mut l = Layout::new(
+            &[Tap { x: 0.5, y: 0.02, drops: 8, beats: 1, ..Tap::default() }],
+            &[Line { x: 0.5, y: 0.6, length: 0.2, angle: 12.0, ..Line::default() }],
+        );
+        let shut = |change: &dyn Fn(&mut Rain, &mut Layout, &mut Weather)| {
+            let (mut r, mut w, mut l) = (Rain::default(), Weather::default(), l);
+            let mut out = Vec::with_capacity(4096);
+            r.set_layout(&l);
+            r.seek(&w, 0.0, 0);
+            r.run(&w, true, 8.05, |_| {}, &mut out);
+            out.clear();
+            change(&mut r, &mut l, &mut w);
+            for n in 1..3400 {
+                r.run(&w, false, 8.05 + 0.01 * f64::from(n), |_| {}, &mut out);
+            }
+            assert!(r.dry());
+            out.sort_by(|a, b| a.t.total_cmp(&b.t).then(a.dice[0].total_cmp(&b.dice[0])));
+            out
+        };
+        let as_it_was = shut(&|_, _, _| {});
+        let moments = |hits: &[Hit]| hits.iter().map(|h| (h.t * 8.0).round() as i64).collect::<std::collections::HashSet<_>>();
+        assert!(moments(&as_it_was).len() > 12);
+        let quarters = shut(&|r, l, _| {
+            (l.taps[0].drops, l.taps[0].beats) = (1, 1);
+            r.set_layout(l);
+        });
+        let coarse = shut(&|_, _, w| w.grid = Some(1.0));
+        for other in [quarters, coarse] {
+            assert_eq!(as_it_was.len(), other.len());
+            assert!(as_it_was.iter().zip(&other).all(|(a, b)| (a.t - b.t).abs() < 1e-6));
+        }
+        l.taps[0].drops = 1;
+        // What falls from then on has the new one.
+        let new = play(&l, &Weather { grid: Some(1.0), ..Weather::default() }, 0.0, 8.0, 0.1);
+        assert!(!new.is_empty() && new.iter().all(|h| (h.t - h.t.round()).abs() < 1e-6));
     }
 
     #[test]

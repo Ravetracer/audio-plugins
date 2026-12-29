@@ -65,6 +65,8 @@ pub struct Settings {
     pub life_channel: u8,
     pub bypass: bool,
     pub play: bool,
+    /// What is in the air at a stop still lands and plays.
+    pub tails: bool,
     /// Play and stop with the host's transport.
     pub link: bool,
     /// Incoming notes start, stop and transpose the sequence.
@@ -124,6 +126,7 @@ impl Default for Settings {
             life_channel: 0,
             bypass: false,
             play: false,
+            tails: true,
             link: true,
             keyboard: false,
             retrigger: false,
@@ -285,7 +288,8 @@ struct Sounding {
     end: u64,
     channel: u8,
     key: u8,
-    /// Plucked by hand: it rings on when the pattern stops.
+    /// Plucked by hand, or by what was in the air at a stop: it rings on when the
+    /// pattern does not run.
     by_hand: bool,
 }
 
@@ -652,8 +656,12 @@ impl Sequencer {
             }
             self.running = false;
             self.rate = 0.0;
-            // What was in the air falls on, and what was let go by hand is
-            // heard.
+            // What was in the air falls on and is heard, or is gone at once (user,
+            // 2026-12-29); never does it fall in silence. What was let go by hand is heard.
+            if !s.tails {
+                self.rain.hush();
+                self.snow.hush();
+            }
             if rain && !s.bypass && to > from && !self.rain.dry() {
                 self.fall(s, clock, beats_per_frame, from, to, false, out);
             } else if snow && !s.bypass && to > from && !self.snow.still() {
@@ -768,7 +776,7 @@ impl Sequencer {
         } else if what < self.rain.layout().line_count {
             #[allow(clippy::cast_possible_truncation)]
             let hit = Hit { t: 0.0, line: what as u8, tap: NO_BAR, loud: 0.8, dice: [0.0, 0.8], by_hand: true };
-            self.splash(s, clock, beats_per_frame, frame, &hit, out);
+            self.splash(s, clock, beats_per_frame, frame, &hit, false, out);
             self.rain.pluck(&s.weather, &hit);
         }
     }
@@ -806,20 +814,27 @@ impl Sequencer {
             .sort_unstable_by(|a, b| a.t.total_cmp(&b.t).then(b.loud.total_cmp(&a.loud)).then(a.line.cmp(&b.line)));
         for i in 0..self.hits.len() {
             let h = self.hits[i];
-            if !open && !h.by_hand {
-                continue;
-            }
             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
             let frame = (from + ((h.t - start) / beats_per_frame + 1e-3).max(0.0) as usize).min(to - 1);
             if h.dice[0] < s.probability || h.by_hand {
-                self.splash(s, clock, beats_per_frame, frame, &h, out);
+                self.splash(s, clock, beats_per_frame, frame, &h, open, out);
             }
         }
         self.release(from, to, out);
     }
 
-    /// Plays what a drop hit.
-    fn splash(&mut self, s: &Settings, clock: &Clock, beats_per_frame: f64, frame: usize, h: &Hit, out: &mut Output) {
+    /// Plays what a drop hit. With the taps shut it rings its time out.
+    #[allow(clippy::too_many_arguments)]
+    fn splash(
+        &mut self,
+        s: &Settings,
+        clock: &Clock,
+        beats_per_frame: f64,
+        frame: usize,
+        h: &Hit,
+        open: bool,
+        out: &mut Output,
+    ) {
         let layout = self.rain.layout();
         let line = layout.lines[usize::from(h.line)];
         if self.pitches.silent && line.key.is_none() {
@@ -837,7 +852,7 @@ impl Sequencer {
         let key = i16::from(self.line_keys[usize::from(h.line)]) + s.transpose;
         let bar = if h.by_hand { NO_BAR } else { h.tap };
         let fired = Fired { note: h.line, bar };
-        let note = Play { frame, key, channel, velocity, longer: 0.0, fired, by_hand: h.by_hand };
+        let note = Play { frame, key, channel, velocity, longer: 0.0, fired, by_hand: h.by_hand || !open };
         self.play(s, clock, beats_per_frame, SKY_LOOP, note, out);
     }
 
@@ -862,7 +877,7 @@ impl Sequencer {
         let hi = if s.keyboard { self.held.last().map_or(hi, |k| k.1).clamp(lo, hi) } else { hi };
         for i in 0..self.flakes.len() {
             let h = self.flakes[i];
-            if self.pitches.silent || !(open || h.by_hand) || !(h.dice[0] < s.probability || h.by_hand) {
+            if self.pitches.silent || !(h.dice[0] < s.probability || h.by_hand) {
                 continue;
             }
             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
@@ -877,7 +892,7 @@ impl Sequencer {
                 velocity,
                 longer: 0.0,
                 fired: Fired { note: NO_NOTE, bar: NO_BAR },
-                by_hand: h.by_hand,
+                by_hand: h.by_hand || !open,
             };
             self.play(s, clock, beats_per_frame, SKY_LOOP, note, out);
         }

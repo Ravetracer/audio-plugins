@@ -25,6 +25,9 @@ since 0.7.0 (user, 2026-12-29).
   `CLAP/`. `aumi`/`Hrpl`/`Rvtr` are permanent. It is built and tested on GitHub only.
 - **Permanent:** the plugin id, parameter ids and names, the order of the lists
   in `engine/src/tables.rs`, and the defaults (presets list only what differs).
+- **`flags` in a `#[param]` replace the default**, which is `automatable`: name it with the others
+  (`automatable | modulatable`), or a host cannot automate the parameter and the Audio Unit leaves
+  it out. That was so for 21 of them up to 0.8.0; the self-test looks at every one now.
 - **State that is not a parameter must bump *Edits*** (`Model::touch`), or the
   host does not know the project changed.
 - **Never run `cargo fmt`** on the sources: they are laid out by hand (about 120 wide), and it

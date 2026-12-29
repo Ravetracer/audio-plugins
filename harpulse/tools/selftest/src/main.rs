@@ -31,7 +31,7 @@ use clap_sys::events::*;
 use clap_sys::ext::gui::{CLAP_EXT_GUI, clap_host_gui};
 use clap_sys::ext::note_ports::{CLAP_EXT_NOTE_PORTS, clap_plugin_note_ports};
 use clap_sys::ext::params::{
-    CLAP_EXT_PARAMS, CLAP_PARAM_IS_HIDDEN, clap_host_params, clap_param_clear_flags, clap_param_info, clap_param_rescan_flags, clap_plugin_params,
+    CLAP_EXT_PARAMS, CLAP_PARAM_IS_AUTOMATABLE, CLAP_PARAM_IS_HIDDEN, clap_host_params, clap_param_clear_flags, clap_param_info, clap_param_rescan_flags, clap_plugin_params,
 };
 use clap_sys::ext::state::{CLAP_EXT_STATE, clap_plugin_state};
 use clap_sys::factory::plugin_factory::{CLAP_PLUGIN_FACTORY_ID, clap_plugin_factory};
@@ -665,7 +665,44 @@ fn snowy(f: &clap_plugin_factory, params: &[(u32, f64)]) -> String {
     format!("{},\"mode\":\"snow\",\"snow-seed\":5}}", &p[..p.len() - 1])
 }
 
+/// The person's setting for what is in the air at a stop, by way of the file it is kept in.
+#[cfg(target_os = "linux")]
+fn tail_tests(f: &clap_plugin_factory) {
+    let name = unsafe { CStr::from_ptr((*(f.get_plugin_descriptor.unwrap())(f, 0)).name) }.to_string_lossy().into_owned();
+    let dir = std::env::temp_dir().join(format!("selftest-{}", std::process::id()));
+    let old = std::env::var_os("XDG_CONFIG_HOME");
+    std::fs::create_dir_all(dir.join(&name)).unwrap();
+    // One thread, and nothing else reads it meanwhile.
+    unsafe { std::env::set_var("XDG_CONFIG_HOME", &dir) };
+    let late = |on: bool| {
+        std::fs::write(dir.join(&name).join("settings.json"), format!("{{\"tails\":{on}}}")).unwrap();
+        let p = Plugin::new(f);
+        p.load(&snowy(f, &[(110, 6.0)]));
+        let mut s = Session::new(&p, 256);
+        s.run(200_000, &[]);
+        s.playing = false;
+        s.run(TAIL, &[]);
+        let e = s.take();
+        check!(hanging(&e).is_empty(), "after a stop: hanging {:?}", hanging(&e));
+        e.iter().filter(|e| is_on(&e.1) && e.0 >= 200_000).count()
+    };
+    let (without, with) = (late(false), late(true));
+    unsafe {
+        match old {
+            Some(v) => std::env::set_var("XDG_CONFIG_HOME", v),
+            None => std::env::remove_var("XDG_CONFIG_HOME"),
+        }
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+    drop(Plugin::new(f));
+    check!(without == 0 && with > 3, "after a stop: {with} notes, and {without} when there should be none");
+    println!("ok   after a stop {with} flakes still play, and none when that is off");
+}
+#[cfg(not(target_os = "linux"))]
+fn tail_tests(_: &clap_plugin_factory) {}
+
 fn snow_tests(f: &clap_plugin_factory) {
+    tail_tests(f);
     // Off the grid; the plough every 8 beats, on a channel of its own.
     let free = [(110, 4.0), (104, 0.0), (115, 80.0), (116, 90.0), (118, 2.0), (119, 1.0), (123, 2.0), (13, 0.4)];
     weather_story(f, "snow", &snowy(f, &free), 2, [(110, 7.0), (115, -60.0)]);
@@ -783,6 +820,20 @@ fn life_tests(f: &clap_plugin_factory) {
     println!("ok   life: heaviest");
 }
 
+/// The parameters a host shows.
+fn visible(p: &Plugin) -> Vec<clap_param_info> {
+    let ext = p.ext::<clap_plugin_params>(CLAP_EXT_PARAMS);
+    let mut all = Vec::new();
+    for i in 0..unsafe { (ext.count.unwrap())(p.p) } {
+        let mut info: clap_param_info = unsafe { std::mem::zeroed() };
+        check!(unsafe { (ext.get_info.unwrap())(p.p, i, &raw mut info) }, "parameter {i}: no info");
+        if info.flags & CLAP_PARAM_IS_HIDDEN == 0 {
+            all.push(info);
+        }
+    }
+    all
+}
+
 fn tests(f: &clap_plugin_factory) {
     let desc = unsafe { &*(f.get_plugin_descriptor.unwrap())(f, 0) };
     let text = |p| unsafe { CStr::from_ptr(p) }.to_string_lossy().into_owned();
@@ -805,6 +856,16 @@ fn tests(f: &clap_plugin_factory) {
         let n = |input| unsafe { (ports.count.unwrap())(p.p, input) };
         check!(n(true) == 1 && n(false) == 1, "note ports {} in, {} out", n(true), n(false));
         println!("ok   note ports");
+    }
+
+    {
+        // A host lists nothing for automation that does not say so.
+        let p = Plugin::new(f);
+        let all = visible(&p);
+        let silent: Vec<_> = all.iter().filter(|i| i.flags & CLAP_PARAM_IS_AUTOMATABLE == 0).map(|i| text(i.name.as_ptr())).collect();
+        check!(silent.is_empty(), "cannot be automated: {}", silent.join(", "));
+        let n = all.len();
+        println!("ok   {n} parameters, all to be automated");
     }
 
     // Sixteen notes, a sixteenth apart, one turn to the bar.
@@ -993,11 +1054,7 @@ fn params(f: &clap_plugin_factory) {
     let p = Plugin::new(f);
     let ext = p.ext::<clap_plugin_params>(CLAP_EXT_PARAMS);
     println!("| Id | Parameter | Range | Default |\n|--:|---|---|---|");
-    for i in 0..unsafe { (ext.count.unwrap())(p.p) } {
-        let mut info: clap_param_info = unsafe { std::mem::zeroed() };
-        if !unsafe { (ext.get_info.unwrap())(p.p, i, &raw mut info) } || info.flags & CLAP_PARAM_IS_HIDDEN != 0 {
-            continue;
-        }
+    for info in visible(&p) {
         let text = |v: f64| {
             let mut b = [0 as std::ffi::c_char; 128];
             unsafe { (ext.value_to_text.unwrap())(p.p, info.id, v, b.as_mut_ptr(), 128) };
@@ -1037,6 +1094,9 @@ fn record(f: &clap_plugin_factory, dir: &str) {
 }
 
 /// Plays every preset for sixteen bars and says what came of it.
+/// Frames until all that is in the air at a stop has come down: 32 beats, and some to ring.
+const TAIL: usize = 48_000 * 24;
+
 fn presets(f: &clap_plugin_factory, dir: &str) {
     let mut files: Vec<_> = std::fs::read_dir(dir).unwrap_or_else(|e| fail(&format!("{dir}: {e}"))).flatten().collect();
     files.sort_by_key(std::fs::DirEntry::path);
@@ -1048,7 +1108,7 @@ fn presets(f: &clap_plugin_factory, dir: &str) {
         let chord = [57, 60, 64].map(|k| (0, In::Midi([0x90, k, 90])));
         s.run(48_000 * 32, if hold { &chord } else { &[] });
         s.playing = false;
-        s.run(48_000 * 8, &[57, 60, 64].map(|k| (0, In::Midi([0x80, k, 0]))));
+        s.run(TAIL, &[57, 60, 64].map(|k| (0, In::Midi([0x80, k, 0]))));
         let e = s.take();
         let (mut now, mut most, mut notes) = (0i32, 0, 0);
         let (mut lo, mut hi) = (127, 0);

@@ -84,6 +84,8 @@ export global Words {
     in property <string> lines;
     in property <string> orbits;
     in property <string> keyboard;
+    // What may still play after a stop.
+    in property <string> tails;
     in property <string> only-picture;
 }
 
@@ -113,6 +115,7 @@ export global View {
     in property <bool> show-orbits: true;
     in property <bool> show-tips: true;
     in property <bool> show-keys: true;
+    in property <bool> tails: true;
     in property <int> zoom: 100;
     in property <string> presets-dir;
     in property <int> controllers;

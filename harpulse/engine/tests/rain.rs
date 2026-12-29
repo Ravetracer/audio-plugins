@@ -149,7 +149,8 @@ fn a_place_in_the_song_always_plays_the_same() {
         }
     }
     h.playing = false;
-    // Not again once everything has rung out.
+    // What is in the air falls on; then it is quiet.
+    h.run(33 * 24_000, 512, &[]).take();
     assert!(ons(&h.run(96_000, 512, &[]).take()).is_empty());
     h.s.weather.fresh = true;
     let mut pass = || {
@@ -184,17 +185,25 @@ fn channels_and_keys() {
 }
 
 #[test]
-fn a_stop_ends_it_and_a_drop_by_hand_still_plays() {
+fn what_is_in_the_air_is_heard_after_a_stop() {
     let mut h = Host::new(&layout(), Settings::default());
     h.run(100_000, 256, &[]);
     h.playing = false;
-    h.run(200_000, 256, &[]);
+    // The last ones may be rolling for long.
+    h.run(34 * 24_000, 256, &[]);
     let ev = h.take();
     paired(&ev, true);
-    assert!(ons(&ev).iter().all(|e| e.frame < 100_000));
-    // The last ones may still be rolling.
-    h.run(33 * 24_000, 256, &[]);
+    assert!(ons(&ev).iter().filter(|e| e.frame >= 100_000).count() > 2);
     assert!(h.seq.rain().dry());
+    assert!(h.run(48_000, 256, &[]).take().is_empty());
+    // Or it is gone at once, but for what was let go by hand.
+    h.s.tails = false;
+    h.playing = true;
+    h.run(100_000, 256, &[]);
+    h.playing = false;
+    h.take();
+    let ev = h.run(256, 256, &[]).take();
+    assert!(ons(&ev).is_empty() && h.seq.rain().dry());
     h.seq.pluck(1 << FIRST_TAP);
     h.run(200_000, 256, &[]);
     let ev = h.take();
@@ -212,8 +221,10 @@ fn it_plays_from_a_key() {
     let mut h = Host::new(&layout(), s);
     let key = |frame, key, velocity| Input { frame, key, velocity };
     assert!(h.run(48_000, 256, &[]).take().is_empty());
-    let a = ons(&h.run(96_000, 256, &[key(500, 48, 100), key(95_000, 48, 0)]).take());
-    let b = ons(&h.run(96_000, 256, &[key(700, 60, 100), key(95_000, 60, 0)]).take());
+    // While the key is down; what is in the air then falls on until the next.
+    let down = |e: Vec<Event>, from: usize, to: usize| e.into_iter().filter(|e| (from..to).contains(&e.frame)).collect::<Vec<_>>();
+    let a = down(ons(&h.run(96_000, 256, &[key(500, 48, 100), key(95_000, 48, 0)]).take()), 48_500, 142_500);
+    let b = down(ons(&h.run(96_000, 256, &[key(700, 60, 100), key(95_000, 60, 0)]).take()), 144_700, 238_700);
     assert!(!a.is_empty() && a.iter().all(|e| e.key >= 48));
     // From the start with every key, twelve higher.
     assert_eq!(a.len(), b.len());

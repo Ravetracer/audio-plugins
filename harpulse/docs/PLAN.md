@@ -1,6 +1,6 @@
 # Harpulse -- design and status
 
-Version 0.8.0, CLAP and VST3 for Linux, Windows and macOS, and an Audio Unit. 0.8.0 added a
+Version 0.8.1, CLAP and VST3 for Linux, Windows and macOS, and an Audio Unit. 0.8.0 added a
 fourth mode, Life; 0.7.0 the Audio Unit; 0.6.0 a third mode, Snow; 0.5.0 a second one, Rain; 0.4.0 added the VST3 and
 the two other systems; 0.3.0 made Shift work everywhere: for
 scrolling, in the middle of a drag, and while the host has the keyboard. 0.2.0 added the light/dark switch, the list of
@@ -57,6 +57,10 @@ modes may follow.
 - **The same place in the song plays the same.** What is random about a drop comes from
   a hash of the layout's seed, the tap and the drop's number. After a jump the drops that
   would be in the air are worked out again (`Rain::seek`, with a budget).
+- **What is in the air is heard** (user, 2026-12-29), in the snow as well: after a stop, or when
+  a key is let go, it falls on and plays. Or it is gone at once: *tails* in the settings, the
+  person's and not the project's (user, 2026-12-29). A drop keeps the grid its notes move to from the
+  moment it fell, whatever its tap or *Grid* is set to since.
 - Settings of what is selected are *props*: ids from 1000 that the editor's rows treat
   like parameters and the host never sees (`params::is_prop`).
 - *Note Grid* is Auto by default: a sixteenth, or a faster tap's own pace. On a fixed

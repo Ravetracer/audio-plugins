@@ -12,6 +12,7 @@ use clap_sys::factory::plugin_factory::clap_plugin_factory;
 use vst3::Steinberg::Vst::BusDirections_::{kInput, kOutput};
 use vst3::Steinberg::Vst::Event_::EventTypes_;
 use vst3::Steinberg::Vst::MediaTypes_::{kAudio, kEvent};
+use vst3::Steinberg::Vst::ParameterInfo_::ParameterFlags_::{kCanAutomate, kIsHidden};
 use vst3::Steinberg::Vst::ProcessContext_::StatesAndFlags_::{
     kBarPositionValid, kPlaying, kProjectTimeMusicValid, kTempoValid, kTimeSigValid,
 };
@@ -29,7 +30,7 @@ use vst3::Steinberg::{
 use vst3::{Class, ComPtr, ComRef, ComWrapper};
 
 use crate::gui::{Embedded, Options};
-use crate::{In, Plugin, RATE, RESIZE, Session, check, fail, hanging};
+use crate::{TAIL, In, Plugin, RATE, RESIZE, Session, check, fail, hanging};
 
 type Midi = (u64, [u8; 3]);
 
@@ -342,11 +343,11 @@ impl Vst3 {
             .collect()
     }
 
-    /// `frames` from the start of the song, then as many again with it stopped.
+    /// `frames` from the start of the song, then [`TAIL`] with it stopped.
     fn run(&self, frames: usize, size: usize, chord: &[u8]) -> Vec<Midi> {
         let (mut at, mut got) = (0usize, Vec::new());
-        while at < frames * 2 {
-            let (playing, half) = (at < frames, if at < frames { frames } else { frames * 2 });
+        while at < frames + TAIL {
+            let (playing, half) = (at < frames, if at < frames { frames } else { frames + TAIL });
             let n = size.min(half - at);
             let keys = |status, v| chord.iter().map(|k| (0, [status, *k, v])).collect::<Vec<_>>();
             let midi = match at {
@@ -406,6 +407,11 @@ pub fn tests(lib: &libloading::Library, clap: &clap_plugin_factory, presets: &st
             let mut info: ParameterInfo = std::mem::zeroed();
             ok(v.controller.getParameterInfo(i, &raw mut info), "getParameterInfo");
             check!(ids.insert(info.id), "parameter {} twice", info.id);
+            check!(
+                info.flags & (kCanAutomate | kIsHidden) as i32 != 0,
+                "parameter {} cannot be automated",
+                info.id
+            );
             let now = v.controller.normalizedParamToPlain(info.id, v.controller.getParamNormalized(info.id));
             check!((now - p.param(info.id)).abs() < 1e-4, "parameter {}: {now}, not {}", info.id, p.param(info.id));
         }
@@ -427,7 +433,7 @@ pub fn tests(lib: &libloading::Library, clap: &clap_plugin_factory, presets: &st
             let mut s = Session::new(&p, size);
             s.run(frames, &chord.iter().map(|k| (0, In::Midi([0x90, *k, 90]))).collect::<Vec<_>>());
             s.playing = false;
-            s.run(frames, &chord.iter().map(|k| (0, In::Midi([0x80, *k, 0]))).collect::<Vec<_>>());
+            s.run(TAIL, &chord.iter().map(|k| (0, In::Midi([0x80, *k, 0]))).collect::<Vec<_>>());
             (s.take(), chord)
         };
         let ((a, chord), (again, _)) = (reference(), reference());

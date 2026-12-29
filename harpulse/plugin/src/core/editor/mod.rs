@@ -829,6 +829,7 @@ impl Model {
             "show-orbits" => self.setting(|s| s.show_orbits = !s.show_orbits),
             "show-tips" => self.setting(|s| s.show_tips = !s.show_tips),
             "show-keys" => self.setting(|s| s.show_keys = !s.show_keys),
+            "tails" => self.setting(|s| s.tails = !s.tails),
             "presets-folder" => self.dialog(Purpose::PresetFolder),
             "presets-default" => self.setting(|s| s.presets = None),
             "forget-controllers" => {
@@ -1162,6 +1163,7 @@ impl Model {
             v.set_show_orbits(s.show_orbits);
             v.set_show_tips(s.show_tips);
             v.set_show_keys(s.show_keys);
+            v.set_tails(s.tails);
             v.set_presets_dir(s.presets_dir().to_string_lossy().as_ref().into());
         });
     }

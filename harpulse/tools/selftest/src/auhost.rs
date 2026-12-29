@@ -17,7 +17,7 @@ use objc2_foundation::{
 };
 
 use crate::gui::{Embedded, Options};
-use crate::{In, Plugin, RATE, Session, check, fail, hanging};
+use crate::{TAIL, In, Plugin, RATE, Session, check, fail, hanging, visible};
 
 type Midi = (u64, [u8; 3]);
 type Unit = *mut c_void;
@@ -309,11 +309,11 @@ impl Au {
         got
     }
 
-    /// `frames` from the start of the song, then as many again with it stopped.
+    /// `frames` from the start of the song, then [`TAIL`] with it stopped.
     fn run(&self, frames: usize, size: usize, chord: &[u8]) -> Vec<Midi> {
         let (mut at, mut got) = (0usize, Vec::new());
-        while at < frames * 2 {
-            let (playing, half) = (at < frames, if at < frames { frames } else { frames * 2 });
+        while at < frames + TAIL {
+            let (playing, half) = (at < frames, if at < frames { frames } else { frames + TAIL });
             let n = size.min(half - at);
             let keys = |status, v| chord.iter().map(|k| [status, *k, v]).collect::<Vec<_>>();
             let midi = match at {
@@ -363,7 +363,9 @@ pub fn tests(clap: &clap_plugin_factory, name: &str, presets: &str) {
                 ok(AudioUnitGetParameter(au.unit, *id, 0, 0, &raw mut v), "AudioUnitGetParameter");
                 check!((f64::from(v) - p.param(*id)).abs() < 1e-3, "parameter {id}: {v}, not {}", p.param(*id));
             }
-            check!(!ids.is_empty(), "no parameters");
+            for info in visible(&p) {
+                check!(ids.contains(&info.id), "parameter {} is not there", info.id);
+            }
             // Notes reach a sequencer; a controller nothing is bound to has to come out again.
             au.activate();
             let bend = [[0xB2, 21, 77], [0xE2, 1, 65]];
@@ -389,7 +391,7 @@ pub fn tests(clap: &clap_plugin_factory, name: &str, presets: &str) {
             let mut s = Session::new(&p, size);
             s.run(frames, &chord.iter().map(|k| (0, In::Midi([0x90, *k, 90]))).collect::<Vec<_>>());
             s.playing = false;
-            s.run(frames, &chord.iter().map(|k| (0, In::Midi([0x80, *k, 0]))).collect::<Vec<_>>());
+            s.run(TAIL, &chord.iter().map(|k| (0, In::Midi([0x80, *k, 0]))).collect::<Vec<_>>());
             (s.take(), chord)
         };
         let ((a, chord), (again, _)) = (reference(), reference());
