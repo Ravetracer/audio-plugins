@@ -252,7 +252,9 @@ pub fn change(p: &PluginParams, n: usize, then: impl FnOnce(&Snapshot)) -> bool 
         *board = s.board;
         shared.board_serial.fetch_add(1, Relaxed);
     }
-    arrived(p, n);
+    if n != from {
+        arrived(p, n);
+    }
     then(s);
     true
 }

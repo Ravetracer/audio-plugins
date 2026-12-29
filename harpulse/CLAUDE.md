@@ -37,7 +37,7 @@ since 0.7.0 (user, 2026-12-29).
   reflows every file.
 - **Tests:** `./install.sh` runs all of them: unit tests, `selftest` (a CLAP
   host: timing, block sizes, hanging notes, keyboard mode, bypass, controllers,
-  state) and every factory preset, then the VST3, which must play what the CLAP plays.
+  state) and every factory preset, `clap-validator`, then the VST3, which must play what the CLAP plays.
   `tools/windows-test.sh` does the same for Windows under wine. The editor is driven and photographed by
   `tools/editor-shot.sh` on a private Xvfb with the GL build (`SHOT_VST3=1`,
   `SHOT_WINE=1`); wgpu shows nothing

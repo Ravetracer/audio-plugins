@@ -542,9 +542,12 @@ pub fn load(p: &PluginParams, data: &[u8]) -> bool {
     });
     bank::put_all(p, &bank);
     p.shared.mark(bank.current);
-    for i in infos().iter().filter(|i| is_session(i.id) && i.id != id::PATTERN) {
-        let value = v["params"][key(i)].as_f64().and_then(|x| valid(i, x)).unwrap_or(i.default_plain);
-        p.set_plain(i.id, value);
+    for i in infos().iter().filter(|i| is_session(i.id)) {
+        let value = v["params"][key(i)].as_f64().and_then(|x| valid(i, x));
+        // Which pattern was asked for can be another than the one that played.
+        if let Some(x) = value.or((i.id != id::PATTERN).then_some(i.default_plain)) {
+            p.set_plain(i.id, x);
+        }
     }
     p.shared.loaded.fetch_add(1, Relaxed);
     true

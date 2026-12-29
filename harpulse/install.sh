@@ -12,6 +12,7 @@ fi
 ./devbox.sh tools/bundle.sh
 if [ "${1:-}" != "--fast" ]; then
    ./devbox.sh sh -c 'target/release/selftest build/Harpulse.clap && target/release/selftest build/Harpulse.clap --presets &&
+      clap-validator validate build/Harpulse.clap &&
       target/release/selftest build/Harpulse.vst3/Contents/x86_64-linux/Harpulse.so --vst3'
 fi
 dest="${CLAP_DIR:-${HOME}/.clap}"

@@ -9,7 +9,7 @@ use harpulse_engine::seq::{Clock, Input, Output, Sequencer};
 use harpulse_engine::smf::Timed;
 
 use crate::bank;
-use crate::params::{PluginParams, id};
+use crate::params::PluginParams;
 use crate::shared::{self, CAPTURE_EVENTS};
 use crate::{library, product, state, window};
 
@@ -281,7 +281,8 @@ fn play(state: &mut DspState, params: &PluginParams, clock: &Clock, bar: f64, n:
     let c = &mut state.conductor;
     c.set_current(shared.current());
     let asked = params.pattern.value_usize().max(1) - 1;
-    if asked != state.asked {
+    // One that is empty is not gone to, but the host's value is left alone: it may be filled yet.
+    if asked != state.asked && shared.turn(asked).used {
         state.asked = asked;
         c.pick(asked);
     }
@@ -361,13 +362,6 @@ fn play(state: &mut DspState, params: &PluginParams, clock: &Clock, bar: f64, n:
         } else {
             break;
         }
-    }
-    if state.conductor.wanted().is_none() && state.asked != state.conductor.current() && !stuck {
-        // It asked for one that is empty.
-        state.asked = state.conductor.current();
-        #[allow(clippy::cast_precision_loss)]
-        params.set_plain(id::PATTERN, (state.asked + 1) as f64);
-        changed = true;
     }
     shared.publish_patterns(&state.conductor, &plan);
     changed

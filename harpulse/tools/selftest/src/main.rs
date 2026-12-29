@@ -912,9 +912,18 @@ fn pattern_tests(f: &clap_plugin_factory) {
         // A change goes with the pattern, and is there again later.
         s.run(4096, &[(0, In::Param(26, 50.0)), (512, In::Midi([0x90, 37, 90])), (1024, In::Midi([0x90, 36, 90]))]);
         check!((p.param(26) - 50.0).abs() < 1e-9, "a change is lost: {}", p.param(26));
-        // An empty one is no choice.
-        s.run(4096, &[(0, In::Param(200, 9.0))]);
-        check!((p.param(200) - 1.0).abs() < 1e-9, "went to an empty pattern: {}", p.param(200));
+        // An empty one is no choice, but the host keeps its value, also in a project.
+        s.take();
+        s.run(96_000, &[(0, In::Param(200, 9.0))]);
+        check!((p.param(200) - 9.0).abs() < 1e-9, "the host's value was changed to {}", p.param(200));
+        check!((p.param(26) - 50.0).abs() < 1e-9 && s.take().iter().any(|e| is_on(&e.1)), "went to an empty pattern");
+        let saved = p.save();
+        let q = Plugin::new(f);
+        q.load(&String::from_utf8_lossy(&saved));
+        check!((q.param(200) - 9.0).abs() < 1e-9 && q.save() == saved, "a project with an empty pattern asked for comes back changed");
+        // A note still gets through.
+        s.run(4096, &[(0, In::Midi([0x90, 37, 90]))]);
+        check!((p.param(200) - 2.0).abs() < 1e-9, "stuck at an empty pattern: {}", p.param(200));
     }
 
     // Drops in the air fall on and play as the new pattern has it, or are gone.
