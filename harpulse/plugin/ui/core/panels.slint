@@ -462,7 +462,7 @@ export component BrowserPanel inherits Sheet {
     h: 600px;
     Field { x: 0px; y: 0px; width: 190px; text <=> Library.search; hint: "Search"; edited => { Api.set-text("search", self.text); } }
     Check { x: 0px; y: 44px; width: 190px; label: "Favourites only"; value: Library.favourites; clicked => { Api.cmd("favourites"); } }
-    for m[i] in ["All", Words.modes.length > 0 ? Words.modes[0] : "", Words.modes.length > 1 ? Words.modes[1] : "", Words.modes.length > 2 ? Words.modes[2] : "", Words.modes.length > 3 ? Words.modes[3] : ""]: TextButton {
+    for m[i] in ["All", Words.modes.length > 0 ? Words.modes[0] : "", Words.modes.length > 1 ? Words.modes[1] : "", Words.modes.length > 2 ? Words.modes[2] : "", Words.modes.length > 3 ? Words.modes[3] : "", Words.modes.length > 4 ? Words.modes[4] : ""]: TextButton {
         visible: Words.modes.length > 0 && m != "";
         x: mod(i, 2) * 98px;
         y: 82px + floor(i / 2) * 36px;

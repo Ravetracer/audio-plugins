@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicU64, AtomicUsize, Ordering::Relaxed};
 use std::sync::{Mutex, MutexGuard};
 
+use harpulse_engine::bowls;
 use harpulse_engine::life::{Board, Show};
 use harpulse_engine::patterns::{Conductor, PATTERNS, Plan, Then, Turn};
 use harpulse_engine::rain::{Layout, MAX_DROPS, Sky};
@@ -34,6 +35,8 @@ pub struct Snapshot {
     pub layout: Box<Layout>,
     /// What is random about the snow comes from this.
     pub snow_seed: u32,
+    /// And about the bowls and the water they float on.
+    pub water_seed: u32,
     /// What is painted on the board of the Game of Life.
     pub board: Board,
 }
@@ -146,6 +149,11 @@ pub struct Shared {
 
     mode: AtomicU8,
     snow_seed: AtomicU32,
+    water_seed: AtomicU32,
+    /// The audio thread's picture of the pools, while `watched`.
+    pub basin: Mutex<bowls::Scenery>,
+    /// What was done to the water by hand since the last block.
+    pub dips: Mutex<Vec<bowls::Touch>>,
     /// The audio thread's picture of the snow, while `watched`.
     pub scenery: Mutex<Scenery>,
     /// What was done to the snow by hand since the last block.
@@ -193,7 +201,7 @@ pub struct Shared {
     pub pitch: [AtomicU8; MAX_NOTES],
     /// The lowest note there is, whether something plays it or not.
     pub lowest: AtomicU8,
-    /// How many different notes there are; when it snows, `pitch` holds them. In the
+    /// How many different notes there are; for snow and bowls, `pitch` holds them. In the
     /// Game of Life it holds the notes of the rows.
     pub rungs: AtomicU8,
     held: [AtomicU64; 2],
@@ -226,6 +234,9 @@ impl Default for Shared {
             blocks: AtomicU32::new(0),
             mode: AtomicU8::new(0),
             snow_seed: AtomicU32::new(0),
+            water_seed: AtomicU32::new(0),
+            basin: Mutex::default(),
+            dips: Mutex::new(Vec::with_capacity(TOUCHES)),
             scenery: Mutex::default(),
             touches: Mutex::new(Vec::with_capacity(TOUCHES)),
             board: Mutex::new(crate::product::first_board()),
@@ -342,6 +353,22 @@ impl Shared {
     pub fn set_snow_seed(&self, v: u32) {
         self.snow_seed.store(v, Relaxed);
     }
+    pub fn water_seed(&self) -> u32 {
+        self.water_seed.load(Relaxed)
+    }
+    pub fn set_water_seed(&self, v: u32) {
+        self.water_seed.store(v, Relaxed);
+    }
+    /// For the next block. Not for the audio thread.
+    pub fn touch_bowls(&self, t: bowls::Touch) {
+        let mut all = self.dips.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        // A bowl taken along is where it was last, and letting go must not get lost.
+        if let (Some(was @ bowls::Touch::Carry { .. }), bowls::Touch::Carry { .. }) = (all.last_mut(), t) {
+            *was = t;
+        } else if all.len() < TOUCHES || t == bowls::Touch::LetGo {
+            all.push(t);
+        }
+    }
     /// For the next block. Not for the audio thread.
     pub fn touch_snow(&self, t: Touch) {
         let mut all = self.touches.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -445,7 +472,7 @@ impl Shared {
         let keys: &[u8] = match mode {
             Mode::Rings => &seq.pitches().key,
             Mode::Rain => seq.line_keys(),
-            Mode::Snow => seq.ladder().keys(),
+            Mode::Snow | Mode::Bowls => seq.ladder().keys(),
             Mode::Life => seq.row_keys(),
         };
         #[allow(clippy::cast_possible_truncation)]
@@ -462,6 +489,10 @@ impl Shared {
             } else if mode == Mode::Life {
                 if let Ok(mut s) = self.life.try_lock() {
                     seq.life().show(&mut s);
+                }
+            } else if mode == Mode::Bowls {
+                if let Ok(mut s) = self.basin.try_lock() {
+                    seq.bowls().show(&mut s);
                 }
             } else if let Ok(mut s) = self.sky.try_lock() {
                 seq.rain().show(&mut s);

@@ -1,0 +1,20 @@
+{
+  "harpulse": 1,
+  "name": "Triplet Tide",
+  "author": "Ravetracer",
+  "description": "Three pools in triplets.",
+  "mode": "bowls",
+  "water-seed": 5,
+  "params": {
+    "tuning": 28,
+    "pools": 3,
+    "pool-1-bowls": 6,
+    "pool-2-bowls": 6,
+    "pool-3-bowls": 6,
+    "note-grid": 3,
+    "current": 90,
+    "lowest": 48,
+    "highest": 93,
+    "ring": 0.7
+  }
+}

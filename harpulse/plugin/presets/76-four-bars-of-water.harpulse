@@ -1,0 +1,17 @@
+{
+  "harpulse": 1,
+  "name": "Four Bars of Water",
+  "author": "Ravetracer",
+  "description": "The same clinks again every sixteen beats: a riff nobody wrote.",
+  "mode": "bowls",
+  "water-seed": 8,
+  "params": {
+    "tuning": 17,
+    "bowls-repeat": 3,
+    "pool-1-bowls": 11,
+    "current": 120,
+    "lowest": 41,
+    "highest": 84,
+    "ring": 0.45
+  }
+}

@@ -4,7 +4,7 @@
 //! presets, recording, the window and the editor's logic. What makes it one is
 //! here: `product.rs` (names and looks), `table.rs` (the parameters as the host
 //! sees them), `scene.rs` (the harp and what the pointer does to it), `rain.rs`,
-//! `snow.rs` and `life.rs` (the same for the other modes).
+//! `snow.rs`, `life.rs` and `bowls.rs` (the same for the other modes).
 
 macro_rules! core {
     ($($file:literal $name:ident)*) => { $(
@@ -25,6 +25,7 @@ core! {
     "core/state.rs" state
     "core/window.rs" window
 }
+mod bowls;
 mod life;
 mod product;
 mod rain;

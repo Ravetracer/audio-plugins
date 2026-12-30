@@ -1,6 +1,6 @@
 ---
 accent: #C2301F
-tagline: A harp that plays polyrhythms, and rain, snow and life that do
+tagline: A harp that plays polyrhythms, and rain, snow, life and bowls that do
 subtitle: MIDI generator for Linux, Windows and macOS
 ---
 
@@ -25,10 +25,10 @@ If all beads are level, the strings sound together. Let the row lean, and they
 sound one after the other. Lean it further and the beads wrap around: the run
 folds into a pattern, and a little further into another one.
 
-The switch *Harp | Rain | Snow | Life* under the name turns it into something else: drops
-that fall on strings and bounce off, flakes that play as they reach the ground, or a board
-of notes that lives by the rules of the Game of Life. Chapters 10 to 12 are about those; most
-of the others are true for all four.
+The switch *Harp | Rain | Snow | Life | Bowls* under the name turns it into something else:
+drops that fall on strings and bounce off, flakes that play as they reach the ground, a board
+of notes that lives by the rules of the Game of Life, or bowls that float on water and clink.
+Chapters 10 to 13 are about those; most of the others are true for all five.
 
 ![The window, playing the preset Slow Wave](images/main.png)
 
@@ -171,8 +171,9 @@ expects of C and F. Where a tuning has no fifths, the fourths are blue.
 - **Follow host** — plays and stops with the transport. The beads are locked to
   the song position: the same bar always plays the same.
 - **After a stop**, or when you let go of the key, drops and flakes that are in the air still
-  land and play. If you want silence at once, switch off *Drops and flakes in the air still land
-  and play* in the settings (the sliders at the top right); then they are gone when it stops.
+  land and play, and bowls float on and clink until they lie still. If you want silence at once,
+  switch off *Drops and flakes in the air still land, and bowls clink until they lie still* in the
+  settings (the sliders at the top right); then it all ends when it stops.
   This is your own setting for every project. Where a host runs each plugin in a process of its
   own, other open instances take it over when their window is next opened.
 - **Play** — starts and stops by hand, when neither the host nor the keyboard
@@ -190,7 +191,7 @@ be played with the mouse.
 
 ![The page Patterns, with the preset Four Chords](images/patterns.png)
 
-A pattern holds everything: the mode, the tuning, the strings or taps or cells, and all the
+A pattern holds everything: the mode, the tuning, the strings, taps, cells or bowls, and all the
 other settings. There are sixteen, A to P. They are in the bar at the bottom and, with all that
 belongs to them, on the page *Patterns* of each mode. Projects and presets keep them.
 
@@ -219,7 +220,7 @@ then its frame blinks.
 **Start over** says what happens to what is under way:
 
 - *Off*: everything runs on. The beads are where the song is, drops and flakes in the air keep
-  falling, and Life's cells live on, all with the settings of the new pattern. A drop that was
+  falling, Life's cells live on and bowls float on, all with the settings of the new pattern. A drop that was
   let go in one pattern plays a string of the next.
 - *On*: the new pattern begins from its start, with a clear sky, the beads at the soundboard,
   or the board as you painted it.
@@ -451,14 +452,75 @@ see the painting, and *Get the last* brings back the generation that played last
 *Tuning* and *Playing* hold what the harp has too. The bottom row is *Lowest*, and the rows go up
 from there through the tuning. With *Tune to the keys held* the rows are your chord.
 
-## 13. MIDI recording
+## 13. Bowls
+
+![Bowls on three pools](images/bowls.png)
+
+China bowls float on round pools. Swirls carry them about, and two that meet clink. Each bowl is
+a note of your tuning: **the bigger, the lower**. The harder they meet, the louder it is.
+
+Bowls with the root of the tuning have a rim in the one colour of the strings, those with the fifth
+in the other. A bowl that is heard lights up.
+
+**With the mouse**, also while nothing plays:
+
+- **Click a bowl** to ring it. A right-click does the same.
+- **Drag a bowl** into the others, or let go of it on the way to give it a push.
+- **Drag through the water** to stir it.
+- **Click the water** to push away the bowls around that place.
+- **Scroll** for a faster or a slower current.
+
+**Pools:**
+
+- **Pools** — one to five.
+- **Bowls in 1** to **5** — how many float on each, up to 24. More of them meet much more often:
+  with twice as many you hear about three times as much.
+- **Channel** — each pool can play on a MIDI channel of its own.
+- **Bowl size** — mostly small bowls or mostly big ones.
+- **Sort them by size** — the big bowls in the first pool and the small ones in the last, so that
+  each pool has a register of its own. With a channel for each you get a bass, a middle and a top.
+
+**Water:**
+
+- **Swirls** — how many there are in each pool, one to eight. A single one turns everything around
+  the middle; several pass the bowls from one to the next.
+- **Current** — how fast the water goes, and the bowls with it. This changes how much you hear more
+  than anything else but the number of bowls.
+- **Wander** — how far the swirls move about.
+- **Attraction** — bowls that come close pull each other together. They float in clusters and clink
+  more, and more softly. At 0 they only meet by accident.
+- **Rebound** — how far they spring apart.
+- **Hard rim** — bowls ring at the rim of the pool, too. Off, the water carries them past it.
+
+**Clinks:**
+
+- **Plays** — *Both bowls*, or only *The smaller* or *The bigger* one, which gives half the notes.
+- **Quantize** and **Grid** — bowls that touch stay together until the next line of the grid, and
+  there they ring and part. At 0 % they ring as they meet.
+- **Repeat** — the same clinks again every 4, 8, 16 or 32 beats.
+- **Other water every time** — off, the same place in the song always plays the same, however you
+  get there. On, every start brings something else.
+
+Towards the end of every eight bars, or of each repeat, the water brings the bowls to where the next
+part begins. That is how you can start anywhere in the song and hear what belongs there. What you do
+to the bowls by hand lasts until then. In slow water a part is sixteen bars, in fast water four.
+
+*New water* rolls the dice for the bowls, the swirls and where everything floats, and leaves the
+settings alone. *Tuning* and *Playing* hold what the harp has too: *Lowest* is what the biggest bowl
+plays and *Highest* the smallest. With *Tune to the keys held* the bowls are your chord.
+
+This mode is inspired by *Clinamen*, an installation by the artist Céleste Boursier-Mougenot, in which
+china bowls drift on pools of water and ring as they touch. Only the idea comes from there: Harpulse
+makes notes, not the sound of real bowls, and has no connection with the artist.
+
+## 14. MIDI recording
 
 *Record MIDI* records what Harpulse plays while it plays. Press it again to
 stop. Then drag *Drag MIDI* onto a track or into a folder, or save the file with
 the button beside it. The recording starts on a bar line of the song, so it lands
 where it was played.
 
-## 14. Presets
+## 15. Presets
 
 ![The preset browser](images/presets.png)
 
@@ -468,7 +530,7 @@ and learned MIDI controllers stay, and so does what you set for the dice. The ar
 resets the pattern that plays and stays in its mode. *Undo* takes either of them back.
 
 A click on the name opens the browser; a click on a preset loads it. Search looks
-at names, authors and descriptions; *Harp*, *Rain*, *Snow* and *Life* show the presets of one mode. A
+at names, authors and descriptions; *Harp*, *Rain*, *Snow*, *Life* and *Bowls* show the presets of one mode. A
 preset switches to its own. Presets of your own can be renamed,
 duplicated, exported and removed; removed ones move to a folder `.removed` inside
 the preset folder, and nothing is deleted.
@@ -478,7 +540,7 @@ in the settings. Presets are text files ending in `.harpulse`.
 
 {{PRESET_LIBRARY}}
 
-## 15. Colours and the harp alone
+## 16. Colours and the harp alone
 
 ![Colours](images/look.png)
 
@@ -498,12 +560,12 @@ right-click it and then click *Remove?*.
 Looks can also be exported and imported (`.harpulselook`), and the pin makes the
 present one the look of every new instance. A project keeps its own.
 
-The eye hides everything but the harp, the rain, the snow or the board, which can still be played. The drop in the
+The eye hides everything but the harp, the rain, the snow, the board or the pools, which can still be played. The drop in the
 corner brings the colours, and with them the eye, back.
 
 ![Only the harp](images/focus.png)
 
-## 16. MIDI controllers
+## 17. MIDI controllers
 
 This chapter is about the CLAP and the Audio Unit; the VST3 gets no controllers.
 
@@ -512,13 +574,13 @@ small dot marks rows that have one. Controllers that are not bound to anything
 pass through to the instrument, as do pitch bend and pressure. *Bypass*, beside
 the name, passes everything through and plays nothing.
 
-## 17. Parameters
+## 18. Parameters
 
 These are the parameters the host sees and can automate.
 
 {{PARAMETER_REFERENCE}}
 
-## 18. Licence
+## 19. Licence
 
 Harpulse is free software under the GNU General Public License, version 3 or
 later. It is built on the AURA framework by LX Audiolabs, with the user interface

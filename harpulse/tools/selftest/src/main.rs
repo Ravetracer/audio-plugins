@@ -701,6 +701,55 @@ fn tail_tests(f: &clap_plugin_factory) {
 #[cfg(not(target_os = "linux"))]
 fn tail_tests(_: &clap_plugin_factory) {}
 
+fn afloat(f: &clap_plugin_factory, params: &[(u32, f64)]) -> String {
+    let p = preset(f, params);
+    format!("{},\"mode\":\"bowls\",\"water-seed\":5}}", &p[..p.len() - 1])
+}
+fn bowl_tests(f: &clap_plugin_factory) {
+    // Off the grid; two pools on two channels, with hard rims.
+    let free = [(180, 2.0), (181, 12.0), (182, 12.0), (186, 5.0), (193, 1.0), (104, 0.0), (196, 2.0), (13, 0.4)];
+    weather_story(f, "bowls", &afloat(f, &free), 2, [(187, 160.0), (190, 80.0)]);
+    let again = [(180, 2.0), (181, 12.0), (182, 12.0), (204, 2.0), (196, 2.0), (188, 70.0)];
+    weather_story(f, "bowls that repeat", &afloat(f, &again), 2, [(189, 90.0), (191, 0.0)]);
+    {
+        let p = Plugin::new(f);
+        p.load(&afloat(f, &[(24, 1.0), (25, 1.0), (181, 14.0)]));
+        let mut s = Session::new(&p, 256);
+        s.playing = false;
+        s.run(48_000, &[]);
+        check!(s.take().is_empty(), "the water flows with no key held");
+        s.run(300_000, &[(100, In::Midi([0x90, 65, 90]))]);
+        s.run(600_000, &[(10, In::Midi([0x80, 65, 0]))]);
+        let e = s.take();
+        check!(
+            e.iter().any(|e| is_on(&e.1)) && hanging(&e).is_empty(),
+            "bowls by key: {} events, hanging {:?}",
+            e.len(),
+            hanging(&e)
+        );
+        println!("ok   bowls: keyboard mode");
+    }
+    {
+        let p = Plugin::new(f);
+        p.load(&afloat(f, &free));
+        let a = p.save();
+        let q = Plugin::new(f);
+        check!(q.try_load(&a) && q.save() == a, "bowls: the state changes on a round trip");
+        println!("ok   bowls: state, {} bytes", a.len());
+    }
+    let most: Vec<_> = (181..=185).map(|id| (id, 24.0)).chain([(180, 5.0), (186, 8.0), (187, 400.0), (188, 100.0), (193, 1.0), (104, 0.0)]).collect();
+    for (what, jumps, moves) in [("steady", false, None), ("in a short loop", true, None), ("with automation", true, Some(189))] {
+        let (load, worst, notes) = heaviest(f, &afloat(f, &most), jumps, moves);
+        println!(
+            "     most bowls {what}: {notes} notes a second, {:.1} % of a core, longest block {:.2} ms",
+            load * 100.0,
+            worst * 1000.0
+        );
+        check!(load < 0.25, "the most bowls use {:.1} % of a core", load * 100.0);
+    }
+    println!("ok   bowls: heaviest");
+}
+
 fn snow_tests(f: &clap_plugin_factory) {
     tail_tests(f);
     // Off the grid; the plough every 8 beats, on a channel of its own.
@@ -1169,6 +1218,9 @@ fn tests(f: &clap_plugin_factory) {
     }
     if has_param(f, 124) {
         life_tests(f);
+    }
+    if has_param(f, 180) {
+        bowl_tests(f);
     }
     let _ = CLAP_INVALID_ID;
 }

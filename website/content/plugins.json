@@ -902,9 +902,9 @@
       "group": "other",
       "icon": "harp",
       "accent": "#B4D6C4",
-      "tagline": "A harp that plays polyrhythms, and rain, snow and life that do.",
-      "card": "Beads climb strings, drops bounce off them, flakes land and play: a MIDI generator you can see and touch.",
-      "intro": "A bead climbs every string of a harp, and each fret it passes plucks the string. When all the beads are level, you hear a chord. Lean the row and the chord becomes a run; lean it further and the run folds into a pattern, then into another one. You bend the rhythm with the mouse, right on the strings, and watch it as it plays. Or let it rain: taps drip on strings you put up anywhere, and every drop bounces from one to the next. Or snow: flakes play as they reach the ground, hills grow, and a plough plays them away. Or paint cells on a board of notes, and Conway's Game of Life makes the next bar out of this one. Harpulse makes MIDI, not sound: put it in front of any instrument you like.",
+      "tagline": "A harp that plays polyrhythms, and rain, snow, life and bowls that do.",
+      "card": "Beads climb strings, drops bounce off them, bowls float and clink: a MIDI generator you can see and touch.",
+      "intro": "A bead climbs every string of a harp, and each fret it passes plucks the string. When all the beads are level, you hear a chord. Lean the row and the chord becomes a run; lean it further and the run folds into a pattern, then into another one. You bend the rhythm with the mouse, right on the strings, and watch it as it plays. Or let it rain: taps drip on strings you put up anywhere, and every drop bounces from one to the next. Or snow: flakes play as they reach the ground, hills grow, and a plough plays them away. Or paint cells on a board of notes, and Conway's Game of Life makes the next bar out of this one. Or let china bowls float on pools of water, where every two that meet clink. Harpulse makes MIDI, not sound: put it in front of any instrument you like.",
       "highlights": [
         {
           "title": "Bend it by hand",
@@ -921,6 +921,10 @@
         {
           "title": "Let it live",
           "text": "The Game of Life on a board where every row is a note. Paint cells, throw them at random or stamp gliders; a playhead sweeps across, and every pass is a new generation."
+        },
+        {
+          "title": "Let them float",
+          "text": "Up to five pools with 24 china bowls each, big ones low and small ones high. Swirls carry them about, and two that meet clink. Ring them, push them or stir the water yourself."
         },
         {
           "title": "Sixteen patterns",
@@ -953,6 +957,10 @@
           "alt": "Life: cells on a board of notes, and the playhead lighting up those that play."
         },
         {
+          "file": "images/harpulse-bowls.png",
+          "alt": "Bowls: white china floating on three blue pools, with ripples where two have just met."
+        },
+        {
           "file": "images/harpulse-patterns.png",
           "alt": "The Patterns page: sixteen patterns, the notes that call them, and what comes after each."
         },
@@ -977,7 +985,7 @@
           "alt": "The preset browser with the factory presets."
         }
       ],
-      "presets": 70,
+      "presets": 84,
       "formats": ["CLAP", "VST3", "AU"],
       "release": {
         "tag": "harpulse-v",

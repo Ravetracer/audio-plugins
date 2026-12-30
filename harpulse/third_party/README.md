@@ -43,6 +43,14 @@ fix there belongs here too. The first four touch the X11 backend only.
   macOS 14, which has no display link for views, a timer draws the frames
   instead of a crash. Ferrozyn does not have this one yet.
 
+## lx-aura-clap 0.18.3 (GPL-3.0-or-later)
+
+AURA's CLAP layer, from the revision the workspace is pinned to.
+
+- `aura-clap-0001-more-events-in-a-block.patch`: a block with more than 8192 events is
+  refused. clap-validator sends every parameter 52 times in one, so 157 parameters were
+  the most a plugin could have, and Harpulse has 158 since 0.10.0. Now it is 16384.
+
 ## lx-aura-vst3 0.18.3 (GPL-3.0-or-later)
 
 AURA's VST3 layer, from the revision the workspace is pinned to.

@@ -18,7 +18,7 @@ use crate::editor::ui::{Bead, Curve, Fret, Picture, StringEnd};
 use crate::editor::{AppWindow, Frame, Model, colour, sync, to_f32};
 use crate::paint::mix;
 use crate::params::{PluginParams, bar_id, id};
-use crate::{life, rain};
+use crate::{bowls, life, rain};
 use crate::bank::{self, Step};
 use crate::shared::Look;
 
@@ -229,6 +229,7 @@ pub struct Scene {
     pub rain: crate::rain::Scene,
     pub snow: crate::snow::Scene,
     pub life: life::Scene,
+    pub bowls: bowls::Scene,
     beads: Rc<VecModel<Bead>>,
     ends: Rc<VecModel<StringEnd>>,
     frets: Rc<VecModel<Fret>>,
@@ -251,6 +252,7 @@ impl Default for Scene {
             rain: crate::rain::Scene::default(),
             snow: crate::snow::Scene::default(),
             life: life::Scene::default(),
+            bowls: bowls::Scene::default(),
             beads: Rc::default(),
             ends: Rc::default(),
             frets: Rc::default(),
@@ -284,6 +286,7 @@ impl Scene {
         self.rain.attach(ui);
         self.snow.attach(ui);
         self.life.attach(ui);
+        self.bowls.attach(ui);
     }
 
     #[allow(clippy::too_many_lines)]
@@ -293,6 +296,7 @@ impl Scene {
             Mode::Rain => return self.rain.draw(ui, f),
             Mode::Snow => return self.snow.draw(ui, f),
             Mode::Life => return self.life.draw(ui, f),
+            Mode::Bowls => return self.bowls.draw(ui, f),
         }
         let g = ui.global::<Picture>();
         let (s, look, n) = (f.settings, f.look, f.count);
@@ -505,6 +509,7 @@ pub fn press(m: &mut Model, x: f32, y: f32, shift: bool) {
         Mode::Rain => return crate::rain::press(m, x, y, shift),
         Mode::Snow => return crate::snow::press(m, x, y),
         Mode::Life => return life::press(m, x, y),
+        Mode::Bowls => return bowls::press(m, x, y),
     }
     let (zone, i) = m.scene.zone(x, y);
     m.scene.hold = match zone {
@@ -533,6 +538,7 @@ pub fn move_to(m: &mut Model, x: f32, y: f32, fine: bool) {
         Mode::Rain => return crate::rain::move_to(m, x, y, fine),
         Mode::Snow => return crate::snow::move_to(m, x, y),
         Mode::Life => return life::move_to(m, x, y),
+        Mode::Bowls => return bowls::move_to(m, x, y),
     }
     let count = m.scene.count;
     let i = nearest(x, count);
@@ -596,6 +602,7 @@ pub fn release(m: &mut Model) {
     crate::rain::release(m);
     crate::snow::release(m);
     life::release(m);
+    bowls::release(m);
     match m.scene.hold.take() {
         Some(Hold::Shape { id, i, moved, .. }) => {
             m.end(id);
@@ -614,6 +621,7 @@ pub fn pluck(m: &mut Model, x: f32, y: f32) {
         Mode::Rain => return crate::rain::pluck(m, x, y),
         Mode::Snow => return,
         Mode::Life => return life::pluck(m, x, y),
+        Mode::Bowls => return bowls::pluck(m, x, y),
     }
     let (zone, i) = m.scene.zone(x, y);
     if zone != Zone::None {
@@ -641,7 +649,7 @@ pub fn command(m: &mut Model, c: &str, n: usize) -> bool {
             };
             m.edit(|m| m.set(id, v));
         }
-        _ => return crate::rain::command(m, c, n) || crate::snow::command(m, c) || life::command(m, c, n),
+        _ => return crate::rain::command(m, c, n) || crate::snow::command(m, c) || life::command(m, c, n) || bowls::command(m, c),
     }
     true
 }
@@ -653,6 +661,7 @@ pub fn dice(m: &mut Model) {
         Mode::Rain => crate::rain::dice(m, true, true),
         Mode::Snow => crate::snow::dice(m),
         Mode::Life => life::dice(m),
+        Mode::Bowls => bowls::dice(m),
     }
 }
 

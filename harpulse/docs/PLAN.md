@@ -1,7 +1,7 @@
 # Harpulse -- design and status
 
-Version 0.8.1, CLAP and VST3 for Linux, Windows and macOS, and an Audio Unit. 0.8.0 added a
-fourth mode, Life; 0.7.0 the Audio Unit; 0.6.0 a third mode, Snow; 0.5.0 a second one, Rain; 0.4.0 added the VST3 and
+Version 0.10.0, CLAP and VST3 for Linux, Windows and macOS, and an Audio Unit. 0.10.0 added a
+fifth mode, Bowls; 0.9.0 patterns that hold everything; 0.8.0 a fourth mode, Life; 0.7.0 the Audio Unit; 0.6.0 a third mode, Snow; 0.5.0 a second one, Rain; 0.4.0 added the VST3 and
 the two other systems; 0.3.0 made Shift work everywhere: for
 scrolling, in the middle of a drag, and while the host has the keyboard. 0.2.0 added the light/dark switch, the list of
 looks and looks of one's own; 0.1.0 was the first version.
@@ -122,6 +122,32 @@ the notes of the tuning, the lowest at the bottom.
 - Rows go up from *Lowest*; *Highest* has no say, a board has as many rows as it has.
 - Left out for now: other rules than Conway's, edges that are not joined, a channel per age.
 
+## Bowls (`engine/src/bowls.rs`, `plugin/src/bowls.rs`)
+
+The fifth mode (the user's idea, 2026-12-30, inspired by Céleste Boursier-Mougenot's installation *Clinamen*; credited as
+an inspiration only, at the user's word):
+one to five round pools, bowls that float on them, swirls that keep them going.
+
+- **Size is the note**, as in the snow; how hard they meet is the loudness.
+- **The water is worked out in steps** of 1/16 beat (1/32 above 150 % current, 1/8 below 50 %) that
+  begin at fixed places in the song, a step ahead of what is played. So blocks of any size
+  give the same notes. The picture goes back from there to now.
+- **The same place in the song plays the same.** Where bowls are depends on every clink there ever
+  was, which no jump can go through. So the song is cut into stretches of 32 beats (64 in slow water,
+  16 in fast, or as long as *Repeat*). Each begins with an arrangement made from the seed and its
+  number, and in its last quarter the current takes every bowl to its place in the next one. Those
+  that do not quite get there (3 % of a pool on average) are seen to glide the rest. A jump works out
+  the stretch it lands in: 0.3 ms as a rule, some 10 ms with five pools of 24 bowls.
+- **Quantize is physical:** bowls that touch stay together until the grid's next line, then ring
+  and part, so that ear and eye agree.
+- Sines, roots and powers are rounded (`sure`), because their last digits differ between systems, and
+  a difference would grow with every clink.
+- The seed is state (`water-seed`), the rest are parameters 180 to 199 and 204; *Quantize*,
+  *Note Grid* and *Always New* belong to the rain and the snow, too.
+- By hand (`Touch`): tapping, carrying, stirring and splashing go through a queue and are heard while
+  nothing runs. They last until the next stretch begins.
+- Left out for now: bowls that sink, a rim with a note of its own, pools of different sizes.
+
 ## Patterns (`engine/src/patterns.rs`, `plugin/src/core/bank.rs`)
 
 Asked for by the user on 2026-12-29: a pattern is everything, notes of one's own switch them, they
@@ -150,7 +176,7 @@ parameters, state, presets, recording, window and the editor's logic, and
 `plugin/ui/core` the controls and dialogs; neither knows about the harp.
 `product.rs`, `table.rs`, `scene.rs`, `ui/harp.slint` and `ui/main.slint` make it
 one, `rain.rs` and `ui/rain.slint` the rain, `snow.rs` and `ui/snow.slint` the snow,
-`life.rs` and `ui/life.slint` the board of Life.
+`life.rs` and `ui/life.slint` the board of Life, `bowls.rs` and `ui/bowls.slint` the pools.
 `scene.rs` passes everything on to whichever is on.
 
 ## Status
@@ -174,6 +200,8 @@ one, `rain.rs` and `ui/rain.slint` the rain, `snow.rs` and `ui/snow.slint` the s
 - [x] Life tried in a DAW by the user
 - [x] Patterns with notes, order and starting over (user, 2026-12-29), 2 presets
 - [ ] Patterns tried in a DAW by the user
+- [x] Bowls, 14 presets
+- [ ] Bowls tried in a DAW by the user
 - [ ] Audio Unit tried in Logic Pro
 - [ ] Tried in a DAW on Windows and on macOS
 

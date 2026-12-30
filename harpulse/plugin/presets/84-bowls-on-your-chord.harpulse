@@ -1,0 +1,18 @@
+{
+  "harpulse": 1,
+  "name": "Bowls on Your Chord",
+  "author": "Ravetracer",
+  "description": "Hold a chord and the bowls are tuned to it. A new key starts them from the same places.",
+  "mode": "bowls",
+  "water-seed": 7,
+  "params": {
+    "held-notes": 1,
+    "keyboard": 1,
+    "restart": 1,
+    "pool-1-bowls": 12,
+    "current": 130,
+    "ring": 1.2,
+    "lowest": 48,
+    "highest": 96
+  }
+}

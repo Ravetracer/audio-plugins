@@ -130,6 +130,11 @@ impl<const VST3: bool> PluginLogic for Plugin<VST3> {
                 state.seq.touch_snow(&settings, t);
             }
         }
+        if let Ok(mut dips) = shared.dips.try_lock() {
+            for t in dips.drain(..) {
+                state.seq.touch_bowls(&settings, t);
+            }
+        }
         let bar = t.and_then(|t| t.time_signature).map_or(4.0, |(n, d)| f64::from(n) * 4.0 / f64::from(d.max(1)));
         if play(state, params, &clock, if bar > 0.0 { bar } else { 4.0 }, n) {
             context.request_param_rescan();

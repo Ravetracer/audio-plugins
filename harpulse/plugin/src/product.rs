@@ -36,11 +36,13 @@ pub const LOOKS: &[(&str, Look)] = &[
 
 /// The modes, in the order of `harpulse_engine::seq::Mode`, and the ways the
 /// rain is drawn. In lower case they are what presets and projects say.
-pub const MODES: [&str; 4] = ["Harp", "Rain", "Snow", "Life"];
+pub const MODES: [&str; 5] = ["Harp", "Rain", "Snow", "Life", "Bowls"];
 pub const STYLES: [&str; 2] = ["Strings", "Bars"];
 
 /// What the big dice rolls until told otherwise.
-pub const RANDOMIZE: &[u32] = &[id::COLLECTION, id::FREE, id::EVEN, id::COUNT, id::LOOP, id::BOUNCE, id::FLAKE_SIZE, id::GUSTS];
+pub const RANDOMIZE: &[u32] = &[
+    id::COLLECTION, id::FREE, id::EVEN, id::COUNT, id::LOOP, id::BOUNCE, id::FLAKE_SIZE, id::GUSTS, id::SWIRLS, id::BOWL_SIZE,
+];
 
 /// Whether a parameter has a say in a mode; the dice leave out the others.
 pub fn plays(mode: Mode, id: u32) -> bool {
@@ -58,17 +60,19 @@ pub fn plays(mode: Mode, id: u32) -> bool {
             | id::INVERT
     ) || (id::SIXTEEN..id::REVISION).contains(&id)
         || (140..180).contains(&id);
-    // Quantize, Note Grid and Always New belong to both.
+    // Quantize, Note Grid and Always New belong to several.
     let sky = (id::QUANTIZE..=id::FRESH).contains(&id);
     let rain = (id::GRAVITY..=id::ANSWER_STRENGTH).contains(&id) && !sky;
     let snow = (id::SNOWFALL..=id::PLOUGH_CHANNEL).contains(&id);
     let life = (id::LIFE_WAY..=id::LIFE_CHANNEL).contains(&id);
+    let bowls = (id::POOLS..=id::LAST_CHANNEL).contains(&id) || id == id::BOWLS_REPEAT;
     match mode {
-        Mode::Rings => !sky && !rain && !snow && !life,
-        Mode::Rain => !harp && !snow && !life,
-        Mode::Snow => !harp && !rain && !life,
+        Mode::Rings => !sky && !rain && !snow && !life && !bowls,
+        Mode::Rain => !harp && !snow && !life && !bowls,
+        Mode::Snow => !harp && !rain && !life && !bowls,
+        Mode::Bowls => !harp && !rain && !snow && !life,
         // Its rows go up from the lowest note as far as they go.
-        Mode::Life => !harp && !rain && !snow && !matches!(id, id::QUANTIZE | id::NOTE_GRID | id::NOTE_MAX),
+        Mode::Life => !harp && !rain && !snow && !bowls && !matches!(id, id::QUANTIZE | id::NOTE_GRID | id::NOTE_MAX),
     }
 }
 

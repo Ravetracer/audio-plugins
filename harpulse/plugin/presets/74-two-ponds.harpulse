@@ -1,0 +1,19 @@
+{
+  "harpulse": 1,
+  "name": "Two Ponds",
+  "author": "Ravetracer",
+  "description": "A slow deep one and a light one, on MIDI channels 1 and 2.",
+  "mode": "bowls",
+  "water-seed": 4,
+  "params": {
+    "tuning": 31,
+    "pools": 2,
+    "pool-1-bowls": 7,
+    "pool-2-bowls": 10,
+    "sort-pools": 1,
+    "pool-2-channel": 2,
+    "lowest": 36,
+    "highest": 96,
+    "ring": 2
+  }
+}

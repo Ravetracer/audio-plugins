@@ -302,8 +302,9 @@ export component Weather inherits VerticalLayout {
 export component RainTuning inherits VerticalLayout {
     in property <bool> snow;
     in property <bool> life;
+    in property <bool> bowls;
     alignment: start;
-    Row { id: 1; label: "Tuning"; list: true; enabled: !Api.on(2, Api.serial); tip: root.life ? "The notes the rows have, from the lowest up" : root.snow ? "The notes flakes can have, from the lowest up" : "The notes strings can have, from the lowest up"; }
+    Row { id: 1; label: "Tuning"; list: true; enabled: !Api.on(2, Api.serial); tip: root.bowls ? "The notes bowls can have, from the lowest up" : root.life ? "The notes the rows have, from the lowest up" : root.snow ? "The notes flakes can have, from the lowest up" : "The notes strings can have, from the lowest up"; }
     ToggleRow { id: 2; label: "Tune to the keys held"; tip: "The keys you hold are the tuning"; }
     Pair {
         Row { horizontal-stretch: 2; id: 3; label: "Key"; list: true; dice: false; tip: "The scale's first note"; }
@@ -312,8 +313,8 @@ export component RainTuning inherits VerticalLayout {
     Rectangle { height: 66px; ScaleKeys { x: 6px; y: 4px; width: parent.width - 12px; } }
     if root.life: Row { id: 26; label: "Lowest"; dice: false; enabled: !Api.on(24, Api.serial); tip: "The lowest row. In keyboard mode it is the key you play."; }
     if !root.life: Pair {
-        Row { id: 26; label: "Lowest"; dice: false; enabled: !Api.on(24, Api.serial); tip: (root.snow ? "What the biggest flake plays." : "What the longest string plays.") + " In keyboard mode it is the key you play."; }
-        Row { id: 28; label: "Highest"; dice: false; tip: root.snow ? "What the smallest flake plays" : "What the shortest string plays"; }
+        Row { id: 26; label: "Lowest"; dice: false; enabled: !Api.on(24, Api.serial); tip: (root.bowls ? "What the biggest bowl plays." : root.snow ? "What the biggest flake plays." : "What the longest string plays.") + " In keyboard mode it is the key you play."; }
+        Row { id: 28; label: "Highest"; dice: false; tip: root.bowls ? "What the smallest bowl plays" : root.snow ? "What the smallest flake plays" : "What the shortest string plays"; }
     }
     if !root.life: ToggleRow { id: 27; label: "Move both together"; tip: "Keeps the distance between lowest and highest"; }
     Row { id: 20; label: "Octaves"; list: true; tip: "Everything up or down by octaves"; }
@@ -322,6 +323,7 @@ export component RainTuning inherits VerticalLayout {
 export component RainPlaying inherits VerticalLayout {
     in property <bool> snow;
     in property <bool> life;
+    in property <bool> bowls;
     alignment: start;
     ToggleRow { id: 18; label: "Tempo from the host"; }
     Row { id: 19; label: "Tempo"; enabled: !Api.on(18, Api.serial); tip: "Beats per minute, when it does not come from the host"; }
@@ -329,11 +331,11 @@ export component RainPlaying inherits VerticalLayout {
     if !Api.on(14, Api.serial): Row { id: 13; label: "Ring"; tip: "How long a note is held"; }
     ToggleRow { id: 14; label: "Ring in parts of four beats"; }
     Pair {
-        Row { id: 30; label: "Softest"; dice: false; tip: root.life ? "An old cell" : root.snow ? "A slow flake in deep snow" : "A drop that hardly falls"; }
-        Row { id: 31; label: "Hardest"; dice: false; tip: root.life ? "A new cell" : root.snow ? "A fast flake on bare ground" : "A drop from high up"; }
+        Row { id: 30; label: "Softest"; dice: false; tip: root.bowls ? "Bowls that just touch" : root.life ? "An old cell" : root.snow ? "A slow flake in deep snow" : "A drop that hardly falls"; }
+        Row { id: 31; label: "Hardest"; dice: false; tip: root.bowls ? "Bowls that hit each other hard" : root.life ? "A new cell" : root.snow ? "A fast flake on bare ground" : "A drop from high up"; }
     }
-    ToggleRow { id: 29; label: "Any touch in between"; tip: root.life ? "Not by the age of a cell" : root.snow ? "Not by how hard flakes land" : "Not by how hard drops hit"; }
-    Row { id: 17; label: "Chance"; tip: root.life ? "How often a cell is heard" : root.snow ? "How often a flake is heard" : "How often a hit plays"; }
+    ToggleRow { id: 29; label: "Any touch in between"; tip: root.bowls ? "Not by how hard bowls meet" : root.life ? "Not by the age of a cell" : root.snow ? "Not by how hard flakes land" : "Not by how hard drops hit"; }
+    Row { id: 17; label: "Chance"; tip: root.bowls ? "How often a clink is heard" : root.life ? "How often a cell is heard" : root.snow ? "How often a flake is heard" : "How often a hit plays"; }
     if root.life: Row { id: 134; label: "MIDI channel"; list: true; dice: false; tip: "The channel the board plays on"; }
 }
 

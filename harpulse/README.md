@@ -22,7 +22,13 @@ makes the next bar out of this one.
 
 ![Life](docs/images/life.png)
 
-**CLAP and VST3 for Linux, Windows and macOS, and an Audio Unit for Logic Pro.** 0.8.1.
+Or let bowls float: swirls carry them over one to five pools, and two that meet clink, big ones
+low and small ones high. Inspired by *Clinamen*, an installation by Céleste Boursier-Mougenot; it
+makes notes, not the sound of real bowls, and has no connection with the artist.
+
+![Bowls](docs/images/bowls.png)
+
+**CLAP and VST3 for Linux, Windows and macOS, and an Audio Unit for Logic Pro.** 0.10.0.
 
 - 1 to 96 strings in 64 tunings, with 60 scales and one you draw on a keyboard;
   or tuned to the keys you hold
@@ -37,12 +43,14 @@ makes the next bar out of this one.
   same few bars again and again
 - Life: a board of 8 to 32 rows and columns, swept by a playhead or played as cells are born,
   with gliders and other shapes to stamp; held still, it is a step sequencer
+- Bowls: up to 24 on each of five pools, with swirls, a current from slow to fast and a MIDI
+  channel for every pool; ring, push and stir them by hand
 - Keyboard mode: the harp plays from the key you hold
 - Sixteen patterns that hold everything, called by MIDI notes or following each other by
   themselves, running on or starting over
 - Undo, dice for every value with lists of what they may roll
 - MIDI recording, to a file or dragged straight onto a track
-- MIDI learn, 70 presets, a window of any size
+- MIDI learn, 84 presets, a window of any size
 - Light and dark at a click, twelve looks, and colours of your own
 
 The manual is [docs/manual.md](docs/manual.md), design and status are in
@@ -80,7 +88,7 @@ systems and publishes them with the notes in `docs/releases/<version>.md`.
   and its Slint editor. `src/core/` and `ui/core/` know nothing of a harp;
   `src/scene.rs` and `ui/harp.slint` are the harp, `src/rain.rs` and `ui/rain.slint`
   the rain, `src/snow.rs` and `ui/snow.slint` the snow, `src/life.rs` and
-  `ui/life.slint` the board of Life.
+  `ui/life.slint` the board of Life, `src/bowls.rs` and `ui/bowls.slint` the pools.
 - `au/` -- the Audio Unit: free-audio's [clap-wrapper](https://github.com/free-audio/clap-wrapper),
   with a patch of ours, around the finished CLAP.
 - `tools/selftest/` -- a small CLAP, VST3 and Audio Unit host that tests the built plugin.

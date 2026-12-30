@@ -8,7 +8,7 @@ since 0.7.0 (user, 2026-12-29).
 
 - **GPL-3.0-or-later** (AURA is GPL-3). Never copy its code into an MIT plugin.
 - **Its own build container, Podman**: `harpulse/devbox.sh`. AURA is pinned to a
-  git revision in `Cargo.toml`; baseview (five patches), AURA's VST3 crate (two) and its window (one) are
+  git revision in `Cargo.toml`; baseview (five patches), AURA's CLAP crate (one), its VST3 crate (two) and its window (one) are
   vendored in `third_party/`. **A build takes four cores** and gives way to other
   work (user, 2026-12-28: other agents share the machine); run heavy builds one
   after another. Windows has a Rust of its own there, 1.96: what 1.101 builds crashes
@@ -19,7 +19,7 @@ since 0.7.0 (user, 2026-12-29).
   the `Words` global; what is drawn and touched is `src/scene.rs` and
   `ui/harp.slint`, for the rain `src/rain.rs` and `ui/rain.slint`,
   for the snow `src/snow.rs` and `ui/snow.slint`, for the board of Life `src/life.rs` and
-  `ui/life.slint`.
+  `ui/life.slint`, for the bowls `src/bowls.rs` and `ui/bowls.slint`.
 - **The Audio Unit** (`au/`) is clap-wrapper v0.18.0 around the finished CLAP, a version of
   its own fetched by `au/fetch.sh` with our patch for the notes' timing, not the root's
   `CLAP/`. `aumi`/`Hrpl`/`Rvtr` are permanent. It is built and tested on GitHub only.
@@ -46,9 +46,9 @@ since 0.7.0 (user, 2026-12-29).
   `harpulse-v<version>`: `.github/workflows/harpulse.yml` builds and tests all
   systems and publishes. A push to the branch `harpulse-ci` is a trial that leaves
   its logs in the branch `harpulse-ci-results`; delete both afterwards.
-- **Four modes, Harp, Rain (0.5.0), Snow (0.6.0) and Life (0.8.0)**, more may follow. The mode,
-  the rain's layout, the snow's seed and Life's painting are state in `Snapshot`, not parameters;
-  `scene.rs` passes on to `rain.rs`, `snow.rs` and `life.rs`. In the snow, whatever is seen is heard (user, 2026-12-29). Ids from
+- **Five modes, Harp, Rain (0.5.0), Snow (0.6.0), Life (0.8.0) and Bowls (0.10.0)**, more may follow. The mode,
+  the rain's layout, the snow's and the bowls' seeds and Life's painting are state in `Snapshot`, not parameters;
+  `scene.rs` passes on to `rain.rs`, `snow.rs`, `life.rs` and `bowls.rs`. In the snow, whatever is seen is heard (user, 2026-12-29). Ids from
   1000 are settings of what is selected, never parameters. Never name the plugin that
   Rain is modelled on. `docs/PLAN.md` has the rest.
 - `scene.rs` works in the window's coordinates (1280 x 800). A `Path` in Slint

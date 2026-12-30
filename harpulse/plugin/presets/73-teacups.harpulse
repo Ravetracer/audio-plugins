@@ -1,0 +1,20 @@
+{
+  "harpulse": 1,
+  "name": "Teacups",
+  "author": "Ravetracer",
+  "description": "Small cups in a strong current, high up and never quite on the beat.",
+  "mode": "bowls",
+  "water-seed": 6,
+  "params": {
+    "tuning": 1,
+    "pool-1-bowls": 14,
+    "bowl-size": 12,
+    "current": 150,
+    "quantize": 25,
+    "ring": 0.5,
+    "lowest": 60,
+    "highest": 103,
+    "softest": 20,
+    "hardest": 85
+  }
+}

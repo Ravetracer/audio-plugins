@@ -1,0 +1,20 @@
+{
+  "harpulse": 1,
+  "name": "Never the Same Pool",
+  "author": "Ravetracer",
+  "description": "Other water with every start, slow and quiet.",
+  "mode": "bowls",
+  "water-seed": 1,
+  "params": {
+    "tuning": 6,
+    "always-new": 1,
+    "current": 70,
+    "quantize": 0,
+    "pool-1-bowls": 12,
+    "ring": 4,
+    "softest": 15,
+    "hardest": 75,
+    "lowest": 43,
+    "highest": 91
+  }
+}

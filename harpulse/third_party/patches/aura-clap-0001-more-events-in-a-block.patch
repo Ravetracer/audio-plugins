@@ -1,0 +1,14 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -560,7 +560,10 @@
+ /// on/off/choke so notes cannot stick. Slack in the reserve covers those.
+ const MAX_NOTE_EVENTS: usize = 4096;
+ /// Hard bound on host events, including essential notes and automation.
+-const MAX_INPUT_EVENTS: usize = 8192;
++///
++/// clap-validator sends every parameter 52 times in a block of 512, which
++/// 8192 only allowed for 157 of them.
++const MAX_INPUT_EVENTS: usize = 16384;
+ 
+ impl ProcessScratch {
+     fn new() -> Self {

@@ -10,6 +10,7 @@ use std::sync::OnceLock;
 
 use aura::prelude::*;
 use harpulse_engine::BARS;
+use harpulse_engine::bowls::{self, Rings};
 use harpulse_engine::life;
 use harpulse_engine::patterns::{Plan, When};
 use harpulse_engine::rain::{Answer, Resonance, Weather};
@@ -95,6 +96,14 @@ pub mod id {
     pub const LIFE_END: u32 = 129;
     pub const LIFE_REPEAT: u32 = 130;
     pub const LIFE_CHANNEL: u32 = 134;
+    pub const POOLS: u32 = 180;
+    pub const SWIRLS: u32 = 186;
+    pub const CURRENT: u32 = 187;
+    pub const BOWL_SIZE: u32 = 188;
+    pub const CLINK: u32 = 192;
+    pub const POOL_CHANNEL: u32 = 195;
+    pub const LAST_CHANNEL: u32 = 199;
+    pub const BOWLS_REPEAT: u32 = 204;
     pub const PATTERN: u32 = 200;
     pub const ADVANCE: u32 = 201;
     pub const WHEN: u32 = 202;
@@ -132,6 +141,7 @@ fn part(n: u16, d: u16) -> String {
 
 /// When strings that touch answer, in the engine's order.
 const WAYS: [&str; 2] = ["Sweep", "Births"];
+const RINGS: [&str; 3] = ["Both bowls", "The smaller", "The bigger"];
 const ENDS: [&str; 3] = ["Start again", "Sprinkle cells", "Let it end"];
 const ANSWER: [&str; 4] = ["Off", "At once", "After a time", "By length"];
 
@@ -241,6 +251,12 @@ impl PluginParams {
     #[allow(clippy::cast_precision_loss)]
     pub fn parse_repeat(&self, t: &str) -> Option<f64> {
         find(&(0..REPEATS.len()).collect::<Vec<_>>(), t, |i| self.fmt_repeat(*i as f64))
+    }
+    pub fn fmt_rings(&self, v: f64) -> String {
+        RINGS[list(v, RINGS.len())].into()
+    }
+    pub fn parse_rings(&self, t: &str) -> Option<f64> {
+        find(&RINGS, t, |a| (*a).into())
     }
     pub fn fmt_way(&self, v: f64) -> String {
         WAYS[list(v, WAYS.len())].into()
@@ -461,6 +477,26 @@ impl PluginParams {
                 ..life::Rules::default()
             },
             life_channel: self.life_channel.value_u8().clamp(1, 16) - 1,
+            bowls: bowls::Rules {
+                seed: self.shared.water_seed(),
+                pools: self.pools.value_usize(),
+                count: [&self.pool1_bowls, &self.pool2_bowls, &self.pool3_bowls, &self.pool4_bowls, &self.pool5_bowls].map(IntParam::value_usize),
+                size: self.bowl_size.effective_target() / 100.0,
+                sorted: self.sorted.value(),
+                swirls: self.swirls.value_usize(),
+                current: self.current.effective_target() / 100.0,
+                wander: self.wander.effective_target() / 100.0,
+                attraction: self.attraction.effective_target() / 100.0,
+                rebound: self.rebound.effective_target() / 100.0,
+                rings: [Rings::Both, Rings::Smaller, Rings::Bigger][pick(&self.clink, RINGS.len())],
+                rim: self.rim.value(),
+                quantize: self.quantize.effective_target() / 100.0,
+                grid: note_grid,
+                repeat: Some(REPEATS[pick(&self.bowls_repeat, REPEATS.len())]).filter(|n| *n > 0),
+                fresh: self.fresh.value(),
+            },
+            pool_channels: [&self.pool1_channel, &self.pool2_channel, &self.pool3_channel, &self.pool4_channel, &self.pool5_channel]
+                .map(|c| c.value_u8().clamp(1, 16) - 1),
             bypass: self.bypass.value(),
             play: self.play.value(),
             tails: crate::settings::tails(),
@@ -603,6 +639,9 @@ pub fn entries(p: &PluginParams, id: u32) -> Vec<(f64, String)> {
         | id::LIFE_END
         | id::LIFE_REPEAT
         | id::LIFE_CHANNEL
+        | id::CLINK
+        | id::POOL_CHANNEL..=id::LAST_CHANNEL
+        | id::BOWLS_REPEAT
         | id::PATTERN
         | id::WHEN => {
             let Some(i) = info(id) else { return Vec::new() };
@@ -641,6 +680,8 @@ mod tests {
             (id::LIFE_STEP, LIFE_STEPS.len()),
             (id::LIFE_END, ENDS.len()),
             (id::LIFE_REPEAT, LIFE_REPEATS.len()),
+            (id::CLINK, RINGS.len()),
+            (id::BOWLS_REPEAT, REPEATS.len()),
         ] {
             assert_eq!(info(id).unwrap().range.max(), (len - 1) as f64, "parameter {id}");
         }

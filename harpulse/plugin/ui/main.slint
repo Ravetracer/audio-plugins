@@ -9,8 +9,9 @@ import { Harp, Picture } from "harp.slint";
 import { Rain, Rainfall, RainTools, RainTuning, RainPlaying, RainResonance, Weather, Picked, Choice } from "rain.slint";
 import { Snow, Winter, SnowTools, SnowFlakes, SnowGround } from "snow.slint";
 import { Life, Living, LifeTools, LifeBoard } from "life.slint";
+import { Bowls, Basin, BowlsTools, BowlsPools, BowlsWater } from "bowls.slint";
 
-export { Theme, Api, View, Words, Popup, Menu, Library, Files, Picker, Picture, Rainfall, Winter, Living }
+export { Theme, Api, View, Words, Popup, Menu, Library, Files, Picker, Picture, Rainfall, Winter, Living, Basin }
 
 // A value inside a sentence: drag, scroll or double-click it, or click it for
 // its list; right-click for more.
@@ -254,38 +255,65 @@ export component AppWindow inherits Window {
     property <bool> rain: View.mode == 1;
     property <bool> snow: View.mode == 2;
     property <bool> life: View.mode == 3;
+    property <bool> bowls: View.mode == 4;
+    property <int> bowls-tab: 0;
     property <int> life-tab: 0;
     property <int> snow-tab: 0;
     property <int> rain-tab: 0;
     init => {
         Theme.larger = 1.5px;
-        Words.about = "A harp that plays polyrhythms. A bead climbs every string, and each fret it passes plucks the string. Lean the row of beads and a chord becomes a run, a run becomes a pattern, and the pattern another one. Or let it rain on strings, or snow, or play the Game of Life.\n\nHarpulse makes no sound of its own: send its MIDI to an instrument.\n\nMade by Ravetracer. Free software under the GNU General Public License, version 3 or later. Built on AURA by LX Audiolabs, with the user interface in Slint and the typeface Alegreya Sans by Huerta Tipográfica.";
+        Words.about = "A harp that plays polyrhythms. A bead climbs every string, and each fret it passes plucks the string. Lean the row of beads and a chord becomes a run, a run becomes a pattern, and the pattern another one. Or let it rain on strings, or snow, play the Game of Life, or let bowls float on water and clink.\n\nHarpulse makes no sound of its own: send its MIDI to an instrument.\n\nMade by Ravetracer. Free software under the GNU General Public License, version 3 or later. Built on AURA by LX Audiolabs, with the user interface in Slint and the typeface Alegreya Sans by Huerta Tipográfica.";
         Words.bar = "Fret";
         Words.bars = "Frets";
-        Words.modes = ["Harp", "Rain", "Snow", "Life"];
-        Words.tails = "Drops and flakes in the air still land and play";
+        Words.modes = ["Harp", "Rain", "Snow", "Life", "Bowls"];
+        Words.tails = "Drops and flakes in the air still land, and bowls clink until they lie still";
         root.name-picture();
     }
     // What the switches for the picture are called: they are the same three.
     function name-picture() {
-        Words.picture = root.life ? "On the board" : root.snow ? "In the snow" : root.rain ? "In the rain" : "On the harp";
-        Words.notes = root.life ? "Rings where cells play" : root.snow ? "Whirls where flakes land" : root.rain ? "Ripples" : "Beads";
+        Words.picture = root.bowls ? "On the water" : root.life ? "On the board" : root.snow ? "In the snow" : root.rain ? "In the rain" : "On the harp";
+        Words.notes = root.bowls ? "Ripples where bowls clink" : root.life ? "Rings where cells play" : root.snow ? "Whirls where flakes land" : root.rain ? "Ripples" : "Beads";
         Words.lines = root.harp ? "Thread between them" : "Names of the notes";
-        Words.orbits = root.life ? "Grid" : root.snow ? "Lines of the wind" : root.rain ? "Trails" : "Frets that are off";
-        Words.only-picture = root.life ? "Only the board" : root.snow ? "Only the snow" : root.rain ? "Only the rain" : "Only the harp";
+        Words.orbits = root.bowls ? "Lines of the current" : root.life ? "Grid" : root.snow ? "Lines of the wind" : root.rain ? "Trails" : "Frets that are off";
+        Words.only-picture = root.bowls ? "Only the pools" : root.life ? "Only the board" : root.snow ? "Only the snow" : root.rain ? "Only the rain" : "Only the harp";
     }
     changed rain => { root.name-picture(); }
     changed snow => { root.name-picture(); }
     changed life => { root.name-picture(); }
+    changed bowls => { root.name-picture(); }
 
     if root.harp: Harp { x: 0px; y: 0px; width: 100%; height: 100%; }
     if root.rain: Rain { x: 0px; y: 0px; width: 100%; height: 100%; }
     if root.snow: Snow { x: 0px; y: 0px; width: 100%; height: 100%; }
     if root.life: Life { x: 0px; y: 0px; width: 100%; height: 100%; }
-    if !View.focus-mode: Choice { x: 46px; y: 57px; each: 46px; names: Words.modes; at: View.mode; tips: ["Beads climb the strings, and frets pluck them", "Drops fall on strings and bounce off", "Flakes play when they reach the ground, until the plough comes", "Conway's Game of Life: cells live, die and are born on a board of notes"]; chosen(n) => { Api.cmd-n("mode", n); } }
-    if root.rain && !View.focus-mode: RainTools { x: 242px; y: 56px; width: 594px; height: 30px; }
-    if root.snow && !View.focus-mode: SnowTools { x: 242px; y: 56px; width: 594px; height: 30px; }
-    if root.life && !View.focus-mode: LifeTools { x: 242px; y: 56px; width: 594px; height: 30px; }
+    if root.bowls: Bowls { x: 0px; y: 0px; width: 100%; height: 100%; }
+    if !View.focus-mode: Choice { x: 46px; y: 57px; each: 46px; names: Words.modes; at: View.mode; tips: ["Beads climb the strings, and frets pluck them", "Drops fall on strings and bounce off", "Flakes play when they reach the ground, until the plough comes", "Conway's Game of Life: cells live, die and are born on a board of notes", "Bowls float on water and clink when they meet"]; chosen(n) => { Api.cmd-n("mode", n); } }
+    if root.rain && !View.focus-mode: RainTools { x: 288px; y: 56px; width: 548px; height: 30px; }
+    if root.snow && !View.focus-mode: SnowTools { x: 288px; y: 56px; width: 548px; height: 30px; }
+    if root.life && !View.focus-mode: LifeTools { x: 288px; y: 56px; width: 548px; height: 30px; }
+    if root.bowls && !View.focus-mode: BowlsTools { x: 288px; y: 56px; width: 548px; height: 30px; }
+    if root.bowls && !View.focus-mode && !View.look-bar: Rectangle {
+        x: 876px; y: 60px; width: 374px; height: 680px;
+        HorizontalLayout {
+            x: -11px; y: 0px; height: 34px; alignment: start;
+            for name[i] in ["Pools", "Water", "Tuning", "Playing", "Patterns"]: Tab { text: name; lit: root.bowls-tab == i; clicked => { root.bowls-tab = i; } }
+        }
+        if root.bowls-tab == 0: BowlsPools { y: 40px; width: 100%; }
+        if root.bowls-tab == 1: BowlsWater { y: 40px; width: 100%; }
+        if root.bowls-tab == 2: RainTuning { y: 40px; width: 100%; bowls: true; }
+        if root.bowls-tab == 3: RainPlaying { y: 40px; width: 100%; bowls: true; }
+        if root.bowls-tab == 4: PatternPanel { y: 46px; width: 100%; }
+        Text {
+            x: 6px; y: root.keyed ? 648px : 612px; width: parent.width - 6px; height: root.keyed ? 24px : 60px;
+            color: Theme.dim; font-size: 15.5px; wrap: word-wrap; vertical-alignment: root.keyed ? center : bottom; overflow: elide;
+            text: Basin.zone == 2 && !root.keyed ? "Click to ring it. Drag it into the others, or give it a push."
+                : Basin.zone == 2 ? "Click to ring it, or drag it into the others."
+                : Basin.zone == 1 && !root.keyed ? "Drag to stir the water, click to push the bowls apart. Scroll for a faster or slower current."
+                : Basin.zone == 1 ? "Drag to stir, click to push the bowls apart."
+                : !View.running && root.keyed ? "The water flows while you hold a key."
+                : !View.running && Api.on(21, Api.serial) ? "The water flows while the host plays." : "";
+        }
+    }
     if root.life && !View.focus-mode && !View.look-bar: Rectangle {
         x: 876px; y: 60px; width: 374px; height: 680px;
         HorizontalLayout {
@@ -488,7 +516,7 @@ export component AppWindow inherits Window {
             Mode { y: 2px; id: 22; glyph: View.running ? Icons.pause : Icons.play; text: View.running ? "Pause" : "Play"; tip: "Plays without the host"; enabled: !foot.driven; }
             if root.harp: Mode { y: 2px; id: 23; glyph: Icons.reverse; text: "Downwards"; tip: "Beads fall instead of climbing"; }
             Mode { y: 2px; id: 24; glyph: Icons.keys; text: "Keyboard"; tip: "Plays while a key is held, from that key up"; }
-            Mode { y: 2px; id: 25; glyph: Icons.start; text: "Restart"; tip: root.life ? "Starts from the painting with every start, or with every key" : root.snow ? "Starts from the first flake with every start, or with every key" : root.rain ? "Starts dry with every start, or with every key" : "Starts from the soundboard with every start, or with every key"; }
+            Mode { y: 2px; id: 25; glyph: Icons.start; text: "Restart"; tip: root.bowls ? "Starts from the same arrangement with every start, or with every key" : root.life ? "Starts from the painting with every start, or with every key" : root.snow ? "Starts from the first flake with every start, or with every key" : root.rain ? "Starts dry with every start, or with every key" : "Starts from the soundboard with every start, or with every key"; }
         }
         PatternCells { x: 640px; y: 4px; }
         HorizontalLayout {

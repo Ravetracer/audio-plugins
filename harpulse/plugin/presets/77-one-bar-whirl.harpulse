@@ -1,0 +1,17 @@
+{
+  "harpulse": 1,
+  "name": "One Bar Whirl",
+  "author": "Ravetracer",
+  "description": "A bar that turns in circles.",
+  "mode": "bowls",
+  "water-seed": 3,
+  "params": {
+    "tuning": 0,
+    "bowls-repeat": 1,
+    "pool-1-bowls": 16,
+    "current": 160,
+    "lowest": 48,
+    "highest": 91,
+    "ring": 0.3
+  }
+}

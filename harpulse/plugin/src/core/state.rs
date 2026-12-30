@@ -40,6 +40,7 @@ pub fn snapshot(p: &PluginParams) -> Snapshot {
         style: p.shared.style(),
         layout: Box::new(*p.shared.layout()),
         snow_seed: p.shared.snow_seed(),
+        water_seed: p.shared.water_seed(),
         board: p.shared.board(),
     }
 }
@@ -54,6 +55,7 @@ pub fn default_snapshot() -> Snapshot {
         style: 0,
         layout: Box::new(first_rain()),
         snow_seed: 0,
+        water_seed: 0,
         board: first_board(),
     }
 }
@@ -83,6 +85,7 @@ pub fn apply_plain(p: &PluginParams, s: &Snapshot) {
     p.shared.set_mode(s.mode);
     p.shared.set_style(s.style);
     p.shared.set_snow_seed(s.snow_seed);
+    p.shared.set_water_seed(s.water_seed);
     p.snap_smoothers();
 }
 
@@ -118,6 +121,9 @@ fn snapshot_json(s: &Snapshot) -> Map<String, Value> {
     }
     if s.snow_seed != 0 {
         m.insert("snow-seed".into(), json!(s.snow_seed));
+    }
+    if s.water_seed != 0 {
+        m.insert("water-seed".into(), json!(s.water_seed));
     }
     // As with the layout, what a new one starts with may change.
     if s.mode == Mode::Life || s.board != first_board() {
@@ -270,6 +276,7 @@ fn snapshot_from(v: &Value) -> Snapshot {
     // A mode from a later version is the first one, too.
     s.mode = MODES.iter().position(|n| is(&v["mode"], n)).map_or(Mode::default(), |n| Mode::ALL[n]);
     s.snow_seed = v["snow-seed"].as_u64().and_then(|n| u32::try_from(n).ok()).unwrap_or(0);
+    s.water_seed = v["water-seed"].as_u64().and_then(|n| u32::try_from(n).ok()).unwrap_or(0);
     if let Some(lines) = v["board"].as_array() {
         let lines: Vec<_> = lines.iter().map(|l| l.as_str().unwrap_or_default()).collect();
         s.board = Board::read(lines.into_iter());
@@ -658,6 +665,27 @@ mod tests {
         assert!(load(&b, &blob));
         assert_eq!((b.shared.mode(), b.shared.snow_seed()), (Mode::Snow, u32::MAX));
         assert_eq!(save(&b), blob);
+    }
+
+    #[test]
+    fn bowls_round_trip() {
+        let a = PluginParams::default();
+        a.shared.set_mode(Mode::Bowls);
+        a.shared.set_water_seed(77);
+        a.set_plain(id::POOLS, 3.0);
+        let blob = save(&a);
+        assert!(!String::from_utf8(blob.clone()).unwrap().contains("taps"));
+        let b = PluginParams::default();
+        assert!(load(&b, &blob));
+        assert_eq!((b.shared.mode(), b.shared.water_seed(), b.settings().bowls.pools), (Mode::Bowls, 77, 3));
+        assert_eq!(save(&b), blob);
+        // Another pattern has water of its own.
+        bank::go(&b, 1);
+        b.shared.set_water_seed(5);
+        bank::go(&b, 0);
+        assert_eq!(b.shared.water_seed(), 77);
+        bank::go(&b, 1);
+        assert_eq!(b.shared.water_seed(), 5);
     }
 
     #[test]

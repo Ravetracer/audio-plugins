@@ -1,0 +1,18 @@
+{
+  "harpulse": 1,
+  "name": "Stoneware",
+  "author": "Ravetracer",
+  "description": "Big heavy bowls, and only the bigger of two is heard.",
+  "mode": "bowls",
+  "water-seed": 18,
+  "params": {
+    "tuning": 2,
+    "bowl-size": 88,
+    "pool-1-bowls": 8,
+    "clink-plays": 2,
+    "current": 80,
+    "lowest": 28,
+    "highest": 67,
+    "ring": 2.2
+  }
+}

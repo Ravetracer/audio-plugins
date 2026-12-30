@@ -1,0 +1,20 @@
+{
+  "harpulse": 1,
+  "name": "Rapids",
+  "author": "Ravetracer",
+  "description": "As fast as water gets here. For something short and dry.",
+  "mode": "bowls",
+  "water-seed": 12,
+  "params": {
+    "tuning": 19,
+    "current": 320,
+    "swirls": 6,
+    "pool-1-bowls": 14,
+    "clink-plays": 1,
+    "ring": 0.12,
+    "lowest": 45,
+    "highest": 96,
+    "softest": 25,
+    "hardest": 115
+  }
+}

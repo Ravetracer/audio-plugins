@@ -8,6 +8,7 @@
 //!
 //! Nothing here allocates once a [`Sequencer`] and its [`Output`] exist.
 
+use crate::bowls::{self, Bowls};
 use crate::life::{self, Life, MAX_ROWS};
 use crate::pitch::{PitchKey, Pitches, pitches};
 use crate::rain::{Hit, Ladder, Layout, MAX_LINES, MAX_TAPS, Rain, Weather};
@@ -47,10 +48,12 @@ pub enum Mode {
     Snow,
     /// Cells on a board, see [`crate::life`].
     Life,
+    /// Bowls on water, see [`crate::bowls`].
+    Bowls,
 }
 
 impl Mode {
-    pub const ALL: [Self; 4] = [Self::Rings, Self::Rain, Self::Snow, Self::Life];
+    pub const ALL: [Self; 5] = [Self::Rings, Self::Rain, Self::Snow, Self::Life, Self::Bowls];
 }
 
 /// One block's settings, read from the parameters.
@@ -63,6 +66,9 @@ pub struct Settings {
     pub snow_channels: [u8; 2],
     pub life: life::Rules,
     pub life_channel: u8,
+    pub bowls: bowls::Rules,
+    /// One for each pool, 0..16.
+    pub pool_channels: [u8; bowls::POOLS],
     pub bypass: bool,
     pub play: bool,
     /// What is in the air at a stop still lands and plays.
@@ -124,6 +130,8 @@ impl Default for Settings {
             snow_channels: [0, 0],
             life: life::Rules::default(),
             life_channel: 0,
+            bowls: bowls::Rules::default(),
+            pool_channels: [0; bowls::POOLS],
             bypass: false,
             play: false,
             tails: true,
@@ -338,6 +346,8 @@ pub struct Sequencer {
     life: Life,
     row_keys: [u8; MAX_ROWS],
     cells: Vec<life::Hit>,
+    bowls: Bowls,
+    clinks: Vec<bowls::Hit>,
 }
 
 impl Default for Sequencer {
@@ -377,6 +387,8 @@ impl Sequencer {
             life: Life::default(),
             row_keys: [60; MAX_ROWS],
             cells: Vec::with_capacity(MAX_EVENTS / 2),
+            bowls: Bowls::default(),
+            clinks: Vec::with_capacity(MAX_EVENTS / 2),
         }
     }
 
@@ -388,6 +400,7 @@ impl Sequencer {
             Mode::Rain => self.rain.time(),
             Mode::Snow => self.snow.time(),
             Mode::Life => self.life.time(),
+            Mode::Bowls => self.bowls.time(),
         }
     }
     #[must_use]
@@ -412,6 +425,7 @@ impl Sequencer {
             self.life.carry(b, serial, &s.life);
             let salt = self.rng;
             self.snow.carry(&s.snow, salt);
+            self.bowls.carry(&s.bowls, salt);
             return;
         }
         self.life.set_board(b, serial);
@@ -445,6 +459,16 @@ impl Sequencer {
     pub fn touch_snow(&mut self, s: &Settings, what: Touch) {
         if s.mode == Mode::Snow && !s.bypass {
             self.snow.touch(&s.snow, what);
+        }
+    }
+    #[must_use]
+    pub fn bowls(&self) -> &Bowls {
+        &self.bowls
+    }
+    /// Something done to the water by hand. Heard whether or not anything runs.
+    pub fn touch_bowls(&mut self, s: &Settings, what: bowls::Touch) {
+        if s.mode == Mode::Bowls && !s.bypass {
+            self.bowls.touch(&s.bowls, what);
         }
     }
     #[must_use]
@@ -519,6 +543,7 @@ impl Sequencer {
         self.rain.clear();
         self.snow.clear();
         self.life.clear();
+        self.bowls.clear();
     }
 
     /// Plays these notes at the start of the next block, whether or not the
@@ -647,6 +672,7 @@ impl Sequencer {
             self.last_valid = false;
         }
         let (rain, snow, life) = (s.mode == Mode::Rain, s.mode == Mode::Snow, s.mode == Mode::Life);
+        let bowls = s.mode == Mode::Bowls;
         let loop_beats = s.loop_beats.max(1e-3);
         let mut plucked = if s.bypass { 0 } else { std::mem::take(&mut self.plucked) };
         while plucked != 0 {
@@ -657,7 +683,7 @@ impl Sequencer {
                 self.touch(s, clock, beats_per_frame, from, usize::from(note), out);
             } else if life {
                 self.press(s, clock, beats_per_frame, from, usize::from(note), out);
-            } else if !snow && !self.pitches.silent && usize::from(note) < MAX_NOTES {
+            } else if !snow && !bowls && !self.pitches.silent && usize::from(note) < MAX_NOTES {
                 self.sound(s, clock, beats_per_frame, loop_beats, from, note, NO_BAR, out);
             }
         }
@@ -672,7 +698,6 @@ impl Sequencer {
         if !run {
             if self.running || !self.sounding.is_empty() {
                 self.silence(from, s.bypass, out);
-                self.release(from, to, out);
             }
             if self.running && life {
                 self.life.rest();
@@ -682,21 +707,32 @@ impl Sequencer {
             if self.begin.take().is_some() {
                 self.rain.clear();
                 self.snow.clear();
+                self.bowls.clear();
             }
             // What was in the air falls on and is heard, or is gone at once (user,
             // 2026-12-29); never does it fall in silence. What was let go by hand is heard.
             if !s.tails {
                 self.rain.hush();
                 self.snow.hush();
+                self.bowls.hush();
             }
+            // Each of these ends notes itself, after it has played: a key that sounds again
+            // in this block ends there, not where it would have by itself.
             if rain && !s.bypass && to > from && !self.rain.dry() {
                 self.fall(s, clock, beats_per_frame, from, to, false, out);
             } else if snow && !s.bypass && to > from && !self.snow.still() {
                 self.sink(s, clock, beats_per_frame, from, to, false, out);
+            } else if bowls && !s.bypass && to > from && !self.bowls.still() {
+                self.float(s, clock, beats_per_frame, from, to, false, out);
+            } else {
+                if bowls && !s.bypass {
+                    self.bowls.idle(&s.bowls);
+                }
+                self.release(from, to, out);
             }
             return;
         }
-        if rain || snow || life {
+        if rain || snow || life || bowls {
             if to <= from {
                 return;
             }
@@ -713,6 +749,8 @@ impl Sequencer {
                     self.rain.seek(&s.weather, start, salt);
                 } else if snow {
                     self.snow.seek(&s.snow, start, salt);
+                } else if bowls {
+                    self.bowls.seek(&s.bowls, start, salt);
                 } else {
                     self.life.seek(&s.life, start, salt);
                 }
@@ -723,6 +761,8 @@ impl Sequencer {
                 self.fall(s, clock, beats_per_frame, from, to, true, out);
             } else if snow {
                 self.sink(s, clock, beats_per_frame, from, to, true, out);
+            } else if bowls {
+                self.float(s, clock, beats_per_frame, from, to, true, out);
             } else {
                 self.live(s, clock, beats_per_frame, from, to, out);
             }
@@ -922,6 +962,49 @@ impl Sequencer {
                 frame,
                 key: i16::from(self.ladder.at(1.0 - h.size)) + s.transpose,
                 channel: s.snow_channels[usize::from(h.plough)] & 15,
+                velocity,
+                longer: 0.0,
+                fired: Fired { note: NO_NOTE, bar: NO_BAR },
+                by_hand: h.by_hand || !open,
+            };
+            self.play(s, clock, beats_per_frame, SKY_LOOP, note, out);
+        }
+        self.release(from, to, out);
+    }
+
+    /// Frames `from..to` of the bowls.
+    #[allow(clippy::too_many_arguments)]
+    fn float(
+        &mut self,
+        s: &Settings,
+        clock: &Clock,
+        beats_per_frame: f64,
+        from: usize,
+        to: usize,
+        open: bool,
+        out: &mut Output,
+    ) {
+        self.rate = beats_per_frame * clock.sample_rate;
+        #[allow(clippy::cast_precision_loss)]
+        let (start, n) = (self.bowls.time(), (to - from) as f64);
+        self.clinks.clear();
+        self.bowls.run(&s.bowls, open, start + n * beats_per_frame, &mut self.clinks);
+        let (lo, hi) = (s.vel_min.min(s.vel_max).max(1), s.vel_max.max(s.vel_min).clamp(1, 127));
+        let hi = if s.keyboard { self.held.last().map_or(hi, |k| k.1).clamp(lo, hi) } else { hi };
+        for i in 0..self.clinks.len() {
+            let h = self.clinks[i];
+            if self.pitches.silent || !(h.dice[0] < s.probability || h.by_hand) {
+                continue;
+            }
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let frame = (from + ((h.t - start) / beats_per_frame + 1e-3).max(0.0) as usize).min(to - 1);
+            let loud = if s.random_velocity { h.dice[1] } else { h.loud };
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let velocity = lo + (f64::from(hi - lo) * loud).round() as u8;
+            let note = Play {
+                frame,
+                key: i16::from(self.ladder.at(1.0 - h.size)) + s.transpose,
+                channel: s.pool_channels[usize::from(h.pool)] & 15,
                 velocity,
                 longer: 0.0,
                 fired: Fired { note: NO_NOTE, bar: NO_BAR },

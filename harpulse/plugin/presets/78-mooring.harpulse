@@ -1,0 +1,19 @@
+{
+  "harpulse": 1,
+  "name": "Mooring",
+  "author": "Ravetracer",
+  "description": "They hold on to each other and hardly let go.",
+  "mode": "bowls",
+  "water-seed": 15,
+  "params": {
+    "tuning": 3,
+    "attraction": 85,
+    "rebound": 10,
+    "current": 60,
+    "pool-1-bowls": 9,
+    "ring": 1.4,
+    "lowest": 38,
+    "highest": 81,
+    "softest": 25
+  }
+}

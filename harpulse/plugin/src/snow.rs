@@ -98,7 +98,7 @@ pub struct Scene {
 }
 
 /// Something random about number `n`, 0..1, always the same.
-fn odd(n: u32) -> f64 {
+pub fn odd(n: u32) -> f64 {
     let x = n.wrapping_mul(0x9E37_79B9) ^ 0x5A5A_1234;
     let x = (x ^ x >> 15).wrapping_mul(0x2C1B_3C6D);
     let x = (x ^ x >> 12).wrapping_mul(0x297A_2D39);
@@ -573,13 +573,13 @@ impl Scene {
     }
 }
 
-/// Which of the notes a flake of that size plays, as the engine has it.
+/// Which of the notes something of that size plays, as the engine has it.
 #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-fn rung(size: f64, count: usize) -> usize {
+pub fn rung(size: f64, count: usize) -> usize {
     (((1.0 - size).max(0.0) * count.saturating_sub(1) as f64).round() as usize).min(count.saturating_sub(1))
 }
 
-fn keys(f: &Frame) -> Vec<u8> {
+pub fn keys(f: &Frame) -> Vec<u8> {
     let shared = &f.p.shared;
     let count = usize::from(shared.rungs.load(Relaxed)).clamp(1, shared.pitch.len());
     shared.pitch[..count].iter().map(|k| k.load(Relaxed)).collect()

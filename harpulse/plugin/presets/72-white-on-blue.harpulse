@@ -1,0 +1,19 @@
+{
+  "harpulse": 1,
+  "name": "White on Blue",
+  "author": "Ravetracer",
+  "description": "Slow water and long notes, wide apart.",
+  "mode": "bowls",
+  "water-seed": 11,
+  "params": {
+    "tuning": 30,
+    "current": 40,
+    "pool-1-bowls": 13,
+    "ring": 5,
+    "quantize": 50,
+    "softest": 25,
+    "hardest": 90,
+    "lowest": 43,
+    "highest": 91
+  }
+}

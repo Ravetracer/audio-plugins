@@ -1,0 +1,25 @@
+{
+  "harpulse": 1,
+  "name": "Five Voices",
+  "author": "Ravetracer",
+  "description": "Five pools from the bass up to the top, each on a MIDI channel of its own.",
+  "mode": "bowls",
+  "water-seed": 21,
+  "params": {
+    "tuning": 34,
+    "pools": 5,
+    "pool-1-bowls": 5,
+    "pool-2-bowls": 6,
+    "pool-3-bowls": 6,
+    "pool-4-bowls": 7,
+    "pool-5-bowls": 7,
+    "sort-pools": 1,
+    "pool-2-channel": 2,
+    "pool-3-channel": 3,
+    "pool-4-channel": 4,
+    "pool-5-channel": 5,
+    "lowest": 33,
+    "highest": 93,
+    "ring": 1.6
+  }
+}

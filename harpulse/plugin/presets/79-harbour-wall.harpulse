@@ -1,0 +1,19 @@
+{
+  "harpulse": 1,
+  "name": "Harbour Wall",
+  "author": "Ravetracer",
+  "description": "Few bowls, and a rim that rings as well.",
+  "mode": "bowls",
+  "water-seed": 9,
+  "params": {
+    "tuning": 7,
+    "hard-rim": 1,
+    "pool-1-bowls": 5,
+    "swirls": 5,
+    "wander": 90,
+    "current": 140,
+    "ring": 3,
+    "lowest": 40,
+    "highest": 84
+  }
+}

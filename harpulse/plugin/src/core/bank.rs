@@ -238,6 +238,7 @@ pub fn change(p: &PluginParams, n: usize, then: impl FnOnce(&Snapshot)) -> bool 
         s.mode = shared.mode();
         s.style = shared.style();
         s.snow_seed = shared.snow_seed();
+        s.water_seed = shared.water_seed();
         *s.layout = *layout;
         s.board = *board;
     }

@@ -1,0 +1,22 @@
+# AURA's crates/aura-clap at the revision in ../../Cargo.toml, with the
+# workspace's values written out. See ../README.md.
+[package]
+name = "lx-aura-clap"
+version = "0.18.3"
+edition = "2024"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/LX-Audiolabs/aura"
+description = "CLAP format wrapper for AURA (free-audio/clap via lx-aura-clap-sys)"
+publish = false
+
+[lib]
+name = "aura_clap"
+
+[features]
+backend-gl = []
+
+[dependencies]
+lx-aura-core = { git = "https://github.com/LX-Audiolabs/aura", rev = "64a427e" }
+lx-aura-params = { git = "https://github.com/LX-Audiolabs/aura", rev = "64a427e" }
+lx-aura-webclap = { git = "https://github.com/LX-Audiolabs/aura", rev = "64a427e" }
+clap-sys = { package = "lx-aura-clap-sys", git = "https://github.com/LX-Audiolabs/aura", rev = "64a427e" }

@@ -1,0 +1,13 @@
+{
+  "harpulse": 1,
+  "name": "Ten Bowls",
+  "author": "Ravetracer",
+  "description": "One pool, ten bowls, three swirls. Listen for a while.",
+  "mode": "bowls",
+  "params": {
+    "ring": 2.5,
+    "tuning": 33,
+    "highest": 88,
+    "current": 75
+  }
+}

@@ -349,6 +349,50 @@ pub struct PluginParams {
     #[param(id = 134, name = "Life Channel", group = "Life", range = "discrete(1, 16)", default = 1)]
     pub life_channel: IntParam,
 
+    /// Quantize, Note Grid and Always New count for the bowls too.
+    #[param(id = 180, name = "Pools", group = "Bowls", range = "discrete(1, 5)", default = 1)]
+    pub pools: IntParam,
+    #[param(id = 181, name = "Pool 1 Bowls", group = "Bowls", range = "discrete(1, 24)", default = 10)]
+    pub pool1_bowls: IntParam,
+    #[param(id = 182, name = "Pool 2 Bowls", group = "Bowls", range = "discrete(1, 24)", default = 9)]
+    pub pool2_bowls: IntParam,
+    #[param(id = 183, name = "Pool 3 Bowls", group = "Bowls", range = "discrete(1, 24)", default = 8)]
+    pub pool3_bowls: IntParam,
+    #[param(id = 184, name = "Pool 4 Bowls", group = "Bowls", range = "discrete(1, 24)", default = 7)]
+    pub pool4_bowls: IntParam,
+    #[param(id = 185, name = "Pool 5 Bowls", group = "Bowls", range = "discrete(1, 24)", default = 6)]
+    pub pool5_bowls: IntParam,
+    #[param(id = 186, name = "Swirls", group = "Bowls", range = "discrete(1, 8)", default = 3)]
+    pub swirls: IntParam,
+    #[param(id = 187, name = "Current", group = "Bowls", range = "log(20, 400)", default = 100.0, unit = "%", flags = "automatable | modulatable")]
+    pub current: FloatParam,
+    #[param(id = 188, name = "Bowl Size", group = "Bowls", range = "linear(0, 100)", default = 45.0, unit = "%", flags = "automatable | modulatable")]
+    pub bowl_size: FloatParam,
+    #[param(id = 189, name = "Wander", group = "Bowls", range = "linear(0, 100)", default = 40.0, unit = "%", flags = "automatable | modulatable")]
+    pub wander: FloatParam,
+    #[param(id = 190, name = "Attraction", group = "Bowls", range = "linear(0, 100)", default = 15.0, unit = "%", flags = "automatable | modulatable")]
+    pub attraction: FloatParam,
+    #[param(id = 191, name = "Rebound", group = "Bowls", range = "linear(0, 100)", default = 60.0, unit = "%", flags = "automatable | modulatable")]
+    pub rebound: FloatParam,
+    #[param(id = 192, name = "Clink Plays", group = "Bowls", range = "discrete(0, 2)", default = 0, format = "fmt_rings", parse = "parse_rings")]
+    pub clink: IntParam,
+    #[param(id = 193, name = "Hard Rim", group = "Bowls", default = false)]
+    pub rim: BoolParam,
+    #[param(id = 194, name = "Sort Pools", group = "Bowls", default = false)]
+    pub sorted: BoolParam,
+    #[param(id = 195, name = "Pool 1 Channel", group = "Bowls", range = "discrete(1, 16)", default = 1)]
+    pub pool1_channel: IntParam,
+    #[param(id = 196, name = "Pool 2 Channel", group = "Bowls", range = "discrete(1, 16)", default = 1)]
+    pub pool2_channel: IntParam,
+    #[param(id = 197, name = "Pool 3 Channel", group = "Bowls", range = "discrete(1, 16)", default = 1)]
+    pub pool3_channel: IntParam,
+    #[param(id = 198, name = "Pool 4 Channel", group = "Bowls", range = "discrete(1, 16)", default = 1)]
+    pub pool4_channel: IntParam,
+    #[param(id = 199, name = "Pool 5 Channel", group = "Bowls", range = "discrete(1, 16)", default = 1)]
+    pub pool5_channel: IntParam,
+    #[param(id = 204, name = "Bowls Repeat", group = "Bowls", range = "discrete(0, 4)", default = 0, format = "fmt_repeat", parse = "parse_repeat")]
+    pub bowls_repeat: IntParam,
+
     /// Which pattern plays, or shall play next.
     #[param(id = 200, name = "Pattern", group = "Patterns", range = "discrete(1, 16)", default = 1, format = "fmt_pattern", parse = "parse_pattern")]
     pub pattern: IntParam,

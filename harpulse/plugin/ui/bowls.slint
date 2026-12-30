@@ -1,0 +1,154 @@
+import { Theme, Api, View } from "core/api.slint";
+import { TextButton, Row, ToggleRow, Heading } from "core/controls.slint";
+import { Curve, Drawn } from "harp.slint";
+import { Drift } from "snow.slint";
+
+export struct Pond { x: length, y: length, r: length }
+// Seen from above; `tx` and `ty` are how far its foot has moved because it tilts.
+export struct Vessel { x: length, y: length, r: length, line: color, thick: length, lit: float, tx: length, ty: length, name: string }
+
+// What `bowls.rs` draws, in the window's coordinates.
+export global Basin {
+    in property <[Pond]> ponds;
+    in property <[Vessel]> vessels;
+    in property <length> rim: 10px;
+    in property <color> stone;
+    in property <color> stone-shade;
+    in property <color> shallow;
+    in property <color> water;
+    in property <color> deep;
+    in property <color> foam;
+    in property <color> china;
+    in property <color> china-shade;
+    in property <color> ink;
+    in property <string> shadows;
+    in property <string> soft;
+    in property <string> gleams;
+    in property <[Curve]> streaks;
+    in property <[Curve]> ripples;
+    in property <[Drift]> names;
+    // What is under the pointer: 1 the water, 2 a bowl.
+    in property <int> zone;
+}
+
+component Round inherits Rectangle {
+    in property <length> r;
+    width: 2 * r;
+    height: 2 * r;
+    border-radius: r;
+}
+
+export component Bowls inherits Rectangle {
+    // The basins, and the shade they throw. A round gradient ends in the corners of its
+    // element, so the edge of a circle is at 70.7 %.
+    for p in Basin.ponds: Rectangle {
+        x: p.x; y: p.y; width: 0px; height: 0px;
+        Round { x: -self.r + 3px; y: -self.r + 7px; r: p.r + Basin.rim + 14px; background: @radial-gradient(circle, #000000.with-alpha(24%) 0%, #000000.with-alpha(24%) 63%, #000000.with-alpha(8%) 67.5%, #000000.with-alpha(0%) 70.7%); }
+        Round { x: -self.r; y: -self.r; r: p.r + 1px; background: @radial-gradient(circle, Basin.shallow 0%, Basin.water 45%, Basin.deep 70.7%); }
+    }
+    Drawn { commands: Basin.gleams; stroke: Basin.foam.with-alpha(9%); stroke-width: 5px; }
+    for c in Basin.streaks: Drawn { commands: c.path; stroke: c.colour; stroke-width: c.width; }
+    for c in Basin.ripples: Drawn { commands: c.path; stroke: c.colour; stroke-width: c.width; }
+    Drawn { commands: Basin.soft; fill: Basin.ink.with-alpha(13%); }
+    Drawn { commands: Basin.shadows; fill: Basin.ink.with-alpha(24%); }
+    // Their rims lie over the edge of the water and whatever is on it.
+    for p in Basin.ponds: Rectangle {
+        x: p.x; y: p.y; width: 0px; height: 0px;
+        Round { x: -self.r; y: -self.r; r: p.r + 3px; border-width: 3px; border-color: Basin.ink.with-alpha(32%); }
+        Round { x: -self.r; y: -self.r; r: p.r + Basin.rim; border-width: Basin.rim; border-color: @linear-gradient(145deg, Basin.stone 0%, Basin.stone-shade 100%); }
+        Round { x: -self.r; y: -self.r; r: p.r + Basin.rim; border-width: 1.4px; border-color: Basin.foam.with-alpha(40%); }
+    }
+
+    for v in Basin.vessels: Rectangle {
+        x: v.x; y: v.y; width: 0px; height: 0px;
+        if v.lit > 0: Round { x: -self.r; y: -self.r; r: v.r * 1.55; background: @radial-gradient(circle, v.line.with-alpha(95%) 0%, v.line.with-alpha(85%) 44%, v.line.with-alpha(28%) 57%, v.line.with-alpha(0%) 70.7%); opacity: v.lit; }
+        Round { x: -self.r; y: -self.r; r: v.r; background: @linear-gradient(145deg, Basin.china 30%, Basin.china-shade 100%); }
+        // Inside, the light falls on the far side.
+        Round {
+            x: -self.r + v.tx * 0.25; y: -self.r + v.ty * 0.25; r: v.r * 0.88;
+            background: @linear-gradient(145deg, Basin.china-shade 0%, Basin.china 78%);
+            border-width: v.thick; border-color: v.line;
+        }
+        Round { x: -self.r + v.tx; y: -self.r + v.ty; r: v.r * 0.5; background: @linear-gradient(145deg, Basin.china-shade 0%, Basin.china 60%); }
+        if v.name != "": Text {
+            x: v.tx - 30px; y: v.ty - 10px; width: 60px; height: 20px;
+            text: v.name;
+            color: Basin.ink.with-alpha(62% + 38% * min(1, v.lit));
+            font-size: min(17px, v.r * 0.55 + 3px);
+            font-weight: 700;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+    for n in Basin.names: Text {
+        x: n.x - 30px;
+        y: n.y - 10px;
+        width: 60px;
+        height: 20px;
+        text: n.text;
+        color: n.colour;
+        font-size: 15px + Theme.larger;
+        font-weight: n.bold ? 700 : 500;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    TouchArea {
+        x: 0px;
+        y: View.focus-mode ? 58px : 92px;
+        width: View.focus-mode ? 1280px : 850px;
+        height: View.focus-mode ? 722px : 648px;
+        mouse-cursor: Basin.zone == 2 ? pointer : Basin.zone == 1 ? crosshair : default;
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.move && !self.pressed { Api.move-to(self.mouse-x, self.mouse-y + self.y, false); }
+            if e.button == PointerEventButton.left {
+                if e.kind == PointerEventKind.down { Api.press(self.mouse-x, self.mouse-y + self.y, false); }
+                if e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel { Api.release(); }
+            }
+            if e.button == PointerEventButton.right && e.kind == PointerEventKind.down { Api.pluck(self.mouse-x, self.mouse-y + self.y); }
+        }
+        moved => { Api.move-to(self.mouse-x, self.mouse-y + self.y, false); }
+        changed has-hover => { if !self.has-hover && !self.pressed { Api.move-to(-99px, -99px, false); } }
+        scroll-event(e) => {
+            // The current.
+            Api.step(187, (e.delta-y > 0 || e.delta-x < 0) ? 1 : -1, e.modifiers.shift);
+            accept
+        }
+    }
+}
+
+export component BowlsTools inherits Rectangle {
+    HorizontalLayout {
+        alignment: start;
+        spacing: 6px;
+        TextButton { height: 30px; text: "New water"; tip: "Rolls the dice for the bowls, the swirls and where everything floats"; clicked => { Api.cmd("bowls-new"); } }
+    }
+}
+
+export component BowlsPools inherits VerticalLayout {
+    alignment: start;
+    Row { id: 180; label: "Pools"; dice: false; tip: "How many pools there are, up to five"; }
+    for n in 5: HorizontalLayout {
+        spacing: 14px;
+        Row { horizontal-stretch: 1; id: 181 + n; label: "Bowls in " + (n + 1); dice: false; enabled: n < Basin.ponds.length; tip: "How many bowls float on this pool. More of them meet more often."; }
+        Row { horizontal-stretch: 1; id: 195 + n; label: "Channel"; list: true; dice: false; enabled: n < Basin.ponds.length; tip: "The MIDI channel this pool plays on, for an instrument of its own"; }
+    }
+    Row { id: 188; label: "Bowl size"; tip: "Big bowls play low notes, small ones high notes"; }
+    ToggleRow { id: 194; label: "Sort them by size"; enabled: Basin.ponds.length > 1; tip: "The big bowls in the first pool, the small ones in the last"; }
+}
+
+export component BowlsWater inherits VerticalLayout {
+    alignment: start;
+    Row { id: 186; label: "Swirls"; tip: "How many pumps keep the water of a pool going round"; }
+    Row { id: 187; label: "Current"; tip: "How fast the bowls float. Scroll over the water to change it."; }
+    Row { id: 189; label: "Wander"; tip: "How far the swirls move about"; }
+    Row { id: 190; label: "Attraction"; tip: "Bowls that come close pull each other together, and clink more often"; }
+    Row { id: 191; label: "Rebound"; tip: "How far bowls spring apart when they meet"; }
+    ToggleRow { id: 193; label: "Hard rim"; tip: "Bowls ring at the rim of the pool too. Off, the water carries them past it."; }
+    Rectangle { height: 34px; Heading { x: 6px; y: 10px; text: "Clinks"; } }
+    Row { id: 192; label: "Plays"; list: true; tip: "Which of the two that meet is heard"; }
+    Row { id: 104; label: "Quantize"; tip: "How long bowls that touch wait for the grid before they ring and part"; }
+    Row { id: 105; label: "Grid"; list: true; tip: "Where they ring. Auto is 1/16."; }
+    Row { id: 204; label: "Repeat"; list: true; tip: "The same clinks again after so many beats"; }
+    ToggleRow { id: 106; label: "Other water every time"; tip: "Off, the same place in the song always plays the same"; }
+}
