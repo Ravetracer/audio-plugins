@@ -1,0 +1,25 @@
+{
+  "harpulse": 1,
+  "name": "Never the Same Way",
+  "author": "Ravetracer",
+  "description": "Other ways with every start, off the grid and quiet.",
+  "mode": "shapes",
+  "shape-seed": 1,
+  "zones": [
+    { "x": 0.24, "y": 0.1, "width": 0.72, "height": 0.8 }
+  ],
+  "links": ["t1-p1", "p1-c1"],
+  "params": {
+    "tuning": 6,
+    "always-new": 1,
+    "quantize": 0,
+    "shape-speed": 70,
+    "bend": 70,
+    "line-speed": 60,
+    "ring": 3.5,
+    "softest": 15,
+    "hardest": 75,
+    "lowest": 43,
+    "highest": 91
+  }
+}

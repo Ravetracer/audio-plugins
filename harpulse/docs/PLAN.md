@@ -1,7 +1,7 @@
 # Harpulse -- design and status
 
-Version 0.10.0, CLAP and VST3 for Linux, Windows and macOS, and an Audio Unit. 0.10.0 added a
-fifth mode, Bowls; 0.9.0 patterns that hold everything; 0.8.0 a fourth mode, Life; 0.7.0 the Audio Unit; 0.6.0 a third mode, Snow; 0.5.0 a second one, Rain; 0.4.0 added the VST3 and
+Version 0.11.0, CLAP and VST3 for Linux, Windows and macOS, and an Audio Unit. 0.11.0 added a
+sixth mode, Shapes; 0.10.0 a fifth mode, Bowls; 0.9.0 patterns that hold everything; 0.8.0 a fourth mode, Life; 0.7.0 the Audio Unit; 0.6.0 a third mode, Snow; 0.5.0 a second one, Rain; 0.4.0 added the VST3 and
 the two other systems; 0.3.0 made Shift work everywhere: for
 scrolling, in the middle of a drag, and while the host has the keyboard. 0.2.0 added the light/dark switch, the list of
 looks and looks of one's own; 0.1.0 was the first version.
@@ -169,6 +169,31 @@ can follow each other, and it can be chosen whether things start over.
 - **Init** (user, 2026-12-29) is a new instance: bank, notes and session parameters, one undo step
   (`Step::Project`). Look, controllers, dice and *Bypass* stay. *Reset* is only the pattern that plays.
 
+## Shapes (`engine/src/shapes.rs`, `plugin/src/shapes.rs`)
+
+The sixth mode (the user's idea, 2026-12-30): shapes drift about in a frame, turn and bounce off each
+other, and play when their corners cross the edges of zones drawn there. Lines between them pass notes on.
+
+- **Size is the note**, height the loudness. Corner `k` plays `k` times *Corner Step* further up the
+  ladder and turns back at its ends (`shapes::rung`, for the engine and the picture alike).
+- **Time is the bowls':** steps that begin at fixed places, stretches of 64, 32 or 16 beats or as long as
+  *Repeat*, each with an arrangement of its own that all make for, places and angles, in its last quarter.
+  A jump takes 0.4 ms as a rule, some 20 ms with 48 shapes at full speed.
+- **Hits** are between real polygons (separating axes, one point, an impulse with its spin); a star hits as
+  its hull. After one, every shape goes back to a speed of its own within a beat or two, so nothing ever
+  stops or runs away.
+- **Quantize is physical:** a corner catches the edge it crosses, draws it out and lets go at the grid's next
+  line; shapes that are heard as they hit (*Hits Play*) stay together until then. What would be heard only in
+  the next stretch is not caught, or a jump there would miss it.
+- **Lines** carry a note in the time their length takes, rounded up to the grid. A note comes to every
+  shape only once (`origins`), or a ring of lines would never fall silent.
+- Zones, lines and the sizes given by hand are state (`Sketch`: `zones`, `links`, `sizes`, where `t2` is the second
+  triangle), and so is the seed (`shape-seed`). The rest are parameters 210 to 231, with *Quantize*, *Note Grid* and
+  *Always New*. The zone that is selected has settings with ids from 1200, see `rain.rs`.
+- A zone that is moved plays the corners its edges meet; one that is new, or a pattern that takes over, begins
+  with what is in it, in silence.
+- Left out for now: shapes that change when they hit, zones that are not rectangles, snapping to a raster.
+
 ## Structure
 
 `engine/` is the sequencer without any plugin code. `plugin/src/core` holds
@@ -176,7 +201,8 @@ parameters, state, presets, recording, window and the editor's logic, and
 `plugin/ui/core` the controls and dialogs; neither knows about the harp.
 `product.rs`, `table.rs`, `scene.rs`, `ui/harp.slint` and `ui/main.slint` make it
 one, `rain.rs` and `ui/rain.slint` the rain, `snow.rs` and `ui/snow.slint` the snow,
-`life.rs` and `ui/life.slint` the board of Life, `bowls.rs` and `ui/bowls.slint` the pools.
+`life.rs` and `ui/life.slint` the board of Life, `bowls.rs` and `ui/bowls.slint` the pools,
+`shapes.rs` and `ui/shapes.slint` the frame with the shapes.
 `scene.rs` passes everything on to whichever is on.
 
 ## Status
@@ -202,6 +228,8 @@ one, `rain.rs` and `ui/rain.slint` the rain, `snow.rs` and `ui/snow.slint` the s
 - [ ] Patterns tried in a DAW by the user
 - [x] Bowls, 14 presets
 - [ ] Bowls tried in a DAW by the user
+- [x] Shapes, 14 presets
+- [ ] Shapes tried in a DAW by the user
 - [ ] Audio Unit tried in Logic Pro
 - [ ] Tried in a DAW on Windows and on macOS
 

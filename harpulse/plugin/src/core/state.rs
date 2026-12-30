@@ -15,12 +15,13 @@ use std::sync::atomic::Ordering::Relaxed;
 use aura::prelude::*;
 use harpulse_engine::BARS;
 use harpulse_engine::life::{Board, MAX_ROWS};
+use harpulse_engine::shapes::{EACH, Edge, MOST, MOST_LINKS, MOST_ZONES, Sketch, Zone};
 use harpulse_engine::rain::{Layout, Line, Sound, Tap};
 use harpulse_engine::seq::Mode;
 use serde_json::{Map, Value, json};
 
 use crate::params::{PluginParams, id, infos, is_session, key};
-use crate::product::{KEY, LOOK_MARK, MODES, STYLES, first_board, first_rain};
+use crate::product::{KEY, LOOK_MARK, MODES, STYLES, first_board, first_rain, first_sketch};
 use harpulse_engine::patterns::{MOST_BARS, PATTERNS, Then, Turn};
 
 use crate::bank::{self, Bank, Slot, Step};
@@ -41,6 +42,8 @@ pub fn snapshot(p: &PluginParams) -> Snapshot {
         layout: Box::new(*p.shared.layout()),
         snow_seed: p.shared.snow_seed(),
         water_seed: p.shared.water_seed(),
+        shape_seed: p.shared.shape_seed(),
+        sketch: Box::new(p.shared.sketch()),
         board: p.shared.board(),
     }
 }
@@ -56,6 +59,8 @@ pub fn default_snapshot() -> Snapshot {
         layout: Box::new(first_rain()),
         snow_seed: 0,
         water_seed: 0,
+        shape_seed: 0,
+        sketch: Box::new(first_sketch()),
         board: first_board(),
     }
 }
@@ -65,6 +70,10 @@ pub fn apply(p: &PluginParams, s: &Snapshot) {
     if p.shared.board() != s.board {
         p.shared.set_board(&s.board);
     }
+    if p.shared.sketch() != *s.sketch {
+        p.shared.set_sketch(&s.sketch);
+        p.shared.pick_zone(None);
+    }
     let same = *p.shared.layout() == *s.layout;
     if !same {
         p.shared.set_layout(&s.layout);
@@ -72,7 +81,7 @@ pub fn apply(p: &PluginParams, s: &Snapshot) {
     }
 }
 
-/// All but the painting and the layout, which need a lock.
+/// All but the painting, the layout and the drawing, which need a lock.
 pub fn apply_plain(p: &PluginParams, s: &Snapshot) {
     for (id, v) in &s.values {
         p.set_plain(*id, *v);
@@ -86,6 +95,7 @@ pub fn apply_plain(p: &PluginParams, s: &Snapshot) {
     p.shared.set_style(s.style);
     p.shared.set_snow_seed(s.snow_seed);
     p.shared.set_water_seed(s.water_seed);
+    p.shared.set_shape_seed(s.shape_seed);
     p.snap_smoothers();
 }
 
@@ -125,6 +135,17 @@ fn snapshot_json(s: &Snapshot) -> Map<String, Value> {
     if s.water_seed != 0 {
         m.insert("water-seed".into(), json!(s.water_seed));
     }
+    if s.shape_seed != 0 {
+        m.insert("shape-seed".into(), json!(s.shape_seed));
+    }
+    if s.mode == Mode::Shapes || *s.sketch != first_sketch() {
+        m.insert("zones".into(), s.sketch.zones().iter().map(zone_json).collect());
+        m.insert("links".into(), s.sketch.links().iter().map(|l| format!("{}-{}", shape_name(l[0]), shape_name(l[1]))).collect());
+        let sizes: Map<_, _> = (0u8..).zip(&s.sketch.sizes).filter_map(|(i, v)| Some((shape_name(i), json!((*v)?)))).collect();
+        if !sizes.is_empty() {
+            m.insert("sizes".into(), Value::Object(sizes));
+        }
+    }
     // As with the layout, what a new one starts with may change.
     if s.mode == Mode::Life || s.board != first_board() {
         m.insert("board".into(), json!(board_lines(&s.board)));
@@ -141,6 +162,46 @@ fn snapshot_json(s: &Snapshot) -> Map<String, Value> {
         m.insert("lines".into(), s.layout.lines().iter().map(line_json).collect());
     }
     m
+}
+
+/// The letters of the kinds of shapes, in the engine's order: `t2` is the second triangle.
+const LETTERS: [char; 6] = ['c', 't', 's', 'p', 'h', 'x'];
+
+fn shape_name(i: u8) -> String {
+    let i = usize::from(i).min(MOST - 1);
+    format!("{}{}", LETTERS[i / EACH], i % EACH + 1)
+}
+fn shape_number(t: &str) -> Option<u8> {
+    let kind = LETTERS.iter().position(|l| t.starts_with(*l))?;
+    let n = t[1..].parse::<usize>().ok().filter(|n| (1..=EACH).contains(n))?;
+    u8::try_from(kind * EACH + n - 1).ok()
+}
+
+const EDGES: [(&str, Edge); 3] = [("in", Edge::In), ("out", Edge::Out), ("both", Edge::Both)];
+
+fn zone_json(z: &Zone) -> Value {
+    let d = Zone::default();
+    let plays = |e: Edge| json!(EDGES.iter().find(|n| n.1 == e).map(|n| n.0));
+    sparse(vec![
+        ("x", json!(z.p[0]), Value::Null),
+        ("y", json!(z.p[1]), Value::Null),
+        ("width", json!(z.size[0]), Value::Null),
+        ("height", json!(z.size[1]), Value::Null),
+        ("plays", plays(z.plays), plays(d.plays)),
+        ("octave", json!(z.octave), json!(d.octave)),
+        ("channel", json!(z.channel), json!(d.channel)),
+    ])
+}
+
+fn zone_from(v: &Value) -> Zone {
+    let num = |k: &str, or: f64| v[k].as_f64().unwrap_or(or);
+    Zone {
+        p: [num("x", 0.0), num("y", 0.0)],
+        size: [num("width", 0.2), num("height", 0.2)],
+        plays: EDGES.iter().find(|n| v["plays"].as_str() == Some(n.0)).map_or(Edge::In, |n| n.1),
+        octave: v["octave"].as_i64().and_then(|n| i8::try_from(n).ok()).unwrap_or(0),
+        channel: byte(&v["channel"], 0),
+    }
 }
 
 /// As it is seen, the highest row that has a cell first and the lowest of all last.
@@ -277,6 +338,21 @@ fn snapshot_from(v: &Value) -> Snapshot {
     s.mode = MODES.iter().position(|n| is(&v["mode"], n)).map_or(Mode::default(), |n| Mode::ALL[n]);
     s.snow_seed = v["snow-seed"].as_u64().and_then(|n| u32::try_from(n).ok()).unwrap_or(0);
     s.water_seed = v["water-seed"].as_u64().and_then(|n| u32::try_from(n).ok()).unwrap_or(0);
+    s.shape_seed = v["shape-seed"].as_u64().and_then(|n| u32::try_from(n).ok()).unwrap_or(0);
+    {
+        // Each of them alone counts, too.
+        let or = first_sketch();
+        let zones = v["zones"].as_array().map_or_else(|| or.zones().to_vec(), |z| z.iter().take(MOST_ZONES).map(zone_from).collect());
+        let link = |l: &Value| l.as_str()?.split_once('-').and_then(|(a, b)| Some([shape_number(a)?, shape_number(b)?]));
+        let links = v["links"].as_array().map_or_else(|| or.links().to_vec(), |l| l.iter().take(MOST_LINKS).filter_map(link).collect());
+        *s.sketch = Sketch::new(&zones, &links);
+        for (name, v) in v["sizes"].as_object().into_iter().flatten() {
+            if let Some(i) = shape_number(name) {
+                s.sketch.sizes[usize::from(i)] = v.as_f64();
+            }
+        }
+        s.sketch.tidy();
+    }
     if let Some(lines) = v["board"].as_array() {
         let lines: Vec<_> = lines.iter().map(|l| l.as_str().unwrap_or_default()).collect();
         s.board = Board::read(lines.into_iter());
@@ -686,6 +762,44 @@ mod tests {
         assert_eq!(b.shared.water_seed(), 77);
         bank::go(&b, 1);
         assert_eq!(b.shared.water_seed(), 5);
+    }
+
+    #[test]
+    fn shapes_round_trip() {
+        let a = PluginParams::default();
+        assert!(!String::from_utf8(save(&a)).unwrap().contains("zones"));
+        a.shared.set_mode(Mode::Shapes);
+        a.shared.set_shape_seed(77);
+        let zone = Zone { p: [0.1, 0.25], size: [0.5, 0.3], plays: Edge::Both, octave: -2, channel: 7 };
+        let mut sketch = Sketch::new(&[zone, Zone::default()], &[[0, 47], [8, 16]]);
+        sketch.sizes[9] = Some(0.3);
+        a.shared.set_sketch(&sketch);
+        let blob = save(&a);
+        let b = PluginParams::default();
+        assert!(load(&b, &blob));
+        assert_eq!((b.shared.mode(), b.shared.shape_seed(), b.shared.sketch()), (Mode::Shapes, 77, sketch));
+        assert_eq!(save(&b), blob);
+        // None is not the same as what a new one starts with.
+        b.shared.set_sketch(&Sketch::default());
+        assert!(load(&a, &save(&b)) && a.shared.sketch() == Sketch::default());
+        // Another pattern has a drawing of its own.
+        bank::go(&b, 1);
+        b.shared.set_sketch(&sketch);
+        b.shared.set_shape_seed(5);
+        bank::go(&b, 0);
+        assert_eq!((b.shared.sketch(), b.shared.shape_seed()), (Sketch::default(), 77));
+        bank::go(&b, 1);
+        assert_eq!((b.shared.sketch(), b.shared.shape_seed()), (sketch, 5));
+        let only = |t: &str| *snapshot_from(&serde_json::from_str(t).unwrap()).sketch;
+        assert_eq!(only("{}"), first_sketch());
+        assert_eq!((only(r#"{"links":[]}"#).link_count, only(r#"{"links":[]}"#).zones()), (0, first_sketch().zones()));
+        assert_eq!((only(r#"{"zones":[]}"#).zone_count, only(r#"{"zones":[]}"#).links()), (0, first_sketch().links()));
+        for i in 0..48 {
+            assert_eq!(shape_number(&shape_name(i)), Some(i));
+        }
+        for t in ["", "t", "t0", "t9", "q1", "\u{e4}1", "tt"] {
+            assert_eq!(shape_number(t), None, "{t}");
+        }
     }
 
     #[test]

@@ -1,0 +1,23 @@
+{
+  "harpulse": 1,
+  "name": "Billiards",
+  "author": "Ravetracer",
+  "description": "No zones at all: only hits are heard, and the cushion too.",
+  "mode": "shapes",
+  "shape-seed": 9,
+  "zones": [],
+  "links": [],
+  "params": {
+    "tuning": 7,
+    "circles": 6,
+    "triangles": 0,
+    "squares": 0,
+    "pentagons": 0,
+    "hits-play": 2,
+    "shape-speed": 170,
+    "shape-size": 40,
+    "lowest": 40,
+    "highest": 88,
+    "ring": 1.4
+  }
+}

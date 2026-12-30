@@ -18,28 +18,32 @@ use crate::editor::ui::{Bead, Curve, Fret, Picture, StringEnd};
 use crate::editor::{AppWindow, Frame, Model, colour, sync, to_f32};
 use crate::paint::mix;
 use crate::params::{PluginParams, bar_id, id};
-use crate::{bowls, life, rain};
+use crate::{bowls, life, rain, shapes};
 use crate::bank::{self, Step};
 use crate::shared::Look;
 
 /// What is selected has settings of its own, see there.
-pub use crate::rain::{PROPS, entries};
+pub use crate::rain::PROPS;
 pub use crate::life::before;
 
 pub fn info(id: u32) -> Option<&'static ParamInfo> {
-    if id == life::DENSITY { Some(life::info()) } else { rain::info(id) }
+    if id == life::DENSITY { Some(life::info()) } else if shapes::is_prop(id) { shapes::info(id) } else { rain::info(id) }
 }
 pub fn value(p: &PluginParams, id: u32) -> f64 {
-    if id == life::DENSITY { life::value(p) } else { rain::value(p, id) }
+    if id == life::DENSITY { life::value(p) } else if shapes::is_prop(id) { shapes::value(p, id) } else { rain::value(p, id) }
 }
 pub fn text(p: &PluginParams, id: u32) -> String {
-    if id == life::DENSITY { life::text(p) } else { rain::text(p, id) }
+    if id == life::DENSITY { life::text(p) } else if shapes::is_prop(id) { shapes::text(p, id) } else { rain::text(p, id) }
 }
 pub fn parse(id: u32, text: &str) -> Option<f64> {
-    if id == life::DENSITY { life::parse(text) } else { rain::parse(id, text) }
+    if id == life::DENSITY { life::parse(text) } else if shapes::is_prop(id) { shapes::parse(id, text) } else { rain::parse(id, text) }
 }
 pub fn put(p: &PluginParams, id: u32, v: f64) {
-    if id == life::DENSITY { life::put(p, v) } else { rain::put(p, id, v) }
+    if id == life::DENSITY { life::put(p, v) } else if shapes::is_prop(id) { shapes::put(p, id, v) } else { rain::put(p, id, v) }
+}
+
+pub fn entries(id: u32) -> Vec<(f64, String)> {
+    if shapes::is_prop(id) { shapes::entries(id) } else { rain::entries(id) }
 }
 
 /// The outermost strings.
@@ -230,6 +234,7 @@ pub struct Scene {
     pub snow: crate::snow::Scene,
     pub life: life::Scene,
     pub bowls: bowls::Scene,
+    pub shapes: shapes::Scene,
     beads: Rc<VecModel<Bead>>,
     ends: Rc<VecModel<StringEnd>>,
     frets: Rc<VecModel<Fret>>,
@@ -253,6 +258,7 @@ impl Default for Scene {
             snow: crate::snow::Scene::default(),
             life: life::Scene::default(),
             bowls: bowls::Scene::default(),
+            shapes: shapes::Scene::default(),
             beads: Rc::default(),
             ends: Rc::default(),
             frets: Rc::default(),
@@ -287,6 +293,7 @@ impl Scene {
         self.snow.attach(ui);
         self.life.attach(ui);
         self.bowls.attach(ui);
+        self.shapes.attach(ui);
     }
 
     #[allow(clippy::too_many_lines)]
@@ -297,6 +304,7 @@ impl Scene {
             Mode::Snow => return self.snow.draw(ui, f),
             Mode::Life => return self.life.draw(ui, f),
             Mode::Bowls => return self.bowls.draw(ui, f),
+            Mode::Shapes => return self.shapes.draw(ui, f),
         }
         let g = ui.global::<Picture>();
         let (s, look, n) = (f.settings, f.look, f.count);
@@ -510,6 +518,7 @@ pub fn press(m: &mut Model, x: f32, y: f32, shift: bool) {
         Mode::Snow => return crate::snow::press(m, x, y),
         Mode::Life => return life::press(m, x, y),
         Mode::Bowls => return bowls::press(m, x, y),
+        Mode::Shapes => return shapes::press(m, x, y, shift),
     }
     let (zone, i) = m.scene.zone(x, y);
     m.scene.hold = match zone {
@@ -539,6 +548,7 @@ pub fn move_to(m: &mut Model, x: f32, y: f32, fine: bool) {
         Mode::Snow => return crate::snow::move_to(m, x, y),
         Mode::Life => return life::move_to(m, x, y),
         Mode::Bowls => return bowls::move_to(m, x, y),
+        Mode::Shapes => return shapes::move_to(m, x, y),
     }
     let count = m.scene.count;
     let i = nearest(x, count);
@@ -603,6 +613,7 @@ pub fn release(m: &mut Model) {
     crate::snow::release(m);
     life::release(m);
     bowls::release(m);
+    shapes::release(m);
     match m.scene.hold.take() {
         Some(Hold::Shape { id, i, moved, .. }) => {
             m.end(id);
@@ -622,6 +633,7 @@ pub fn pluck(m: &mut Model, x: f32, y: f32) {
         Mode::Snow => return,
         Mode::Life => return life::pluck(m, x, y),
         Mode::Bowls => return bowls::pluck(m, x, y),
+        Mode::Shapes => return shapes::pluck(m, x, y),
     }
     let (zone, i) = m.scene.zone(x, y);
     if zone != Zone::None {
@@ -649,7 +661,7 @@ pub fn command(m: &mut Model, c: &str, n: usize) -> bool {
             };
             m.edit(|m| m.set(id, v));
         }
-        _ => return crate::rain::command(m, c, n) || crate::snow::command(m, c) || life::command(m, c, n) || bowls::command(m, c),
+        _ => return crate::rain::command(m, c, n) || crate::snow::command(m, c) || life::command(m, c, n) || bowls::command(m, c) || shapes::command(m, c, n),
     }
     true
 }
@@ -662,6 +674,7 @@ pub fn dice(m: &mut Model) {
         Mode::Snow => crate::snow::dice(m),
         Mode::Life => life::dice(m),
         Mode::Bowls => bowls::dice(m),
+        Mode::Shapes => shapes::dice(m),
     }
 }
 

@@ -750,6 +750,56 @@ fn bowl_tests(f: &clap_plugin_factory) {
     println!("ok   bowls: heaviest");
 }
 
+fn adrift(f: &clap_plugin_factory, params: &[(u32, f64)]) -> String {
+    let p = preset(f, params);
+    let sketch = r#""zones":[{"x":0.3,"y":0,"width":0.3,"height":1,"plays":"both"},{"x":0.7,"y":0.2,"width":0.4,"height":0.5,"octave":1}],"links":["t1-s1","s1-p1","p1-t2","t1-x1"],"sizes":{"t1":0.2}"#;
+    format!("{},\"mode\":\"shapes\",\"shape-seed\":5,{sketch}}}", &p[..p.len() - 1])
+}
+fn shape_tests(f: &clap_plugin_factory) {
+    // Off the grid; the squares on a channel of their own, notes that go on and on, all hits.
+    let free = [(212, 2.0), (215, 1.0), (218, 2.0), (228, 2.0), (227, 2.0), (104, 0.0), (13, 0.4)];
+    weather_story(f, "shapes", &adrift(f, &free), 2, [(223, 160.0), (224, 80.0)]);
+    let again = [(212, 2.0), (218, 2.0), (231, 2.0), (222, 70.0)];
+    weather_story(f, "shapes that repeat", &adrift(f, &again), 2, [(225, 90.0), (229, 50.0)]);
+    {
+        let p = Plugin::new(f);
+        p.load(&adrift(f, &[(24, 1.0), (25, 1.0), (212, 4.0)]));
+        let mut s = Session::new(&p, 256);
+        s.playing = false;
+        s.run(48_000, &[]);
+        check!(s.take().is_empty(), "shapes drift with no key held");
+        s.run(300_000, &[(100, In::Midi([0x90, 65, 90]))]);
+        s.run(600_000, &[(10, In::Midi([0x80, 65, 0]))]);
+        let e = s.take();
+        check!(
+            e.iter().any(|e| is_on(&e.1)) && hanging(&e).is_empty(),
+            "shapes by key: {} events, hanging {:?}",
+            e.len(),
+            hanging(&e)
+        );
+        println!("ok   shapes: keyboard mode");
+    }
+    {
+        let p = Plugin::new(f);
+        p.load(&adrift(f, &free));
+        let a = p.save();
+        let q = Plugin::new(f);
+        check!(q.try_load(&a) && q.save() == a, "shapes: the state changes on a round trip");
+        println!("ok   shapes: state, {} bytes", a.len());
+    }
+    let most: Vec<_> = (210..=215).map(|id| (id, 8.0)).chain([(222, 100.0), (223, 400.0), (224, 100.0), (227, 2.0), (228, 2.0), (230, 100.0), (104, 0.0)]).collect();
+    for (what, jumps, moves) in [("steady", false, None), ("in a short loop", true, None), ("with automation", true, Some(225))] {
+        let (load, worst, notes) = heaviest(f, &adrift(f, &most), jumps, moves);
+        println!(
+            "     most shapes {what}: {notes} notes a second, {:.1} % of a core, longest block {:.2} ms",
+            load * 100.0,
+            worst * 1000.0
+        );
+        check!(load < 0.25, "the most shapes use {:.1} % of a core", load * 100.0);
+    }
+    println!("ok   shapes: heaviest");
+}
+
 fn snow_tests(f: &clap_plugin_factory) {
     tail_tests(f);
     // Off the grid; the plough every 8 beats, on a channel of its own.
@@ -1221,6 +1271,9 @@ fn tests(f: &clap_plugin_factory) {
     }
     if has_param(f, 180) {
         bowl_tests(f);
+    }
+    if has_param(f, 210) {
+        shape_tests(f);
     }
     let _ = CLAP_INVALID_ID;
 }

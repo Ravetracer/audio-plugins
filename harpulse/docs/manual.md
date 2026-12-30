@@ -1,6 +1,6 @@
 ---
 accent: #C2301F
-tagline: A harp that plays polyrhythms, and rain, snow, life and bowls that do
+tagline: A harp that plays polyrhythms, and rain, snow, life, bowls and shapes that do
 subtitle: MIDI generator for Linux, Windows and macOS
 ---
 
@@ -25,10 +25,11 @@ If all beads are level, the strings sound together. Let the row lean, and they
 sound one after the other. Lean it further and the beads wrap around: the run
 folds into a pattern, and a little further into another one.
 
-The switch *Harp | Rain | Snow | Life | Bowls* under the name turns it into something else:
+The switch *Harp | Rain | Snow | Life | Bowls | Shapes* under the name turns it into something else:
 drops that fall on strings and bounce off, flakes that play as they reach the ground, a board
-of notes that lives by the rules of the Game of Life, or bowls that float on water and clink.
-Chapters 10 to 13 are about those; most of the others are true for all five.
+of notes that lives by the rules of the Game of Life, bowls that float on water and clink, or
+shapes that drift through zones and play with their corners.
+Chapters 10 to 14 are about those; most of the others are true for all six.
 
 ![The window, playing the preset Slow Wave](images/main.png)
 
@@ -171,8 +172,8 @@ expects of C and F. Where a tuning has no fifths, the fourths are blue.
 - **Follow host** — plays and stops with the transport. The beads are locked to
   the song position: the same bar always plays the same.
 - **After a stop**, or when you let go of the key, drops and flakes that are in the air still
-  land and play, and bowls float on and clink until they lie still. If you want silence at once,
-  switch off *Drops and flakes in the air still land, and bowls clink until they lie still* in the
+  land and play, and bowls and shapes drift on and play until they lie still. If you want silence at once,
+  switch off *Drops and flakes in the air still land, and bowls and shapes play until they lie still* in the
   settings (the sliders at the top right); then it all ends when it stops.
   This is your own setting for every project. Where a host runs each plugin in a process of its
   own, other open instances take it over when their window is next opened.
@@ -191,7 +192,7 @@ be played with the mouse.
 
 ![The page Patterns, with the preset Four Chords](images/patterns.png)
 
-A pattern holds everything: the mode, the tuning, the strings, taps, cells or bowls, and all the
+A pattern holds everything: the mode, the tuning, the strings, taps, cells, bowls or shapes, and all the
 other settings. There are sixteen, A to P. They are in the bar at the bottom and, with all that
 belongs to them, on the page *Patterns* of each mode. Projects and presets keep them.
 
@@ -220,7 +221,7 @@ then its frame blinks.
 **Start over** says what happens to what is under way:
 
 - *Off*: everything runs on. The beads are where the song is, drops and flakes in the air keep
-  falling, Life's cells live on and bowls float on, all with the settings of the new pattern. A drop that was
+  falling, Life's cells live on, bowls and shapes drift on, all with the settings of the new pattern. A drop that was
   let go in one pattern plays a string of the next.
 - *On*: the new pattern begins from its start, with a clear sky, the beads at the soundboard,
   or the board as you painted it.
@@ -513,14 +514,88 @@ This mode is inspired by *Clinamen*, an installation by the artist Céleste Bour
 china bowls drift on pools of water and ring as they touch. Only the idea comes from there: Harpulse
 makes notes, not the sound of real bowls, and has no connection with the artist.
 
-## 14. MIDI recording
+## 14. Shapes
+
+![Squares, a hexagon and stars drifting through two zones](images/shapes.png)
+
+Circles, triangles, squares, pentagons, hexagons and stars drift about in a frame, turn, and bounce
+off each other and off the frame. In the frame are zones, and **every corner that crosses the edge of
+a zone plays**: a triangle has three notes, a square four, a star five, and a circle one, in its middle.
+A shape that turns on its way in plays its corners one after the other.
+
+**The bigger a shape, the lower it is.** Its first corner has the note that is written on it; each
+of the others is a few notes of the tuning further up (*Corner step*). A dot on every corner shows
+in the colours of the strings where the root and the fifth are. **The further up in the frame a corner
+crosses, the louder it is.**
+
+An edge is a string: the corner that catches it draws it out, and at the next line of the grid it
+lets go. That is when you hear it.
+
+**With the mouse**, also while nothing plays:
+
+- **Click a shape** to play it. A right-click does the same.
+- **Drag a shape** through a zone, into the others, or let go of it on the way to throw it.
+- **Scroll on a shape** to make it bigger or smaller, and with that lower or higher. Hold *Shift* for
+  small steps. Scroll anywhere else for the speed of all of them.
+- **Drag in free space** to draw a zone. With *Shift* you can do that inside another one, too.
+- **Drag a zone** to move it, its edges and corners to stretch it. The arrow keys move the one that is
+  selected, *Delete* removes it. An edge that you move over a corner is played by it.
+- **Drag from shape to shape with Shift**, or while *Link* is on, to draw a line between them. The
+  same again takes it away.
+
+**Shapes:** how many there are of each, up to eight, and the MIDI channel each kind plays on. *Size*
+makes most of them small or most of them big.
+
+**The selected zone**, on the same page:
+
+- **Plays** — corners *Coming in*, *Going out*, or *Both ways*.
+- **Octaves** — everything played here, up or down.
+- **Channel** — a MIDI channel of its own, or that of the shape. With a zone for the bass and one for
+  the bells, the same shapes play two instruments.
+
+There can be eight zones, and they may overlap. Then a corner plays in each.
+
+**Motion:**
+
+- **Speed**, **Spin** and **Bend** — how fast shapes drift and turn, and how much their ways curve.
+- **Repeat** — the same ways again every 4, 8, 16 or 32 beats.
+- **Other ways every time** — off, the same place in the song always plays the same, however you get
+  there. On, every start brings something else.
+
+**Notes:**
+
+- **Corner step** — from one corner to the next, in notes of the tuning; below 0 they go down. At 0
+  a shape has one note, and rolls it.
+- **Hits play** — *Shapes* that hit each other are heard as well, or *Shapes and frame*. Those that hit
+  stay together until the next line of the grid, and there they play and part. Without any zones this
+  is a game of billiards.
+- **Quantize** and **Grid** — where notes are heard. At 0 % an edge sounds as soon as it is touched.
+
+**Lines:** when a shape plays, the note runs along its lines, and who is at the other end answers when it
+arrives. The longer the line, the later the answer.
+
+- **Play** — *Nothing*: lines are only to look at. *The next shape* answers, or the note runs *On and on*
+  from there. It comes to every shape only once.
+- **Their speed** — how fast notes run.
+- **Strength** — what is left of a note after every line.
+
+*New shapes* rolls the dice for their sizes and ways; zones and lines stay. *Join all* draws one line
+through all of them, from the biggest to the smallest, so that a note that runs along it climbs.
+*Cut all* takes the lines away.
+
+Towards the end of every eight bars, or of each repeat, the shapes make for where the next part begins,
+as the bowls do. That is how you can start anywhere in the song and hear what belongs there. What you do
+to shapes by hand lasts until then; zones, lines and sizes stay as you set them. With slow shapes a
+part is sixteen bars, with fast ones four.
+
+## 15. MIDI recording
 
 *Record MIDI* records what Harpulse plays while it plays. Press it again to
 stop. Then drag *Drag MIDI* onto a track or into a folder, or save the file with
 the button beside it. The recording starts on a bar line of the song, so it lands
 where it was played.
 
-## 15. Presets
+## 16. Presets
 
 ![The preset browser](images/presets.png)
 
@@ -530,7 +605,7 @@ and learned MIDI controllers stay, and so does what you set for the dice. The ar
 resets the pattern that plays and stays in its mode. *Undo* takes either of them back.
 
 A click on the name opens the browser; a click on a preset loads it. Search looks
-at names, authors and descriptions; *Harp*, *Rain*, *Snow*, *Life* and *Bowls* show the presets of one mode. A
+at names, authors and descriptions; *Harp*, *Rain*, *Snow*, *Life*, *Bowls* and *Shapes* show the presets of one mode. A
 preset switches to its own. Presets of your own can be renamed,
 duplicated, exported and removed; removed ones move to a folder `.removed` inside
 the preset folder, and nothing is deleted.
@@ -540,7 +615,7 @@ in the settings. Presets are text files ending in `.harpulse`.
 
 {{PRESET_LIBRARY}}
 
-## 16. Colours and the harp alone
+## 17. Colours and the harp alone
 
 ![Colours](images/look.png)
 
@@ -565,7 +640,7 @@ corner brings the colours, and with them the eye, back.
 
 ![Only the harp](images/focus.png)
 
-## 17. MIDI controllers
+## 18. MIDI controllers
 
 This chapter is about the CLAP and the Audio Unit; the VST3 gets no controllers.
 
@@ -574,13 +649,13 @@ small dot marks rows that have one. Controllers that are not bound to anything
 pass through to the instrument, as do pitch bend and pressure. *Bypass*, beside
 the name, passes everything through and plays nothing.
 
-## 18. Parameters
+## 19. Parameters
 
 These are the parameters the host sees and can automate.
 
 {{PARAMETER_REFERENCE}}
 
-## 19. Licence
+## 20. Licence
 
 Harpulse is free software under the GNU General Public License, version 3 or
 later. It is built on the AURA framework by LX Audiolabs, with the user interface

@@ -12,6 +12,7 @@ pub mod patterns;
 pub mod pitch;
 pub mod rain;
 pub mod seq;
+pub mod shapes;
 pub mod smf;
 pub mod snow;
 pub mod tables;

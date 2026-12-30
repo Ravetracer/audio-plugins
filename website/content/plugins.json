@@ -902,9 +902,9 @@
       "group": "other",
       "icon": "harp",
       "accent": "#B4D6C4",
-      "tagline": "A harp that plays polyrhythms, and rain, snow, life and bowls that do.",
+      "tagline": "A harp that plays polyrhythms, and rain, snow, life, bowls and shapes that do.",
       "card": "Beads climb strings, drops bounce off them, bowls float and clink: a MIDI generator you can see and touch.",
-      "intro": "A bead climbs every string of a harp, and each fret it passes plucks the string. When all the beads are level, you hear a chord. Lean the row and the chord becomes a run; lean it further and the run folds into a pattern, then into another one. You bend the rhythm with the mouse, right on the strings, and watch it as it plays. Or let it rain: taps drip on strings you put up anywhere, and every drop bounces from one to the next. Or snow: flakes play as they reach the ground, hills grow, and a plough plays them away. Or paint cells on a board of notes, and Conway's Game of Life makes the next bar out of this one. Or let china bowls float on pools of water, where every two that meet clink. Harpulse makes MIDI, not sound: put it in front of any instrument you like.",
+      "intro": "A bead climbs every string of a harp, and each fret it passes plucks the string. When all the beads are level, you hear a chord. Lean the row and the chord becomes a run; lean it further and the run folds into a pattern, then into another one. You bend the rhythm with the mouse, right on the strings, and watch it as it plays. Or let it rain: taps drip on strings you put up anywhere, and every drop bounces from one to the next. Or snow: flakes play as they reach the ground, hills grow, and a plough plays them away. Or paint cells on a board of notes, and Conway's Game of Life makes the next bar out of this one. Or let china bowls float on pools of water, where every two that meet clink. Or let triangles, squares and stars drift through zones you draw, and hear every corner. Harpulse makes MIDI, not sound: put it in front of any instrument you like.",
       "highlights": [
         {
           "title": "Bend it by hand",
@@ -925,6 +925,10 @@
         {
           "title": "Let them float",
           "text": "Up to five pools with 24 china bowls each, big ones low and small ones high. Swirls carry them about, and two that meet clink. Ring them, push them or stir the water yourself."
+        },
+        {
+          "title": "Let them drift",
+          "text": "Six kinds of shapes turn, bounce off each other and play with every corner that crosses the edge of a zone. Draw the zones yourself, and join shapes with lines that carry their notes on."
         },
         {
           "title": "Sixteen patterns",
@@ -961,6 +965,10 @@
           "alt": "Bowls: white china floating on three blue pools, with ripples where two have just met."
         },
         {
+          "file": "images/harpulse-shapes.png",
+          "alt": "Shapes: squares, a hexagon and stars drifting through two zones, with rings where corners have just played."
+        },
+        {
           "file": "images/harpulse-patterns.png",
           "alt": "The Patterns page: sixteen patterns, the notes that call them, and what comes after each."
         },
@@ -985,7 +993,7 @@
           "alt": "The preset browser with the factory presets."
         }
       ],
-      "presets": 84,
+      "presets": 98,
       "formats": ["CLAP", "VST3", "AU"],
       "release": {
         "tag": "harpulse-v",

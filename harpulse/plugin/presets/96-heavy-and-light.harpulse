@@ -1,0 +1,34 @@
+{
+  "harpulse": 1,
+  "name": "Heavy and Light",
+  "author": "Ravetracer",
+  "description": "Squares and a hexagon for the bass on channel 1, small stars for the bells on channel 2.",
+  "mode": "shapes",
+  "shape-seed": 10,
+  "sizes": {
+    "s1": 0.95,
+    "s2": 0.75,
+    "h1": 0.85,
+    "x1": 0.05,
+    "x2": 0.15,
+    "x3": 0.25
+  },
+  "zones": [
+    { "x": 0, "y": 0.55, "width": 1.2, "height": 0.2 },
+    { "x": 0.5, "y": 0, "width": 0.25, "height": 0.5, "octave": 1 }
+  ],
+  "links": ["s1-h1"],
+  "params": {
+    "tuning": 19,
+    "circles": 0,
+    "triangles": 0,
+    "squares": 2,
+    "pentagons": 0,
+    "hexagons": 1,
+    "stars": 3,
+    "star-channel": 2,
+    "lowest": 31,
+    "highest": 84,
+    "ring": 0.8
+  }
+}

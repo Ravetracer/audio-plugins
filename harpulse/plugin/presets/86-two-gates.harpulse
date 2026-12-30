@@ -1,0 +1,22 @@
+{
+  "harpulse": 1,
+  "name": "Two Gates",
+  "author": "Ravetracer",
+  "description": "A low gate on the left and a high one on the right, on MIDI channels 1 and 2.",
+  "mode": "shapes",
+  "shape-seed": 4,
+  "zones": [
+    { "x": 0.16, "y": 0, "width": 0.2, "height": 1, "octave": -1 },
+    { "x": 0.84, "y": 0, "width": 0.2, "height": 1, "octave": 1, "channel": 2 }
+  ],
+  "links": ["t1-t2"],
+  "params": {
+    "tuning": 31,
+    "triangles": 2,
+    "squares": 2,
+    "pentagons": 1,
+    "lowest": 45,
+    "highest": 79,
+    "ring": 0.9
+  }
+}

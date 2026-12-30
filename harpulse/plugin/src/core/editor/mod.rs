@@ -1651,6 +1651,8 @@ impl Model {
         #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
         values.extend([f64::from(shared.layout_serial.load(Relaxed)), selected as u64 as f64, (selected >> 64) as f64]);
         values.push(f64::from(shared.board_serial.load(Relaxed)));
+        #[allow(clippy::cast_precision_loss)]
+        values.extend([f64::from(shared.sketch_serial.load(Relaxed)), shared.picked_zone().map_or(0.0, |n| n as f64 + 1.0)]);
         // And of the patterns.
         #[allow(clippy::cast_precision_loss)]
         {

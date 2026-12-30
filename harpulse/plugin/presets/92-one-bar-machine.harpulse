@@ -1,0 +1,24 @@
+{
+  "harpulse": 1,
+  "name": "One Bar Machine",
+  "author": "Ravetracer",
+  "description": "A bar that bumps into itself.",
+  "mode": "shapes",
+  "shape-seed": 21,
+  "zones": [
+    { "x": 0.35, "y": 0.1, "width": 0.5, "height": 0.8 }
+  ],
+  "links": ["s1-t1", "t1-s2"],
+  "params": {
+    "tuning": 0,
+    "shapes-repeat": 1,
+    "squares": 2,
+    "triangles": 2,
+    "hits-play": 1,
+    "shape-speed": 200,
+    "spin": 80,
+    "lowest": 41,
+    "highest": 86,
+    "ring": 0.25
+  }
+}

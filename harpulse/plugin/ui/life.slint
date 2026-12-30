@@ -110,7 +110,7 @@ component Stamp inherits Rectangle {
     in property <string> tip;
     in property <bool> lit;
     callback clicked();
-    width: 32px;
+    width: 30px;
     height: 30px;
     border-radius: 6px;
     border-width: 1px;
@@ -149,14 +149,14 @@ export component LifeTools inherits Rectangle {
             lit: Living.tool == i + 1;
             clicked => { Api.cmd-n("life-tool", i + 1); }
         }
-        Rectangle { width: 8px; }
+        Rectangle { width: 2px; }
         TextButton { height: 30px; text: "Random"; tip: "Other cells, as many as there are now"; clicked => { Api.cmd("life-random"); } }
-        Rectangle { width: 4px; }
+        Rectangle { width: 2px; }
         TextButton { height: 30px; text: "Clear"; tip: "Takes all cells away"; clicked => { Api.cmd("life-clear"); } }
-        Rectangle { width: 4px; }
+        Rectangle { width: 2px; }
         TextButton {
             height: 30px;
-            width: 128px;
+            width: 108px;
             text: Living.running ? "Keep this" : "Get the last";
             tip: Living.running ? "The generation you see becomes the painting everything starts from" : "Brings back the generation that played last, as the painting everything starts from";
             clicked => { Api.cmd("life-keep"); }

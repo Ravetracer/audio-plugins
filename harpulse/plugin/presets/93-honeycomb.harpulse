@@ -1,0 +1,28 @@
+{
+  "harpulse": 1,
+  "name": "Honeycomb",
+  "author": "Ravetracer",
+  "description": "Six hexagons, one step from corner to corner: small scales wherever they pass.",
+  "mode": "shapes",
+  "shape-seed": 5,
+  "zones": [
+    { "x": 0.2, "y": 0.2, "width": 0.3, "height": 0.6 },
+    { "x": 0.7, "y": 0.2, "width": 0.3, "height": 0.6 }
+  ],
+  "links": [],
+  "params": {
+    "tuning": 1,
+    "circles": 0,
+    "triangles": 0,
+    "squares": 0,
+    "pentagons": 0,
+    "hexagons": 6,
+    "corner-step": 1,
+    "spin": 75,
+    "shape-size": 35,
+    "shape-speed": 75,
+    "lowest": 45,
+    "highest": 93,
+    "ring": 0.6
+  }
+}

@@ -32,6 +32,7 @@ pub struct DspState {
     layout: u32,
     /// And of the painting.
     board: u32,
+    sketch: u32,
     /// The editor keyboard's keys as last seen.
     keys: u128,
     /// Keys passed through while bypassed, by channel.
@@ -80,6 +81,7 @@ impl<const VST3: bool> PluginLogic for Plugin<VST3> {
             asked: usize::MAX,
             layout: 0,
             board: 0,
+            sketch: 0,
             keys: 0,
             passed: [0; 16],
             pending: Vec::with_capacity(MAX_PENDING),
@@ -124,6 +126,9 @@ impl<const VST3: bool> PluginLogic for Plugin<VST3> {
         if let Some(b) = shared.new_board(&mut state.board) {
             state.seq.set_board(&b, state.board);
         }
+        if let Some(s) = shared.new_sketch(&mut state.sketch) {
+            state.seq.set_sketch(&s);
+        }
         state.seq.pluck(shared.take_plucked());
         if let Ok(mut touches) = shared.touches.try_lock() {
             for t in touches.drain(..) {
@@ -133,6 +138,11 @@ impl<const VST3: bool> PluginLogic for Plugin<VST3> {
         if let Ok(mut dips) = shared.dips.try_lock() {
             for t in dips.drain(..) {
                 state.seq.touch_bowls(&settings, t);
+            }
+        }
+        if let Ok(mut pushes) = shared.pushes.try_lock() {
+            for t in pushes.drain(..) {
+                state.seq.touch_shapes(&settings, t);
             }
         }
         let bar = t.and_then(|t| t.time_signature).map_or(4.0, |(n, d)| f64::from(n) * 4.0 / f64::from(d.max(1)));
@@ -375,14 +385,15 @@ fn play(state: &mut DspState, params: &PluginParams, clock: &Clock, bar: f64, n:
 /// Makes a change, unless someone else is at the patterns. Tells how far its beginning lies
 /// back, if by less than `least` beats: then it still plays what belongs there.
 fn go(state: &mut DspState, params: &PluginParams, to: &Change, over: bool, least: f64) -> Option<f64> {
-    let DspState { seq, conductor, layout, board, .. } = state;
+    let DspState { seq, conductor, layout, board, sketch, .. } = state;
     let done = bank::change(params, to.to, |s| {
         conductor.arrive(*to);
         let settings = params.settings();
         *layout = params.shared.layout_serial.load(Relaxed);
         *board = params.shared.board_serial.load(Relaxed);
+        *sketch = params.shared.sketch_serial.load(Relaxed);
         let start = over.then(|| conductor.time() - conductor.origin());
-        seq.change(&settings, &s.layout, &s.board, *board, start);
+        seq.change(&settings, &s.layout, &s.sketch, &s.board, *board, start);
     });
     state.asked = to.to;
     done.then(|| Some(state.conductor.late()).filter(|b| (0.0..least).contains(b)).unwrap_or(0.0))

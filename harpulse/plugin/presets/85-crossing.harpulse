@@ -1,0 +1,16 @@
+{
+  "harpulse": 1,
+  "name": "Crossing",
+  "author": "Ravetracer",
+  "description": "Five shapes, one band across the frame, and three of them on a line. Listen for a while.",
+  "mode": "shapes",
+  "zones": [
+    { "x": 0.42, "y": 0, "width": 0.36, "height": 1 }
+  ],
+  "links": ["t1-s1", "s1-p1"],
+  "params": {
+    "tuning": 33,
+    "highest": 88,
+    "ring": 1.2
+  }
+}

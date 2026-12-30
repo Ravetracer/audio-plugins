@@ -1,0 +1,24 @@
+{
+  "harpulse": 1,
+  "name": "Rolling Threes",
+  "author": "Ravetracer",
+  "description": "Triangles that roll, in triplets.",
+  "mode": "shapes",
+  "shape-seed": 6,
+  "zones": [
+    { "x": 0.36, "y": 0, "width": 0.48, "height": 1, "plays": "both" }
+  ],
+  "links": [],
+  "params": {
+    "tuning": 28,
+    "circles": 0,
+    "triangles": 4,
+    "squares": 0,
+    "pentagons": 0,
+    "spin": 100,
+    "note-grid": 3,
+    "ring": 0.5,
+    "lowest": 48,
+    "highest": 93
+  }
+}

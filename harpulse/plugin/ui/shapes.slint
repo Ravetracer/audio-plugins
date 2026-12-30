@@ -1,0 +1,205 @@
+import { Theme, Api, View } from "core/api.slint";
+import { Icons } from "core/icons.slint";
+import { TextButton, IconButton, Row, ToggleRow, Heading } from "core/controls.slint";
+import { Curve, Drawn } from "harp.slint";
+import { Drift } from "snow.slint";
+
+export struct Area { x: length, y: length, w: length, h: length, picked: bool, text: string }
+export struct Glow { x: length, y: length, r: length, colour: color, lit: float }
+
+// What `shapes.rs` draws, in the window's coordinates.
+export global Drifting {
+    in property <length> left;
+    in property <length> top;
+    in property <length> wide;
+    in property <length> high;
+    in property <[Area]> areas;
+    in property <[Curve]> edges;
+    in property <string> handles;
+    in property <[Curve]> trails;
+    in property <[Curve]> links;
+    in property <string> sparks;
+    // The one that is being drawn.
+    in property <string> link;
+    in property <[Glow]> glows;
+    in property <[Curve]> bodies;
+    in property <[Curve]> faces;
+    in property <[Curve]> lights;
+    in property <[Curve]> dots;
+    in property <[Curve]> rings;
+    in property <[Drift]> names;
+    in property <[Drift]> pops;
+    // What is under the pointer: 1 free space, 2 a shape, 3 a zone, 4 to 7 its edges.
+    in property <int> zone;
+    in property <bool> linking;
+    // How many zones there are, which one is selected, from 1, and whether there are lines.
+    in property <int> count;
+    in property <int> picked;
+    in property <bool> joined;
+}
+
+component Name inherits Text {
+    in property <Drift> n;
+    x: n.x - 30px;
+    y: n.y - 10px;
+    width: 60px;
+    height: 20px;
+    text: n.text;
+    color: n.colour;
+    font-size: 15px + Theme.larger;
+    font-weight: n.bold ? 700 : 600;
+    horizontal-alignment: center;
+    vertical-alignment: center;
+}
+
+export component Shapes inherits Rectangle {
+    Rectangle {
+        x: Drifting.left - 9px;
+        y: Drifting.top - 9px;
+        width: Drifting.wide + 18px;
+        height: Drifting.high + 18px;
+        border-radius: 11px;
+        background: Theme.main;
+    }
+    Rectangle {
+        x: Drifting.left;
+        y: Drifting.top;
+        width: Drifting.wide;
+        height: Drifting.high;
+        border-radius: 3px;
+        background: Theme.back;
+        Rectangle { background: Theme.main.with-alpha(4%); }
+    }
+    for a in Drifting.areas: Rectangle {
+        x: a.x; y: a.y; width: a.w; height: a.h;
+        background: Theme.outer.with-alpha(a.picked ? 17% : 10%);
+        if a.text != "": Text { x: 8px; y: parent.height - 24px; text: a.text; color: Theme.outer; font-size: 14px + Theme.larger; font-weight: 600; }
+    }
+    if View.show-orbits: Rectangle { for c in Drifting.trails: Drawn { commands: c.path; stroke: c.colour; stroke-width: c.width; } }
+    for c in Drifting.links: Drawn { commands: c.path; stroke: c.colour; stroke-width: c.width; }
+    for c in Drifting.edges: Drawn { commands: c.path; stroke: c.colour; stroke-width: c.width; }
+    Drawn { commands: Drifting.handles; fill: Theme.back; stroke: Theme.outer; stroke-width: 1.6px; }
+    Drawn { commands: Drifting.sparks; fill: Theme.inner; }
+    // A round gradient ends in the corners of its element, so the edge of a circle is at 70.7 %.
+    Rectangle {
+        x: Drifting.left; y: Drifting.top; width: Drifting.wide; height: Drifting.high;
+        clip: true;
+        for g in Drifting.glows: Rectangle {
+            property <length> far: g.r * 1.6;
+            x: g.x - self.far - Drifting.left; y: g.y - self.far - Drifting.top; width: 2 * self.far; height: 2 * self.far;
+            border-radius: self.far;
+            background: @radial-gradient(circle, g.colour.with-alpha(62%) 0%, g.colour.with-alpha(52%) 36%, g.colour.with-alpha(0%) 70.7%);
+            opacity: g.lit;
+        }
+    }
+    for c in Drifting.bodies: Drawn { commands: c.path; fill: c.colour; }
+    for c in Drifting.faces: Drawn { commands: c.path; fill: c.colour; }
+    for c in Drifting.lights: Drawn { commands: c.path; fill: c.colour; }
+    for c in Drifting.dots: Drawn { commands: c.path; fill: c.width > 0px ? transparent : c.colour; stroke: c.width > 0px ? c.colour : Theme.back; stroke-width: c.width > 0px ? c.width : 1.4px; }
+    Drawn { commands: Drifting.link; stroke: Theme.inner; stroke-width: 2px; }
+    for c in Drifting.rings: Drawn { commands: c.path; stroke: c.colour; stroke-width: c.width; }
+    for n in Drifting.names: Name { n: n; }
+    for n in Drifting.pops: Name { n: n; }
+
+    keys := FocusScope {
+        x: 0px; y: 0px; width: 0px; height: 0px;
+        key-pressed(e) => {
+            if e.text == Key.Escape { Api.cmd("zone-none"); return accept; }
+            if (e.modifiers.control || e.modifiers.meta) && e.text == "c" { Api.cmd("pattern-copy"); return accept; }
+            if (e.modifiers.control || e.modifiers.meta) && e.text == "v" { Api.cmd("pattern-paste"); return accept; }
+            if Drifting.picked == 0 { return reject; }
+            if e.text == Key.LeftArrow { Api.cmd-n("zone-nudge", e.modifiers.shift ? 4 : 0); return accept; }
+            if e.text == Key.RightArrow { Api.cmd-n("zone-nudge", e.modifiers.shift ? 5 : 1); return accept; }
+            if e.text == Key.UpArrow { Api.cmd-n("zone-nudge", e.modifiers.shift ? 6 : 2); return accept; }
+            if e.text == Key.DownArrow { Api.cmd-n("zone-nudge", e.modifiers.shift ? 7 : 3); return accept; }
+            if e.text == Key.Delete || e.text == Key.Backspace { Api.cmd("zone-remove"); return accept; }
+            reject
+        }
+    }
+    TouchArea {
+        x: 0px;
+        y: View.focus-mode ? 58px : 88px;
+        width: View.focus-mode ? 1280px : 850px;
+        height: View.focus-mode ? 722px : 658px;
+        mouse-cursor: Drifting.zone == 1 ? crosshair : Drifting.zone == 2 ? (Drifting.linking ? crosshair : pointer) : Drifting.zone == 3 ? move : Drifting.zone == 4 ? ew-resize : Drifting.zone == 5 ? ns-resize : Drifting.zone == 6 ? nwse-resize : Drifting.zone == 7 ? nesw-resize : default;
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.move && !self.pressed { Api.move-to(self.mouse-x, self.mouse-y + self.y, false); }
+            if e.kind == PointerEventKind.down {
+                keys.focus();
+                if e.button == PointerEventButton.left { Api.press(self.mouse-x, self.mouse-y + self.y, e.modifiers.shift); }
+                if e.button == PointerEventButton.right { Api.pluck(self.mouse-x, self.mouse-y + self.y); }
+            }
+            if e.button == PointerEventButton.left && (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) { Api.release(); }
+        }
+        moved => { Api.move-to(self.mouse-x, self.mouse-y + self.y, false); }
+        changed has-hover => { if !self.has-hover && !self.pressed { Api.move-to(-99px, -99px, false); } }
+        scroll-event(e) => {
+            Api.cmd-n("shapes-wheel", (e.delta-y > 0 || e.delta-x < 0 ? 1 : 0) + (e.modifiers.shift ? 2 : 0));
+            accept
+        }
+    }
+}
+
+export component ShapesTools inherits Rectangle {
+    HorizontalLayout {
+        alignment: start;
+        spacing: 6px;
+        TextButton { height: 30px; text: "New shapes"; tip: "Rolls the dice for their sizes and their ways. Zones and lines stay."; clicked => { Api.cmd("shapes-new"); } }
+        TextButton { height: 30px; text: "New zone"; tip: "Another zone. You can also drag one open in free space, or with Shift anywhere."; clicked => { Api.cmd("zone-new"); } }
+        TextButton { height: 30px; text: "Link"; lit: Drifting.linking; tip: "Drag from shape to shape to draw a line, and again to take it away. Without this, hold Shift."; clicked => { Api.cmd("shapes-link"); } }
+        TextButton { height: 30px; text: "Join all"; tip: "One line through all shapes, from the biggest to the smallest"; clicked => { Api.cmd("shapes-join"); } }
+        TextButton { height: 30px; text: "Cut all"; enabled: Drifting.joined; tip: "Takes all lines away"; clicked => { Api.cmd("shapes-cut"); } }
+    }
+}
+
+export component ShapesKinds inherits VerticalLayout {
+    alignment: start;
+    for name[n] in ["Circles", "Triangles", "Squares", "Pentagons", "Hexagons", "Stars"]: HorizontalLayout {
+        spacing: 14px;
+        Row { horizontal-stretch: 1; id: 210 + n; label: name; dice: false; tip: n == 0 ? "How many there are. A circle plays one note, in its middle." : "How many there are. Every corner plays."; }
+        Row { horizontal-stretch: 1; id: 216 + n; label: "Channel"; list: true; dice: false; tip: "The MIDI channel they play on, unless a zone has one"; }
+    }
+    Row { id: 222; label: "Size"; tip: "Big shapes play low notes, small ones high notes. Scroll over a shape to change only that one."; }
+    Rectangle { height: 14px; }
+    Rectangle {
+        height: 160px;
+        Rectangle { x: 0px; y: 0px; width: 100%; height: 1px; background: Theme.rule; }
+        if Drifting.picked == 0: Text {
+            x: 6px;
+            y: 14px;
+            width: parent.width - 12px;
+            text: Drifting.count == 0 ? "Drag a zone open in the frame: shapes play when their corners cross its edges, the further up the louder." : "Click a zone to set it up here, or drag another one open.\n\nCorners play when they cross an edge, the further up the louder.";
+            color: Theme.dim;
+            font-size: 15px + Theme.larger;
+            wrap: word-wrap;
+        }
+        if Drifting.picked > 0: Text { x: 6px; y: 8px; height: 34px; text: "Zone " + Drifting.picked; color: Theme.main; font-size: 19px; font-weight: 700; vertical-alignment: center; }
+        if Drifting.picked > 0: IconButton { x: parent.width - self.width; y: 8px; glyph: Icons.trash; tip: "Remove it (Delete)"; clicked => { Api.cmd("zone-remove"); } }
+        if Drifting.picked > 0: VerticalLayout {
+            y: 44px;
+            width: 100%;
+            alignment: start;
+            Row { id: 1200; label: "Plays"; list: true; dice: false; tip: "What corners are heard doing: coming in, going out, or both"; }
+            Row { id: 1201; label: "Octaves"; list: true; dice: false; tip: "Everything played here, up or down"; }
+            Row { id: 1202; label: "Channel"; list: true; dice: false; tip: "The MIDI channel it plays on, or that of the shape"; }
+        }
+    }
+}
+
+export component ShapesMotion inherits VerticalLayout {
+    alignment: start;
+    Row { id: 223; label: "Speed"; tip: "How fast shapes drift. Scroll over free space to change it."; }
+    Row { id: 224; label: "Spin"; tip: "How fast shapes turn. The more, the more their corners roll through an edge."; }
+    Row { id: 225; label: "Bend"; tip: "How much their ways curve"; }
+    Row { id: 231; label: "Repeat"; list: true; tip: "The same ways again after so many beats"; }
+    ToggleRow { id: 106; label: "Other ways every time"; tip: "Off, the same place in the song always plays the same"; }
+    Rectangle { height: 34px; Heading { x: 6px; y: 10px; text: "Notes"; } }
+    Row { id: 226; label: "Corner step"; dice: false; tip: "How many notes of the tuning each corner is above the one before it. At 0 a shape has one note."; }
+    Row { id: 227; label: "Hits play"; list: true; tip: "Shapes that hit each other, or the frame too, are heard as well"; }
+    Row { id: 104; label: "Quantize"; tip: "How long a corner draws an edge out before it lets go: until the grid, or not at all"; }
+    Row { id: 105; label: "Grid"; list: true; tip: "Where notes are heard. Auto is 1/16."; }
+    Rectangle { height: 34px; Heading { x: 6px; y: 10px; text: "Lines"; } }
+    Row { id: 228; label: "Play"; list: true; tip: "A note runs along the lines of its shape: not at all, to the next shape, or from there on and on"; }
+    Row { id: 229; label: "Their speed"; tip: "How fast it runs. The longer a line, the later the answer."; }
+    Row { id: 230; label: "Strength"; tip: "What is left of a note after every line"; }
+}

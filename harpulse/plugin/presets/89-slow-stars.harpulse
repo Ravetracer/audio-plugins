@@ -1,0 +1,28 @@
+{
+  "harpulse": 1,
+  "name": "Slow Stars",
+  "author": "Ravetracer",
+  "description": "Two stars and a circle, hardly moving, with notes that take their time.",
+  "mode": "shapes",
+  "shape-seed": 12,
+  "zones": [
+    { "x": 0.3, "y": 0.0, "width": 0.6, "height": 0.62 }
+  ],
+  "links": ["c1-x1"],
+  "params": {
+    "tuning": 30,
+    "triangles": 0,
+    "squares": 0,
+    "pentagons": 0,
+    "stars": 2,
+    "shape-speed": 45,
+    "spin": 70,
+    "shape-size": 70,
+    "quantize": 50,
+    "ring": 5,
+    "softest": 25,
+    "hardest": 90,
+    "lowest": 43,
+    "highest": 91
+  }
+}

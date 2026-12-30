@@ -224,6 +224,7 @@ pub fn change(p: &PluginParams, n: usize, then: impl FnOnce(&Snapshot)) -> bool 
     let shared = &p.shared;
     let Some(mut bank) = patient(&shared.bank) else { return false };
     let (Some(mut layout), Some(mut board)) = (patient(&shared.layout), patient(&shared.board)) else { return false };
+    let Some(mut sketch) = patient(&shared.sketch) else { return false };
     let from = shared.current();
     if n != from {
         let s = &mut bank[from];
@@ -239,6 +240,8 @@ pub fn change(p: &PluginParams, n: usize, then: impl FnOnce(&Snapshot)) -> bool 
         s.style = shared.style();
         s.snow_seed = shared.snow_seed();
         s.water_seed = shared.water_seed();
+        s.shape_seed = shared.shape_seed();
+        *s.sketch = *sketch;
         *s.layout = *layout;
         s.board = *board;
     }
@@ -248,6 +251,11 @@ pub fn change(p: &PluginParams, n: usize, then: impl FnOnce(&Snapshot)) -> bool 
         *layout = *s.layout;
         shared.layout_serial.fetch_add(1, Relaxed);
         shared.select(0);
+    }
+    if *sketch != *s.sketch {
+        *sketch = *s.sketch;
+        shared.sketch_serial.fetch_add(1, Relaxed);
+        shared.pick_zone(None);
     }
     if *board != s.board {
         *board = s.board;

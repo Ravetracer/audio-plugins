@@ -15,6 +15,7 @@ use harpulse_engine::life;
 use harpulse_engine::patterns::{Plan, When};
 use harpulse_engine::rain::{Answer, Resonance, Weather};
 use harpulse_engine::seq::{Bar, Length, Settings};
+use harpulse_engine::shapes::{self, Answer as Relay, Hits};
 use harpulse_engine::snow::{self, Plough};
 use harpulse_engine::tables::{
     self, ANSWERS, COLLECTIONS, GRIDS, LENGTHS, LIFE_REPEATS, LIFE_STEPS, LOOPS, NOTE_GRIDS, NOTE_NAMES, OCTAVES, PLOUGH_TIMES, PLOUGHS,
@@ -104,6 +105,15 @@ pub mod id {
     pub const POOL_CHANNEL: u32 = 195;
     pub const LAST_CHANNEL: u32 = 199;
     pub const BOWLS_REPEAT: u32 = 204;
+    pub const CIRCLES: u32 = 210;
+    pub const KIND_CHANNEL: u32 = 216;
+    pub const LAST_KIND_CHANNEL: u32 = 221;
+    pub const SHAPE_SIZE: u32 = 222;
+    pub const SHAPE_SPEED: u32 = 223;
+    pub const SPIN: u32 = 224;
+    pub const HITS: u32 = 227;
+    pub const RELAY: u32 = 228;
+    pub const SHAPES_REPEAT: u32 = 231;
     pub const PATTERN: u32 = 200;
     pub const ADVANCE: u32 = 201;
     pub const WHEN: u32 = 202;
@@ -142,6 +152,8 @@ fn part(n: u16, d: u16) -> String {
 /// When strings that touch answer, in the engine's order.
 const WAYS: [&str; 2] = ["Sweep", "Births"];
 const RINGS: [&str; 3] = ["Both bowls", "The smaller", "The bigger"];
+const HITS: [&str; 3] = ["Nothing", "Shapes", "Shapes and frame"];
+const RELAYS: [&str; 3] = ["Nothing", "The next shape", "On and on"];
 const ENDS: [&str; 3] = ["Start again", "Sprinkle cells", "Let it end"];
 const ANSWER: [&str; 4] = ["Off", "At once", "After a time", "By length"];
 
@@ -257,6 +269,18 @@ impl PluginParams {
     }
     pub fn parse_rings(&self, t: &str) -> Option<f64> {
         find(&RINGS, t, |a| (*a).into())
+    }
+    pub fn fmt_hits(&self, v: f64) -> String {
+        HITS[list(v, HITS.len())].into()
+    }
+    pub fn parse_hits(&self, t: &str) -> Option<f64> {
+        find(&HITS, t, |a| (*a).into())
+    }
+    pub fn fmt_relay(&self, v: f64) -> String {
+        RELAYS[list(v, RELAYS.len())].into()
+    }
+    pub fn parse_relay(&self, t: &str) -> Option<f64> {
+        find(&RELAYS, t, |a| (*a).into())
     }
     pub fn fmt_way(&self, v: f64) -> String {
         WAYS[list(v, WAYS.len())].into()
@@ -497,6 +521,33 @@ impl PluginParams {
             },
             pool_channels: [&self.pool1_channel, &self.pool2_channel, &self.pool3_channel, &self.pool4_channel, &self.pool5_channel]
                 .map(|c| c.value_u8().clamp(1, 16) - 1),
+            shapes: shapes::Rules {
+                seed: self.shared.shape_seed(),
+                count: [&self.circles, &self.triangles, &self.squares, &self.pentagons, &self.hexagons, &self.stars].map(IntParam::value_usize),
+                size: self.shape_size.effective_target() / 100.0,
+                speed: self.shape_speed.effective_target() / 100.0,
+                spin: self.spin.effective_target() / 100.0,
+                bend: self.bend.effective_target() / 100.0,
+                hits: [Hits::Never, Hits::Shapes, Hits::All][pick(&self.hits, HITS.len())],
+                answer: [Relay::Never, Relay::Next, Relay::On][pick(&self.relay, RELAYS.len())],
+                pace: self.line_speed.effective_target() / 100.0,
+                strength: self.line_strength.effective_target() / 100.0,
+                chance: self.probability.effective_target() / 100.0,
+                quantize: self.quantize.effective_target() / 100.0,
+                grid: note_grid,
+                repeat: Some(REPEATS[pick(&self.shapes_repeat, REPEATS.len())]).filter(|n| *n > 0),
+                fresh: self.fresh.value(),
+            },
+            corner_step: i32::try_from(self.corner_step.value()).unwrap_or(0),
+            kind_channels: [
+                &self.circle_channel,
+                &self.triangle_channel,
+                &self.square_channel,
+                &self.pentagon_channel,
+                &self.hexagon_channel,
+                &self.star_channel,
+            ]
+            .map(|c| c.value_u8().clamp(1, 16) - 1),
             bypass: self.bypass.value(),
             play: self.play.value(),
             tails: crate::settings::tails(),
@@ -642,6 +693,10 @@ pub fn entries(p: &PluginParams, id: u32) -> Vec<(f64, String)> {
         | id::CLINK
         | id::POOL_CHANNEL..=id::LAST_CHANNEL
         | id::BOWLS_REPEAT
+        | id::KIND_CHANNEL..=id::LAST_KIND_CHANNEL
+        | id::HITS
+        | id::RELAY
+        | id::SHAPES_REPEAT
         | id::PATTERN
         | id::WHEN => {
             let Some(i) = info(id) else { return Vec::new() };
@@ -682,6 +737,9 @@ mod tests {
             (id::LIFE_REPEAT, LIFE_REPEATS.len()),
             (id::CLINK, RINGS.len()),
             (id::BOWLS_REPEAT, REPEATS.len()),
+            (id::HITS, HITS.len()),
+            (id::RELAY, RELAYS.len()),
+            (id::SHAPES_REPEAT, REPEATS.len()),
         ] {
             assert_eq!(info(id).unwrap().range.max(), (len - 1) as f64, "parameter {id}");
         }

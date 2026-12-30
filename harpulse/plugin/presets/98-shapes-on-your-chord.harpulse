@@ -1,0 +1,24 @@
+{
+  "harpulse": 1,
+  "name": "Shapes on Your Chord",
+  "author": "Ravetracer",
+  "description": "Hold a chord and the corners are tuned to it. A new key starts them from the same places.",
+  "mode": "shapes",
+  "shape-seed": 7,
+  "zones": [
+    { "x": 0.42, "y": 0, "width": 0.36, "height": 1 }
+  ],
+  "links": ["t1-s1", "s1-p1"],
+  "params": {
+    "held-notes": 1,
+    "keyboard": 1,
+    "restart": 1,
+    "triangles": 3,
+    "shape-speed": 130,
+    "spin": 60,
+    "corner-step": 1,
+    "ring": 0.8,
+    "lowest": 48,
+    "highest": 96
+  }
+}

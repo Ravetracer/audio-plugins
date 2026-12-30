@@ -393,6 +393,54 @@ pub struct PluginParams {
     #[param(id = 204, name = "Bowls Repeat", group = "Bowls", range = "discrete(0, 4)", default = 0, format = "fmt_repeat", parse = "parse_repeat")]
     pub bowls_repeat: IntParam,
 
+    /// How many of each kind there are, and the channel each plays on. Quantize, Note Grid
+    /// and Always New count for the shapes too.
+    #[param(id = 210, name = "Circles", group = "Shapes", range = "discrete(0, 8)", default = 1)]
+    pub circles: IntParam,
+    #[param(id = 211, name = "Triangles", group = "Shapes", range = "discrete(0, 8)", default = 2)]
+    pub triangles: IntParam,
+    #[param(id = 212, name = "Squares", group = "Shapes", range = "discrete(0, 8)", default = 1)]
+    pub squares: IntParam,
+    #[param(id = 213, name = "Pentagons", group = "Shapes", range = "discrete(0, 8)", default = 1)]
+    pub pentagons: IntParam,
+    #[param(id = 214, name = "Hexagons", group = "Shapes", range = "discrete(0, 8)", default = 0)]
+    pub hexagons: IntParam,
+    #[param(id = 215, name = "Stars", group = "Shapes", range = "discrete(0, 8)", default = 0)]
+    pub stars: IntParam,
+    #[param(id = 216, name = "Circle Channel", group = "Shapes", range = "discrete(1, 16)", default = 1)]
+    pub circle_channel: IntParam,
+    #[param(id = 217, name = "Triangle Channel", group = "Shapes", range = "discrete(1, 16)", default = 1)]
+    pub triangle_channel: IntParam,
+    #[param(id = 218, name = "Square Channel", group = "Shapes", range = "discrete(1, 16)", default = 1)]
+    pub square_channel: IntParam,
+    #[param(id = 219, name = "Pentagon Channel", group = "Shapes", range = "discrete(1, 16)", default = 1)]
+    pub pentagon_channel: IntParam,
+    #[param(id = 220, name = "Hexagon Channel", group = "Shapes", range = "discrete(1, 16)", default = 1)]
+    pub hexagon_channel: IntParam,
+    #[param(id = 221, name = "Star Channel", group = "Shapes", range = "discrete(1, 16)", default = 1)]
+    pub star_channel: IntParam,
+    #[param(id = 222, name = "Shape Size", group = "Shapes", range = "linear(0, 100)", default = 45.0, unit = "%", flags = "automatable | modulatable")]
+    pub shape_size: FloatParam,
+    #[param(id = 223, name = "Shape Speed", group = "Shapes", range = "log(20, 400)", default = 100.0, unit = "%", flags = "automatable | modulatable")]
+    pub shape_speed: FloatParam,
+    #[param(id = 224, name = "Spin", group = "Shapes", range = "linear(0, 100)", default = 40.0, unit = "%", flags = "automatable | modulatable")]
+    pub spin: FloatParam,
+    #[param(id = 225, name = "Bend", group = "Shapes", range = "linear(0, 100)", default = 20.0, unit = "%", flags = "automatable | modulatable")]
+    pub bend: FloatParam,
+    /// Notes from one corner of a shape to the next.
+    #[param(id = 226, name = "Corner Step", group = "Shapes", range = "discrete(-4, 4)", default = 2)]
+    pub corner_step: IntParam,
+    #[param(id = 227, name = "Hits Play", group = "Shapes", range = "discrete(0, 2)", default = 0, format = "fmt_hits", parse = "parse_hits")]
+    pub hits: IntParam,
+    #[param(id = 228, name = "Lines Play", group = "Shapes", range = "discrete(0, 2)", default = 1, format = "fmt_relay", parse = "parse_relay")]
+    pub relay: IntParam,
+    #[param(id = 229, name = "Line Speed", group = "Shapes", range = "log(20, 400)", default = 100.0, unit = "%", flags = "automatable | modulatable")]
+    pub line_speed: FloatParam,
+    #[param(id = 230, name = "Line Strength", group = "Shapes", range = "linear(0, 100)", default = 70.0, unit = "%", flags = "automatable | modulatable")]
+    pub line_strength: FloatParam,
+    #[param(id = 231, name = "Shapes Repeat", group = "Shapes", range = "discrete(0, 4)", default = 0, format = "fmt_repeat", parse = "parse_repeat")]
+    pub shapes_repeat: IntParam,
+
     /// Which pattern plays, or shall play next.
     #[param(id = 200, name = "Pattern", group = "Patterns", range = "discrete(1, 16)", default = 1, format = "fmt_pattern", parse = "parse_pattern")]
     pub pattern: IntParam,

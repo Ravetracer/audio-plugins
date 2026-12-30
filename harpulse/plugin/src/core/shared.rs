@@ -12,6 +12,7 @@ use harpulse_engine::patterns::{Conductor, PATTERNS, Plan, Then, Turn};
 use harpulse_engine::rain::{Layout, MAX_DROPS, Sky};
 use harpulse_engine::seq::Mode;
 use harpulse_engine::smf::Timed;
+use harpulse_engine::shapes::{self, Sketch};
 use harpulse_engine::snow::{Scenery, Touch};
 use harpulse_engine::{BARS, MAX_NOTES};
 
@@ -37,6 +38,10 @@ pub struct Snapshot {
     pub snow_seed: u32,
     /// And about the bowls and the water they float on.
     pub water_seed: u32,
+    /// And about the shapes in their frame.
+    pub shape_seed: u32,
+    /// Zones for the shapes and lines between them.
+    pub sketch: Box<Sketch>,
     /// What is painted on the board of the Game of Life.
     pub board: Board,
 }
@@ -150,6 +155,16 @@ pub struct Shared {
     mode: AtomicU8,
     snow_seed: AtomicU32,
     water_seed: AtomicU32,
+    shape_seed: AtomicU32,
+    pub sketch: Mutex<Sketch>,
+    /// Goes up with every change of it.
+    pub sketch_serial: AtomicU32,
+    /// The zone the editor shows the settings of, from 1, or 0.
+    picked_zone: AtomicUsize,
+    /// The audio thread's picture of the shapes, while `watched`.
+    pub drift: Mutex<shapes::Scenery>,
+    /// What was done to the shapes by hand since the last block.
+    pub pushes: Mutex<Vec<shapes::Touch>>,
     /// The audio thread's picture of the pools, while `watched`.
     pub basin: Mutex<bowls::Scenery>,
     /// What was done to the water by hand since the last block.
@@ -201,7 +216,7 @@ pub struct Shared {
     pub pitch: [AtomicU8; MAX_NOTES],
     /// The lowest note there is, whether something plays it or not.
     pub lowest: AtomicU8,
-    /// How many different notes there are; for snow and bowls, `pitch` holds them. In the
+    /// How many different notes there are; for snow, bowls and shapes, `pitch` holds them. In the
     /// Game of Life it holds the notes of the rows.
     pub rungs: AtomicU8,
     held: [AtomicU64; 2],
@@ -235,6 +250,12 @@ impl Default for Shared {
             mode: AtomicU8::new(0),
             snow_seed: AtomicU32::new(0),
             water_seed: AtomicU32::new(0),
+            shape_seed: AtomicU32::new(0),
+            sketch: Mutex::new(crate::product::first_sketch()),
+            sketch_serial: AtomicU32::new(1),
+            picked_zone: AtomicUsize::new(0),
+            drift: Mutex::default(),
+            pushes: Mutex::new(Vec::with_capacity(TOUCHES)),
             basin: Mutex::default(),
             dips: Mutex::new(Vec::with_capacity(TOUCHES)),
             scenery: Mutex::default(),
@@ -359,6 +380,45 @@ impl Shared {
     pub fn set_water_seed(&self, v: u32) {
         self.water_seed.store(v, Relaxed);
     }
+    pub fn shape_seed(&self) -> u32 {
+        self.shape_seed.load(Relaxed)
+    }
+    pub fn set_shape_seed(&self, v: u32) {
+        self.shape_seed.store(v, Relaxed);
+    }
+    /// Not for the audio thread.
+    pub fn sketch(&self) -> Sketch {
+        *self.sketch.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+    pub fn set_sketch(&self, s: &Sketch) {
+        *self.sketch.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = *s;
+        self.sketch_serial.fetch_add(1, Relaxed);
+    }
+    /// The drawing if it is another one than number `seen` and nobody is at it.
+    pub fn new_sketch(&self, seen: &mut u32) -> Option<MutexGuard<'_, Sketch>> {
+        let now = self.sketch_serial.load(Relaxed);
+        if now == *seen {
+            return None;
+        }
+        let s = self.sketch.try_lock().ok()?;
+        *seen = now;
+        Some(s)
+    }
+    pub fn picked_zone(&self) -> Option<usize> {
+        self.picked_zone.load(Relaxed).checked_sub(1)
+    }
+    pub fn pick_zone(&self, n: Option<usize>) {
+        self.picked_zone.store(n.map_or(0, |n| n + 1), Relaxed);
+    }
+    /// For the next block. Not for the audio thread.
+    pub fn touch_shapes(&self, t: shapes::Touch) {
+        let mut all = self.pushes.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let (Some(was @ shapes::Touch::Carry { .. }), shapes::Touch::Carry { .. }) = (all.last_mut(), t) {
+            *was = t;
+        } else if all.len() < TOUCHES || t == shapes::Touch::LetGo {
+            all.push(t);
+        }
+    }
     /// For the next block. Not for the audio thread.
     pub fn touch_bowls(&self, t: bowls::Touch) {
         let mut all = self.dips.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -472,7 +532,7 @@ impl Shared {
         let keys: &[u8] = match mode {
             Mode::Rings => &seq.pitches().key,
             Mode::Rain => seq.line_keys(),
-            Mode::Snow | Mode::Bowls => seq.ladder().keys(),
+            Mode::Snow | Mode::Bowls | Mode::Shapes => seq.ladder().keys(),
             Mode::Life => seq.row_keys(),
         };
         #[allow(clippy::cast_possible_truncation)]
@@ -493,6 +553,10 @@ impl Shared {
             } else if mode == Mode::Bowls {
                 if let Ok(mut s) = self.basin.try_lock() {
                     seq.bowls().show(&mut s);
+                }
+            } else if mode == Mode::Shapes {
+                if let Ok(mut s) = self.drift.try_lock() {
+                    seq.shapes().show(&mut s);
                 }
             } else if let Ok(mut s) = self.sky.try_lock() {
                 seq.rain().show(&mut s);

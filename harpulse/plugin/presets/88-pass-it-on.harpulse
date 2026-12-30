@@ -1,0 +1,26 @@
+{
+  "harpulse": 1,
+  "name": "Pass It On",
+  "author": "Ravetracer",
+  "description": "One narrow door, and every note runs along the whole line, softer and softer.",
+  "mode": "shapes",
+  "shape-seed": 3,
+  "zones": [
+    { "x": 0.55, "y": 0.1, "width": 0.1, "height": 0.8 }
+  ],
+  "links": ["s1-p1", "p1-t1", "t1-t2", "t2-h1", "h1-x1"],
+  "params": {
+    "tuning": 3,
+    "circles": 0,
+    "hexagons": 1,
+    "stars": 1,
+    "lines-play": 2,
+    "line-strength": 80,
+    "line-speed": 80,
+    "shape-speed": 55,
+    "corner-step": 1,
+    "ring": 0.8,
+    "lowest": 43,
+    "highest": 91
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "harpulse": 1,
+  "name": "Windows",
+  "author": "Ravetracer",
+  "description": "Eight small zones, low ones below, high ones above.",
+  "mode": "shapes",
+  "shape-seed": 18,
+  "zones": [
+    { "x": 0.1, "y": 0.12, "width": 0.19, "height": 0.32, "octave": 1 },
+    { "x": 0.37, "y": 0.12, "width": 0.19, "height": 0.32, "octave": 1 },
+    { "x": 0.64, "y": 0.12, "width": 0.19, "height": 0.32, "octave": 1 },
+    { "x": 0.91, "y": 0.12, "width": 0.19, "height": 0.32, "octave": 1 },
+    { "x": 0.1, "y": 0.56, "width": 0.19, "height": 0.32 },
+    { "x": 0.37, "y": 0.56, "width": 0.19, "height": 0.32 },
+    { "x": 0.64, "y": 0.56, "width": 0.19, "height": 0.32 },
+    { "x": 0.91, "y": 0.56, "width": 0.19, "height": 0.32 }
+  ],
+  "links": [],
+  "params": {
+    "tuning": 34,
+    "triangles": 1,
+    "squares": 1,
+    "stars": 1,
+    "shape-size": 30,
+    "shape-speed": 90,
+    "lowest": 38,
+    "highest": 76,
+    "ring": 1
+  }
+}

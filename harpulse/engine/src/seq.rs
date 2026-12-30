@@ -12,6 +12,7 @@ use crate::bowls::{self, Bowls};
 use crate::life::{self, Life, MAX_ROWS};
 use crate::pitch::{PitchKey, Pitches, pitches};
 use crate::rain::{Hit, Ladder, Layout, MAX_LINES, MAX_TAPS, Rain, Weather};
+use crate::shapes::{self, Shapes, Sketch};
 use crate::snow::{self, Snow, Touch};
 use crate::tables::OCTAVES;
 use crate::{BARS, MAX_NOTES, bar_at};
@@ -50,10 +51,12 @@ pub enum Mode {
     Life,
     /// Bowls on water, see [`crate::bowls`].
     Bowls,
+    /// Shapes in a frame, see [`crate::shapes`].
+    Shapes,
 }
 
 impl Mode {
-    pub const ALL: [Self; 5] = [Self::Rings, Self::Rain, Self::Snow, Self::Life, Self::Bowls];
+    pub const ALL: [Self; 6] = [Self::Rings, Self::Rain, Self::Snow, Self::Life, Self::Bowls, Self::Shapes];
 }
 
 /// One block's settings, read from the parameters.
@@ -69,6 +72,11 @@ pub struct Settings {
     pub bowls: bowls::Rules,
     /// One for each pool, 0..16.
     pub pool_channels: [u8; bowls::POOLS],
+    pub shapes: shapes::Rules,
+    /// How many notes there are from one corner of a shape to the next.
+    pub corner_step: i32,
+    /// One for each kind, 0..16.
+    pub kind_channels: [u8; shapes::KINDS],
     pub bypass: bool,
     pub play: bool,
     /// What is in the air at a stop still lands and plays.
@@ -132,6 +140,9 @@ impl Default for Settings {
             life_channel: 0,
             bowls: bowls::Rules::default(),
             pool_channels: [0; bowls::POOLS],
+            shapes: shapes::Rules::default(),
+            corner_step: 2,
+            kind_channels: [0; shapes::KINDS],
             bypass: false,
             play: false,
             tails: true,
@@ -348,6 +359,8 @@ pub struct Sequencer {
     cells: Vec<life::Hit>,
     bowls: Bowls,
     clinks: Vec<bowls::Hit>,
+    shapes: Shapes,
+    corners: Vec<shapes::Hit>,
 }
 
 impl Default for Sequencer {
@@ -389,6 +402,8 @@ impl Sequencer {
             cells: Vec::with_capacity(MAX_EVENTS / 2),
             bowls: Bowls::default(),
             clinks: Vec::with_capacity(MAX_EVENTS / 2),
+            shapes: Shapes::default(),
+            corners: Vec::with_capacity(MAX_EVENTS / 2),
         }
     }
 
@@ -401,6 +416,7 @@ impl Sequencer {
             Mode::Snow => self.snow.time(),
             Mode::Life => self.life.time(),
             Mode::Bowls => self.bowls.time(),
+            Mode::Shapes => self.shapes.time(),
         }
     }
     #[must_use]
@@ -419,15 +435,17 @@ impl Sequencer {
 
     /// Other settings with all that belongs to them. What moves goes on under them, or
     /// with a `start` begins anew, that many beats after its beginning.
-    pub fn change(&mut self, s: &Settings, l: &Layout, b: &life::Board, serial: u32, start: Option<f64>) {
+    pub fn change(&mut self, s: &Settings, l: &Layout, d: &Sketch, b: &life::Board, serial: u32, start: Option<f64>) {
         self.set_layout(l);
         if start.is_none() && s.mode == self.mode {
             self.life.carry(b, serial, &s.life);
             let salt = self.rng;
             self.snow.carry(&s.snow, salt);
             self.bowls.carry(&s.bowls, salt);
+            self.shapes.carry(&s.shapes, d, salt);
             return;
         }
+        self.shapes.set_sketch(d);
         self.life.set_board(b, serial);
         if start.is_some() {
             self.begin = start;
@@ -469,6 +487,20 @@ impl Sequencer {
     pub fn touch_bowls(&mut self, s: &Settings, what: bowls::Touch) {
         if s.mode == Mode::Bowls && !s.bypass {
             self.bowls.touch(&s.bowls, what);
+        }
+    }
+    #[must_use]
+    pub fn shapes(&self) -> &Shapes {
+        &self.shapes
+    }
+    /// Another drawing of zones and lines.
+    pub fn set_sketch(&mut self, d: &Sketch) {
+        self.shapes.set_sketch(d);
+    }
+    /// Something done to the shapes by hand. Heard whether or not anything runs.
+    pub fn touch_shapes(&mut self, s: &Settings, what: shapes::Touch) {
+        if s.mode == Mode::Shapes && !s.bypass {
+            self.shapes.touch(&s.shapes, what);
         }
     }
     #[must_use]
@@ -544,6 +576,7 @@ impl Sequencer {
         self.snow.clear();
         self.life.clear();
         self.bowls.clear();
+        self.shapes.clear();
     }
 
     /// Plays these notes at the start of the next block, whether or not the
@@ -672,7 +705,7 @@ impl Sequencer {
             self.last_valid = false;
         }
         let (rain, snow, life) = (s.mode == Mode::Rain, s.mode == Mode::Snow, s.mode == Mode::Life);
-        let bowls = s.mode == Mode::Bowls;
+        let (bowls, shapes) = (s.mode == Mode::Bowls, s.mode == Mode::Shapes);
         let loop_beats = s.loop_beats.max(1e-3);
         let mut plucked = if s.bypass { 0 } else { std::mem::take(&mut self.plucked) };
         while plucked != 0 {
@@ -683,7 +716,7 @@ impl Sequencer {
                 self.touch(s, clock, beats_per_frame, from, usize::from(note), out);
             } else if life {
                 self.press(s, clock, beats_per_frame, from, usize::from(note), out);
-            } else if !snow && !bowls && !self.pitches.silent && usize::from(note) < MAX_NOTES {
+            } else if !snow && !bowls && !shapes && !self.pitches.silent && usize::from(note) < MAX_NOTES {
                 self.sound(s, clock, beats_per_frame, loop_beats, from, note, NO_BAR, out);
             }
         }
@@ -708,6 +741,7 @@ impl Sequencer {
                 self.rain.clear();
                 self.snow.clear();
                 self.bowls.clear();
+                self.shapes.clear();
             }
             // What was in the air falls on and is heard, or is gone at once (user,
             // 2026-12-29); never does it fall in silence. What was let go by hand is heard.
@@ -715,6 +749,7 @@ impl Sequencer {
                 self.rain.hush();
                 self.snow.hush();
                 self.bowls.hush();
+                self.shapes.hush();
             }
             // Each of these ends notes itself, after it has played: a key that sounds again
             // in this block ends there, not where it would have by itself.
@@ -724,15 +759,19 @@ impl Sequencer {
                 self.sink(s, clock, beats_per_frame, from, to, false, out);
             } else if bowls && !s.bypass && to > from && !self.bowls.still() {
                 self.float(s, clock, beats_per_frame, from, to, false, out);
+            } else if shapes && !s.bypass && to > from && !self.shapes.still() {
+                self.drift(s, clock, beats_per_frame, from, to, false, out);
             } else {
                 if bowls && !s.bypass {
                     self.bowls.idle(&s.bowls);
+                } else if shapes && !s.bypass {
+                    self.shapes.idle(&s.shapes);
                 }
                 self.release(from, to, out);
             }
             return;
         }
-        if rain || snow || life || bowls {
+        if rain || snow || life || bowls || shapes {
             if to <= from {
                 return;
             }
@@ -751,6 +790,8 @@ impl Sequencer {
                     self.snow.seek(&s.snow, start, salt);
                 } else if bowls {
                     self.bowls.seek(&s.bowls, start, salt);
+                } else if shapes {
+                    self.shapes.seek(&s.shapes, start, salt);
                 } else {
                     self.life.seek(&s.life, start, salt);
                 }
@@ -763,6 +804,8 @@ impl Sequencer {
                 self.sink(s, clock, beats_per_frame, from, to, true, out);
             } else if bowls {
                 self.float(s, clock, beats_per_frame, from, to, true, out);
+            } else if shapes {
+                self.drift(s, clock, beats_per_frame, from, to, true, out);
             } else {
                 self.live(s, clock, beats_per_frame, from, to, out);
             }
@@ -1005,6 +1048,52 @@ impl Sequencer {
                 frame,
                 key: i16::from(self.ladder.at(1.0 - h.size)) + s.transpose,
                 channel: s.pool_channels[usize::from(h.pool)] & 15,
+                velocity,
+                longer: 0.0,
+                fired: Fired { note: NO_NOTE, bar: NO_BAR },
+                by_hand: h.by_hand || !open,
+            };
+            self.play(s, clock, beats_per_frame, SKY_LOOP, note, out);
+        }
+        self.release(from, to, out);
+    }
+
+    /// Frames `from..to` of the shapes.
+    #[allow(clippy::too_many_arguments)]
+    fn drift(
+        &mut self,
+        s: &Settings,
+        clock: &Clock,
+        beats_per_frame: f64,
+        from: usize,
+        to: usize,
+        open: bool,
+        out: &mut Output,
+    ) {
+        self.rate = beats_per_frame * clock.sample_rate;
+        #[allow(clippy::cast_precision_loss)]
+        let (start, n) = (self.shapes.time(), (to - from) as f64);
+        self.corners.clear();
+        self.shapes.run(&s.shapes, open, start + n * beats_per_frame, &mut self.corners);
+        let (lo, hi) = (s.vel_min.min(s.vel_max).max(1), s.vel_max.max(s.vel_min).clamp(1, 127));
+        let hi = if s.keyboard { self.held.last().map_or(hi, |k| k.1).clamp(lo, hi) } else { hi };
+        for i in 0..self.corners.len() {
+            let h = self.corners[i];
+            let keys = self.ladder.keys();
+            if self.pitches.silent || keys.is_empty() {
+                continue;
+            }
+            let key = keys[shapes::rung(h.size, i32::from(h.corner) * s.corner_step, keys.len())];
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let frame = (from + ((h.t - start) / beats_per_frame + 1e-3).max(0.0) as usize).min(to - 1);
+            let loud = if s.random_velocity { h.dice } else { h.loud };
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let velocity = lo + (f64::from(hi - lo) * loud).round() as u8;
+            let own = s.kind_channels[usize::from(h.shape) / shapes::EACH];
+            let note = Play {
+                frame,
+                key: i16::from(key) + s.transpose + 12 * i16::from(h.octave),
+                channel: if h.channel > 0 { h.channel - 1 } else { own } & 15,
                 velocity,
                 longer: 0.0,
                 fired: Fired { note: NO_NOTE, bar: NO_BAR },

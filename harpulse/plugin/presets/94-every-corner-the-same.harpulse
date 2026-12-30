@@ -1,0 +1,26 @@
+{
+  "harpulse": 1,
+  "name": "Every Corner the Same",
+  "author": "Ravetracer",
+  "description": "A shape has only one note here, and rolls it.",
+  "mode": "shapes",
+  "shape-seed": 14,
+  "zones": [
+    { "x": 0.42, "y": 0, "width": 0.36, "height": 1, "plays": "both" }
+  ],
+  "links": [],
+  "params": {
+    "tuning": 2,
+    "corner-step": 0,
+    "circles": 2,
+    "triangles": 1,
+    "squares": 2,
+    "pentagons": 2,
+    "spin": 90,
+    "lowest": 33,
+    "highest": 76,
+    "ring": 0.35,
+    "softest": 25,
+    "hardest": 112
+  }
+}

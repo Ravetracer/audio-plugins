@@ -1,0 +1,21 @@
+{
+  "harpulse": 1,
+  "name": "Four Bars of Geometry",
+  "author": "Ravetracer",
+  "description": "The same ways again every sixteen beats: a riff nobody drew.",
+  "mode": "shapes",
+  "shape-seed": 8,
+  "zones": [
+    { "x": 0.42, "y": 0, "width": 0.36, "height": 1 }
+  ],
+  "links": ["p1-t1", "t1-s1"],
+  "params": {
+    "tuning": 17,
+    "shapes-repeat": 3,
+    "shape-speed": 130,
+    "spin": 60,
+    "lowest": 41,
+    "highest": 84,
+    "ring": 0.45
+  }
+}
