@@ -1653,6 +1653,8 @@ impl Model {
         values.push(f64::from(shared.board_serial.load(Relaxed)));
         #[allow(clippy::cast_precision_loss)]
         values.extend([f64::from(shared.sketch_serial.load(Relaxed)), shared.picked_zone().map_or(0.0, |n| n as f64 + 1.0)]);
+        #[allow(clippy::cast_precision_loss)]
+        values.extend([f64::from(shared.hoops_serial.load(Relaxed)), shared.picked_hoop().map_or(0.0, |n| n as f64 + 1.0)]);
         // And of the patterns.
         #[allow(clippy::cast_precision_loss)]
         {

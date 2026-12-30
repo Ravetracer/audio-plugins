@@ -18,9 +18,10 @@ use harpulse_engine::seq::{Bar, Length, Settings};
 use harpulse_engine::shapes::{self, Answer as Relay, Hits};
 use harpulse_engine::snow::{self, Plough};
 use harpulse_engine::tables::{
-    self, ANSWERS, COLLECTIONS, GRIDS, LENGTHS, LIFE_REPEATS, LIFE_STEPS, LOOPS, NOTE_GRIDS, NOTE_NAMES, OCTAVES, PLOUGH_TIMES, PLOUGHS,
-    REPEATS, SCALES, STEPS,
+    self, ANSWERS, COLLECTIONS, GRIDS, LAPS, LASTS, LENGTHS, LIFE_REPEATS, LIFE_STEPS, LOOPS, NOTE_GRIDS, NOTE_NAMES, OCTAVES, PLOUGH_TIMES,
+    PLOUGHS, REPEATS, SCALES, STEPS,
 };
+use harpulse_engine::wheels::{self, Ink};
 
 use crate::bank;
 pub use crate::table::PluginParams;
@@ -114,6 +115,19 @@ pub mod id {
     pub const HITS: u32 = 227;
     pub const RELAY: u32 = 228;
     pub const SHAPES_REPEAT: u32 = 231;
+    pub const LAP: u32 = 240;
+    pub const INK_LASTS: u32 = 241;
+    pub const INK_NOTES: u32 = 242;
+    /// The first pen's; those of the next are ten further on.
+    pub const PEN_ON: u32 = 250;
+    pub const PEN_WHEEL: u32 = 251;
+    pub const PEN_DISTANCE: u32 = 252;
+    pub const PEN_ANGLE: u32 = 253;
+    pub const PEN_HOOPS: u32 = 254;
+    pub const PEN_INK: u32 = 255;
+    pub const PEN_OCTAVE: u32 = 256;
+    pub const PEN_CHANNEL: u32 = 257;
+    pub const LAST_PEN: u32 = 289;
     pub const PATTERN: u32 = 200;
     pub const ADVANCE: u32 = 201;
     pub const WHEN: u32 = 202;
@@ -126,6 +140,16 @@ pub fn bar_id(first: u32, b: usize) -> u32 {
     #[allow(clippy::cast_possible_truncation)]
     let b = b.min(BARS - 1) as u32;
     if b < 8 { first + b } else { first + 100 + b - 8 }
+}
+
+/// Pen `n`'s parameter of the kind that starts at `first` (`id::PEN_ON`, ...).
+pub fn pen_id(first: u32, n: usize) -> u32 {
+    first + 10 * u32::try_from(n.min(wheels::PENS - 1)).unwrap_or(0)
+}
+
+/// The kind of a pen's parameter, as that of the first pen.
+fn pen_kind(id: u32) -> Option<u32> {
+    (id::PEN_ON..=id::LAST_PEN).contains(&id).then(|| id::PEN_ON + (id - id::PEN_ON) % 10)
 }
 
 /// Which bar's parameter of that kind `id` is.
@@ -154,6 +178,8 @@ const WAYS: [&str; 2] = ["Sweep", "Births"];
 const RINGS: [&str; 3] = ["Both bowls", "The smaller", "The bigger"];
 const HITS: [&str; 3] = ["Nothing", "Shapes", "Shapes and frame"];
 const RELAYS: [&str; 3] = ["Nothing", "The next shape", "On and on"];
+const INK_NOTES: [&str; 2] = ["From the middle out", "From the bottom up"];
+const INKS: [&str; 3] = ["Silent", "Its own lines", "Every line"];
 const ENDS: [&str; 3] = ["Start again", "Sprinkle cells", "Let it end"];
 const ANSWER: [&str; 4] = ["Off", "At once", "After a time", "By length"];
 
@@ -282,6 +308,44 @@ impl PluginParams {
     pub fn parse_relay(&self, t: &str) -> Option<f64> {
         find(&RELAYS, t, |a| (*a).into())
     }
+    pub fn fmt_lap(&self, v: f64) -> String {
+        beats(LAPS[list(v, LAPS.len())].into())
+    }
+    pub fn parse_lap(&self, t: &str) -> Option<f64> {
+        let t = t.trim().trim_end_matches("beats").trim_end_matches("beat");
+        find(LAPS, t, ToString::to_string)
+    }
+    pub fn fmt_last(&self, v: f64) -> String {
+        match LASTS[list(v, LASTS.len())] {
+            0 => "Until it closes".into(),
+            1 => "1 lap".into(),
+            n => format!("{n} laps"),
+        }
+    }
+    #[allow(clippy::cast_precision_loss)]
+    pub fn parse_last(&self, t: &str) -> Option<f64> {
+        let whole = |i: &usize| self.fmt_last(*i as f64);
+        let all: Vec<_> = (0..LASTS.len()).collect();
+        find(&all, t, whole).or_else(|| find(LASTS, t, ToString::to_string).filter(|n| *n > 0.0))
+    }
+    pub fn fmt_teeth(&self, v: f64) -> String {
+        format!("{} teeth", wheels::TEETH[list(v, wheels::TEETH.len())])
+    }
+    pub fn parse_teeth(&self, t: &str) -> Option<f64> {
+        find(&wheels::TEETH, t.trim().trim_end_matches("teeth"), ToString::to_string)
+    }
+    pub fn fmt_ink_notes(&self, v: f64) -> String {
+        INK_NOTES[list(v, INK_NOTES.len())].into()
+    }
+    pub fn parse_ink_notes(&self, t: &str) -> Option<f64> {
+        find(&INK_NOTES, t, |a| (*a).into())
+    }
+    pub fn fmt_ink(&self, v: f64) -> String {
+        INKS[list(v, INKS.len())].into()
+    }
+    pub fn parse_ink(&self, t: &str) -> Option<f64> {
+        find(&INKS, t, |a| (*a).into())
+    }
     pub fn fmt_way(&self, v: f64) -> String {
         WAYS[list(v, WAYS.len())].into()
     }
@@ -408,6 +472,24 @@ impl PluginParams {
             14 => (&self.half7_on, &self.half7_channel, &self.half7_octave, &self.half7_random),
             _ => (&self.half8_on, &self.half8_channel, &self.half8_octave, &self.half8_random),
         }
+    }
+
+    /// What is in the wheels.
+    pub fn pens(&self) -> [wheels::Pen; wheels::PENS] {
+        let on = [&self.pen1_on, &self.pen2_on, &self.pen3_on, &self.pen4_on];
+        let teeth = [&self.pen1_wheel, &self.pen2_wheel, &self.pen3_wheel, &self.pen4_wheel];
+        let far = [&self.pen1_distance, &self.pen2_distance, &self.pen3_distance, &self.pen4_distance];
+        let turn = [&self.pen1_angle, &self.pen2_angle, &self.pen3_angle, &self.pen4_angle];
+        let hoops = [&self.pen1_hoops, &self.pen2_hoops, &self.pen3_hoops, &self.pen4_hoops];
+        let ink = [&self.pen1_ink, &self.pen2_ink, &self.pen3_ink, &self.pen4_ink];
+        std::array::from_fn(|n| wheels::Pen {
+            on: on[n].value(),
+            teeth: wheels::TEETH[teeth[n].value_usize().min(wheels::TEETH.len() - 1)],
+            far: far[n].effective_target() / 100.0,
+            turn: turn[n].effective_target() / 360.0,
+            hoops: hoops[n].value(),
+            ink: [Ink::Silent, Ink::Own, Ink::Every][ink[n].value_usize().min(INKS.len() - 1)],
+        })
     }
 
     /// The scale's steps, from the table or the scale keyboard.
@@ -548,6 +630,18 @@ impl PluginParams {
                 &self.star_channel,
             ]
             .map(|c| c.value_u8().clamp(1, 16) - 1),
+            wheels: wheels::Rules {
+                pens: self.pens(),
+                lap: LAPS[pick(&self.lap, LAPS.len())].into(),
+                rising: pick(&self.ink_notes, INK_NOTES.len()) == 1,
+                last: Some(LASTS[pick(&self.ink_lasts, LASTS.len())]).filter(|n| *n > 0),
+                chance: self.probability.effective_target() / 100.0,
+                quantize: self.quantize.effective_target() / 100.0,
+                grid: note_grid,
+            },
+            pen_channels: [&self.pen1_channel, &self.pen2_channel, &self.pen3_channel, &self.pen4_channel]
+                .map(|c| c.value_u8().clamp(1, 16) - 1),
+            pen_octaves: [&self.pen1_octave, &self.pen2_octave, &self.pen3_octave, &self.pen4_octave].map(|o| o.value() as i8),
             bypass: self.bypass.value(),
             play: self.play.value(),
             tails: crate::settings::tails(),
@@ -668,7 +762,8 @@ pub fn entries(p: &PluginParams, id: u32) -> Vec<(f64, String)> {
     if is_prop(id) {
         return prop::entries(id);
     }
-    let count = match id {
+    let kind = pen_kind(id).unwrap_or(id);
+    let count = match kind {
         id::COLLECTION
         | id::ROOT
         | id::SCALE
@@ -697,6 +792,12 @@ pub fn entries(p: &PluginParams, id: u32) -> Vec<(f64, String)> {
         | id::HITS
         | id::RELAY
         | id::SHAPES_REPEAT
+        | id::PEN_WHEEL
+        | id::PEN_INK
+        | id::PEN_CHANNEL
+        | id::LAP
+        | id::INK_LASTS
+        | id::INK_NOTES
         | id::PATTERN
         | id::WHEN => {
             let Some(i) = info(id) else { return Vec::new() };
@@ -740,6 +841,12 @@ mod tests {
             (id::HITS, HITS.len()),
             (id::RELAY, RELAYS.len()),
             (id::SHAPES_REPEAT, REPEATS.len()),
+            (id::LAP, LAPS.len()),
+            (id::INK_LASTS, LASTS.len()),
+            (id::INK_NOTES, INK_NOTES.len()),
+            (id::PEN_WHEEL, wheels::TEETH.len()),
+            (pen_id(id::PEN_WHEEL, 3), wheels::TEETH.len()),
+            (id::PEN_INK, INKS.len()),
         ] {
             assert_eq!(info(id).unwrap().range.max(), (len - 1) as f64, "parameter {id}");
         }

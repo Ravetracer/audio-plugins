@@ -10,7 +10,11 @@ fn main() {
         .map(|e| e.path())
         .filter(|p| p.extension().is_some_and(|e| e == env!("CARGO_PKG_NAME")))
         .collect();
-    files.sort();
+    // By number: 100 comes after 99.
+    files.sort_by_key(|f| {
+        let name = f.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        (name.split('-').next().and_then(|n| n.parse::<u32>().ok()).unwrap_or(u32::MAX), name)
+    });
     let mut src = String::from("/// File name and text.\npub static FACTORY: &[(&str, &str)] = &[\n");
     for f in files {
         println!("cargo::rerun-if-changed={}", f.display());

@@ -18,10 +18,11 @@ use harpulse_engine::life::{Board, MAX_ROWS};
 use harpulse_engine::shapes::{EACH, Edge, MOST, MOST_LINKS, MOST_ZONES, Sketch, Zone};
 use harpulse_engine::rain::{Layout, Line, Sound, Tap};
 use harpulse_engine::seq::Mode;
+use harpulse_engine::wheels::{Hoop, Hoops, MOST_HOOPS};
 use serde_json::{Map, Value, json};
 
 use crate::params::{PluginParams, id, infos, is_session, key};
-use crate::product::{KEY, LOOK_MARK, MODES, STYLES, first_board, first_rain, first_sketch};
+use crate::product::{KEY, LOOK_MARK, MODES, STYLES, first_board, first_hoops, first_rain, first_sketch};
 use harpulse_engine::patterns::{MOST_BARS, PATTERNS, Then, Turn};
 
 use crate::bank::{self, Bank, Slot, Step};
@@ -44,6 +45,7 @@ pub fn snapshot(p: &PluginParams) -> Snapshot {
         water_seed: p.shared.water_seed(),
         shape_seed: p.shared.shape_seed(),
         sketch: Box::new(p.shared.sketch()),
+        hoops: p.shared.hoops(),
         board: p.shared.board(),
     }
 }
@@ -61,6 +63,7 @@ pub fn default_snapshot() -> Snapshot {
         water_seed: 0,
         shape_seed: 0,
         sketch: Box::new(first_sketch()),
+        hoops: first_hoops(),
         board: first_board(),
     }
 }
@@ -74,6 +77,10 @@ pub fn apply(p: &PluginParams, s: &Snapshot) {
         p.shared.set_sketch(&s.sketch);
         p.shared.pick_zone(None);
     }
+    if p.shared.hoops() != s.hoops {
+        p.shared.set_hoops(&s.hoops);
+        p.shared.pick_hoop(None);
+    }
     let same = *p.shared.layout() == *s.layout;
     if !same {
         p.shared.set_layout(&s.layout);
@@ -81,7 +88,7 @@ pub fn apply(p: &PluginParams, s: &Snapshot) {
     }
 }
 
-/// All but the painting, the layout and the drawing, which need a lock.
+/// All but the painting, the layout, the drawing and the hoops, which need a lock.
 pub fn apply_plain(p: &PluginParams, s: &Snapshot) {
     for (id, v) in &s.values {
         p.set_plain(*id, *v);
@@ -146,6 +153,9 @@ fn snapshot_json(s: &Snapshot) -> Map<String, Value> {
             m.insert("sizes".into(), Value::Object(sizes));
         }
     }
+    if s.mode == Mode::Wheels || s.hoops != first_hoops() {
+        m.insert("hoops".into(), s.hoops.all().iter().map(hoop_json).collect());
+    }
     // As with the layout, what a new one starts with may change.
     if s.mode == Mode::Life || s.board != first_board() {
         m.insert("board".into(), json!(board_lines(&s.board)));
@@ -201,6 +211,35 @@ fn zone_from(v: &Value) -> Zone {
         plays: EDGES.iter().find(|n| v["plays"].as_str() == Some(n.0)).map_or(Edge::In, |n| n.1),
         octave: v["octave"].as_i64().and_then(|n| i8::try_from(n).ok()).unwrap_or(0),
         channel: byte(&v["channel"], 0),
+    }
+}
+
+fn hoop_json(h: &Hoop) -> Value {
+    let d = Hoop::default();
+    let plays = |e: Edge| json!(EDGES.iter().find(|n| n.1 == e).map(|n| n.0));
+    sparse(vec![
+        ("x", json!(h.p[0]), Value::Null),
+        ("y", json!(h.p[1]), Value::Null),
+        ("size", json!(h.size), Value::Null),
+        ("tilt", json!(h.tilt), json!(d.tilt)),
+        ("span", json!(h.span), json!(d.span)),
+        ("plays", plays(h.plays), plays(d.plays)),
+        ("channel", json!(h.channel), json!(d.channel)),
+    ])
+}
+
+fn hoop_from(v: &Value) -> Hoop {
+    let d = Hoop::default();
+    let num = |v: &Value, or: f64| v.as_f64().unwrap_or(or);
+    // One number is a circle.
+    let size = v["size"].as_f64().map_or_else(|| [0, 1].map(|n| num(&v["size"][n], d.size[n])), |r| [r; 2]);
+    Hoop {
+        p: [num(&v["x"], d.p[0]), num(&v["y"], d.p[1])],
+        size,
+        tilt: num(&v["tilt"], d.tilt),
+        span: byte(&v["span"], d.span),
+        plays: EDGES.iter().find(|n| v["plays"].as_str() == Some(n.0)).map_or(d.plays, |n| n.1),
+        channel: byte(&v["channel"], d.channel),
     }
 }
 
@@ -352,6 +391,9 @@ fn snapshot_from(v: &Value) -> Snapshot {
             }
         }
         s.sketch.tidy();
+    }
+    if let Some(hoops) = v["hoops"].as_array() {
+        s.hoops = Hoops::new(&hoops.iter().take(MOST_HOOPS).map(hoop_from).collect::<Vec<_>>());
     }
     if let Some(lines) = v["board"].as_array() {
         let lines: Vec<_> = lines.iter().map(|l| l.as_str().unwrap_or_default()).collect();
@@ -762,6 +804,42 @@ mod tests {
         assert_eq!(b.shared.water_seed(), 77);
         bank::go(&b, 1);
         assert_eq!(b.shared.water_seed(), 5);
+    }
+
+    #[test]
+    fn wheels_round_trip() {
+        let a = PluginParams::default();
+        assert!(!String::from_utf8(save(&a)).unwrap().contains("hoops"));
+        a.shared.set_mode(Mode::Wheels);
+        a.set_plain(id::PEN_ANGLE, 90.0);
+        a.set_plain(id::PEN_INK + 10, 2.0);
+        a.set_plain(id::PEN_ON + 10, 1.0);
+        let hoop = Hoop { p: [0.1, -0.25], size: [0.5, 0.3], tilt: 40.0, span: 7, plays: Edge::Out, channel: 7 };
+        let hoops = Hoops::new(&[hoop, Hoop::default()]);
+        a.shared.set_hoops(&hoops);
+        let blob = save(&a);
+        let b = PluginParams::default();
+        assert!(load(&b, &blob));
+        assert_eq!((b.shared.mode(), b.shared.hoops()), (Mode::Wheels, hoops));
+        let pens = b.settings().wheels.pens;
+        assert_eq!((pens[0].turn, pens[1].on, pens[1].ink), (0.25, true, harpulse_engine::wheels::Ink::Every));
+        assert_eq!(save(&b), blob);
+        // None is not the same as what a new one starts with.
+        b.shared.set_hoops(&Hoops::default());
+        assert!(load(&a, &save(&b)) && a.shared.hoops() == Hoops::default());
+        // Another pattern has hoops of its own.
+        bank::go(&b, 1);
+        b.shared.set_hoops(&hoops);
+        bank::go(&b, 0);
+        assert_eq!(b.shared.hoops(), Hoops::default());
+        assert!(bank::change(&b, 1, |s| assert_eq!(s.hoops, hoops)));
+        assert_eq!(b.shared.hoops(), hoops);
+        let only = |t: &str| snapshot_from(&serde_json::from_str(t).unwrap()).hoops;
+        assert_eq!(only("{}"), first_hoops());
+        assert_eq!(only(r#"{"hoops":[]}"#), Hoops::default());
+        let odd = only(r#"{"hoops":[{"size":0.3},{"x":9,"size":[-1,"a"],"tilt":-10,"span":300,"plays":"no"},7]}"#);
+        assert_eq!((odd.count, odd.list[0].size, odd.list[1].p, odd.list[1].size), (3, [0.3; 2], [1.0, 0.0], [0.05, 0.2]));
+        assert_eq!((odd.list[1].tilt, odd.list[1].span, odd.list[2]), (170.0, 14, Hoop::default()));
     }
 
     #[test]

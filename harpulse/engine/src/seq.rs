@@ -15,6 +15,7 @@ use crate::rain::{Hit, Ladder, Layout, MAX_LINES, MAX_TAPS, Rain, Weather};
 use crate::shapes::{self, Shapes, Sketch};
 use crate::snow::{self, Snow, Touch};
 use crate::tables::OCTAVES;
+use crate::wheels::{self, Hoops, Wheels};
 use crate::{BARS, MAX_NOTES, bar_at};
 
 /// A trigger bar.
@@ -53,10 +54,13 @@ pub enum Mode {
     Bowls,
     /// Shapes in a frame, see [`crate::shapes`].
     Shapes,
+    /// Wheels that draw, see [`crate::wheels`].
+    Wheels,
 }
 
 impl Mode {
-    pub const ALL: [Self; 6] = [Self::Rings, Self::Rain, Self::Snow, Self::Life, Self::Bowls, Self::Shapes];
+    pub const ALL: [Self; 7] =
+        [Self::Rings, Self::Rain, Self::Snow, Self::Life, Self::Bowls, Self::Shapes, Self::Wheels];
 }
 
 /// One block's settings, read from the parameters.
@@ -77,6 +81,10 @@ pub struct Settings {
     pub corner_step: i32,
     /// One for each kind, 0..16.
     pub kind_channels: [u8; shapes::KINDS],
+    pub wheels: wheels::Rules,
+    /// One for each pen, 0..16, and how many octaves up it plays.
+    pub pen_channels: [u8; wheels::PENS],
+    pub pen_octaves: [i8; wheels::PENS],
     pub bypass: bool,
     pub play: bool,
     /// What is in the air at a stop still lands and plays.
@@ -143,6 +151,9 @@ impl Default for Settings {
             shapes: shapes::Rules::default(),
             corner_step: 2,
             kind_channels: [0; shapes::KINDS],
+            wheels: wheels::Rules::default(),
+            pen_channels: [0; wheels::PENS],
+            pen_octaves: [0; wheels::PENS],
             bypass: false,
             play: false,
             tails: true,
@@ -361,6 +372,8 @@ pub struct Sequencer {
     clinks: Vec<bowls::Hit>,
     shapes: Shapes,
     corners: Vec<shapes::Hit>,
+    wheels: Wheels,
+    crossed: Vec<wheels::Hit>,
 }
 
 impl Default for Sequencer {
@@ -404,6 +417,8 @@ impl Sequencer {
             clinks: Vec::with_capacity(MAX_EVENTS / 2),
             shapes: Shapes::default(),
             corners: Vec::with_capacity(MAX_EVENTS / 2),
+            wheels: Wheels::default(),
+            crossed: Vec::with_capacity(MAX_EVENTS / 2),
         }
     }
 
@@ -417,6 +432,7 @@ impl Sequencer {
             Mode::Life => self.life.time(),
             Mode::Bowls => self.bowls.time(),
             Mode::Shapes => self.shapes.time(),
+            Mode::Wheels => self.wheels.time(),
         }
     }
     #[must_use]
@@ -435,7 +451,17 @@ impl Sequencer {
 
     /// Other settings with all that belongs to them. What moves goes on under them, or
     /// with a `start` begins anew, that many beats after its beginning.
-    pub fn change(&mut self, s: &Settings, l: &Layout, d: &Sketch, b: &life::Board, serial: u32, start: Option<f64>) {
+    #[allow(clippy::too_many_arguments)]
+    pub fn change(
+        &mut self,
+        s: &Settings,
+        l: &Layout,
+        d: &Sketch,
+        h: &Hoops,
+        b: &life::Board,
+        serial: u32,
+        start: Option<f64>,
+    ) {
         self.set_layout(l);
         if start.is_none() && s.mode == self.mode {
             self.life.carry(b, serial, &s.life);
@@ -443,9 +469,11 @@ impl Sequencer {
             self.snow.carry(&s.snow, salt);
             self.bowls.carry(&s.bowls, salt);
             self.shapes.carry(&s.shapes, d, salt);
+            self.wheels.carry(&s.wheels, h);
             return;
         }
         self.shapes.set_sketch(d);
+        self.wheels.hang(h);
         self.life.set_board(b, serial);
         if start.is_some() {
             self.begin = start;
@@ -501,6 +529,20 @@ impl Sequencer {
     pub fn touch_shapes(&mut self, s: &Settings, what: shapes::Touch) {
         if s.mode == Mode::Shapes && !s.bypass {
             self.shapes.touch(&s.shapes, what);
+        }
+    }
+    #[must_use]
+    pub fn wheels(&self) -> &Wheels {
+        &self.wheels
+    }
+    /// Other hoops for the pens to play.
+    pub fn set_hoops(&mut self, h: &Hoops) {
+        self.wheels.set_hoops(h);
+    }
+    /// A hoop plucked by hand. Heard whether or not anything runs.
+    pub fn touch_wheels(&mut self, s: &Settings, what: wheels::Touch) {
+        if s.mode == Mode::Wheels && !s.bypass {
+            self.wheels.touch(what);
         }
     }
     #[must_use]
@@ -577,6 +619,7 @@ impl Sequencer {
         self.life.clear();
         self.bowls.clear();
         self.shapes.clear();
+        self.wheels.clear();
     }
 
     /// Plays these notes at the start of the next block, whether or not the
@@ -705,7 +748,7 @@ impl Sequencer {
             self.last_valid = false;
         }
         let (rain, snow, life) = (s.mode == Mode::Rain, s.mode == Mode::Snow, s.mode == Mode::Life);
-        let (bowls, shapes) = (s.mode == Mode::Bowls, s.mode == Mode::Shapes);
+        let (bowls, shapes, wheels) = (s.mode == Mode::Bowls, s.mode == Mode::Shapes, s.mode == Mode::Wheels);
         let loop_beats = s.loop_beats.max(1e-3);
         let mut plucked = if s.bypass { 0 } else { std::mem::take(&mut self.plucked) };
         while plucked != 0 {
@@ -716,7 +759,7 @@ impl Sequencer {
                 self.touch(s, clock, beats_per_frame, from, usize::from(note), out);
             } else if life {
                 self.press(s, clock, beats_per_frame, from, usize::from(note), out);
-            } else if !snow && !bowls && !shapes && !self.pitches.silent && usize::from(note) < MAX_NOTES {
+            } else if !snow && !bowls && !shapes && !wheels && !self.pitches.silent && usize::from(note) < MAX_NOTES {
                 self.sound(s, clock, beats_per_frame, loop_beats, from, note, NO_BAR, out);
             }
         }
@@ -742,6 +785,7 @@ impl Sequencer {
                 self.snow.clear();
                 self.bowls.clear();
                 self.shapes.clear();
+                self.wheels.clear();
             }
             // What was in the air falls on and is heard, or is gone at once (user,
             // 2026-12-29); never does it fall in silence. What was let go by hand is heard.
@@ -750,6 +794,7 @@ impl Sequencer {
                 self.snow.hush();
                 self.bowls.hush();
                 self.shapes.hush();
+                self.wheels.hush();
             }
             // Each of these ends notes itself, after it has played: a key that sounds again
             // in this block ends there, not where it would have by itself.
@@ -761,17 +806,21 @@ impl Sequencer {
                 self.float(s, clock, beats_per_frame, from, to, false, out);
             } else if shapes && !s.bypass && to > from && !self.shapes.still() {
                 self.drift(s, clock, beats_per_frame, from, to, false, out);
+            } else if wheels && !s.bypass && to > from && !self.wheels.still() {
+                self.roll(s, clock, beats_per_frame, from, to, false, out);
             } else {
                 if bowls && !s.bypass {
                     self.bowls.idle(&s.bowls);
                 } else if shapes && !s.bypass {
                     self.shapes.idle(&s.shapes);
+                } else if wheels && !s.bypass {
+                    self.wheels.idle(&s.wheels);
                 }
                 self.release(from, to, out);
             }
             return;
         }
-        if rain || snow || life || bowls || shapes {
+        if rain || snow || life || bowls || shapes || wheels {
             if to <= from {
                 return;
             }
@@ -792,6 +841,8 @@ impl Sequencer {
                     self.bowls.seek(&s.bowls, start, salt);
                 } else if shapes {
                     self.shapes.seek(&s.shapes, start, salt);
+                } else if wheels {
+                    self.wheels.seek(&s.wheels, start);
                 } else {
                     self.life.seek(&s.life, start, salt);
                 }
@@ -806,6 +857,8 @@ impl Sequencer {
                 self.float(s, clock, beats_per_frame, from, to, true, out);
             } else if shapes {
                 self.drift(s, clock, beats_per_frame, from, to, true, out);
+            } else if wheels {
+                self.roll(s, clock, beats_per_frame, from, to, true, out);
             } else {
                 self.live(s, clock, beats_per_frame, from, to, out);
             }
@@ -1094,6 +1147,52 @@ impl Sequencer {
                 frame,
                 key: i16::from(key) + s.transpose + 12 * i16::from(h.octave),
                 channel: if h.channel > 0 { h.channel - 1 } else { own } & 15,
+                velocity,
+                longer: 0.0,
+                fired: Fired { note: NO_NOTE, bar: NO_BAR },
+                by_hand: h.by_hand || !open,
+            };
+            self.play(s, clock, beats_per_frame, SKY_LOOP, note, out);
+        }
+        self.release(from, to, out);
+    }
+
+    /// Frames `from..to` of the wheels.
+    #[allow(clippy::too_many_arguments)]
+    fn roll(
+        &mut self,
+        s: &Settings,
+        clock: &Clock,
+        beats_per_frame: f64,
+        from: usize,
+        to: usize,
+        open: bool,
+        out: &mut Output,
+    ) {
+        self.rate = beats_per_frame * clock.sample_rate;
+        #[allow(clippy::cast_precision_loss)]
+        let (start, n) = (self.wheels.time(), (to - from) as f64);
+        self.crossed.clear();
+        self.wheels.run(&s.wheels, open, start + n * beats_per_frame, &mut self.crossed);
+        let (lo, hi) = (s.vel_min.min(s.vel_max).max(1), s.vel_max.max(s.vel_min).clamp(1, 127));
+        let hi = if s.keyboard { self.held.last().map_or(hi, |k| k.1).clamp(lo, hi) } else { hi };
+        for i in 0..self.crossed.len() {
+            let h = self.crossed[i];
+            let keys = self.ladder.keys();
+            if self.pitches.silent || keys.is_empty() {
+                continue;
+            }
+            let key = keys[h.rung(keys.len())];
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let frame = (from + ((h.t - start) / beats_per_frame + 1e-3).max(0.0) as usize).min(to - 1);
+            let loud = if s.random_velocity { h.dice } else { h.loud };
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let velocity = lo + (f64::from(hi - lo) * loud).round() as u8;
+            let pen = usize::from(h.pen) % wheels::PENS;
+            let note = Play {
+                frame,
+                key: i16::from(key) + s.transpose + 12 * i16::from(s.pen_octaves[pen]),
+                channel: if h.channel > 0 { h.channel - 1 } else { s.pen_channels[pen] } & 15,
                 velocity,
                 longer: 0.0,
                 fired: Fired { note: NO_NOTE, bar: NO_BAR },

@@ -1,0 +1,26 @@
+{
+  "harpulse": 1,
+  "name": "Slow Drift",
+  "author": "Ravetracer",
+  "description": "Ninety-six petals before this one closes. The ink lasts four laps, so there is always something to cross.",
+  "mode": "wheels",
+  "hoops": [
+    { "x": 0, "y": -0.52, "size": [0.36, 0.2], "span": 5 },
+    { "x": -0.45, "y": 0.4, "size": 0.22 },
+    { "x": 0.5, "y": 0.35, "size": 0.3 }
+  ],
+  "params": {
+    "lap": 7,
+    "ink-lasts": 4,
+    "pen-1-wheel": 4,
+    "pen-1-distance": 80,
+    "pen-1-ink": 1,
+    "tuning": 31,
+    "quantize": 60,
+    "lowest": 45,
+    "highest": 91,
+    "ring": 2.5,
+    "softest": 25,
+    "hardest": 88
+  }
+}

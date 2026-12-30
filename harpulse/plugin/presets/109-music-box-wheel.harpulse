@@ -1,0 +1,23 @@
+{
+  "harpulse": 1,
+  "name": "Music Box Wheel",
+  "author": "Ravetracer",
+  "description": "A small wheel in triplets, up and down the side of two tall hoops.",
+  "mode": "wheels",
+  "hoops": [
+    { "x": -0.4, "y": 0, "size": [0.16, 0.8], "span": 9 },
+    { "x": 0.4, "y": 0, "size": [0.16, 0.8], "span": 9 }
+  ],
+  "params": {
+    "lap": 7,
+    "pen-1-wheel": 1,
+    "pen-1-distance": 92,
+    "tuning": 37,
+    "note-grid": 3,
+    "lowest": 55,
+    "highest": 96,
+    "ring": 0.7,
+    "softest": 30,
+    "hardest": 88
+  }
+}

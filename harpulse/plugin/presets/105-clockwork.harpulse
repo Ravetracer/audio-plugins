@@ -1,0 +1,33 @@
+{
+  "harpulse": 1,
+  "name": "Clockwork",
+  "author": "Ravetracer",
+  "description": "Four wheels with four, three, eight and twelve petals tick round one hoop in the middle.",
+  "mode": "wheels",
+  "hoops": [
+    { "x": 0, "y": 0, "size": 0.5, "span": 0, "plays": "in" },
+    { "x": 0, "y": 0, "size": 0.8, "span": 0, "plays": "out" }
+  ],
+  "params": {
+    "lap": 7,
+    "pen-1-wheel": 0,
+    "pen-1-distance": 95,
+    "pen-2": 1,
+    "pen-2-wheel": 3,
+    "pen-2-distance": 95,
+    "pen-2-octave": 1,
+    "pen-3": 1,
+    "pen-3-wheel": 5,
+    "pen-3-distance": 95,
+    "pen-4": 1,
+    "pen-4-wheel": 6,
+    "pen-4-distance": 95,
+    "pen-4-octave": 1,
+    "tuning": 58,
+    "lowest": 43,
+    "highest": 79,
+    "ring": 0.25,
+    "softest": 35,
+    "hardest": 105
+  }
+}

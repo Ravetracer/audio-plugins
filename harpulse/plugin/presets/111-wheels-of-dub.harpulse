@@ -1,0 +1,24 @@
+{
+  "harpulse": 1,
+  "name": "Wheels of Dub",
+  "author": "Ravetracer",
+  "description": "One bar, one low hoop, and an answer that comes in from the other side.",
+  "mode": "wheels",
+  "hoops": [
+    { "x": -0.35, "y": 0.35, "size": 0.5, "span": 2, "plays": "in" },
+    { "x": 0.55, "y": -0.35, "size": 0.2, "span": 3, "plays": "out" }
+  ],
+  "params": {
+    "pen-1-wheel": 9,
+    "pen-1-distance": 80,
+    "pen-2": 1,
+    "pen-2-wheel": 15,
+    "pen-2-octave": 1,
+    "tuning": 26,
+    "lowest": 33,
+    "highest": 76,
+    "ring": 0.3,
+    "softest": 45,
+    "hardest": 112
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "harpulse": 1,
+  "name": "Spinning Top",
+  "author": "Ravetracer",
+  "description": "Off the grid: hoops play where the pen meets them, and nowhere else.",
+  "mode": "wheels",
+  "hoops": [
+    { "x": 0, "y": 0, "size": 0.35, "span": 6 },
+    { "x": 0.3, "y": -0.3, "size": 0.3, "span": 4 },
+    { "x": -0.5, "y": 0.35, "size": 0.22, "span": 3 }
+  ],
+  "params": {
+    "lap": 5,
+    "ink-lasts": 1,
+    "pen-1-wheel": 11,
+    "pen-1-distance": 95,
+    "pen-1-ink": 1,
+    "tuning": 7,
+    "quantize": 0,
+    "lowest": 43,
+    "highest": 88,
+    "ring": 1.6,
+    "softest": 20,
+    "hardest": 92
+  }
+}

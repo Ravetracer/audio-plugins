@@ -1,0 +1,20 @@
+{
+  "harpulse": 1,
+  "name": "Eight in Three",
+  "author": "Ravetracer",
+  "description": "Eight petals in three laps, over three hoops: one wheel, and it takes twelve beats to come round.",
+  "mode": "wheels",
+  "hoops": [
+    { "x": -0.3, "y": 0.34, "size": 0.42 },
+    { "x": 0.45, "y": -0.2, "size": 0.26 },
+    { "x": 0.1, "y": -0.62, "size": 0.15, "span": 2 }
+  ],
+  "params": {
+    "tuning": 0,
+    "key": 2,
+    "scale": 0,
+    "lowest": 38,
+    "highest": 86,
+    "ring": 0.9
+  }
+}

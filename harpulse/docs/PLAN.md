@@ -1,6 +1,7 @@
 # Harpulse -- design and status
 
-Version 0.11.0, CLAP and VST3 for Linux, Windows and macOS, and an Audio Unit. 0.11.0 added a
+Version 0.12.0, CLAP and VST3 for Linux, Windows and macOS, and an Audio Unit. 0.12.0 added a
+seventh mode, Wheels; 0.11.0 a
 sixth mode, Shapes; 0.10.0 a fifth mode, Bowls; 0.9.0 patterns that hold everything; 0.8.0 a fourth mode, Life; 0.7.0 the Audio Unit; 0.6.0 a third mode, Snow; 0.5.0 a second one, Rain; 0.4.0 added the VST3 and
 the two other systems; 0.3.0 made Shift work everywhere: for
 scrolling, in the middle of a drag, and while the host has the keyboard. 0.2.0 added the light/dark switch, the list of
@@ -194,6 +195,30 @@ other, and play when their corners cross the edges of zones drawn there. Lines b
   with what is in it, in silence.
 - Left out for now: shapes that change when they hit, zones that are not rectangles, snapping to a raster.
 
+## Wheels (`engine/src/wheels.rs`, `plugin/src/wheels.rs`)
+
+The seventh mode (2026-12-30): toothed wheels roll round in a ring and draw, and
+their pens play the hoops and the lines they cross.
+
+- **A pen's place is a function of the time**, so nothing has to be made for: a jump draws again what is on the
+  paper. The ring has 96 teeth; a wheel with `t` closes after `t / gcd(96, t)` laps. A turn of the wheel has 64
+  steps, straight lines between them, and the pen whose next step begins first is always the next, which is
+  what makes blocks of any size play the same.
+- **Hoops are ellipses.** Size is the note, height on the side the note above it (`wheels::rung`, for the engine
+  and the picture alike), the speed of the pen the loudness.
+- **Ink:** a pen plays its own lines or everyone's. Its note comes from how far out or how far up (*Ink Notes*)
+  the crossing is. The paper is wiped when the figure closes, or a line dries after *Ink Lasts* laps. Several
+  lines in one point at one moment count as few notes, not as many.
+- **Quantize is physical**, as with the shapes: the pen draws the hoop out until the grid.
+- Stopped, the wheels stand still and what is due still comes; started somewhere else, they jump.
+- The hoops are state (`hoops`: `x`, `y`, `size`, `tilt`, `span`, `plays`, `channel`), the rest are parameters: 240 to
+  242, and for pen `n` from 1 eight from `240 + 10 n`, with *Quantize* and *Note Grid*. The hoop that is selected has
+  settings with ids from 1300. There is no seed: *Always New* means nothing here.
+- Heaviest: 1000 blocks in 2 ms, a jump in 1 ms. Another *Lap* in every block draws everything again each time
+  and takes 4 % of a core.
+- Never call it by the name of the toy: that is a trademark.
+- Left out for now: wheels that roll outside of the ring, wheels in wheels, rings with other numbers of teeth.
+
 ## Structure
 
 `engine/` is the sequencer without any plugin code. `plugin/src/core` holds
@@ -202,7 +227,7 @@ parameters, state, presets, recording, window and the editor's logic, and
 `product.rs`, `table.rs`, `scene.rs`, `ui/harp.slint` and `ui/main.slint` make it
 one, `rain.rs` and `ui/rain.slint` the rain, `snow.rs` and `ui/snow.slint` the snow,
 `life.rs` and `ui/life.slint` the board of Life, `bowls.rs` and `ui/bowls.slint` the pools,
-`shapes.rs` and `ui/shapes.slint` the frame with the shapes.
+`shapes.rs` and `ui/shapes.slint` the frame with the shapes, `wheels.rs` and `ui/wheels.slint` the ring.
 `scene.rs` passes everything on to whichever is on.
 
 ## Status
@@ -230,6 +255,8 @@ one, `rain.rs` and `ui/rain.slint` the rain, `snow.rs` and `ui/snow.slint` the s
 - [ ] Bowls tried in a DAW by the user
 - [x] Shapes, 14 presets
 - [ ] Shapes tried in a DAW by the user
+- [x] Wheels, 14 presets
+- [ ] Wheels tried in a DAW by the user
 - [ ] Audio Unit tried in Logic Pro
 - [ ] Tried in a DAW on Windows and on macOS
 

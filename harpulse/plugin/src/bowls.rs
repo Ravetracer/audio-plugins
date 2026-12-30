@@ -587,7 +587,7 @@ mod tests {
         let pool = Pool { p: [100.0, 100.0], r: 50.0 };
         let mut d = String::new();
         ripple(&mut d, &pool, [100.0, 100.0], 20.0);
-        assert!(d.contains('a') && !d.contains('A'));
+        assert!(d.ends_with('Z') && !d.contains('A'));
         for (x, r) in [(140.0, 20.0), (149.0, 60.0), (100.5, 50.0), (150.0, 3.0)] {
             d.clear();
             ripple(&mut d, &pool, [x, 100.0], r);

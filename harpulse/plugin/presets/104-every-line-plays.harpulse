@@ -1,0 +1,31 @@
+{
+  "harpulse": 1,
+  "name": "Every Line Plays",
+  "author": "Ravetracer",
+  "description": "Three pens that play each other's lines. The low one keeps to the bottom.",
+  "mode": "wheels",
+  "hoops": [],
+  "params": {
+    "lap": 7,
+    "ink-lasts": 2,
+    "pen-1-wheel": 3,
+    "pen-1-distance": 70,
+    "pen-1-ink": 2,
+    "pen-2": 1,
+    "pen-2-distance": 85,
+    "pen-2-ink": 2,
+    "pen-2-octave": -1,
+    "pen-3": 1,
+    "pen-3-wheel": 10,
+    "pen-3-distance": 50,
+    "pen-3-ink": 2,
+    "tuning": 1,
+    "key": 5,
+    "ink-notes": 1,
+    "lowest": 48,
+    "highest": 88,
+    "ring": 0.8,
+    "softest": 30,
+    "hardest": 96
+  }
+}

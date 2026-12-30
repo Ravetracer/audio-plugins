@@ -16,6 +16,7 @@ pub mod shapes;
 pub mod smf;
 pub mod snow;
 pub mod tables;
+pub mod wheels;
 
 /// The most notes one sequence can have.
 pub const MAX_NOTES: usize = 96;

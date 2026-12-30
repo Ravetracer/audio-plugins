@@ -361,14 +361,15 @@ pub struct Scene {
 }
 
 pub fn circle(d: &mut String, c: P, r: f64) {
-    let _ = write!(
-        d,
-        "M{:.1} {:.1}a{r:.1} {r:.1} 0 1 0 {:.1} 0a{r:.1} {r:.1} 0 1 0 {:.1} 0Z",
-        c[0] - r,
-        c[1],
-        2.0 * r,
-        -2.0 * r
-    );
+    // Four curves: as an arc of two halves it would be drawn with corners.
+    let k = 0.5523 * r;
+    let _ = write!(d, "M{:.1} {:.1}", c[0] - r, c[1]);
+    for [a, b, to] in [[[-r, -k], [-k, -r], [0.0, -r]], [[k, -r], [r, -k], [r, 0.0]], [[r, k], [k, r], [0.0, r]], [[-k, r], [-r, k], [-r, 0.0]]] {
+        let at = |p: P| [c[0] + p[0], c[1] + p[1]];
+        let (a, b, to) = (at(a), at(b), at(to));
+        let _ = write!(d, "C{:.1} {:.1} {:.1} {:.1} {:.1} {:.1}", a[0], a[1], b[0], b[1], to[0], to[1]);
+    }
+    d.push('Z');
 }
 
 fn straight(d: &mut String, a: P, b: P) {

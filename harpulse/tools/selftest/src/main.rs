@@ -800,6 +800,64 @@ fn shape_tests(f: &clap_plugin_factory) {
     println!("ok   shapes: heaviest");
 }
 
+/// Wheels with hoops on two channels.
+fn turning(f: &clap_plugin_factory, params: &[(u32, f64)]) -> String {
+    let p = preset(f, params);
+    let hoops = r#""hoops":[{"x":-0.3,"y":0.34,"size":0.42},{"x":0.45,"y":-0.2,"size":[0.3,0.2],"tilt":30,"plays":"in"},{"x":0,"y":0,"size":0.6,"span":7,"channel":3}]"#;
+    format!("{},\"mode\":\"wheels\",{hoops}}}", &p[..p.len() - 1])
+}
+fn wheel_tests(f: &clap_plugin_factory) {
+    // Off the grid; two pens on channels of their own, one of them plays every line.
+    let free = [(255, 1.0), (260, 1.0), (265, 2.0), (267, 2.0), (263, 40.0), (104, 0.0), (13, 0.4)];
+    weather_story(f, "wheels", &turning(f, &free), 3, [(252, 60.0), (263, -90.0)]);
+    let grid = [(255, 1.0), (260, 1.0), (265, 2.0), (267, 2.0), (241, 2.0), (242, 1.0), (17, 80.0)];
+    weather_story(f, "wheels whose ink dries", &turning(f, &grid), 3, [(251, 9.0), (240, 1.0)]);
+    {
+        let p = Plugin::new(f);
+        p.load(&turning(f, &[(24, 1.0), (25, 1.0), (255, 1.0)]));
+        let mut s = Session::new(&p, 256);
+        s.playing = false;
+        s.run(48_000, &[]);
+        check!(s.take().is_empty(), "wheels turn with no key held");
+        s.run(300_000, &[(100, In::Midi([0x90, 65, 90]))]);
+        s.run(600_000, &[(10, In::Midi([0x80, 65, 0]))]);
+        let e = s.take();
+        check!(
+            e.iter().any(|e| is_on(&e.1)) && hanging(&e).is_empty(),
+            "wheels by key: {} events, hanging {:?}",
+            e.len(),
+            hanging(&e)
+        );
+        println!("ok   wheels: keyboard mode");
+    }
+    {
+        let p = Plugin::new(f);
+        p.load(&turning(f, &free));
+        let a = p.save();
+        let q = Plugin::new(f);
+        check!(q.try_load(&a) && q.save() == a, "wheels: the state changes on a round trip");
+        println!("ok   wheels: state, {} bytes", a.len());
+    }
+    // Four pens that need the most laps, a lap a beat, and every line plays.
+    let pens = [(4.0, 95.0), (8.0, 100.0), (14.0, 80.0), (17.0, 100.0)];
+    let most: Vec<_> = (0u32..)
+        .zip(pens)
+        .flat_map(|(n, (wheel, far))| [(250, 1.0), (251, wheel), (252, far), (255, 2.0)].map(|(id, v)| (id + 10 * n, v)))
+        .chain([(240, 0.0), (104, 0.0)])
+        .collect();
+    for (what, jumps, moves) in [("steady", false, None), ("in a short loop", true, None), ("with automation", true, Some(252)), ("in other laps", true, Some(240))] {
+        let (load, worst, notes) = heaviest(f, &turning(f, &most), jumps, moves);
+        println!(
+            "     most wheels {what}: {notes} notes a second, {:.1} % of a core, longest block {:.2} ms",
+            load * 100.0,
+            worst * 1000.0
+        );
+        // Another lap in every block is nothing anyone plays.
+        check!(load < if moves == Some(240) { 0.6 } else { 0.25 }, "the most wheels use {:.1} % of a core", load * 100.0);
+    }
+    println!("ok   wheels: heaviest");
+}
+
 fn snow_tests(f: &clap_plugin_factory) {
     tail_tests(f);
     // Off the grid; the plough every 8 beats, on a channel of its own.
@@ -1274,6 +1332,9 @@ fn tests(f: &clap_plugin_factory) {
     }
     if has_param(f, 210) {
         shape_tests(f);
+    }
+    if has_param(f, 240) {
+        wheel_tests(f);
     }
     let _ = CLAP_INVALID_ID;
 }

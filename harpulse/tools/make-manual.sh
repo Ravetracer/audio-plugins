@@ -17,7 +17,7 @@ target/release/selftest build/Harpulse.clap --params > "${work}/params.md"
 python3 - > "${work}/presets.md" <<'PY'
 import glob, json
 print("| Preset | What it is |\n|---|---|")
-for f in sorted(glob.glob("plugin/presets/*.harpulse")):
+for f in sorted(glob.glob("plugin/presets/*.harpulse"), key=lambda f: int(f.split("/")[-1].split("-")[0])):
     p = json.load(open(f, encoding="utf-8"))
     print(f"| {p['name']} | {p['description']} |")
 PY

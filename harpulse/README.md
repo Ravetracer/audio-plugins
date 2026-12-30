@@ -33,7 +33,12 @@ corner that crosses the edge of a zone you draw, and lines pass their notes on.
 
 ![Shapes](docs/images/shapes.png)
 
-**CLAP and VST3 for Linux, Windows and macOS, and an Audio Unit for Logic Pro.** 0.11.0.
+Or let wheels roll: they go round in a toothed ring and draw stars and flowers, and their pens play
+every hoop they cross, or the lines on the paper.
+
+![Wheels](docs/images/wheels.png)
+
+**CLAP and VST3 for Linux, Windows and macOS, and an Audio Unit for Logic Pro.** 0.12.0.
 
 - 1 to 96 strings in 64 tunings, with 60 scales and one you draw on a keyboard;
   or tuned to the keys you hold
@@ -52,12 +57,14 @@ corner that crosses the edge of a zone you draw, and lines pass their notes on.
   channel for every pool; ring, push and stir them by hand
 - Shapes: six kinds, up to eight of each, with a note for every corner; eight zones to draw, move and
   stretch, and lines along which notes run from one shape to the next
+- Wheels: four pens in wheels with 24 to 84 teeth, ten hoops to draw, stretch and tilt, and ink that plays
+  when it is crossed
 - Keyboard mode: the harp plays from the key you hold
 - Sixteen patterns that hold everything, called by MIDI notes or following each other by
   themselves, running on or starting over
 - Undo, dice for every value with lists of what they may roll
 - MIDI recording, to a file or dragged straight onto a track
-- MIDI learn, 98 presets, a window of any size
+- MIDI learn, 112 presets, a window of any size
 - Light and dark at a click, twelve looks, and colours of your own
 
 The manual is [docs/manual.md](docs/manual.md), design and status are in
@@ -96,7 +103,8 @@ systems and publishes them with the notes in `docs/releases/<version>.md`.
   `src/scene.rs` and `ui/harp.slint` are the harp, `src/rain.rs` and `ui/rain.slint`
   the rain, `src/snow.rs` and `ui/snow.slint` the snow, `src/life.rs` and
   `ui/life.slint` the board of Life, `src/bowls.rs` and `ui/bowls.slint` the pools,
-  `src/shapes.rs` and `ui/shapes.slint` the shapes.
+  `src/shapes.rs` and `ui/shapes.slint` the shapes, `src/wheels.rs` and `ui/wheels.slint`
+  the wheels.
 - `au/` -- the Audio Unit: free-audio's [clap-wrapper](https://github.com/free-audio/clap-wrapper),
   with a patch of ours, around the finished CLAP.
 - `tools/selftest/` -- a small CLAP, VST3 and Audio Unit host that tests the built plugin.

@@ -441,6 +441,79 @@ pub struct PluginParams {
     #[param(id = 231, name = "Shapes Repeat", group = "Shapes", range = "discrete(0, 4)", default = 0, format = "fmt_repeat", parse = "parse_repeat")]
     pub shapes_repeat: IntParam,
 
+    /// The wheels: how long one takes to get round the ring, how long its line stays, and
+    /// what is in each of them. Quantize and Note Grid count for them too.
+    #[param(id = 240, name = "Lap", group = "Wheels", range = "discrete(0, 11)", default = 3, format = "fmt_lap", parse = "parse_lap")]
+    pub lap: IntParam,
+    #[param(id = 241, name = "Ink Lasts", group = "Wheels", range = "discrete(0, 6)", default = 0, format = "fmt_last", parse = "parse_last")]
+    pub ink_lasts: IntParam,
+    #[param(id = 242, name = "Ink Notes", group = "Wheels", range = "discrete(0, 1)", default = 0, format = "fmt_ink_notes", parse = "parse_ink_notes")]
+    pub ink_notes: IntParam,
+    #[param(id = 250, name = "Pen 1", group = "Wheels", default = true)]
+    pub pen1_on: BoolParam,
+    #[param(id = 251, name = "Pen 1 Wheel", group = "Wheels", range = "discrete(0, 19)", default = 5, format = "fmt_teeth", parse = "parse_teeth")]
+    pub pen1_wheel: IntParam,
+    #[param(id = 252, name = "Pen 1 Distance", group = "Wheels", range = "linear(0, 100)", default = 85.0, unit = "%", flags = "automatable | modulatable")]
+    pub pen1_distance: FloatParam,
+    #[param(id = 253, name = "Pen 1 Angle", group = "Wheels", range = "linear(-180, 180)", default = 0.0, flags = "automatable | modulatable", format = "fmt_degrees", parse = "parse_degrees")]
+    pub pen1_angle: FloatParam,
+    #[param(id = 254, name = "Pen 1 Hoops", group = "Wheels", default = true)]
+    pub pen1_hoops: BoolParam,
+    #[param(id = 255, name = "Pen 1 Ink", group = "Wheels", range = "discrete(0, 2)", default = 0, format = "fmt_ink", parse = "parse_ink")]
+    pub pen1_ink: IntParam,
+    #[param(id = 256, name = "Pen 1 Octave", group = "Wheels", range = "discrete(-3, 3)", default = 0)]
+    pub pen1_octave: IntParam,
+    #[param(id = 257, name = "Pen 1 Channel", group = "Wheels", range = "discrete(1, 16)", default = 1)]
+    pub pen1_channel: IntParam,
+    #[param(id = 260, name = "Pen 2", group = "Wheels", default = false)]
+    pub pen2_on: BoolParam,
+    #[param(id = 261, name = "Pen 2 Wheel", group = "Wheels", range = "discrete(0, 19)", default = 6, format = "fmt_teeth", parse = "parse_teeth")]
+    pub pen2_wheel: IntParam,
+    #[param(id = 262, name = "Pen 2 Distance", group = "Wheels", range = "linear(0, 100)", default = 90.0, unit = "%", flags = "automatable | modulatable")]
+    pub pen2_distance: FloatParam,
+    #[param(id = 263, name = "Pen 2 Angle", group = "Wheels", range = "linear(-180, 180)", default = 0.0, flags = "automatable | modulatable", format = "fmt_degrees", parse = "parse_degrees")]
+    pub pen2_angle: FloatParam,
+    #[param(id = 264, name = "Pen 2 Hoops", group = "Wheels", default = true)]
+    pub pen2_hoops: BoolParam,
+    #[param(id = 265, name = "Pen 2 Ink", group = "Wheels", range = "discrete(0, 2)", default = 0, format = "fmt_ink", parse = "parse_ink")]
+    pub pen2_ink: IntParam,
+    #[param(id = 266, name = "Pen 2 Octave", group = "Wheels", range = "discrete(-3, 3)", default = 0)]
+    pub pen2_octave: IntParam,
+    #[param(id = 267, name = "Pen 2 Channel", group = "Wheels", range = "discrete(1, 16)", default = 1)]
+    pub pen2_channel: IntParam,
+    #[param(id = 270, name = "Pen 3", group = "Wheels", default = false)]
+    pub pen3_on: BoolParam,
+    #[param(id = 271, name = "Pen 3 Wheel", group = "Wheels", range = "discrete(0, 19)", default = 3, format = "fmt_teeth", parse = "parse_teeth")]
+    pub pen3_wheel: IntParam,
+    #[param(id = 272, name = "Pen 3 Distance", group = "Wheels", range = "linear(0, 100)", default = 90.0, unit = "%", flags = "automatable | modulatable")]
+    pub pen3_distance: FloatParam,
+    #[param(id = 273, name = "Pen 3 Angle", group = "Wheels", range = "linear(-180, 180)", default = 0.0, flags = "automatable | modulatable", format = "fmt_degrees", parse = "parse_degrees")]
+    pub pen3_angle: FloatParam,
+    #[param(id = 274, name = "Pen 3 Hoops", group = "Wheels", default = true)]
+    pub pen3_hoops: BoolParam,
+    #[param(id = 275, name = "Pen 3 Ink", group = "Wheels", range = "discrete(0, 2)", default = 0, format = "fmt_ink", parse = "parse_ink")]
+    pub pen3_ink: IntParam,
+    #[param(id = 276, name = "Pen 3 Octave", group = "Wheels", range = "discrete(-3, 3)", default = 0)]
+    pub pen3_octave: IntParam,
+    #[param(id = 277, name = "Pen 3 Channel", group = "Wheels", range = "discrete(1, 16)", default = 1)]
+    pub pen3_channel: IntParam,
+    #[param(id = 280, name = "Pen 4", group = "Wheels", default = false)]
+    pub pen4_on: BoolParam,
+    #[param(id = 281, name = "Pen 4 Wheel", group = "Wheels", range = "discrete(0, 19)", default = 10, format = "fmt_teeth", parse = "parse_teeth")]
+    pub pen4_wheel: IntParam,
+    #[param(id = 282, name = "Pen 4 Distance", group = "Wheels", range = "linear(0, 100)", default = 50.0, unit = "%", flags = "automatable | modulatable")]
+    pub pen4_distance: FloatParam,
+    #[param(id = 283, name = "Pen 4 Angle", group = "Wheels", range = "linear(-180, 180)", default = 0.0, flags = "automatable | modulatable", format = "fmt_degrees", parse = "parse_degrees")]
+    pub pen4_angle: FloatParam,
+    #[param(id = 284, name = "Pen 4 Hoops", group = "Wheels", default = true)]
+    pub pen4_hoops: BoolParam,
+    #[param(id = 285, name = "Pen 4 Ink", group = "Wheels", range = "discrete(0, 2)", default = 0, format = "fmt_ink", parse = "parse_ink")]
+    pub pen4_ink: IntParam,
+    #[param(id = 286, name = "Pen 4 Octave", group = "Wheels", range = "discrete(-3, 3)", default = 0)]
+    pub pen4_octave: IntParam,
+    #[param(id = 287, name = "Pen 4 Channel", group = "Wheels", range = "discrete(1, 16)", default = 1)]
+    pub pen4_channel: IntParam,
+
     /// Which pattern plays, or shall play next.
     #[param(id = 200, name = "Pattern", group = "Patterns", range = "discrete(1, 16)", default = 1, format = "fmt_pattern", parse = "parse_pattern")]
     pub pattern: IntParam,

@@ -1,6 +1,6 @@
 ---
 accent: #C2301F
-tagline: A harp that plays polyrhythms, and rain, snow, life, bowls and shapes that do
+tagline: A harp that plays polyrhythms, and rain, snow, life, bowls, shapes and wheels that do
 subtitle: MIDI generator for Linux, Windows and macOS
 ---
 
@@ -25,11 +25,11 @@ If all beads are level, the strings sound together. Let the row lean, and they
 sound one after the other. Lean it further and the beads wrap around: the run
 folds into a pattern, and a little further into another one.
 
-The switch *Harp | Rain | Snow | Life | Bowls | Shapes* under the name turns it into something else:
+The switch *Harp | Rain | Snow | Life | Bowls | Shapes | Wheels* under the name turns it into something else:
 drops that fall on strings and bounce off, flakes that play as they reach the ground, a board
-of notes that lives by the rules of the Game of Life, bowls that float on water and clink, or
-shapes that drift through zones and play with their corners.
-Chapters 10 to 14 are about those; most of the others are true for all six.
+of notes that lives by the rules of the Game of Life, bowls that float on water and clink,
+shapes that drift through zones and play with their corners, or wheels that roll and draw, and play what
+their pens cross. Chapters 10 to 15 are about those; most of the others are true for all seven.
 
 ![The window, playing the preset Slow Wave](images/main.png)
 
@@ -588,14 +588,84 @@ as the bowls do. That is how you can start anywhere in the song and hear what be
 to shapes by hand lasts until then; zones, lines and sizes stay as you set them. With slow shapes a
 part is sixteen bars, with fast ones four.
 
-## 15. MIDI recording
+## 15. Wheels
+
+![A wheel rolling round in the ring and drawing a star through three hoops](images/wheels.png)
+
+A toothed wheel rolls round in a toothed ring. In the wheel is a hole with a pen in it, and the pen draws
+loops, stars and flowers, as with the drawing sets many of us had as children. In the ring lie hoops, and
+**every time a pen crosses a hoop, it plays**.
+
+**The teeth make the rhythm.** The ring has 96. A wheel with 32 goes into it three times: three petals in
+one lap, and the next lap is the same again. One with 36 needs three laps for its eight petals, one with 35
+needs 35 laps for 96. The page *Pens* says for every wheel how many beats go by until its figure closes.
+Two pens whose figures are not the same length move against each other until both are back at the top.
+
+**The bigger a hoop, the lower it is.** It has several notes, which are written in it: down at its lowest
+place it plays the first of them, up at its highest the last. **The faster a pen is, the louder it plays**:
+slow and soft at the tips of the petals, fast and loud on the way through.
+
+A hoop is a string: the pen that catches it draws it out, and at the next line of the grid it lets go.
+That is when you hear it.
+
+**With the mouse**, also while nothing plays:
+
+- **Click a hoop** to play it, higher up for a higher note. A right-click does the same.
+- **Drag in free space** to draw a hoop. With *Shift* you can do that inside another one, too.
+- **Drag a hoop** to move it, its edge to make it bigger or smaller, and the four handles of the selected
+  one to turn it into an ellipse. The handle on a stalk tilts it. The arrow keys move it, *Delete* removes it.
+- **Scroll on a hoop** for its size, and with that its notes. Scroll anywhere else for faster or slower
+  wheels.
+
+There can be ten hoops, and they may overlap.
+
+**Pens:** up to four, each with a wheel of its own. Drag the pen on the wheel at the top of the page to
+another hole: far out it draws points, near the middle something close to a circle.
+
+- **Wheel** — how many teeth it has.
+- **Distance** and **Angle** — where the hole is. The angle turns the figure, and with it the rhythm
+  against the hoops. Two pens in the same wheel at opposite angles take turns.
+- **Plays the hoops** — off, it goes through them in silence.
+- **Plays ink** — a pen can play lines, too: *Its own lines*, whenever it crosses what it has drawn itself,
+  or *Every line* on the paper. A figure begins with a few notes and gets denser the more there is to
+  cross. Then it closes, the paper is clean, and it begins again.
+- **Octaves** and **Channel** — for everything this pen plays.
+
+A wheel can have so few petals that its pen never crosses its own line. The page says so if that is what it
+is to play.
+
+**The selected hoop**, on the page *Hoops*:
+
+- **Width**, **Height** and **Tilt**.
+- **Notes** — how many notes of the tuning there are from its lowest place to its highest. With one, it
+  is a bell.
+- **Plays** — pens *Coming in*, *Going out*, or *Both ways*.
+- **Channel** — a MIDI channel of its own, or that of the pen.
+
+**Time**, on the same page:
+
+- **Once round the ring** — how long a lap takes, from 1 beat to 32.
+- **Ink lasts** — *Until it closes*, or only some laps: then lines dry one after the other, and long figures
+  do not get too dense.
+- **Ink notes** — where a line has to be crossed for a higher note: *From the middle out* or *From the
+  bottom up*. A figure crosses itself at only a few distances from the middle, but at many heights, so the
+  second one has more notes.
+- **Quantize** and **Grid** — where notes are heard. At 0 % a hoop sounds as soon as it is touched.
+
+*New figure* rolls the dice for the wheels and holes of the pens that are on, *New hoops* for the hoops.
+*Add a hoop* puts another one in, and *Clear* takes them all out.
+
+The same place in the song always plays the same, however you get there. With *Restart* the wheels begin at
+the top of the ring on clean paper with every start, or with every key you hold.
+
+## 16. MIDI recording
 
 *Record MIDI* records what Harpulse plays while it plays. Press it again to
 stop. Then drag *Drag MIDI* onto a track or into a folder, or save the file with
 the button beside it. The recording starts on a bar line of the song, so it lands
 where it was played.
 
-## 16. Presets
+## 17. Presets
 
 ![The preset browser](images/presets.png)
 
@@ -605,7 +675,7 @@ and learned MIDI controllers stay, and so does what you set for the dice. The ar
 resets the pattern that plays and stays in its mode. *Undo* takes either of them back.
 
 A click on the name opens the browser; a click on a preset loads it. Search looks
-at names, authors and descriptions; *Harp*, *Rain*, *Snow*, *Life*, *Bowls* and *Shapes* show the presets of one mode. A
+at names, authors and descriptions; *Harp*, *Rain*, *Snow*, *Life*, *Bowls*, *Shapes* and *Wheels* show the presets of one mode. A
 preset switches to its own. Presets of your own can be renamed,
 duplicated, exported and removed; removed ones move to a folder `.removed` inside
 the preset folder, and nothing is deleted.
@@ -615,7 +685,7 @@ in the settings. Presets are text files ending in `.harpulse`.
 
 {{PRESET_LIBRARY}}
 
-## 17. Colours and the harp alone
+## 18. Colours and the harp alone
 
 ![Colours](images/look.png)
 
@@ -640,7 +710,7 @@ corner brings the colours, and with them the eye, back.
 
 ![Only the harp](images/focus.png)
 
-## 18. MIDI controllers
+## 19. MIDI controllers
 
 This chapter is about the CLAP and the Audio Unit; the VST3 gets no controllers.
 
@@ -649,13 +719,13 @@ small dot marks rows that have one. Controllers that are not bound to anything
 pass through to the instrument, as do pitch bend and pressure. *Bypass*, beside
 the name, passes everything through and plays nothing.
 
-## 19. Parameters
+## 20. Parameters
 
 These are the parameters the host sees and can automate.
 
 {{PARAMETER_REFERENCE}}
 
-## 20. Licence
+## 21. Licence
 
 Harpulse is free software under the GNU General Public License, version 3 or
 later. It is built on the AURA framework by LX Audiolabs, with the user interface

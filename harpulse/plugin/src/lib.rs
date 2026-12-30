@@ -4,7 +4,7 @@
 //! presets, recording, the window and the editor's logic. What makes it one is
 //! here: `product.rs` (names and looks), `table.rs` (the parameters as the host
 //! sees them), `scene.rs` (the harp and what the pointer does to it), `rain.rs`,
-//! `snow.rs`, `life.rs`, `bowls.rs` and `shapes.rs` (the same for the other modes).
+//! `snow.rs`, `life.rs`, `bowls.rs`, `shapes.rs` and `wheels.rs` (the same for the other modes).
 
 macro_rules! core {
     ($($file:literal $name:ident)*) => { $(
@@ -33,6 +33,7 @@ mod rain;
 mod scene;
 mod snow;
 mod table;
+mod wheels;
 
 use glue::Plugin;
 

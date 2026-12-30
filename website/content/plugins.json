@@ -902,9 +902,9 @@
       "group": "other",
       "icon": "harp",
       "accent": "#B4D6C4",
-      "tagline": "A harp that plays polyrhythms, and rain, snow, life, bowls and shapes that do.",
+      "tagline": "A harp that plays polyrhythms, and rain, snow, life, bowls, shapes and wheels that do.",
       "card": "Beads climb strings, drops bounce off them, bowls float and clink: a MIDI generator you can see and touch.",
-      "intro": "A bead climbs every string of a harp, and each fret it passes plucks the string. When all the beads are level, you hear a chord. Lean the row and the chord becomes a run; lean it further and the run folds into a pattern, then into another one. You bend the rhythm with the mouse, right on the strings, and watch it as it plays. Or let it rain: taps drip on strings you put up anywhere, and every drop bounces from one to the next. Or snow: flakes play as they reach the ground, hills grow, and a plough plays them away. Or paint cells on a board of notes, and Conway's Game of Life makes the next bar out of this one. Or let china bowls float on pools of water, where every two that meet clink. Or let triangles, squares and stars drift through zones you draw, and hear every corner. Harpulse makes MIDI, not sound: put it in front of any instrument you like.",
+      "intro": "A bead climbs every string of a harp, and each fret it passes plucks the string. When all the beads are level, you hear a chord. Lean the row and the chord becomes a run; lean it further and the run folds into a pattern, then into another one. You bend the rhythm with the mouse, right on the strings, and watch it as it plays. Or let it rain: taps drip on strings you put up anywhere, and every drop bounces from one to the next. Or snow: flakes play as they reach the ground, hills grow, and a plough plays them away. Or paint cells on a board of notes, and Conway's Game of Life makes the next bar out of this one. Or let china bowls float on pools of water, where every two that meet clink. Or let triangles, squares and stars drift through zones you draw, and hear every corner. Or let toothed wheels roll round in a ring and draw stars and flowers, and hear every hoop their pens cross. Harpulse makes MIDI, not sound: put it in front of any instrument you like.",
       "highlights": [
         {
           "title": "Bend it by hand",
@@ -929,6 +929,10 @@
         {
           "title": "Let them drift",
           "text": "Six kinds of shapes turn, bounce off each other and play with every corner that crosses the edge of a zone. Draw the zones yourself, and join shapes with lines that carry their notes on."
+        },
+        {
+          "title": "Let them roll",
+          "text": "Up to four pens in toothed wheels draw figures that close after one lap or after dozens. They play the hoops you draw, stretch and tilt, and if you like every line they cross."
         },
         {
           "title": "Sixteen patterns",
@@ -967,6 +971,10 @@
         {
           "file": "images/harpulse-shapes.png",
           "alt": "Shapes: squares, a hexagon and stars drifting through two zones, with rings where corners have just played."
+        },
+        {
+          "file": "images/harpulse-wheels.png",
+          "alt": "Wheels: a toothed wheel rolls round in a ring and draws a star with eight points through three hoops."
         },
         {
           "file": "images/harpulse-patterns.png",

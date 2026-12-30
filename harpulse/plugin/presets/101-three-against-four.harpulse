@@ -1,0 +1,23 @@
+{
+  "harpulse": 1,
+  "name": "Three Against Four",
+  "author": "Ravetracer",
+  "description": "Two wheels in one big hoop: one comes by three times a lap, the other four times.",
+  "mode": "wheels",
+  "hoops": [
+    { "x": 0, "y": 0, "size": 0.62, "span": 5, "plays": "out" },
+    { "x": -0.5, "y": 0.42, "size": 0.34 }
+  ],
+  "params": {
+    "pen-1-wheel": 3,
+    "pen-1-distance": 90,
+    "pen-2": 1,
+    "pen-2-wheel": 0,
+    "pen-2-distance": 95,
+    "pen-2-octave": 1,
+    "tuning": 34,
+    "lowest": 40,
+    "highest": 76,
+    "ring": 0.6
+  }
+}

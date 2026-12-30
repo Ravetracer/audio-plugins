@@ -1,0 +1,23 @@
+{
+  "harpulse": 1,
+  "name": "Wheels on Your Chord",
+  "author": "Ravetracer",
+  "description": "Hold a chord and the hoops are tuned to it. A new key starts the wheels at the top, on clean paper.",
+  "mode": "wheels",
+  "hoops": [
+    { "x": -0.3, "y": 0.34, "size": 0.42 },
+    { "x": 0.45, "y": -0.2, "size": 0.26, "span": 3 },
+    { "x": 0.1, "y": -0.62, "size": 0.15, "span": 2 },
+    { "x": -0.6, "y": -0.35, "size": 0.2, "span": 3 }
+  ],
+  "params": {
+    "pen-1-wheel": 6,
+    "pen-1-distance": 90,
+    "held-notes": 1,
+    "keyboard": 1,
+    "restart": 1,
+    "lowest": 48,
+    "highest": 96,
+    "ring": 0.8
+  }
+}

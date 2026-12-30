@@ -1,0 +1,26 @@
+{
+  "harpulse": 1,
+  "name": "In Seven",
+  "author": "Ravetracer",
+  "description": "Seven beats to a lap, and a figure that leans against them.",
+  "mode": "wheels",
+  "hoops": [
+    { "x": -0.35, "y": -0.3, "size": 0.36, "span": 5 },
+    { "x": 0.45, "y": 0.3, "size": [0.42, 0.2], "tilt": 120 },
+    { "x": -0.2, "y": 0.65, "size": 0.18, "span": 2, "plays": "in" }
+  ],
+  "params": {
+    "lap": 6,
+    "pen-1-wheel": 7,
+    "pen-1-distance": 88,
+    "pen-2": 1,
+    "pen-2-wheel": 12,
+    "pen-2-distance": 70,
+    "pen-2-octave": 1,
+    "tuning": 9,
+    "key": 9,
+    "lowest": 40,
+    "highest": 81,
+    "ring": 0.45
+  }
+}

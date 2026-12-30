@@ -20,7 +20,7 @@ since 0.7.0 (user, 2026-12-29).
   `ui/harp.slint`, for the rain `src/rain.rs` and `ui/rain.slint`,
   for the snow `src/snow.rs` and `ui/snow.slint`, for the board of Life `src/life.rs` and
   `ui/life.slint`, for the bowls `src/bowls.rs` and `ui/bowls.slint`,
-  for the shapes `src/shapes.rs` and `ui/shapes.slint`.
+  for the shapes `src/shapes.rs` and `ui/shapes.slint`, for the wheels `src/wheels.rs` and `ui/wheels.slint`.
 - **The Audio Unit** (`au/`) is clap-wrapper v0.18.0 around the finished CLAP, a version of
   its own fetched by `au/fetch.sh` with our patch for the notes' timing, not the root's
   `CLAP/`. `aumi`/`Hrpl`/`Rvtr` are permanent. It is built and tested on GitHub only.
@@ -31,7 +31,7 @@ since 0.7.0 (user, 2026-12-29).
   it out. That was so for 21 of them up to 0.8.0; the self-test looks at every one now.
 - **Patterns (0.9.0, `core/bank.rs`, `engine/src/patterns.rs`):** the pattern that plays *is* the live
   state; its place in the bank is filled when another takes over. Parameters 200-203 belong to the
-  project, not to a pattern. An undo step is one pattern or the whole bank. Locks go bank, layout, board, sketch.
+  project, not to a pattern. An undo step is one pattern or the whole bank. Locks go bank, layout, board, sketch, hoops.
 - **State that is not a parameter must bump *Edits*** (`Model::touch`), or the
   host does not know the project changed.
 - **Never run `cargo fmt`** on the sources: they are laid out by hand (about 120 wide), and it
@@ -47,11 +47,12 @@ since 0.7.0 (user, 2026-12-29).
   `harpulse-v<version>`: `.github/workflows/harpulse.yml` builds and tests all
   systems and publishes. A push to the branch `harpulse-ci` is a trial that leaves
   its logs in the branch `harpulse-ci-results`; delete both afterwards.
-- **Six modes, Harp, Rain (0.5.0), Snow (0.6.0), Life (0.8.0), Bowls (0.10.0) and Shapes (0.11.0)**, more may follow. The mode,
-  the rain's layout, the snow's, the bowls' and the shapes' seeds, Life's painting and the shapes' `Sketch` (zones, lines, sizes) are state in `Snapshot`, not parameters;
-  `scene.rs` passes on to `rain.rs`, `snow.rs`, `life.rs`, `bowls.rs` and `shapes.rs`. In the snow, whatever is seen is heard (user, 2026-12-29). Ids from
-  1000 are settings of what is selected (rain 1000, Life 1100, shapes 1200, patterns 1900), never parameters. Never name the plugin that
-  Rain is modelled on. `docs/PLAN.md` has the rest.
+- **Seven modes, Harp, Rain (0.5.0), Snow (0.6.0), Life (0.8.0), Bowls (0.10.0), Shapes (0.11.0) and Wheels (0.12.0)**, more may follow. The mode,
+  the rain's layout, the snow's, the bowls' and the shapes' seeds, Life's painting, the shapes' `Sketch` (zones, lines, sizes) and the wheels' `Hoops` are state in `Snapshot`, not parameters;
+  `scene.rs` passes on to `rain.rs`, `snow.rs`, `life.rs`, `bowls.rs`, `shapes.rs` and `wheels.rs`. In the snow, whatever is seen is heard (user, 2026-12-29). Ids from
+  1000 are settings of what is selected (rain 1000, Life 1100, shapes 1200, wheels 1300, patterns 1900), never parameters. Never name the plugin that
+  Rain is modelled on, nor the toy that Wheels is like (a trademark). Factory presets are listed by the number in
+  their file's name. `docs/PLAN.md` has the rest.
 - `scene.rs` works in the window's coordinates (1280 x 800). A `Path` in Slint
   is fitted into its element with room for its pen, which `Drawn` in
   `harp.slint` undoes: draw through it.

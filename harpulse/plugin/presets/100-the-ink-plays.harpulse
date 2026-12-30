@@ -1,0 +1,21 @@
+{
+  "harpulse": 1,
+  "name": "The Ink Plays",
+  "author": "Ravetracer",
+  "description": "No hoops at all. A pen plays whenever it crosses its own line, so it begins alone and ends in a crowd, and then the paper is clean again.",
+  "mode": "wheels",
+  "hoops": [],
+  "params": {
+    "lap": 7,
+    "pen-1-wheel": 6,
+    "pen-1-distance": 90,
+    "pen-1-ink": 1,
+    "tuning": 3,
+    "ink-notes": 1,
+    "lowest": 45,
+    "highest": 93,
+    "ring": 1.4,
+    "softest": 30,
+    "hardest": 95
+  }
+}

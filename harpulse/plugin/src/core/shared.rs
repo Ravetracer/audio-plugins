@@ -14,6 +14,7 @@ use harpulse_engine::seq::Mode;
 use harpulse_engine::smf::Timed;
 use harpulse_engine::shapes::{self, Sketch};
 use harpulse_engine::snow::{Scenery, Touch};
+use harpulse_engine::wheels::{self, Hoops};
 use harpulse_engine::{BARS, MAX_NOTES};
 
 use crate::bank::Step;
@@ -42,6 +43,8 @@ pub struct Snapshot {
     pub shape_seed: u32,
     /// Zones for the shapes and lines between them.
     pub sketch: Box<Sketch>,
+    /// What hangs in the ring for the pens of the wheels.
+    pub hoops: Hoops,
     /// What is painted on the board of the Game of Life.
     pub board: Board,
 }
@@ -161,6 +164,15 @@ pub struct Shared {
     pub sketch_serial: AtomicU32,
     /// The zone the editor shows the settings of, from 1, or 0.
     picked_zone: AtomicUsize,
+    pub hoops: Mutex<Hoops>,
+    /// Goes up with every change of them.
+    pub hoops_serial: AtomicU32,
+    /// The hoop the editor shows the settings of, from 1, or 0.
+    picked_hoop: AtomicUsize,
+    /// The audio thread's picture of the wheels, while `watched`.
+    pub paper: Mutex<wheels::Scenery>,
+    /// What was done to the hoops by hand since the last block.
+    pub plucks: Mutex<Vec<wheels::Touch>>,
     /// The audio thread's picture of the shapes, while `watched`.
     pub drift: Mutex<shapes::Scenery>,
     /// What was done to the shapes by hand since the last block.
@@ -216,7 +228,7 @@ pub struct Shared {
     pub pitch: [AtomicU8; MAX_NOTES],
     /// The lowest note there is, whether something plays it or not.
     pub lowest: AtomicU8,
-    /// How many different notes there are; for snow, bowls and shapes, `pitch` holds them. In the
+    /// How many different notes there are; for snow, bowls, shapes and wheels, `pitch` holds them. In the
     /// Game of Life it holds the notes of the rows.
     pub rungs: AtomicU8,
     held: [AtomicU64; 2],
@@ -253,6 +265,11 @@ impl Default for Shared {
             shape_seed: AtomicU32::new(0),
             sketch: Mutex::new(crate::product::first_sketch()),
             sketch_serial: AtomicU32::new(1),
+            hoops: Mutex::new(crate::product::first_hoops()),
+            hoops_serial: AtomicU32::new(1),
+            picked_hoop: AtomicUsize::new(0),
+            paper: Mutex::default(),
+            plucks: Mutex::new(Vec::with_capacity(TOUCHES)),
             picked_zone: AtomicUsize::new(0),
             drift: Mutex::default(),
             pushes: Mutex::new(Vec::with_capacity(TOUCHES)),
@@ -410,6 +427,37 @@ impl Shared {
     pub fn pick_zone(&self, n: Option<usize>) {
         self.picked_zone.store(n.map_or(0, |n| n + 1), Relaxed);
     }
+    /// Not for the audio thread.
+    pub fn hoops(&self) -> Hoops {
+        *self.hoops.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+    pub fn set_hoops(&self, h: &Hoops) {
+        *self.hoops.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = *h;
+        self.hoops_serial.fetch_add(1, Relaxed);
+    }
+    /// The hoops if they are others than number `seen` and nobody is at them.
+    pub fn new_hoops(&self, seen: &mut u32) -> Option<Hoops> {
+        let now = self.hoops_serial.load(Relaxed);
+        if now == *seen {
+            return None;
+        }
+        let h = *self.hoops.try_lock().ok()?;
+        *seen = now;
+        Some(h)
+    }
+    pub fn picked_hoop(&self) -> Option<usize> {
+        self.picked_hoop.load(Relaxed).checked_sub(1)
+    }
+    pub fn pick_hoop(&self, n: Option<usize>) {
+        self.picked_hoop.store(n.map_or(0, |n| n + 1), Relaxed);
+    }
+    /// For the next block. Not for the audio thread.
+    pub fn touch_wheels(&self, t: wheels::Touch) {
+        let mut all = self.plucks.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        if all.len() < TOUCHES {
+            all.push(t);
+        }
+    }
     /// For the next block. Not for the audio thread.
     pub fn touch_shapes(&self, t: shapes::Touch) {
         let mut all = self.pushes.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -532,7 +580,7 @@ impl Shared {
         let keys: &[u8] = match mode {
             Mode::Rings => &seq.pitches().key,
             Mode::Rain => seq.line_keys(),
-            Mode::Snow | Mode::Bowls | Mode::Shapes => seq.ladder().keys(),
+            Mode::Snow | Mode::Bowls | Mode::Shapes | Mode::Wheels => seq.ladder().keys(),
             Mode::Life => seq.row_keys(),
         };
         #[allow(clippy::cast_possible_truncation)]
@@ -557,6 +605,10 @@ impl Shared {
             } else if mode == Mode::Shapes {
                 if let Ok(mut s) = self.drift.try_lock() {
                     seq.shapes().show(&mut s);
+                }
+            } else if mode == Mode::Wheels {
+                if let Ok(mut s) = self.paper.try_lock() {
+                    seq.wheels().show(&mut s);
                 }
             } else if let Ok(mut s) = self.sky.try_lock() {
                 seq.rain().show(&mut s);

@@ -225,6 +225,7 @@ pub fn change(p: &PluginParams, n: usize, then: impl FnOnce(&Snapshot)) -> bool 
     let Some(mut bank) = patient(&shared.bank) else { return false };
     let (Some(mut layout), Some(mut board)) = (patient(&shared.layout), patient(&shared.board)) else { return false };
     let Some(mut sketch) = patient(&shared.sketch) else { return false };
+    let Some(mut hoops) = patient(&shared.hoops) else { return false };
     let from = shared.current();
     if n != from {
         let s = &mut bank[from];
@@ -242,6 +243,7 @@ pub fn change(p: &PluginParams, n: usize, then: impl FnOnce(&Snapshot)) -> bool 
         s.water_seed = shared.water_seed();
         s.shape_seed = shared.shape_seed();
         *s.sketch = *sketch;
+        s.hoops = *hoops;
         *s.layout = *layout;
         s.board = *board;
     }
@@ -256,6 +258,11 @@ pub fn change(p: &PluginParams, n: usize, then: impl FnOnce(&Snapshot)) -> bool 
         *sketch = *s.sketch;
         shared.sketch_serial.fetch_add(1, Relaxed);
         shared.pick_zone(None);
+    }
+    if *hoops != s.hoops {
+        *hoops = s.hoops;
+        shared.hoops_serial.fetch_add(1, Relaxed);
+        shared.pick_hoop(None);
     }
     if *board != s.board {
         *board = s.board;

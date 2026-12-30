@@ -1,0 +1,23 @@
+{
+  "harpulse": 1,
+  "name": "Big Hoop, Small Bells",
+  "author": "Ravetracer",
+  "description": "A big hoop for the bass on channel 1, small ones for the bells on channel 2.",
+  "mode": "wheels",
+  "hoops": [
+    { "x": -0.2, "y": 0.2, "size": 0.7, "span": 2, "plays": "in" },
+    { "x": 0.4, "y": -0.5, "size": 0.12, "span": 3, "channel": 2 },
+    { "x": -0.45, "y": -0.5, "size": 0.1, "span": 3, "channel": 2 },
+    { "x": 0.62, "y": 0.25, "size": 0.08, "span": 2, "channel": 2 }
+  ],
+  "params": {
+    "pen-1-distance": 90,
+    "pen-2": 1,
+    "pen-2-wheel": 8,
+    "pen-2-distance": 85,
+    "tuning": 19,
+    "lowest": 31,
+    "highest": 91,
+    "ring": 0.8
+  }
+}

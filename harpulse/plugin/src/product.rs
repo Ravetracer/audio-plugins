@@ -4,6 +4,7 @@ use harpulse_engine::life::Board;
 use harpulse_engine::shapes::{Sketch, Zone};
 use harpulse_engine::rain::{Layout, Line, Tap};
 use harpulse_engine::seq::Mode;
+use harpulse_engine::wheels::{Hoop, Hoops};
 
 use crate::params::id;
 use crate::shared::{Look, look};
@@ -37,13 +38,13 @@ pub const LOOKS: &[(&str, Look)] = &[
 
 /// The modes, in the order of `harpulse_engine::seq::Mode`, and the ways the
 /// rain is drawn. In lower case they are what presets and projects say.
-pub const MODES: [&str; 6] = ["Harp", "Rain", "Snow", "Life", "Bowls", "Shapes"];
+pub const MODES: [&str; 7] = ["Harp", "Rain", "Snow", "Life", "Bowls", "Shapes", "Wheels"];
 pub const STYLES: [&str; 2] = ["Strings", "Bars"];
 
 /// What the big dice rolls until told otherwise.
 pub const RANDOMIZE: &[u32] = &[
     id::COLLECTION, id::FREE, id::EVEN, id::COUNT, id::LOOP, id::BOUNCE, id::FLAKE_SIZE, id::GUSTS, id::SWIRLS, id::BOWL_SIZE,
-    id::SHAPE_SIZE, id::SPIN,
+    id::SHAPE_SIZE, id::SPIN, id::PEN_WHEEL, id::PEN_DISTANCE, id::PEN_WHEEL + 10, id::PEN_DISTANCE + 10,
 ];
 
 /// Whether a parameter has a say in a mode; the dice leave out the others.
@@ -69,6 +70,11 @@ pub fn plays(mode: Mode, id: u32) -> bool {
     let life = (id::LIFE_WAY..=id::LIFE_CHANNEL).contains(&id);
     let bowls = (id::POOLS..=id::LAST_CHANNEL).contains(&id) || id == id::BOWLS_REPEAT;
     let shapes = (id::CIRCLES..=id::SHAPES_REPEAT).contains(&id);
+    if (id::LAP..=id::LAST_PEN).contains(&id) || mode == Mode::Wheels {
+        // They turn the same way every time.
+        let theirs = !harp && !rain && !snow && !life && !bowls && !shapes && id != id::FRESH;
+        return mode == Mode::Wheels && theirs;
+    }
     if shapes || mode == Mode::Shapes {
         return mode == Mode::Shapes && !harp && !rain && !snow && !life && !bowls;
     }
@@ -76,7 +82,7 @@ pub fn plays(mode: Mode, id: u32) -> bool {
         Mode::Rings => !sky && !rain && !snow && !life && !bowls,
         Mode::Rain => !harp && !snow && !life && !bowls,
         Mode::Snow => !harp && !rain && !life && !bowls,
-        Mode::Bowls | Mode::Shapes => !harp && !rain && !snow && !life,
+        Mode::Bowls | Mode::Shapes | Mode::Wheels => !harp && !rain && !snow && !life,
         // Its rows go up from the lowest note as far as they go.
         Mode::Life => !harp && !rain && !snow && !bowls && !matches!(id, id::QUANTIZE | id::NOTE_GRID | id::NOTE_MAX),
     }
@@ -105,6 +111,12 @@ pub fn first_rain() -> Layout {
 /// a triangle, the square and the pentagon in a row.
 pub fn first_sketch() -> Sketch {
     Sketch::new(&[Zone { p: [0.42, 0.0], size: [0.36, 1.0], ..Zone::default() }], &[[8, 16], [16, 24]])
+}
+
+/// What hangs in the ring when the wheels turn for the first time.
+pub fn first_hoops() -> Hoops {
+    let hoop = |x, y, r, span| Hoop { p: [x, y], size: [r; 2], span, ..Hoop::default() };
+    Hoops::new(&[hoop(-0.3, 0.34, 0.42, 4), hoop(0.45, -0.2, 0.26, 4), hoop(0.1, -0.62, 0.15, 2)])
 }
 
 /// What is on the board before anything is painted on it.

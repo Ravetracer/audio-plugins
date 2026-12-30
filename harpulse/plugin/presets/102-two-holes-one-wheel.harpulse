@@ -1,0 +1,23 @@
+{
+  "harpulse": 1,
+  "name": "Two Holes, One Wheel",
+  "author": "Ravetracer",
+  "description": "The same wheel twice, with pens on opposite sides of it, an octave apart.",
+  "mode": "wheels",
+  "hoops": [
+    { "x": -0.42, "y": -0.2, "size": [0.38, 0.24], "tilt": 30, "span": 6 },
+    { "x": 0.35, "y": 0.45, "size": 0.3 }
+  ],
+  "params": {
+    "pen-2": 1,
+    "pen-2-wheel": 5,
+    "pen-2-distance": 85,
+    "pen-2-angle": 180,
+    "pen-2-octave": 1,
+    "tuning": 39,
+    "key": 2,
+    "lowest": 38,
+    "highest": 74,
+    "ring": 0.7
+  }
+}

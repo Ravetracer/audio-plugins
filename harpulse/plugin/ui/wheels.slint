@@ -1,0 +1,216 @@
+import { Theme, Api, View } from "core/api.slint";
+import { Icons } from "core/icons.slint";
+import { TextButton, IconButton, Row, ToggleRow, Heading } from "core/controls.slint";
+import { Curve, Drawn } from "harp.slint";
+import { Drift } from "snow.slint";
+
+// What `wheels.rs` draws, in the window's coordinates.
+export global Rolling {
+    in property <string> ring;
+    in property <[Curve]> pencils;
+    in property <[Curve]> lines;
+    in property <[Curve]> fills;
+    in property <[Curve]> edges;
+    in property <string> handles;
+    in property <string> stalk;
+    // A wheel and the arm to its pen in turns.
+    in property <[Curve]> wheels;
+    in property <[Curve]> dots;
+    in property <[Curve]> rings;
+    in property <[Drift]> names;
+    in property <[Drift]> pops;
+    // The wheel of the pen that is set up, the marks on it and its hole, in the pen's ink.
+    in property <string> dial;
+    in property <string> marks;
+    in property <string> hole;
+    in property <color> ink;
+    in property <int> pen;
+    in property <string> facts;
+    // It is to play its own line, but never crosses it.
+    in property <bool> alone;
+    // What is under the pointer: 1 free space, 2 a hoop, 3 its edge, 4 the handle that tilts it.
+    in property <int> zone;
+    // How many hoops there are, and which one is selected, from 1.
+    in property <int> count;
+    in property <int> picked;
+}
+
+component Name inherits Text {
+    in property <Drift> n;
+    x: n.x - 50px;
+    y: n.y - 10px;
+    width: 100px;
+    height: 20px;
+    text: n.text;
+    color: n.colour;
+    font-size: 14.5px + Theme.larger;
+    font-weight: n.bold ? 700 : 600;
+    horizontal-alignment: center;
+    vertical-alignment: center;
+}
+
+export component Wheels inherits Rectangle {
+    property <length> mid-x: View.focus-mode ? 640px : 438px;
+    property <length> mid-y: View.focus-mode ? 417px : 416px;
+    property <length> r: View.focus-mode ? 326px : 300px;
+    Rectangle {
+        x: root.mid-x - root.r; y: root.mid-y - root.r; width: 2 * root.r; height: 2 * root.r;
+        border-radius: root.r;
+        background: Theme.main.with-alpha(4%);
+    }
+    if View.show-orbits: Rectangle { for c in Rolling.pencils: Drawn { commands: c.path; stroke: c.colour; stroke-width: c.width; } }
+    for c in Rolling.fills: Drawn { commands: c.path; fill: c.colour; }
+    for c in Rolling.lines: Drawn { commands: c.path; stroke: c.colour; stroke-width: c.width; stroke-line-cap: round; stroke-line-join: round; }
+    for c in Rolling.edges: Drawn { commands: c.path; stroke: c.colour; stroke-width: c.width; }
+    for c in Rolling.wheels: Drawn { commands: c.path; fill: c.width > 0px ? c.colour.with-alpha(7%) : transparent; stroke: c.width > 0px ? c.colour.with-alpha(60%) : c.colour; stroke-width: c.width > 0px ? c.width : 1.6px; }
+    Drawn { commands: Rolling.ring; fill: Theme.main; }
+    Drawn { commands: Rolling.stalk; stroke: Theme.outer; stroke-width: 1.4px; }
+    Drawn { commands: Rolling.handles; fill: Theme.back; stroke: Theme.outer; stroke-width: 1.6px; }
+    for c in Rolling.rings: Drawn { commands: c.path; stroke: c.colour; stroke-width: c.width; }
+    for n in Rolling.names: Name { n: n; }
+    for c in Rolling.dots: Drawn { commands: c.path; fill: c.colour; stroke: Theme.back; stroke-width: 1.6px; }
+    for n in Rolling.pops: Name { n: n; }
+
+    keys := FocusScope {
+        x: 0px; y: 0px; width: 0px; height: 0px;
+        key-pressed(e) => {
+            if e.text == Key.Escape { Api.cmd("hoop-none"); return accept; }
+            if (e.modifiers.control || e.modifiers.meta) && e.text == "c" { Api.cmd("pattern-copy"); return accept; }
+            if (e.modifiers.control || e.modifiers.meta) && e.text == "v" { Api.cmd("pattern-paste"); return accept; }
+            if Rolling.picked == 0 { return reject; }
+            if e.text == Key.LeftArrow { Api.cmd-n("hoop-nudge", e.modifiers.shift ? 4 : 0); return accept; }
+            if e.text == Key.RightArrow { Api.cmd-n("hoop-nudge", e.modifiers.shift ? 5 : 1); return accept; }
+            if e.text == Key.UpArrow { Api.cmd-n("hoop-nudge", e.modifiers.shift ? 6 : 2); return accept; }
+            if e.text == Key.DownArrow { Api.cmd-n("hoop-nudge", e.modifiers.shift ? 7 : 3); return accept; }
+            if e.text == Key.Delete || e.text == Key.Backspace { Api.cmd("hoop-remove"); return accept; }
+            reject
+        }
+    }
+    TouchArea {
+        x: 0px;
+        y: View.focus-mode ? 58px : 88px;
+        width: View.focus-mode ? 1280px : 850px;
+        height: View.focus-mode ? 722px : 658px;
+        mouse-cursor: Rolling.zone == 1 ? crosshair : Rolling.zone == 2 ? move : Rolling.zone == 3 ? nwse-resize : Rolling.zone == 4 ? grab : default;
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.move && !self.pressed { Api.move-to(self.mouse-x, self.mouse-y + self.y, false); }
+            if e.kind == PointerEventKind.down {
+                keys.focus();
+                if e.button == PointerEventButton.left { Api.press(self.mouse-x, self.mouse-y + self.y, e.modifiers.shift); }
+                if e.button == PointerEventButton.right { Api.pluck(self.mouse-x, self.mouse-y + self.y); }
+            }
+            if e.button == PointerEventButton.left && (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) { Api.release(); }
+        }
+        moved => { Api.move-to(self.mouse-x, self.mouse-y + self.y, false); }
+        changed has-hover => { if !self.has-hover && !self.pressed { Api.move-to(-99px, -99px, false); } }
+        scroll-event(e) => {
+            Api.cmd-n("wheels-wheel", (e.delta-y > 0 || e.delta-x < 0 ? 1 : 0) + (e.modifiers.shift ? 2 : 0));
+            accept
+        }
+    }
+}
+
+export component WheelsTools inherits Rectangle {
+    HorizontalLayout {
+        alignment: start;
+        spacing: 6px;
+        TextButton { height: 30px; text: "New figure"; tip: "Rolls the dice for the wheels of the pens that draw, and for their holes. Hoops stay."; clicked => { Api.cmd("wheels-new"); } }
+        TextButton { height: 30px; text: "New hoops"; tip: "Rolls the dice for the hoops. The figure stays."; clicked => { Api.cmd("hoops-new"); } }
+        TextButton { height: 30px; text: "Add a hoop"; tip: "You can also drag one open in free space, or with Shift anywhere"; clicked => { Api.cmd("hoop-new"); } }
+        TextButton { height: 30px; text: "Clear"; enabled: Rolling.count > 0; tip: "Takes all hoops away"; clicked => { Api.cmd("hoops-clear"); } }
+    }
+}
+
+// The wheel among the settings. It lies over the panel, since `wheels.rs` draws in the window's
+// coordinates.
+export component WheelsDial inherits Rectangle {
+    Drawn { commands: Rolling.dial; fill: Rolling.ink.with-alpha(8%); stroke: Rolling.ink; stroke-width: 1.3px; }
+    Drawn { commands: Rolling.marks; stroke: Rolling.ink.with-alpha(34%); stroke-width: 1.1px; }
+    Drawn { commands: Rolling.hole; fill: Rolling.ink; stroke: Theme.back; stroke-width: 1.6px; }
+    ta := TouchArea {
+        property <bool> fine;
+        x: 878px; y: 138px; width: 176px; height: 176px;
+        mouse-cursor: self.pressed ? grabbing : crosshair;
+        pointer-event(e) => {
+            self.fine = e.modifiers.shift;
+            if e.button == PointerEventButton.left && e.kind == PointerEventKind.down { Api.press(self.mouse-x + self.x, self.mouse-y + self.y, e.modifiers.shift); }
+            if e.button == PointerEventButton.left && (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) { Api.release(); }
+        }
+        moved => { Api.move-to(self.mouse-x + self.x, self.mouse-y + self.y, self.fine); }
+    }
+}
+
+export component WheelsPens inherits Rectangle {
+    // The parameters of the pen that is set up begin here.
+    property <int> first: 250 + 10 * Rolling.pen;
+    HorizontalLayout {
+        x: 0px; y: 0px; height: 30px; alignment: start; spacing: 6px;
+        for n in 4: Rectangle {
+            property <bool> on: Api.on(250 + 10 * n, Api.serial);
+            width: 78px;
+            height: 30px;
+            border-radius: 15px;
+            border-width: 1px;
+            border-color: Rolling.pen == n ? Theme.inner : Theme.rule;
+            background: Rolling.pen == n ? Theme.inner.with-alpha(16%) : chip.has-hover ? Theme.hover : transparent;
+            accessible-role: button;
+            accessible-label: "Pen " + (n + 1);
+            Text { text: "Pen " + (n + 1); color: Rolling.pen == n || chip.has-hover ? Theme.main : Theme.dim; opacity: parent.on ? 1 : 0.6; font-size: 14px + Theme.larger; font-weight: Rolling.pen == n ? 700 : 500; }
+            chip := TouchArea { mouse-cursor: pointer; clicked => { Api.cmd-n("wheels-pen", n); } }
+        }
+    }
+    VerticalLayout {
+        x: 188px; y: 52px; width: root.width - 188px; height: 150px;
+        alignment: start;
+        spacing: 8px;
+        Text { text: "Drag the pen to another hole. That changes the whole figure, and with it the rhythm."; color: Theme.dim; font-size: 14px + Theme.larger; wrap: word-wrap; }
+        Text { text: Rolling.alone ? "This line never crosses itself: take another wheel, or let it play every line." : Rolling.facts; color: Rolling.alone ? Theme.inner : Theme.main; font-size: 14px + Theme.larger; font-weight: 600; wrap: word-wrap; }
+    }
+    VerticalLayout {
+        y: 214px; width: 100%;
+        alignment: start;
+        ToggleRow { id: root.first; label: "Draws and plays"; tip: "Puts the pen on the paper"; }
+        Row { id: root.first + 1; label: "Wheel"; list: true; tip: "The ring has 96 teeth. What this wheel shares with them decides how many petals there are, and how many laps they take."; }
+        Row { id: root.first + 2; label: "Distance"; tip: "How far the hole is from the middle of the wheel: round in there, pointed out at the edge"; }
+        Row { id: root.first + 3; label: "Angle"; tip: "Which way the hole lies. It turns the figure, and its rhythm against the hoops."; }
+        ToggleRow { id: root.first + 4; label: "Plays the hoops"; tip: "It plays when it crosses one"; }
+        Row { id: root.first + 5; label: "Plays ink"; list: true; tip: "It plays when it crosses a line that is on the paper: its own, or that of any pen. The pen that comes second plays."; }
+        Row { id: root.first + 6; label: "Octaves"; dice: false; tip: "Everything this pen plays, up or down"; }
+        Row { id: root.first + 7; label: "Channel"; list: true; dice: false; tip: "The MIDI channel it plays on, unless a hoop has one"; }
+    }
+}
+
+export component WheelsHoops inherits VerticalLayout {
+    alignment: start;
+    Rectangle {
+        height: 268px;
+        if Rolling.picked == 0: Text {
+            x: 6px;
+            y: 8px;
+            width: parent.width - 12px;
+            text: Rolling.count == 0 ? "Drag a hoop open in the ring: a pen that crosses it plays." : "Click a hoop to set it up here, or drag another one open.\n\nBig hoops play low notes, small ones high notes. The further up its side a pen crosses, the higher the note; the faster the pen, the louder.";
+            color: Theme.dim;
+            font-size: 15px + Theme.larger;
+            wrap: word-wrap;
+        }
+        if Rolling.picked > 0: Text { x: 6px; y: 2px; height: 34px; text: "Hoop " + Rolling.picked; color: Theme.main; font-size: 19px; font-weight: 700; vertical-alignment: center; }
+        if Rolling.picked > 0: IconButton { x: parent.width - self.width; y: 2px; glyph: Icons.trash; tip: "Remove it (Delete)"; clicked => { Api.cmd("hoop-remove"); } }
+        if Rolling.picked > 0: VerticalLayout {
+            y: 38px;
+            width: 100%;
+            alignment: start;
+            Row { id: 1300; label: "Width"; dice: false; tip: "From its middle to its edge, of the ring's radius"; }
+            Row { id: 1301; label: "Height"; dice: false; tip: "The same the other way"; }
+            Row { id: 1302; label: "Tilt"; dice: false; tip: "How far an ellipse leans"; }
+            Row { id: 1303; label: "Notes"; list: true; dice: false; tip: "How many notes of the tuning there are from its lowest place to its highest"; }
+            Row { id: 1304; label: "Plays"; list: true; dice: false; tip: "What pens are heard doing: coming in, going out, or both"; }
+            Row { id: 1305; label: "Channel"; list: true; dice: false; tip: "The MIDI channel it plays on, or that of the pen"; }
+        }
+    }
+    Rectangle { height: 34px; Heading { x: 6px; y: 4px; text: "Time"; } }
+    Row { id: 240; label: "Once round the ring"; list: true; tip: "How long a wheel takes for a lap. Scroll over free space to change it."; }
+    Row { id: 241; label: "Ink lasts"; list: true; tip: "How long a line can be crossed: until its figure closes and the paper is clean again, or only for some laps"; }
+    Row { id: 242; label: "Ink notes"; list: true; dice: false; tip: "Where a line has to be crossed for a higher note: further out in the ring, or further up"; }
+    Row { id: 104; label: "Quantize"; tip: "How long a pen draws a hoop out before it lets go: until the grid, or not at all"; }
+    Row { id: 105; label: "Grid"; list: true; tip: "Where notes are heard. Auto is 1/16."; }
+}

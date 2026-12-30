@@ -218,6 +218,11 @@ pub const LIFE_STEPS: &[u16] = &[4, 6, 8, 12, 16, 24, 32];
 /// Generations after which the painting comes back; 0 is never.
 pub const LIFE_REPEATS: &[u16] = &[0, 2, 4, 8, 16, 32, 64];
 
+/// Beats a wheel takes to get round the ring.
+pub const LAPS: &[u16] = &[1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 24, 32];
+/// Laps a line of a wheel's pen stays; 0 is until its figure closes.
+pub const LASTS: &[u16] = &[0, 1, 2, 3, 4, 6, 8];
+
 /// Octave shifts of a trigger bar, in semitones.
 pub const OCTAVES: &[i16] = &[-36, -24, -12, 0, 12, 24, 36];
 

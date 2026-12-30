@@ -27,6 +27,7 @@ shot snow    41-ploughman sleep:1 click:392,71 move:860,700 sleep:0.5 & d=120
 shot life    55-colony sleep:4 move:860,700 sleep:0.5 & d=121
 shot bowls   82-triplet-tide sleep:3 move:860,700 sleep:0.5 & d=122
 shot shapes  96-heavy-and-light sleep:3.2 move:860,700 sleep:0.2 & d=123
+shot wheels  99-eight-in-three sleep:2.4 move:860,700 sleep:0.2 & d=124
 shot patterns 69-four-chords click:1053,38 click:892,161 move:300,790 sleep:1 &
 wait
 ls -la docs/images
