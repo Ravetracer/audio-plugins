@@ -16,7 +16,7 @@
  * Output:
  *   index.html, imprint.html, privacy.html,
  *   .htaccess, site.json, assets/               copied
- *   img/<slug>-<n>.webp                         screenshots, max 1800 px wide
+ *   img/<slug>-<n>-<hash>.webp                  screenshots, max 1800 px wide
  *   demos/<slug>/*.flac                         the demos
  *   data/catalog.json                           everything the page reads
  *   data/peaks/<md5>.json                       waveform data per demo
@@ -33,7 +33,7 @@
  * Needs Node 18+ and ffmpeg; google-chrome (optional) rasterises the covers
  * for lock-screen artwork.
  */
-import { readFile, writeFile, mkdir, rm, cp, copyFile, open, readdir, stat } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rm, rename, cp, copyFile, open, readdir, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -221,9 +221,13 @@ async function main() {
     for (const [i, im] of (p.images || []).entries()) {
       const src = path.resolve(WEB, im.file);
       if (!existsSync(src)) { warn(`${p.slug}: missing image ${im.file}`); continue; }
-      const name = `${p.slug}-${i + 1}.webp`;
+      const tmp = path.join(OUT, 'img', `${p.slug}-${i + 1}.webp`);
+      await run('ffmpeg', ['-v', 'error', '-y', '-i', src, '-vf', "scale='min(1800,iw)':-2:flags=lanczos", '-c:v', 'libwebp', '-quality', '88', '-compression_level', '6', tmp]);
+      // Browsers keep pictures for a week, so another picture needs another name.
+      const hash = createHash('md5').update(await readFile(tmp)).digest('hex').slice(0, 8);
+      const name = `${p.slug}-${i + 1}-${hash}.webp`;
       const dst = path.join(OUT, 'img', name);
-      await run('ffmpeg', ['-v', 'error', '-y', '-i', src, '-vf', "scale='min(1800,iw)':-2:flags=lanczos", '-c:v', 'libwebp', '-quality', '88', '-compression_level', '6', dst]);
+      await rename(tmp, dst);
       const [w, h] = (await run('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', dst])).toString().trim().split(',').map(Number);
       images.push({ src: `img/${name}`, alt: im.alt, w, h });
     }
