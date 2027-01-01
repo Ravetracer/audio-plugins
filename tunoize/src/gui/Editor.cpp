@@ -67,6 +67,8 @@ void font(cairo_t *cr, Font f, double size) {
    // win32 backend draws a missing family badly, so each system gets its own.
 #if defined(_WIN32)
    constexpr const char *sans = "Segoe UI", *serif = "Georgia";
+#elif defined(__APPLE__)
+   constexpr const char *sans = "Helvetica Neue", *serif = "Georgia";
 #else
    constexpr const char *sans = "sans-serif", *serif = "serif";
 #endif

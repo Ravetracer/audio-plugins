@@ -25,6 +25,9 @@
 #ifdef TUNOIZE_WITH_GUI
 #   include <chrono>
 #   include <thread>
+#   if defined(__APPLE__)
+#      include <CoreFoundation/CoreFoundation.h>
+#   endif
 
 #   include "gui/gui.h"
 #endif
@@ -609,6 +612,9 @@ private:
 #   if defined(_WIN32)
    static constexpr const char *kWindowApi = CLAP_WINDOW_API_WIN32;
    static uintptr_t nativeHandle(const clap_window_t &w) { return reinterpret_cast<uintptr_t>(w.win32); }
+#   elif defined(__APPLE__)
+   static constexpr const char *kWindowApi = CLAP_WINDOW_API_COCOA;
+   static uintptr_t nativeHandle(const clap_window_t &w) { return reinterpret_cast<uintptr_t>(w.cocoa); }
 #   else
    static constexpr const char *kWindowApi = CLAP_WINDOW_API_X11;
    static uintptr_t nativeHandle(const clap_window_t &w) { return static_cast<uintptr_t>(w.x11); }
@@ -641,10 +647,18 @@ private:
       self(p)->mGui = nullptr;
    }
    static bool guiSetScale(const clap_plugin_t *p, double scale) {
+#   if defined(__APPLE__)
+      // Cocoa works in logical sizes and has no scale to set; the view applies
+      // the Retina factor itself.
+      (void)p;
+      (void)scale;
+      return false;
+#   else
       if (!self(p)->mGui)
          return false;
       self(p)->mGui->setScale(scale);
       return true;
+#   endif
    }
    static bool guiGetSize(const clap_plugin_t *p, uint32_t *w, uint32_t *h) {
       if (!self(p)->mGui)
@@ -698,6 +712,22 @@ private:
       if (timer && timer->register_timer && timer->register_timer(mHost, 33, &mTimerId))
          return;
       mTimerId = CLAP_INVALID_ID;
+#   if defined(__APPLE__)
+      // Not a thread here: AppKit may only be touched from the main thread, so
+      // it is a timer on the main run loop, as a host's own would be.
+      CFRunLoopTimerContext context{};
+      context.info = this;
+      mGuiTimer = CFRunLoopTimerCreate(
+         kCFAllocatorDefault, CFAbsoluteTimeGetCurrent() + 0.033, 0.033, 0, 0,
+         [](CFRunLoopTimerRef, void *info) {
+            auto *plug = static_cast<TunoizePlugin *>(info);
+            if (plug->mGui)
+               plug->mGui->tick();
+         },
+         &context);
+      if (mGuiTimer)
+         CFRunLoopAddTimer(CFRunLoopGetMain(), mGuiTimer, kCFRunLoopCommonModes);
+#   else
       mGuiThreadRun.store(true);
       mGuiThread = std::thread([this] {
          while (mGuiThreadRun.load()) {
@@ -706,9 +736,18 @@ private:
             std::this_thread::sleep_for(std::chrono::milliseconds(33));
          }
       });
+#   endif
    }
 
    void stopGuiClock() {
+#   if defined(__APPLE__)
+      if (mGuiTimer) {
+         CFRunLoopTimerInvalidate(mGuiTimer);
+         CFRelease(mGuiTimer);
+         mGuiTimer = nullptr;
+         return;
+      }
+#   endif
       if (mGuiThreadRun.exchange(false)) {
          if (mGuiThread.joinable())
             mGuiThread.join();
@@ -783,6 +822,9 @@ private:
    Gui *mGui = nullptr;
    std::thread mGuiThread;
    std::atomic<bool> mGuiThreadRun{false};
+#   if defined(__APPLE__)
+   CFRunLoopTimerRef mGuiTimer = nullptr;
+#   endif
    clap_id mTimerId = CLAP_INVALID_ID;
 #endif
 };

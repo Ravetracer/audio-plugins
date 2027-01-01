@@ -1,7 +1,13 @@
 cmake_minimum_required(VERSION 3.16)
+# std::filesystem; has to be set before project().
+set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "Oldest macOS that can load the plugin")
 project(Tunoize VERSION 0.1.0 LANGUAGES CXX)
+if(APPLE)
+   enable_language(OBJCXX) # src/gui/CocoaWindow.mm
+endif()
 
-# Tunoize builds as a CLAP and as a VST3, for Linux and Windows. It uses the
+# Tunoize builds as a CLAP and as a VST3, for Linux and Windows, and on macOS as
+# an Audio Unit too (.github/workflows/tunoize-macos.yml, never here). It uses the
 # shared library for its parameters and presets and has a window of its own
 # (src/gui/), on window backends copied from Aurum.
 
@@ -13,16 +19,24 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
-if(NOT CMAKE_SYSTEM_NAME MATCHES "^(Linux|Windows)$")
-   message(FATAL_ERROR "Tunoize builds for Linux and Windows so far; it has no macOS or web window yet.")
+if(NOT CMAKE_SYSTEM_NAME MATCHES "^(Linux|Windows|Darwin)$")
+   message(FATAL_ERROR "Tunoize builds for Linux, Windows and macOS; it has no web window yet.")
 endif()
 
 option(TUNOIZE_BUILD_TOOLS "Build the offline render/verification host" ON)
-option(TUNOIZE_BUILD_GUI "Build the plugin window (X11 or win32, with Cairo)" ON)
+option(TUNOIZE_BUILD_GUI "Build the plugin window (X11, win32 or Cocoa, with Cairo)" ON)
 option(TUNOIZE_BUILD_VST3 "Also build a VST3 through the clap-wrapper" OFF)
+option(TUNOIZE_BUILD_AUV2 "Also build an Audio Unit through the clap-wrapper (macOS)" OFF)
+if(NOT APPLE)
+   set(TUNOIZE_BUILD_AUV2 OFF)
+endif()
 
 if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT AND NOT CMAKE_CROSSCOMPILING)
-   set(CMAKE_INSTALL_PREFIX "$ENV{HOME}/.clap" CACHE PATH "Install prefix" FORCE)
+   if(APPLE)
+      set(CMAKE_INSTALL_PREFIX "$ENV{HOME}/Library/Audio/Plug-Ins/CLAP" CACHE PATH "Install prefix" FORCE)
+   else()
+      set(CMAKE_INSTALL_PREFIX "$ENV{HOME}/.clap" CACHE PATH "Install prefix" FORCE)
+   endif()
 endif()
 
 get_filename_component(PLUGINCORE_SHARED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../shared" ABSOLUTE)
@@ -73,6 +87,22 @@ if(TUNOIZE_BUILD_GUI)
       set(PLUGINCORE_GUI_LIBRARIES cairo pixman-1 gdi32 msimg32 user32 ole32 uuid shell32)
       set(PLUGINCORE_GUI_DEFINES CAIRO_WIN32_STATIC_BUILD)
       set(TUNOIZE_WINDOW src/gui/Win32Window.cpp)
+   elseif(APPLE)
+      # Static and universal, never Homebrew's. A hard failure: no release path
+      # builds a Mac plugin without a window.
+      set(TUNOIZE_MAC_CAIRO "${CMAKE_CURRENT_SOURCE_DIR}/../macbuild/cairo-macos"
+         CACHE PATH "Static Cairo for macOS (shared/cmake/build-macos-cairo.sh)")
+      if(NOT EXISTS "${TUNOIZE_MAC_CAIRO}/lib/libcairo.a")
+         message(FATAL_ERROR "Tunoize: no macOS Cairo at TUNOIZE_MAC_CAIRO=${TUNOIZE_MAC_CAIRO}")
+      endif()
+      set(PLUGINCORE_GUI_INCLUDE_DIRS "${TUNOIZE_MAC_CAIRO}/include" "${TUNOIZE_MAC_CAIRO}/include/cairo")
+      set(PLUGINCORE_GUI_LIBRARIES
+         "${TUNOIZE_MAC_CAIRO}/lib/libcairo.a" "${TUNOIZE_MAC_CAIRO}/lib/libpixman-1.a"
+         "-framework Cocoa" "-framework CoreGraphics" "-framework CoreText"
+         "-framework CoreFoundation" "-framework ApplicationServices")
+      set(TUNOIZE_WINDOW src/gui/CocoaWindow.mm)
+      # Every retain in it has its release written out.
+      set_source_files_properties(src/gui/CocoaWindow.mm PROPERTIES COMPILE_OPTIONS "-fno-objc-arc")
    else()
       find_package(PkgConfig REQUIRED)
       pkg_check_modules(TUNOIZE_GUI_DEPS x11 cairo)
@@ -120,11 +150,25 @@ target_compile_options(Tunoize PRIVATE -Wall -Wextra -fvisibility=hidden)
 if(WIN32)
    target_link_options(Tunoize PRIVATE
       "-Wl,--exclude-all-symbols" "-Wl,--no-undefined" ${TUNOIZE_STATIC_RUNTIME})
+elseif(APPLE)
+   target_link_options(Tunoize PRIVATE "-Wl,-exported_symbol,_clap_entry")
 else()
    target_link_options(Tunoize PRIVATE
       "-Wl,--version-script=${PLUGINCORE_SHARED_DIR}/cmake/clap_entry.version" "-Wl,--no-undefined")
 endif()
-set_target_properties(Tunoize PROPERTIES PREFIX "" OUTPUT_NAME "Tunoize" SUFFIX ".clap")
+if(APPLE)
+   # A bundle, Tunoize.clap/Contents/MacOS/Tunoize.
+   set_target_properties(Tunoize PROPERTIES
+      BUNDLE TRUE
+      BUNDLE_EXTENSION clap
+      LIBRARY_OUTPUT_NAME "Tunoize"
+      MACOSX_BUNDLE_GUI_IDENTIFIER "de.ravetracer.tunoize"
+      MACOSX_BUNDLE_BUNDLE_NAME "Tunoize"
+      MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+      MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}")
+else()
+   set_target_properties(Tunoize PROPERTIES PREFIX "" OUTPUT_NAME "Tunoize" SUFFIX ".clap")
+endif()
 
 # ------------------------------------------------------------- offline test host
 if(TUNOIZE_BUILD_TOOLS)
@@ -138,7 +182,7 @@ if(TUNOIZE_BUILD_TOOLS)
       target_link_libraries(tunoize-snapshot PRIVATE Tunoize-impl)
       target_compile_options(tunoize-snapshot PRIVATE -Wall -Wextra)
       target_link_options(tunoize-snapshot PRIVATE ${TUNOIZE_STATIC_RUNTIME})
-      if(NOT WIN32)
+      if(NOT WIN32 AND NOT APPLE)
          add_executable(tunoize-guihost tools/guihost.cpp)
          target_link_libraries(tunoize-guihost PRIVATE Tunoize-impl)
          target_compile_options(tunoize-guihost PRIVATE -Wall -Wextra)
@@ -146,15 +190,15 @@ if(TUNOIZE_BUILD_TOOLS)
    endif()
 endif()
 
-# ------------------------------------------------------------------------ VST3
-if(TUNOIZE_BUILD_VST3)
+# ------------------------------------------------------ VST3 and Audio Unit
+if(TUNOIZE_BUILD_VST3 OR TUNOIZE_BUILD_AUV2)
    get_filename_component(TUNOIZE_CLAP_DIR "${CLAP_INCLUDE_DIR}/../.." ABSOLUTE)
    set(TUNOIZE_WRAPPER_DIR "${TUNOIZE_CLAP_DIR}/clap-wrapper" CACHE PATH "clap-wrapper checkout")
    set(TUNOIZE_VST3_SDK_DIR "${TUNOIZE_CLAP_DIR}/vst3sdk" CACHE PATH "VST3 SDK checkout")
    if(NOT EXISTS "${TUNOIZE_WRAPPER_DIR}/cmake/wrap_vst3.cmake")
       message(FATAL_ERROR "Tunoize: no clap-wrapper at ${TUNOIZE_WRAPPER_DIR}")
    endif()
-   if(NOT EXISTS "${TUNOIZE_VST3_SDK_DIR}/public.sdk/source/main/pluginfactory.cpp")
+   if(TUNOIZE_BUILD_VST3 AND NOT EXISTS "${TUNOIZE_VST3_SDK_DIR}/public.sdk/source/main/pluginfactory.cpp")
       message(FATAL_ERROR "Tunoize: no VST3 SDK at ${TUNOIZE_VST3_SDK_DIR}")
    endif()
    set(CLAP_SDK_ROOT "${TUNOIZE_CLAP_DIR}/clap" CACHE PATH "" FORCE)
@@ -162,8 +206,16 @@ if(TUNOIZE_BUILD_VST3)
    set(CLAP_WRAPPER_DOWNLOAD_DEPENDENCIES FALSE CACHE BOOL "" FORCE)
    set(CLAP_WRAPPER_OUTPUT_NAME "Tunoize" CACHE STRING "" FORCE)
    set(CLAP_WRAPPER_BUILD_TESTS FALSE CACHE BOOL "" FORCE)
+   if(TUNOIZE_BUILD_AUV2)
+      set(AUDIOUNIT_SDK_ROOT "${TUNOIZE_CLAP_DIR}/AudioUnitSDK" CACHE PATH "Apple's AudioUnitSDK checkout")
+      if(NOT EXISTS "${AUDIOUNIT_SDK_ROOT}/src/AudioUnitSDK")
+         message(FATAL_ERROR "Tunoize: no AudioUnitSDK at ${AUDIOUNIT_SDK_ROOT}")
+      endif()
+   endif()
    add_subdirectory("${TUNOIZE_WRAPPER_DIR}" clap-wrapper EXCLUDE_FROM_ALL)
+endif()
 
+if(TUNOIZE_BUILD_VST3)
    set(TUNOIZE_VST3_ASSET_DIR "${CMAKE_BINARY_DIR}/vst3")
    add_library(Tunoize-vst3 MODULE src/entry.cpp)
    target_link_libraries(Tunoize-vst3 PRIVATE Tunoize-impl)
@@ -180,6 +232,24 @@ if(TUNOIZE_BUILD_VST3)
       set_target_properties(Tunoize-vst3 PROPERTIES PREFIX "")
       target_link_options(Tunoize-vst3 PRIVATE "-Wl,--no-undefined" ${TUNOIZE_STATIC_RUNTIME})
    endif()
+endif()
+
+if(TUNOIZE_BUILD_AUV2)
+   # A plain effect: it takes no MIDI. The codes are for good, AU hosts keep
+   # projects by them.
+   add_library(Tunoize-auv2 MODULE src/entry.cpp)
+   target_link_libraries(Tunoize-auv2 PRIVATE Tunoize-impl)
+   target_compile_options(Tunoize-auv2 PRIVATE -Wall -Wextra)
+   target_add_auv2_wrapper(
+      TARGET Tunoize-auv2
+      OUTPUT_NAME "Tunoize"
+      BUNDLE_IDENTIFIER "de.ravetracer.tunoize.auv2"
+      BUNDLE_VERSION "${PROJECT_VERSION}"
+      MANUFACTURER_NAME "Ravetracer"
+      MANUFACTURER_CODE "Rvtr"
+      SUBTYPE_CODE "Tunz"
+      INSTRUMENT_TYPE "aufx"
+   )
 endif()
 
 # ---------------------------------------------------------------------- install
