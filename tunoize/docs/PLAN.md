@@ -19,7 +19,7 @@ is being looked at.
 - Mix 0 is the input bit for bit. There is no latency.
 - `gui/Editor.*`: one class, because it is one picture. Cabinet and printed
   scales are cached; the needle, eye, mask and knobs are painted over them.
-  X11 and win32 backends are copies of Aurum's.
+  X11, win32 and Cocoa backends are copies of Aurum's.
 
 Parameter ids are fixed from the first release on. Presets store enum names:
 append, never reorder.

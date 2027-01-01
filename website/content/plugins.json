@@ -8,7 +8,7 @@
     "other": {
       "title": "Beyond nature",
       "eyebrow": "More free plugins",
-      "text": "Machines, effects and experiments that don't belong in a forest: an acid bass box, a drum machine, a reverb, a kick designer, a drawing effects rack, a whole home computer, a classic software synthesizer and a harp that plays polyrhythms."
+      "text": "Machines, effects and experiments that don't belong in a forest: an acid bass box, a drum machine, a reverb, a kick designer, a drawing effects rack, a whole home computer, a classic software synthesizer, a harp that plays polyrhythms and an old radio for your tracks."
     }
   },
   "plugins": [
@@ -1012,6 +1012,90 @@
       "aliases": [
         "harpulse"
       ]
+    },
+    {
+      "slug": "tunoize",
+      "name": "Tunoize",
+      "wordmark": [
+        "Tun",
+        "oize"
+      ],
+      "group": "other",
+      "icon": "radio",
+      "accent": "#C8A25C",
+      "tagline": "An old radio for your track.",
+      "card": "Turn the dial: your music on the stations, static, whistles and Morse in between.",
+      "intro": "Put Tunoize on a track and the track goes on the air. Where the needle stands on a station, you hear your music. Between the stations you hear everything else a radio picks up: static, crackle, whistles that sweep as you pass them, Morse code, data streams, buzzing. You decide where the stations are, how wide they are and how strongly they come in, right on the dial. Then scrub by hand, automate the needle, or let the radio search by itself in time with the song. And when the song is found, fade the radio out and let the real track play.",
+      "highlights": [
+        {
+          "title": "The dial is a mask",
+          "text": "Up to eight stations, drawn as light on the dial. Bright is your track, dark is noise, and everything between is a fade. Drag them where you want them."
+        },
+        {
+          "title": "Four kinds of radio",
+          "text": "AM whistles and swells, short wave fades in and out, FM drowns in hiss, and digital stutters, freezes and falls apart."
+        },
+        {
+          "title": "Eight noises",
+          "text": "Static, crackle, whistles, Morse, data, buzz, hum and the scratching of the dial, each with its own level. All computed, no recordings."
+        },
+        {
+          "title": "It searches by itself",
+          "text": "Sweep the band, go back and forth, wander about, or hop from station to station, locked to your DAW's tempo."
+        },
+        {
+          "title": "Mix it away",
+          "text": "Fade from the radio to the untouched track. At zero, your track passes through unchanged."
+        },
+        {
+          "title": "A radio to look at",
+          "text": "Walnut, brass, a lit glass dial with a red needle, and a green magic eye that closes as the station comes in."
+        }
+      ],
+      "images": [
+        {
+          "file": "images/tunoize-window.png",
+          "alt": "The Tunoize window: an old radio's front with a lit dial, a red needle on a station, and the noises' knobs below."
+        },
+        {
+          "file": "images/tunoize-shortwave.png",
+          "alt": "Tunoize on short wave, the needle between two stations and the magic eye open."
+        },
+        {
+          "file": "images/tunoize-fm.png",
+          "alt": "Tunoize as a car radio on FM, with seven stations on the dial."
+        },
+        {
+          "file": "images/tunoize-digital.png",
+          "alt": "Tunoize on the digital band, with three wide stations."
+        }
+      ],
+      "presets": 14,
+      "formats": [
+        "CLAP",
+        "VST3",
+        "AU"
+      ],
+      "release": {
+        "tag": "tunoize-v",
+        "asset": "Tunoize"
+      },
+      "source": "https://github.com/Ravetracer/audio-plugins/tree/main/tunoize",
+      "aliases": [
+        "tunoize"
+      ],
+      "demoText": {
+        "01-Dry.flac": "The loop on its own: drums, an acid bass and C64 chords, so you can compare.",
+        "02-Kitchen-AM.flac": "An AM set on the kitchen shelf, and a hand that turns slowly past one station after the other.",
+        "03-Finding-the-Song.flac": "Noise, whistles and two faint stations, until the song is there.",
+        "04-Shortwave-Night.flac": "Weak stations far apart, with Morse and teletype in the gaps.",
+        "05-Teletype-Room.flac": "Data streams shoulder to shoulder, with the music squeezed between them.",
+        "06-FM-Drive.flac": "A car radio on FM: clear on the station, a wall of hiss beside it.",
+        "07-Digital-Dropout.flac": "Digital radio at the edge of its reach: the loop stutters, freezes and falls silent.",
+        "08-Station-Hopper.flac": "The radio rests on a station, then rushes to the next. Nobody touches the dial.",
+        "09-Pocket-Transistor.flac": "Tuned in and left alone: small, hard and mono.",
+        "10-Slow-Search.flac": "One slow trip across the whole band in eight bars, all by itself."
+      }
     }
   ]
 }

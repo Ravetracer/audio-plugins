@@ -1,12 +1,12 @@
 ---
 accent: #C8A25C
 tagline: An old radio for your track
-subtitle: CLAP and VST3 effect for Linux and Windows
+subtitle: CLAP, VST3 and AU effect for Linux, Windows and macOS
 ---
 
 # {{PLUGIN}} — manual
 
-*A radio tuner as an effect. Linux and Windows; CLAP and VST3.*
+*A radio tuner as an effect. Linux, Windows and macOS; CLAP and VST3, and an Audio Unit on macOS.*
 
 Version {{VERSION}}
 
@@ -100,7 +100,7 @@ opens a mono radio up to the track's own width.
 ## 7. Working the window
 
 Drag a knob up or down; hold Shift for fine steps. Double-click to type a value,
-Ctrl-click to reset. The line at the bottom explains what the mouse is over.
+Ctrl-click to reset (Command-click on a Mac). The line at the bottom explains what the mouse is over.
 **Save** keeps the radio as a preset of your own; *Folder/Name* puts it in a folder.
 
 ## 8. Factory presets

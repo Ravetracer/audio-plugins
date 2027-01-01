@@ -34,6 +34,8 @@ export const GLYPHS = {
   harmonics: ['M3 21h18', 'M5 21V4', 'M9 21V9', 'M13 21v-8', 'M17 21v-5', 'M21 21v-3'],
   // Harpulse: pillar, neck, soundboard and strings (drawn here).
   harp: ['M4 2.5v19', 'M4 2.5c5.5 0 7 6.5 16 7', 'M4 21.5l16-6.5V9.5', 'M8 3.8v16.1', 'M12 6.7v11.5', 'M16 8.8v7.8'],
+  // Tunoize: a radio with its dial, needle and tuning knob (drawn here).
+  radio: ['M4 8h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z', 'M6 8l11-5', 'M5.5 12.5h13', 'M9.5 11v3', 'M14.5 17.3a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0', 'M6 17.3h5'],
   // Platform and UI glyphs
   linux: ['m4 17 6-6-6-6', 'M12 19h8'],
   windows: ['M3 3h8v8H3z', 'M13 3h8v8h-8z', 'M3 13h8v8H3z', 'M13 13h8v8h-8z'],

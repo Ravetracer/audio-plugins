@@ -20,7 +20,7 @@ radio picks up.
 - **Mix** fades from the radio to the untouched track. At 0 % the track passes
   bit for bit.
 
-Linux and Windows, CLAP and VST3. Nothing in it is a recording: every sound is
+Linux, Windows and macOS; CLAP and VST3, and an Audio Unit on macOS. Nothing in it is a recording: every sound is
 computed.
 
 ## Build

@@ -99,7 +99,7 @@ audio-plugins/
 | 6 | **ReSIDent** | `resident/` | 1.2.1 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a Commodore 64 running the original C64 MIDI programs, played from the DAW through an emulated MIDI cartridge, with up to eight SIDs on reSIDfp or the light SIDLite engine; GPL, standalone, see *ReSIDent* below |
 | 7 | **Ferrozyn** | `ferrozyn/` | 0.9.0 | Linux, Windows, macOS | CLAP, VST3 | ZynAddSubFX 3.0.7 ported to Rust on AURA with the Zyn-Fusion editor, sound- and preset-compatible, ships Zyn's banks; GPL, Rust, see *Ferrozyn* below |
 | 8 | **Harpulse** | `harpulse/` | 0.12.0 | Linux, Windows, macOS | CLAP, VST3, AU (macOS) | a polyrhythmic MIDI generator played as a harp, or as rain falling on strings, or as falling snow, or as the Game of Life on a board of notes, or as bowls that float on pools and clink, or as shapes that play with their corners, or as wheels whose pens play what they cross; makes no sound of its own; GPL, Rust, see *Harpulse* below |
-| 9 | **Tunoize** | `tunoize/` | 0.1.0 | Linux, Windows | CLAP, VST3 | a radio tuner as an insert effect: the track on the stations, noise between them, on AM, SW, FM or digital; see *Tunoize* below |
+| 9 | **Tunoize** | `tunoize/` | 0.1.0 | Linux, Windows, macOS | CLAP, VST3, AU (macOS) | a radio tuner as an insert effect: the track on the stations, noise between them, on AM, SW, FM or digital; see *Tunoize* below |
 
 Naming follows the plugin, not a pattern: the CMake project, the installed
 artifact and the display name are CamelCase (`SaeureKiste`), the folder is
@@ -912,7 +912,7 @@ shared change* does not cover it, and `release.sh` does not find it.
 
 `tunoize/` is a radio tuner as an insert effect. It is built on `shared/`
 (parameters, presets; the *Rule for a shared change* covers it) with a window
-of its own, `src/gui/Editor.*`, on copies of Aurum's X11 and win32 backends.
+of its own, `src/gui/Editor.*`, on copies of Aurum's X11, win32 and Cocoa backends.
 `docs/PLAN.md` has the design and the measurements, `STATUS.md` what is checked.
 
 - **The dial is one set of functions** (`src/dsp/dial.*`): the engine plays and
@@ -924,7 +924,8 @@ of its own, `src/gui/Editor.*`, on copies of Aurum's X11 and win32 backends.
 - Tests: `tunoize-render --selftest [--part 1..4]` (the parts can run side by
   side) and `tunoize-snapshot --selftest`, which works the window without a
   display; both also run under wine.
-- No macOS or web build yet.
+- No web build yet. The website's demos come from
+  `website/tools/render-tunoize-demos.sh`.
 
 ## WCLAP (WebCLAP) builds
 
@@ -1087,7 +1088,7 @@ Harpulse's is part of `harpulse.yml`, which makes its whole release (see
 Every plugin builds for macOS, each through its own workflow on GitHub's
 macOS runners (`.github/workflows/<name>-macos.yml`): ReSIDent (1.1.0, see
 *ReSIDent*), SäureKiste (0.18.0), RumpelKiste (0.4.0), Shapeau (0.6.0), Aurum
-(0.5.0), Substrike (1.3.0) and Ferrozyn (0.9.0; Rust, so no Cairo and no
+(0.5.0), Substrike (1.3.0), Tunoize (0.1.0) and Ferrozyn (0.9.0; Rust, so no Cairo and no
 clap-wrapper: cargo for both Apple targets, lipo, bundles laid out by the
 workflow -- AURA (up to 0.17.1) exports the macOS VST3 entry points
 with the wrong case, so Ferrozyn exports `bundleEntry`/`bundleExit`
@@ -1104,6 +1105,7 @@ Audio Unit codes, manufacturer `Rvtr` for all, permanent like the plugin ids:
 | Aurum | `aumf` | `Aurm` |
 | Substrike | `aumu` | `Sbst` |
 | Shapeau | `aumf` | `Shpu` |
+| Tunoize | `aufx` | `Tunz` |
 | ReSIDent | `aumu` | `Rsid` |
 | Harpulse | `aumi` | `Hrpl` |
 
