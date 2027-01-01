@@ -1,0 +1,49 @@
+# Tunoize preset
+format = 1
+name = Slow Search
+author = Tunoize
+description = Crosses the whole band once in eight bars. Put it on a track, press play and do nothing.
+
+
+tune = 0.5
+band = AM
+scan = Sweep
+scan_sync = 8 Bars
+static = 0.64
+crackle = 0.4
+whistle = 0.5
+morse = 0.5
+data = 0.45
+buzz = 0.4
+hum = 0.12
+dial_noise = 0.4
+fading = 0.2
+drive = 0.2
+speaker = Table Radio
+flywheel = 60
+seed = 88
+
+st1_pos = 0.12
+st1_width = 7
+st1_level = 1
+st2_pos = 0.34
+st2_width = 9
+st2_level = 1
+st3_pos = 0.52
+st3_width = 5
+st3_level = 0.6
+st4_pos = 0.7
+st4_width = 10
+st4_level = 1
+st5_pos = 0.9
+st5_width = 6
+st5_level = 0.8
+st6_pos = 0.5
+st6_width = 7
+st6_level = 0
+st7_pos = 0.5
+st7_width = 7
+st7_level = 0
+st8_pos = 0.5
+st8_width = 7
+st8_level = 0

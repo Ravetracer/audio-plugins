@@ -83,6 +83,7 @@ audio-plugins/
 ├── shapeau/          Shapeau — a multiband drawing rack, see *Shapeau* below
 ├── resident/         ReSIDent — a C64 emulator for C64 MIDI programs, GPL, see *ReSIDent* below
 ├── ferrozyn/         Ferrozyn — ZynAddSubFX in Rust, GPL, see *Ferrozyn* below
+├── tunoize/          Tunoize — a radio tuner as an insert effect, see *Tunoize* below
 └── harpulse/         Harpulse — a harp that plays polyrhythms (MIDI), and rain, snow, Life, bowls, shapes and wheels, GPL, see *Harpulse* below
 ```
 
@@ -98,6 +99,7 @@ audio-plugins/
 | 6 | **ReSIDent** | `resident/` | 1.2.1 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a Commodore 64 running the original C64 MIDI programs, played from the DAW through an emulated MIDI cartridge, with up to eight SIDs on reSIDfp or the light SIDLite engine; GPL, standalone, see *ReSIDent* below |
 | 7 | **Ferrozyn** | `ferrozyn/` | 0.9.0 | Linux, Windows, macOS | CLAP, VST3 | ZynAddSubFX 3.0.7 ported to Rust on AURA with the Zyn-Fusion editor, sound- and preset-compatible, ships Zyn's banks; GPL, Rust, see *Ferrozyn* below |
 | 8 | **Harpulse** | `harpulse/` | 0.12.0 | Linux, Windows, macOS | CLAP, VST3, AU (macOS) | a polyrhythmic MIDI generator played as a harp, or as rain falling on strings, or as falling snow, or as the Game of Life on a board of notes, or as bowls that float on pools and clink, or as shapes that play with their corners, or as wheels whose pens play what they cross; makes no sound of its own; GPL, Rust, see *Harpulse* below |
+| 9 | **Tunoize** | `tunoize/` | 0.1.0 | Linux, Windows | CLAP, VST3 | a radio tuner as an insert effect: the track on the stations, noise between them, on AM, SW, FM or digital; see *Tunoize* below |
 
 Naming follows the plugin, not a pattern: the CMake project, the installed
 artifact and the display name are CamelCase (`SaeureKiste`), the folder is
@@ -906,6 +908,24 @@ shared change* does not cover it, and `release.sh` does not find it.
 - It makes no sound, so it has no demos. The name was checked on 2026-12-28: no
   trademark in TMview, no music software of that name.
 
+## Tunoize
+
+`tunoize/` is a radio tuner as an insert effect. It is built on `shared/`
+(parameters, presets; the *Rule for a shared change* covers it) with a window
+of its own, `src/gui/Editor.*`, on copies of Aurum's X11 and win32 backends.
+`docs/PLAN.md` has the design and the measurements, `STATUS.md` what is checked.
+
+- **The dial is one set of functions** (`src/dsp/dial.*`): the engine plays and
+  the window draws the same `receptionAt()` and `makeEmitters()`. Change them
+  there, never on one side.
+- **`tunoize/_dev/` holds recordings of real radios**, gitignored (`*/_dev/`):
+  for measuring only. Never commit, ship or sample from them.
+- **Mix 0 is the track bit for bit**; the self-test checks it.
+- Tests: `tunoize-render --selftest [--part 1..4]` (the parts can run side by
+  side) and `tunoize-snapshot --selftest`, which works the window without a
+  display; both also run under wine.
+- No macOS or web build yet.
+
 ## WCLAP (WebCLAP) builds
 
 Every plugin is being given a second target: a **WCLAP**, CLAP compiled to
@@ -994,6 +1014,10 @@ cd saeure-kiste && ../devbox.sh ninja -C build-devbox
 - **Plugins cannot be listened to here.** The machine has no DAW any more; the
   user tests the builds on another system. What can be checked here is the
   build, the self-tests on both platforms, renders, screenshots and the release.
+- **Without Docker it uses Podman** (rootless, `--userns=keep-id`, no SELinux
+  relabelling of the repository) and at most `DEVBOX_JOBS` cores, four by
+  default. The home needs Podman's `U=true`: a tmpfs with mode 1777 belongs to
+  root, and wine then exits without running anything.
 - `clap-validator` is not in the image (it is Rust); build it from
   `CLAP/clap-validator` when it is needed.
 

@@ -1,0 +1,49 @@
+# Tunoize preset
+format = 1
+name = Digital Dropout
+author = Tunoize
+description = A digital tuner that is either there or not. Near the edge of a station the track stutters, freezes and falls apart.
+
+
+tune = 0.2
+band = Digital
+static = 0.5
+crackle = 0
+whistle = 0
+morse = 0
+data = 0.5
+buzz = 0.25
+hum = 0
+dial_noise = 0
+fading = 0.35
+interference = 0
+selectivity = 0.3
+stereo = 1
+drive = 0
+speaker = Off
+seed = 64
+
+st1_pos = 0.2
+st1_width = 14
+st1_level = 1
+st2_pos = 0.48
+st2_width = 12
+st2_level = 1
+st3_pos = 0.76
+st3_width = 16
+st3_level = 1
+st4_pos = 0.5
+st4_width = 7
+st4_level = 0
+st5_pos = 0.5
+st5_width = 7
+st5_level = 0
+st6_pos = 0.5
+st6_width = 7
+st6_level = 0
+st7_pos = 0.5
+st7_width = 7
+st7_level = 0
+st8_pos = 0.5
+st8_width = 7
+st8_level = 0

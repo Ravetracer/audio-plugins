@@ -58,6 +58,9 @@ _designs/website-copy.md
 # manuals. Not ours to redistribute. Never commit, never ship.
 */_dev_/
 
+# Tunoize's radio recordings (Freesound and the like): measured, never shipped.
+*/_dev/
+
 # Cairo, pixman and FreeType cross-built for WebAssembly
 # (shared/cmake/build-wasm-cairo.sh); reproducible at any time.
 /wasmbuild/

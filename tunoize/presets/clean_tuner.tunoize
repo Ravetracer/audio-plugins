@@ -1,0 +1,49 @@
+# Tunoize preset
+format = 1
+name = Clean Tuner
+author = Tunoize
+description = A good FM tuner on a line output. The noise is only ever between the stations, so the track stays usable on them.
+
+
+tune = 0.5
+band = FM
+static = 0.5
+crackle = 0
+whistle = 0
+morse = 0
+data = 0
+buzz = 0
+hum = 0
+dial_noise = 0.1
+fading = 0
+interference = 0
+selectivity = 0.8
+stereo = 1
+drive = 0
+speaker = Off
+seed = 1
+
+st1_pos = 0.14
+st1_width = 8
+st1_level = 1
+st2_pos = 0.32
+st2_width = 8
+st2_level = 1
+st3_pos = 0.5
+st3_width = 8
+st3_level = 1
+st4_pos = 0.68
+st4_width = 8
+st4_level = 1
+st5_pos = 0.86
+st5_width = 8
+st5_level = 1
+st6_pos = 0.5
+st6_width = 7
+st6_level = 0
+st7_pos = 0.5
+st7_width = 7
+st7_level = 0
+st8_pos = 0.5
+st8_width = 7
+st8_level = 0

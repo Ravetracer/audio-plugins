@@ -1,0 +1,49 @@
+# Tunoize preset
+format = 1
+name = FM Drive
+author = Tunoize
+description = Car radio at the edge of town: wide and clean on the station, a wall of hiss beside it.
+
+
+tune = 0.5
+band = FM
+static = 0.6
+crackle = 0.15
+whistle = 0
+morse = 0
+data = 0
+buzz = 0.15
+hum = 0
+dial_noise = 0.15
+fading = 0.3
+interference = 0.08
+selectivity = 0.7
+stereo = 0.9
+drive = 0.12
+speaker = Car Radio
+seed = 12
+
+st1_pos = 0.08
+st1_width = 7
+st1_level = 1
+st2_pos = 0.22
+st2_width = 5
+st2_level = 0.9
+st3_pos = 0.36
+st3_width = 6
+st3_level = 1
+st4_pos = 0.5
+st4_width = 8
+st4_level = 1
+st5_pos = 0.66
+st5_width = 5
+st5_level = 0.8
+st6_pos = 0.79
+st6_width = 7
+st6_level = 1
+st7_pos = 0.93
+st7_width = 6
+st7_level = 1
+st8_pos = 0.5
+st8_width = 7
+st8_level = 0

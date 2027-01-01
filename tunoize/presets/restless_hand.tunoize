@@ -1,0 +1,51 @@
+# Tunoize preset
+format = 1
+name = Restless Hand
+author = Tunoize
+description = Somebody cannot decide. The needle wanders about the middle of the short wave band and finds the track by accident.
+
+
+tune = 0.5
+band = SW
+scan = Wander
+scan_sync = 4 Bars
+scan_range = 0.8
+static = 0.64
+crackle = 0.35
+whistle = 0.6
+morse = 0.5
+data = 0.5
+buzz = 0.45
+hum = 0.1
+dial_noise = 0.5
+fading = 0.35
+interference = 0.2
+drive = 0.25
+speaker = Table Radio
+flywheel = 120
+seed = 413
+
+st1_pos = 0.2
+st1_width = 6
+st1_level = 0.8
+st2_pos = 0.35
+st2_width = 7
+st2_level = 1
+st3_pos = 0.5
+st3_width = 5
+st3_level = 0.7
+st4_pos = 0.64
+st4_width = 8
+st4_level = 1
+st5_pos = 0.82
+st5_width = 6
+st5_level = 0.9
+st6_pos = 0.5
+st6_width = 7
+st6_level = 0
+st7_pos = 0.5
+st7_width = 7
+st7_level = 0
+st8_pos = 0.5
+st8_width = 7
+st8_level = 0

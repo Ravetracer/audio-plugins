@@ -1,0 +1,47 @@
+# Tunoize preset
+format = 1
+name = Jammed
+author = Tunoize
+description = Somebody does not want this to be heard.
+
+
+tune = 0.48
+band = SW
+static = 0.55
+crackle = 0.4
+whistle = 0.5
+morse = 0.1
+data = 0.35
+buzz = 0.95
+hum = 0.3
+dial_noise = 0.3
+fading = 0.4
+interference = 0.5
+drive = 0.55
+speaker = Horn
+seed = 272
+
+st1_pos = 0.15
+st1_width = 7
+st1_level = 0.8
+st2_pos = 0.48
+st2_width = 9
+st2_level = 0.9
+st3_pos = 0.77
+st3_width = 7
+st3_level = 0.8
+st4_pos = 0.5
+st4_width = 7
+st4_level = 0
+st5_pos = 0.5
+st5_width = 7
+st5_level = 0
+st6_pos = 0.5
+st6_width = 7
+st6_level = 0
+st7_pos = 0.5
+st7_width = 7
+st7_level = 0
+st8_pos = 0.5
+st8_width = 7
+st8_level = 0

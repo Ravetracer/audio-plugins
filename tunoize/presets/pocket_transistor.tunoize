@@ -1,0 +1,49 @@
+# Tunoize preset
+format = 1
+name = Pocket Transistor
+author = Tunoize
+description = Small, hard and mono, held to the ear under a blanket.
+
+
+tune = 0.34
+band = AM
+static = 0.5
+crackle = 0.3
+whistle = 0.35
+morse = 0.15
+data = 0.15
+buzz = 0.3
+hum = 0
+dial_noise = 0.5
+fading = 0.15
+interference = 0.2
+bandwidth = 0.8
+drive = 0.5
+speaker = Pocket Radio
+flywheel = 15
+seed = 19
+
+st1_pos = 0.12
+st1_width = 7
+st1_level = 1
+st2_pos = 0.34
+st2_width = 9
+st2_level = 1
+st3_pos = 0.52
+st3_width = 5
+st3_level = 0.6
+st4_pos = 0.7
+st4_width = 10
+st4_level = 1
+st5_pos = 0.9
+st5_width = 6
+st5_level = 0.8
+st6_pos = 0.5
+st6_width = 7
+st6_level = 0
+st7_pos = 0.5
+st7_width = 7
+st7_level = 0
+st8_pos = 0.5
+st8_width = 7
+st8_level = 0

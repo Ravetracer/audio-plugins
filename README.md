@@ -21,6 +21,7 @@ Vibe coded with Claude.
 | **[ReSIDent](resident/)** (formerly SidMidi) | 1.2.1 | Linux, Windows, macOS, web | CLAP, VST3, AU (macOS), WCLAP | a Commodore 64 that runs the original C64 MIDI programs (Cynthcart, Station64, SID-Wizard, SID Synth …): DAW notes go in through an emulated MIDI cartridge, up to eight SID chips (6581/8580 revisions, on reSIDfp or a light engine for slower computers) play out, the C64's screen and keyboard are in the window; GPL, unlike the rest of the repository |
 | **[Ferrozyn](ferrozyn/)** | 0.9.0 | Linux, Windows, macOS | CLAP, VST3 | ZynAddSubFX 3.0.7 ported to Rust with the Zyn-Fusion interface: sound and presets compatible with the original (`.xiz` instruments, `.xmz` projects, banks, program change, the sixteen automation slots), with ZynAddSubFX's instrument bank of about 1300 instruments; GPL |
 | **[Harpulse](harpulse/)** | 0.12.0 | Linux, Windows, macOS | CLAP, VST3, AU (macOS) | a MIDI generator played as a harp: a bead climbs every string, and each fret it passes plucks the string; leaning, swinging and drifting the row of beads turns a chord into a run and a run into a polyrhythm, in 64 tunings and 60 scales, with MIDI recording; or as rain, where drops fall on strings and bounce from one to the next; or as snow, where flakes play as they land and a plough plays the hills away; or as the Game of Life on a board where every row is a note; or as bowls that float on pools and clink when they meet; or as shapes that drift through zones and play with every corner; or as wheels that roll round in a ring and draw, and whose pens play the hoops and lines they cross; with sixteen patterns called by MIDI notes; GPL |
+| **[Tunoize](tunoize/)** | 0.1.0 | Linux, Windows | CLAP, VST3 | a radio tuner as an insert effect: the track is heard where the needle stands on a station, and between the stations static, whistles, Morse, data streams and buzzing, on AM, short wave, FM or digital; the stations are a mask drawn on the dial, and the radio can tune itself in time with the song |
 
 ## Build
 
@@ -73,6 +74,7 @@ audio-plugins/
 ├── resident/         ReSIDent (GPL-2.0-or-later)
 ├── ferrozyn/         Ferrozyn (GPL-3.0-or-later, Rust)
 ├── harpulse/         Harpulse (GPL-3.0-or-later, Rust)
+├── tunoize/          Tunoize
 ├── release.sh         builds every plugin and packs the archives
 ├── setup-winbuild.sh  one-time Windows cross-build setup
 ├── devbox.sh          the build container; devbox/Dockerfile is its image

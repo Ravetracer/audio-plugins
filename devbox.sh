@@ -2,7 +2,8 @@
 #
 # Runs a command inside the repository's build container, or opens a shell in
 # it. The container has every tool the plugins, their tests and the release
-# need (see devbox/Dockerfile); the host needs nothing but Docker.
+# need (see devbox/Dockerfile); the host needs nothing but Docker or, where
+# there is no Docker, Podman.
 #
 #   ./devbox.sh                                  an interactive shell
 #   ./devbox.sh ./release.sh 0.19.0              any command, from the current folder
@@ -22,9 +23,23 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 dockerfile="${here}/devbox/Dockerfile"
 
+# Rootless Podman maps the caller to root unless it is told to keep the id, and
+# under SELinux it may not read the repository without relabelling it. Such a
+# machine is somebody's desktop: DEVBOX_JOBS cores (four, or "all") and no more.
+engine=docker
+run=(--tmpfs "/home/dev:uid=$(id -u),gid=$(id -g),mode=0755,exec,size=4g")
+prefix=""
+if ! command -v docker >/dev/null 2>&1; then
+   engine=podman
+   prefix=localhost/
+   run=(--userns=keep-id --security-opt label=disable
+        --mount "type=tmpfs,destination=/home/dev,U=true,tmpfs-mode=0755,tmpfs-size=4g")
+   [ "${DEVBOX_JOBS:-4}" = all ] || run+=(--cpus "${DEVBOX_JOBS:-4}")
+fi
+
 # The tag carries a hash of the Dockerfile, so an edited Dockerfile builds a
 # new image by itself instead of silently running the old one.
-tag="audio-plugins-devbox:$(sha256sum "$dockerfile" | cut -c1-12)"
+tag="${prefix}audio-plugins-devbox:$(sha256sum "$dockerfile" | cut -c1-12)"
 
 rebuild=0
 if [ "${1:-}" = "--rebuild" ]; then
@@ -32,9 +47,9 @@ if [ "${1:-}" = "--rebuild" ]; then
    shift
 fi
 
-if [ "$rebuild" = 1 ] || ! docker image inspect "$tag" >/dev/null 2>&1; then
+if [ "$rebuild" = 1 ] || ! "$engine" image inspect "$tag" >/dev/null 2>&1; then
    echo "==> building ${tag}" >&2
-   docker build -t "$tag" "${here}/devbox" >&2
+   "$engine" build -t "$tag" "${here}/devbox" >&2
 fi
 
 case "$PWD" in
@@ -49,9 +64,9 @@ tty=()
 
 # The home is a tmpfs owned by the calling user: wine refuses a home it does not
 # own, and needs exec on it for its prefix.
-exec docker run --rm "${tty[@]}" --init \
+exec "$engine" run --rm "${tty[@]}" --init \
    --user "$(id -u):$(id -g)" \
-   --tmpfs "/home/dev:uid=$(id -u),gid=$(id -g),mode=0755,exec,size=4g" \
+   "${run[@]}" \
    -v "${here}:${here}" \
    -w "$workdir" \
    "$tag" "$@"

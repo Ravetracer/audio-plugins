@@ -1,0 +1,50 @@
+# Tunoize preset
+format = 1
+name = Shortwave Night
+author = Tunoize
+description = Weak stations far apart, swells of fading, and Morse and teletype in every gap.
+
+
+tune = 0.43
+band = SW
+static = 0.66
+crackle = 0.3
+whistle = 0.55
+morse = 0.65
+data = 0.5
+buzz = 0.35
+hum = 0.1
+dial_noise = 0.25
+fading = 0.6
+interference = 0.22
+music = 4
+selectivity = 0.35
+drive = 0.25
+speaker = Table Radio
+flywheel = 90
+seed = 31
+
+st1_pos = 0.09
+st1_width = 5
+st1_level = 0.7
+st2_pos = 0.27
+st2_width = 6
+st2_level = 0.9
+st3_pos = 0.43
+st3_width = 5
+st3_level = 0.8
+st4_pos = 0.63
+st4_width = 6
+st4_level = 1
+st5_pos = 0.84
+st5_width = 5
+st5_level = 0.6
+st6_pos = 0.5
+st6_width = 7
+st6_level = 0
+st7_pos = 0.5
+st7_width = 7
+st7_level = 0
+st8_pos = 0.5
+st8_width = 7
+st8_level = 0

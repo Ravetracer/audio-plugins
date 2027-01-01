@@ -1,0 +1,49 @@
+# Tunoize preset
+format = 1
+name = Last Station Home
+author = Tunoize
+description = One wide station at the top of the dial and nothing before it. Automate Tune from left to right, then fade Mix to zero, and the song has arrived.
+
+
+tune = 0
+band = AM
+static = 0.66
+crackle = 0.4
+whistle = 0.55
+morse = 0.55
+data = 0.5
+buzz = 0.35
+hum = 0.12
+dial_noise = 0.35
+fading = 0.15
+interference = 0.1
+selectivity = 0.25
+drive = 0.2
+speaker = Table Radio
+flywheel = 80
+seed = 501
+
+st1_pos = 0.38
+st1_width = 4
+st1_level = 0.35
+st2_pos = 0.62
+st2_width = 5
+st2_level = 0.55
+st3_pos = 0.9
+st3_width = 16
+st3_level = 1
+st4_pos = 0.5
+st4_width = 7
+st4_level = 0
+st5_pos = 0.5
+st5_width = 7
+st5_level = 0
+st6_pos = 0.5
+st6_width = 7
+st6_level = 0
+st7_pos = 0.5
+st7_width = 7
+st7_level = 0
+st8_pos = 0.5
+st8_width = 7
+st8_level = 0

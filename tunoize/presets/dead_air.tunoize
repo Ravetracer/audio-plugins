@@ -1,0 +1,47 @@
+# Tunoize preset
+format = 1
+name = Dead Air
+author = Tunoize
+description = No stations at all: only the noise, for building a bed or a break.
+
+
+tune = 0.5
+band = SW
+static = 0.66
+crackle = 0.45
+whistle = 0.5
+morse = 0.45
+data = 0.45
+buzz = 0.4
+hum = 0.12
+dial_noise = 0.4
+fading = 0.5
+drive = 0.2
+speaker = Table Radio
+flywheel = 80
+seed = 640
+
+st1_pos = 0.5
+st1_width = 7
+st1_level = 0
+st2_pos = 0.5
+st2_width = 7
+st2_level = 0
+st3_pos = 0.5
+st3_width = 7
+st3_level = 0
+st4_pos = 0.5
+st4_width = 7
+st4_level = 0
+st5_pos = 0.5
+st5_width = 7
+st5_level = 0
+st6_pos = 0.5
+st6_width = 7
+st6_level = 0
+st7_pos = 0.5
+st7_width = 7
+st7_level = 0
+st8_pos = 0.5
+st8_width = 7
+st8_level = 0
